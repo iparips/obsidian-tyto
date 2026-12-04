@@ -25,11 +25,24 @@ One folder per suite run, under the gitignored evals/results and uploaded whole 
 ```text
 evals/results/2026-12-05T16-00-12Z-54280c0-dirty-mistral-medium-latest/
   results.json
-  last-week-shed/run-3.md
-  last-week-shed/run-3-transcript.md
+  questions-about-my-notes/mornington-walk/run-3.md
+  questions-about-my-notes/mornington-walk/run-3-transcript.md
 ```
 
 Only failed and errored runs leave files; a passing run leaves its tally. A case writes its logs as it finishes, and results.json is written once every case has, so a suite stopped part way still leaves the logs it reached.
+
+## The Summary, By Group
+
+Once every case has finished, the console prints one block per group, in EVAL_GROUP_ORDER, the order the seed cases list them, each case on one line with its verdict, pass rate and issue:
+
+```text
+Questions about my notes            3 of 4 passed
+  pass  reflections-summary   5/5
+  fail  mornington-walk       2/5  tool_calls.before broke in 3 of 5 runs: ...
+Working with lists                  2 of 2 passed
+```
+
+A group's title is its folder name in sentence case. Failing cases' FailureReport text follows the summary.
 
 ## The Issue Line
 
@@ -46,9 +59,9 @@ Errored runs give their own line, `2 of 5 runs errored: API responded 429`, sinc
 run-3.md opens with the case, then every assertion the run checked, held or not, then the vault diff:
 
 ```markdown
-# last-week-shed, run 3 of 5: failed
+# Questions about my notes: mornington-walk, run 3 of 5: failed
 
-Last week resolves to a date before any search
+Last week's Mornington walk is found by date, not by an older walk
 
 Commit 54280c0, with uncommitted changes. Model mistral-medium-latest.
 
@@ -77,4 +90,4 @@ The transcript copies note text, which in this suite is invented sample vault te
 
 ## Which Code And Which Model
 
-Every result names the commit it ran and the model it asked, since a red run means nothing until both are known. The file results.json, its run block and how each fact is read are in [5-design-results-json.md](5-design-results-json.md); signatures are in [5-design-interfaces-results.md](5-design-interfaces-results.md).
+Every result names the commit it ran and the model it asked, since a red run means nothing until both are known. The file results.json, its run block and how each fact is read are in [3-results-json.md](3-results-json.md); signatures are in [4-interfaces.md](4-interfaces.md).

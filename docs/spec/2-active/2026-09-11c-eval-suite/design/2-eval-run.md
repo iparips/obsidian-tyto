@@ -7,7 +7,7 @@ updated: 2026-12-05
 
 ## Goal
 
-A command, `bun run evals`, runs each case's utterance through the shipped engine and the real Mistral model over a sample vault held in the Obsidian fakes, several times per case, and checks the tool calls and the vault diff. Inside src the only behaviour change is a clock seam for the prompt's date (see [5-design-date-seam.md](5-design-date-seam.md)).
+A command, `bun run evals`, runs each case's utterance through the shipped engine and the real Mistral model over a sample vault held in the Obsidian fakes, several times per case, and checks the tool calls and the vault diff. Inside src the only behaviour change is a clock seam for the prompt's date (see [3-date-seam.md](3-date-seam.md)).
 
 ## Behaviour Change
 
@@ -87,7 +87,7 @@ The data lives outside src, at the repo root:
 - evals/vault - the sample vault, one Markdown file per note
 - evals/modified.yaml - each note's modification time, since git keeps none
 - evals/obsidian-tags.json - each note's tags as Obsidian reported them, the fidelity fixture
-- evals/cases/*.yaml - one file per case
+- evals/cases/<group>/<id>.yaml - one file per case, one folder per group
 - evals/results/ - gitignored, written by each run
 
 A separate config, vite.evals.config.mts, includes only `src/testUtils/evals/**/*.eval.ts`, so `bun run test` never matches an eval file (NFR1). It uses the node environment, so the provider's fetch is Node's, and a setup file aliases `window` to `globalThis` for OpenedNoteWait's timers.
@@ -109,11 +109,11 @@ After the turn, TurnDriver reads SessionRepository.chatHistory(): each assistant
 
 ## References
 
-- [2-requirements.md](2-requirements.md), [3-decisions.md](3-decisions.md)
-- [5-design-fakes.md](5-design-fakes.md) - tags, frontmatter, editors and commands in the fakes
-- [5-design-interfaces-fakes.md](5-design-interfaces-fakes.md), [5-design-interfaces-runner.md](5-design-interfaces-runner.md) and [5-design-interfaces-checks.md](5-design-interfaces-checks.md) - every new signature
-- [5-design-case-format.md](5-design-case-format.md) and [5-design-cases-and-vault.md](5-design-cases-and-vault.md) - case format, vault outline, seed cases
-- [5-design-ci.md](5-design-ci.md) - scripts, config and the workflow
+- [2-requirements.md](../2-requirements.md), [decisions/1-index.md](../decisions/1-index.md)
+- [2-fakes.md](fakes/2-fakes.md) - tags, frontmatter, editors and commands in the fakes
+- [3-interfaces.md](fakes/3-interfaces.md), [2-interfaces-runner.md](runner/2-interfaces-runner.md) and [3-interfaces-checks.md](runner/3-interfaces-checks.md) - every new signature
+- [2-case-format.md](cases/2-case-format.md) , [3-sample-vault.md](cases/3-sample-vault.md) and [4-seed-cases.md](cases/4-seed-cases.md) - case format, vault outline, seed cases
+- [4-ci.md](4-ci.md) - scripts, config and the workflow
 - src/wiring/engine-factory.ts:45 - EngineFactory, built by TurnDriver
 - src/wiring/session-controller.ts:98 - retargetActiveEngine, which TurnDriver mirrors on file-open
 - src/session/turn-askers-service.ts:27 - the open-mode choice ScriptedAnswerer copies

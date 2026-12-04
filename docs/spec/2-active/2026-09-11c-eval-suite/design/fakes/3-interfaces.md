@@ -5,7 +5,7 @@ updated: 2026-12-05
 
 # Design: New Interfaces For The Fakes
 
-The fakes, in build order; the case types follow in [5-design-interfaces-case.md](5-design-interfaces-case.md). The date seam's signatures are in [5-design-date-seam.md](5-design-date-seam.md); the run, checks and report follow in [5-design-interfaces-runner.md](5-design-interfaces-runner.md) and [5-design-interfaces-checks.md](5-design-interfaces-checks.md).
+The fakes, in build order; the case types follow in [5-interfaces.md](../cases/5-interfaces.md). The date seam's signatures are in [3-date-seam.md](../3-date-seam.md); the run, checks and report follow in [2-interfaces-runner.md](../runner/2-interfaces-runner.md) and [3-interfaces-checks.md](../runner/3-interfaces-checks.md).
 
 ## The Fakes
 

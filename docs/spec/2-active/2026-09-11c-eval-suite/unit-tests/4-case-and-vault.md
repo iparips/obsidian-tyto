@@ -18,7 +18,9 @@ today becomes local 09:00 on that date
 
 ```text
 a complete case parses every field
-the id is the file name without .yaml; the description is the case's own sentence
+the id is the file name without .yaml, and the group its folder; the description is the case's own sentence
+two cases with one id in different groups fail, naming both paths
+edit in a tool list stands for the four writing tools
 a case giving only the required fields takes every default
   runs 5, pass_rate 0.8, open_mode confirm, and no vault section where then names none
 fails, naming the file and the field
@@ -35,6 +37,16 @@ a then naming no section fails, and so does an empty section
 each then key parses into its section: vault, tool_calls, conversation
 a field in the wrong group fails, naming the group it belongs in
 decline in choose_note parses to a null answer
+contains and under.contains take one string or a list, and parse to a list
+```
+
+## EvalSettings.build
+
+```text
+search on, skills at EVAL_SKILLS_PATH, model EVAL_MODEL, no API key
+open mode from the case, confirm when it gives none
+daily-notes allowed, then each declared command's id
+transcript copy off, max turn steps 20
 ```
 
 ## SampleVault
@@ -92,20 +104,16 @@ daily-notes
 two apps built from one snapshot share no note
 ```
 
-## DailyNotesSettings
-
-```text
-the sample vault's file: 2026-11-19 is 1 - Journal/Weekly/Week-47/11-19-Thu.md
-a Monday after a year boundary takes the ISO week, 2027-01-04 in Week-01
-an empty file takes Obsidian's defaults: 2026-11-19.md at the root, no template
-a file that is not JSON fails
-a format with a Moment token outside the mapped set fails, naming the token
-{{title}} becomes the note's name; any other variable is left as written
-```
-
 ### saveOpenEditors
 
 ```text
 an open editor's unsaved text reaches the vault
 a note with no open editor is untouched
+```
+
+## The Seed Cases
+
+```text
+every file under evals/cases parses, and no id repeats
+every target, list path and choose_note answer names a note in evals/vault
 ```

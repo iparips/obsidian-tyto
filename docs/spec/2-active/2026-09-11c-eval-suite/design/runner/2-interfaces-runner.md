@@ -5,7 +5,7 @@ updated: 2026-12-05
 
 # Design: New Interfaces For The Run
 
-The run, in build order; the checks and the report follow in [5-design-interfaces-checks.md](5-design-interfaces-checks.md). The fakes and the case come first, in [5-design-interfaces-fakes.md](5-design-interfaces-fakes.md) and [5-design-interfaces-case.md](5-design-interfaces-case.md).
+The run, in build order; the checks and the report follow in [3-interfaces-checks.md](3-interfaces-checks.md). The fakes and the case come first, in [3-interfaces.md](../fakes/3-interfaces.md) and [5-interfaces.md](../cases/5-interfaces.md).
 
 ## The Run
 
@@ -13,8 +13,8 @@ src/testUtils/evals/case/eval-case-parser.ts:
 
 ```typescript
 export class EvalCaseParser {
-  // Fails naming the file and the field: a malformed case is the author's error, not the model's.
-  static parse(fileName: string, source: string): Attempt<EvalCase>
+  // path is <group>/<id>.yaml under evals/cases. Fails naming the file and the field: a malformed case is the author's error, not the model's.
+  static parse(path: string, source: string): Attempt<EvalCase>
 }
 ```
 
@@ -117,4 +117,4 @@ export class CaseRunner {
 }
 ```
 
-src/testUtils/evals/suite.eval.ts declares one test.concurrent per case file, skipped by describe.skipIf without the key, creates the ResultsFolder in beforeAll, writes each case's logs as it finishes, and writes results.json in afterAll. src/testUtils/evals/node-window.ts is its setup file: `globalThis.window ??= globalThis`.
+src/testUtils/evals/suite.eval.ts declares one describe per group folder and one test.concurrent per case file in it, so Vitest's own output reads by group; skipped by describe.skipIf without the key, creates the ResultsFolder in beforeAll, writes each case's logs as it finishes, and writes results.json in afterAll. src/testUtils/evals/node-window.ts is its setup file: `globalThis.window ??= globalThis`.

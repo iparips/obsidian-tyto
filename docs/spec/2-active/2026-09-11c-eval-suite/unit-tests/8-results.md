@@ -39,7 +39,7 @@ GITHUB_SHA set: its first seven characters are the commit, and uncommittedChange
 ### writeCaseLogs
 
 ```text
-each failed or errored run writes run-<n>.md and run-<n>-transcript.md under the case id
+each failed or errored run writes run-<n>.md and run-<n>-transcript.md under <group>/<case id>
 a passing run writes nothing
 the transcript file is the run's transcript byte for byte
 ```
@@ -47,10 +47,20 @@ the transcript file is the run's transcript byte for byte
 ### writeResults
 
 ```text
-results.json opens with the run block: commit, uncommitted changes, provider, model, plugin version, start and finish
-then each case's tally and issue
+results.json opens with the run block: commit, uncommitted changes, provider, model, judge model, plugin version, start and finish
+then each group with its title, counts and cases, each with its tally and issue
 each failed run lists its broken assertions and the relative paths of its log and transcript
 no file in the folder holds the API key the run was built with
 ```
 
 Each test writes to a temporary folder, never to evals/results.
+
+## SuiteSummary
+
+### build
+
+```text
+groups in EVAL_GROUP_ORDER, an unlisted group after them alphabetically, each titled from its folder in sentence case, with passed over cases
+a line per case: verdict, passes over completed runs, the issue when it failed
+an errored case shows the errored count in place of a pass rate
+```

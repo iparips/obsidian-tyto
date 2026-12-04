@@ -49,7 +49,7 @@ Inline tags, in InlineTagScanner (testUtils, new):
 
 - `#` at the start of a line or after whitespace, followed by letters, digits, `_`, `-` and `/`
 - at least one character that is not a digit, so `#2026` is not a tag
-- nested tags returned whole, `#project/shed`, with no parent tag added
+- nested tags returned whole, `#health/massage`, with no parent tag added
 - case kept as written
 - nothing inside a fenced code block or an inline code span
 - nothing in the frontmatter block, which the frontmatter half owns
@@ -82,7 +82,7 @@ The links point one way, as withLoadedNotes already does for FakeNoteLocator: Fa
 
 ## Proving The Fakes Match Obsidian
 
-evals/obsidian-tags.json holds, for every note in evals/vault, the array getAllTags returned in Obsidian. It is recorded by hand with the console snippet in [4-acceptance-criteria.md](4-acceptance-criteria.md), and re-recorded whenever a note's tags change. A unit test parses the sample vault through FakeVault and requires the same arrays, so a parser rule that drifts from Obsidian fails offline.
+evals/obsidian-tags.json holds, for every note in evals/vault, the array getAllTags returned in Obsidian. It is recorded by hand with the console snippet in [4-acceptance-criteria.md](../../4-acceptance-criteria.md), and re-recorded whenever a note's tags change. A unit test parses the sample vault through FakeVault and requires the same arrays, so a parser rule that drifts from Obsidian fails offline. Until the fixture is first recorded the test is skipped with a message naming the acceptance check, so the build stays green; a fixture written by hand would only restate the parser.
 
 The four editor behaviours are confirmed once by hand, with the check in the acceptance criteria, and each test names the Obsidian version it was confirmed on.
 
@@ -94,7 +94,7 @@ Every case also gets daily-notes, built the same way from the vault's .obsidian/
 
 ## New Interfaces
 
-See [5-design-interfaces-fakes.md](5-design-interfaces-fakes.md), which holds every signature in build order, these first.
+See [3-interfaces.md](3-interfaces.md), which holds every signature in build order, these first.
 
 ## References
 

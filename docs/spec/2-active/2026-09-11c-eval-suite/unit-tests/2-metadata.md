@@ -85,6 +85,7 @@ for each note in SampleVault.load(): getAllTags(fakeVault.getFileCache(note)) ??
 ```text
 each note's tags equal what Obsidian recorded for it
 every note in the vault has an entry in the fixture, and every entry names a note
+skipped, naming the acceptance check, while evals/obsidian-tags.json is absent
 ```
 
 ## TagReader Over Parsed Notes

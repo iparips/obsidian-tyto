@@ -83,3 +83,14 @@ running the command runs its effect once
 the command lists like any other
 running another command does not run the effect
 ```
+
+## DailyNotesSettings
+
+```text
+the sample vault's file: 2026-11-19 is 1 - Journal/Weekly/Week-47/11-19-Thu.md
+a Monday after a year boundary takes the ISO week, 2027-01-04 in Week-01
+an empty file takes Obsidian's defaults: 2026-11-19.md at the root, no template
+a file that is not JSON fails
+a format with a Moment token outside the mapped set fails, naming the token
+{{title}} becomes the note's name; any other variable is left as written
+```

@@ -79,7 +79,7 @@ user and text-only assistant messages add nothing
 
 ```text
 app = FakeApp.forCase(sampleVault.getNotesFor(case), case, pinned instant)
-engine = new EngineFactory(new PluginScope(app, settings for case), pinned instant).build(...)
+engine = new EngineFactory(new PluginScope(app, EvalSettings.build(case)), pinned instant).build(...)
 app.workspace on file-open: engine.followActiveNote for markdown paths
 result = engine.processUtterance(case.utterance)
 app.saveOpenEditors(); return RunRecord from history, transcript, app notes, answerer
@@ -94,7 +94,7 @@ the transcript's Plugin row is the transcriptVersion the driver was given
 a model that calls resolve_date gets the pinned date back
 the date message the provider receives names the pinned date
 search tools are offered, since the settings enable search
-the settings carry EVAL_SKILLS_PATH, so load_skill lists the sample vault's skills
+the settings carry EVAL_SKILLS_PATH, so the prompt lists the sample vault's lists and journal skills
 run_command is offered in every case, listing daily-notes and any declared command
 a model that opens a note retargets the session, as the plugin does
 turnSteps counts the model calls

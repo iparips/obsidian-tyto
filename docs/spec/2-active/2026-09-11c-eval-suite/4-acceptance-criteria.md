@@ -14,7 +14,7 @@ updated: 2026-12-05
 ### A prompt regression turns a case red
 
 ```gherkin
-Given a case asserting resolve_date precedes the first glob
+Given mornington-walk, asserting resolve_date precedes the first search
 When  the resolve_date rule is deleted from the tool description and the suite runs
 Then  that case reports a pass rate below its threshold
 And   its issue line names the broken before assertion, expected against actual
@@ -37,6 +37,17 @@ Given no MISTRAL_API_KEY in the environment
 When  bun run evals runs
 Then  every case is reported as skipped, not failed
 And   the output says the key is missing
+```
+
+### A judge question agrees with a person
+
+Run when a case first gains a judge question.
+
+```gherkin
+Given a case with a judge question, run ten times
+When  a person reads each run's transcript and answers the question themselves
+Then  the judge's verdict matches theirs on every run
+And   a question they disagree on is rewritten before the case's threshold is set
 ```
 
 ### Results are kept

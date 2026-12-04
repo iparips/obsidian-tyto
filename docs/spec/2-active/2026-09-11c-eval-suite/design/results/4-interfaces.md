@@ -5,7 +5,7 @@ updated: 2026-12-05
 
 # Design: New Interfaces For The Results
 
-What [5-design-results.md](5-design-results.md) needs, beside the checks and the tally in [5-design-interfaces-checks.md](5-design-interfaces-checks.md).
+What [2-failed-runs.md](2-failed-runs.md) needs, beside the checks and the tally in [3-interfaces-checks.md](../runner/3-interfaces-checks.md).
 
 ## Recording The Panel
 
@@ -63,6 +63,7 @@ export interface SuiteRun {
   uncommittedChanges: boolean
   provider: string
   model: string
+  judgeModel: string
   pluginVersion: string
   startedAt: Date
 }
@@ -91,9 +92,25 @@ export class ResultsFolder {
   static create(provider: string, model: string): ResultsFolder
   getPath(): string
   getSuiteRun(): SuiteRun
-  // Each failed or errored run's log and transcript, under the case id, as the case finishes.
+  // Each failed or errored run's log and transcript, under <group>/<case id>, as the case finishes.
   writeCaseLogs(tally: CaseTally): void
-  // The run block, finishedAt stamped now, then each case.
+  // The run block, finishedAt stamped now, then each group with its counts and cases.
   writeResults(tallies: readonly CaseTally[]): void
+}
+```
+
+src/testUtils/evals/eval-config.ts, one constant added, since group folders carry no number:
+
+```typescript
+// The order the report lists groups in; a group not named here follows, alphabetically.
+export const EVAL_GROUP_ORDER = ['questions-about-my-notes', 'working-with-lists', 'editing-a-note']
+```
+
+src/testUtils/evals/report/suite-summary.ts:
+
+```typescript
+export class SuiteSummary {
+  // One block per group in EVAL_GROUP_ORDER, a line per case: verdict, passes over runs, issue.
+  static build(tallies: readonly CaseTally[]): string
 }
 ```

@@ -5,7 +5,7 @@ updated: 2026-12-05
 
 # Design: New Interfaces For The Checks And The Report
 
-What a run leaves, what judges it and how a case is reported, in build order after [5-design-interfaces-runner.md](5-design-interfaces-runner.md). The run record and trajectory reader live in the run folder.
+What a run leaves, what judges it and how a case is reported, in build order after [2-interfaces-runner.md](2-interfaces-runner.md). The run record and trajectory reader live in the run folder.
 
 ## What A Run Leaves
 
@@ -115,4 +115,4 @@ export class FailureReport {
 }
 ```
 
-The results folder, the run log and the panel recorder are in [5-design-interfaces-results.md](5-design-interfaces-results.md).
+The results folder, the run log and the panel recorder are in [4-interfaces.md](../results/4-interfaces.md).

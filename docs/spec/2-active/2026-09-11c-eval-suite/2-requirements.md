@@ -49,6 +49,7 @@ Every defect fixed since 0.5.0 needed a vault with size and shape to show itself
 
 - FR11. A case is one data file: the utterance, the target note, the pinned date, any overlay notes, scripted answers, the assertions, the run count and the threshold.
 - FR12. Adding a case changes one data file and no source file.
+- FR21. Where a substring cannot say whether written text is right, such as a summary's faithfulness to the notes it read, a case may ask a judge model yes-or-no questions about a note or an answer (D10).
 
 ### Reporting and CI
 
@@ -84,7 +85,6 @@ A threshold is measured before it is written down. A new case runs about ten tim
 ## Out of Scope
 
 - An in-memory vault declared inside each case. Replaced by the sample vault, for the reason in Motivation.
-- Judging prose with a model. A later option for one section, not the suite's assertion style.
 - Comparing models. The suite watches one pinned model for drift in our prompt.
 - Testing transcription, which is a different provider call and a different fixture.
 
@@ -99,7 +99,7 @@ A threshold is measured before it is written down. A new case runs about ten tim
 
 ### Project
 
-- [3-decisions.md](3-decisions.md) - open first for the design: D1 holds the boundary diagram, faked Obsidian against the real app
+- [decisions/2-requirements.md](decisions/2-requirements.md) - open first for the design: D1 holds the boundary diagram, faked Obsidian against the real app
 - [docs/plan/4-safe-for-a-stranger.md](../../../plan/4-safe-for-a-stranger.md) - where the suite sits in the plan
 
 ### Architecture

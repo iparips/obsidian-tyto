@@ -29,7 +29,7 @@ assertions from every section are kept, held ones included
 ```text
 note
   equals compares the whole note, ignoring a trailing newline
-  contains is a case-insensitive substring
+  contains is a case-insensitive substring, and every entry of a list must appear
   under finds the heading, then requires the text before the next heading of its level or above
   under with the heading absent fails, naming it
   a missing note fails, naming its path
@@ -50,7 +50,7 @@ Every assertion below answers held or broken, with its expected and actual in wo
 called and not_called
   a listed tool absent fails, naming it
   a forbidden tool present fails, naming it
-before: the first a must precede the first b; either absent fails
+before: the first a must precede the first b; either absent fails; edit matches any writing tool
 one_of: exactly one of the pair called; both or neither fails
 called_with: some call to the tool whose args match, substring for a string, inclusion for an array
 no_edit with an edit tool called fails, even when the edit was refused

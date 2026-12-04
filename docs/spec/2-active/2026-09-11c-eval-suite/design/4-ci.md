@@ -76,8 +76,8 @@ jobs:
 
 ## Results Folder
 
-Written by ResultsFolder; its layout is in [5-design-results.md](5-design-results.md), and results.json with the commit and model it records is in [5-design-results-json.md](5-design-results-json.md).
+Written by ResultsFolder; its layout is in [2-failed-runs.md](results/2-failed-runs.md), and results.json with the commit and model it records is in [3-results-json.md](results/3-results-json.md).
 
 ## Cost
 
-Twelve seed cases at five runs and about six turn steps each is about 360 model calls a run, each carrying the system prompt and the reads of a 57-note vault. There is no recurring cost: a run happens only when someone starts one. Assumption 3 in [3-decisions.md](3-decisions.md) says when to revisit that.
+Eight seed cases at five runs and about six turn steps each is about 240 model calls a run, each carrying the system prompt and the reads of a 50-note vault. There is no recurring cost: a run happens only when someone starts one. The running-by-hand assumption in [decisions/2-requirements.md](../decisions/2-requirements.md) says when to revisit that.
