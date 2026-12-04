@@ -2,6 +2,9 @@
 
 # Tyto
 
+> [!WARNING]
+> Tyto is in alpha and not yet reliable. Expect some edits to miss or land in the wrong place, and check what it changed. See [It Can Get It Wrong](#it-can-get-it-wrong).
+
 Talk to your notes and they change. Say "rename heading Budget to Costs" or "add apples, bananas and pears under Shopping", and the edit lands in the note you are looking at.
 
 Other voice plugins transcribe what you say into the note. Tyto takes speech that mixes content with formatting and placement, and sorts out which is which. There is no fixed command phrasing to learn, and no chat window to copy an answer out of.
