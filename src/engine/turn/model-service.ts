@@ -50,6 +50,10 @@ export class ModelService {
     this.sessionRepository.appendChatMessage(ChatMessage.user(correction))
   }
 
+  getHistoryLength(): number {
+    return this.sessionRepository.chatHistory().length
+  }
+
   // The reach is read here rather than deeper down, so every message the turn
   // sends states the same one.
   private async requestForModel(): Promise<ModelRequest> {

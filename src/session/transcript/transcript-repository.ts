@@ -25,6 +25,9 @@ export class TranscriptRepository {
   private readonly endings: RecordedEnding[] = []
   private readonly kept = new Map<PartName, KeptPart>()
   private readonly versions: TranscriptPart[] = []
+  // Where the history stood when the last turn ended. The turn's closing
+  // message sits before it and belongs to that turn, not to the next request.
+  private historyAtLastEnding = 0
   private publishedProgressLines: number
   private turn: number
 
@@ -63,8 +66,9 @@ export class TranscriptRepository {
 
   // Closes the open step's panel range, so the steps the last tool calls
   // published belong to the step that asked for them.
-  recordEnding(kind: TurnEndingKind): void {
+  recordEnding(kind: TurnEndingKind, historyLength: number): void {
     this.closeOpenStep()
+    this.historyAtLastEnding = historyLength
     this.endings.push(new RecordedEnding(this.turn, kind, this.stepsThisTurn() - 1))
     this.turn += 1
   }
@@ -125,6 +129,7 @@ export class TranscriptRepository {
   // the history once and writes no message twice.
   private historyStart(): number {
     const previous = this.steps.at(-1)
-    return previous ? previous.history.last + 1 : this.restored.messages
+    const afterPrevious = previous ? previous.history.last + 1 : this.restored.messages
+    return Math.max(afterPrevious, this.historyAtLastEnding)
   }
 }

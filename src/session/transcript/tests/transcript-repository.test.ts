@@ -67,7 +67,7 @@ describe('TranscriptRepository', () => {
 
     it('numbers the step after an ending one turn on from the restored turns', () => {
       recordCall(6)
-      transcript.recordEnding(TurnEndingKind.Replied)
+      transcript.recordEnding(TurnEndingKind.Replied, 6)
       recordCall(8)
 
       expect(transcript.recordedSteps()[1].turn).toBe(3)
@@ -102,7 +102,7 @@ describe('TranscriptRepository', () => {
       publishProgressLines(2)
       recordCall(3)
       publishProgressLines(1)
-      transcript.recordEnding(TurnEndingKind.Replied)
+      transcript.recordEnding(TurnEndingKind.Replied, 3)
 
       expect(
         transcript
@@ -116,7 +116,7 @@ describe('TranscriptRepository', () => {
 
     it('leaves the range empty for a step whose tool calls published nothing', () => {
       recordCall(1)
-      transcript.recordEnding(TurnEndingKind.Replied)
+      transcript.recordEnding(TurnEndingKind.Replied, 1)
 
       expect(transcript.recordedSteps()[0].progressLines.isEmpty()).toBe(true)
     })
@@ -158,7 +158,7 @@ describe('TranscriptRepository', () => {
     it('closes the last step open panel range', () => {
       recordCall(1)
       publishProgressLines(3)
-      transcript.recordEnding(TurnEndingKind.Exhausted)
+      transcript.recordEnding(TurnEndingKind.Exhausted, 1)
 
       const [only] = transcript.recordedSteps()
       expect([only.progressLines.first, only.progressLines.last]).toEqual([0, 2])
@@ -167,7 +167,7 @@ describe('TranscriptRepository', () => {
     it('holds the kind and the step the harness decided it at', () => {
       recordCall(1)
       recordCall(2)
-      transcript.recordEnding(TurnEndingKind.Stuck)
+      transcript.recordEnding(TurnEndingKind.Stuck, 2)
 
       expect(transcript.recordedEndings()).toEqual([
         { turn: 0, kind: TurnEndingKind.Stuck, step: 1 },
@@ -176,16 +176,29 @@ describe('TranscriptRepository', () => {
 
     it('records answered with the turn and the step it ended at', () => {
       recordCall(1)
-      transcript.recordEnding(TurnEndingKind.Answered)
+      transcript.recordEnding(TurnEndingKind.Answered, 1)
 
       expect(transcript.recordedEndings()).toEqual([
         { turn: 0, kind: TurnEndingKind.Answered, step: 0 },
       ])
     })
 
+    it('starts the next turn past the reply that closed this one', () => {
+      recordCall(1)
+      transcript.recordEnding(TurnEndingKind.Replied, 2)
+      recordCall(3)
+
+      expect(
+        transcript.recordedSteps().map((step) => [step.history.first, step.history.last]),
+      ).toEqual([
+        [0, 0],
+        [2, 2],
+      ])
+    })
+
     it('numbers the next turn steps from zero again', () => {
       recordCall(1)
-      transcript.recordEnding(TurnEndingKind.Replied)
+      transcript.recordEnding(TurnEndingKind.Replied, 1)
       recordCall(2)
 
       expect(transcript.recordedSteps().map((step) => [step.turn, step.step])).toEqual([

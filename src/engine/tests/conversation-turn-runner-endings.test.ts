@@ -91,6 +91,20 @@ describe('ConversationTurnRunner endings', () => {
 
       expect(endings()).toEqual([TurnEndingKind.Replied])
     })
+
+    // The reply closes this turn, so the next turn's request opens after it:
+    // counted into that request, it was dropped from the transcript entirely.
+    it('starts the next turn after the reply, so the reply stays with its own turn', async () => {
+      complete
+        .mockResolvedValueOnce(Outcomes.success(aTextTurn('I need the todo skill')))
+        .mockResolvedValue(Outcomes.success(aTextTurn('Done')))
+
+      await engine.processUtterance('archive the done items')
+      await engine.processUtterance('go ahead')
+
+      const [, secondTurn] = transcript.recordedSteps()
+      expect(sessions.chatHistory()[secondTurn.history.first].content).toBe('go ahead')
+    })
   })
 
   // A reply with neither words nor tool calls cannot be sent back: the provider
