@@ -108,6 +108,18 @@ export class ToolCall {
     )
   }
 
+  // The calls that only read: with nothing written in between, sending one
+  // again returns what it returned the first time.
+  isLookup(): boolean {
+    return (
+      this.isGlobNotes() ||
+      this.isGrepNotes() ||
+      this.isReadNote() ||
+      this.isResolveDate() ||
+      this.isListTags()
+    )
+  }
+
   isWriteNote(): boolean {
     return this.name === WRITE_NOTE
   }

@@ -5,6 +5,7 @@ import { ResolvedNote } from '../note-binding/resolved-note'
 import { NotesOpenedCounter } from './notes-opened-counter'
 import { NotesChosenByUserRepository } from './notes-chosen-by-user-repository'
 import { NotesReadRepository } from './notes-read-repository'
+import { LookupsAnsweredRepository } from './lookups-answered-repository'
 import { PathsReturnedByVaultRepository } from './paths-returned-by-vault-repository'
 import { Skill } from '../../skills/skill'
 import { SkillsReadRepository } from '../../skills/skills-read-repository'
@@ -56,6 +57,8 @@ export class TurnRepository {
   // Built here too, and filled by glob and grep alone: it says whether this
   // turn answers from a search. A read or an earlier turn's search does not.
   readonly pathsFoundBySearch = new PathsReturnedByVaultRepository()
+
+  readonly lookupsAnswered = new LookupsAnsweredRepository()
 
   // Null while the session is unbound, which is a turn that can search but not
   // write.

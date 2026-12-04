@@ -166,6 +166,46 @@ describe('ConversationTurnRunner endings', () => {
     })
   })
 
+  describe('when the model sends a lookup it already sent this turn', () => {
+    const aGrep = () => aToolCall('grep_notes', { pattern: 'highlight' })
+
+    const resultOf = (callId: string) =>
+      sessions.chatHistory().find((message) => message.toolCallId === callId)?.content
+
+    it('refuses the repeat, telling the model to read the result it has', async () => {
+      const repeat = aGrep()
+      complete
+        .mockResolvedValueOnce(Outcomes.success(aToolTurn(aGrep())))
+        .mockResolvedValueOnce(Outcomes.success(aToolTurn(repeat)))
+        .mockResolvedValue(Outcomes.success(aTextTurn('Nothing found')))
+
+      await engine.processUtterance('what were my highlights')
+
+      expect(resultOf(repeat.id)).toContain('You sent this call already this turn')
+    })
+
+    it('ends the turn stuck when the model repeats it twice in a row', async () => {
+      complete.mockResolvedValue(Outcomes.success(aToolTurn(aGrep())))
+
+      await engine.processUtterance('what were my highlights')
+
+      expect(endings()).toEqual([TurnEndingKind.Stuck])
+    })
+
+    it('runs it again once an edit has come between', async () => {
+      const afterEdit = aGrep()
+      complete
+        .mockResolvedValueOnce(Outcomes.success(aToolTurn(aGrep())))
+        .mockResolvedValueOnce(Outcomes.success(aToolTurn(anAppend())))
+        .mockResolvedValueOnce(Outcomes.success(aToolTurn(afterEdit)))
+        .mockResolvedValue(Outcomes.success(aTextTurn('Done')))
+
+      await engine.processUtterance('what were my highlights')
+
+      expect(resultOf(afterEdit.id)).toContain('no notes contain highlight')
+    })
+  })
+
   describe('when the model answers from search', () => {
     const anAnswer = (answer = 'The roofing quote was 12k.') =>
       aToolCall('answer_from_search', { answer, sources: [] })

@@ -5,6 +5,7 @@ import { ToolDispatcher } from '../tool-dispatcher'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { TurnRepository } from './turn-repository'
 import { ProgressLine } from '../progress-line'
+import { ToolCallOutcome } from '../tool-call-outcome'
 
 const SECOND_EDIT_REFUSAL =
   'One edit per step. The note is read at the start of each step, so a second ' +
@@ -15,6 +16,11 @@ const movedTargetRefusalFor = (openedPath: string | null, previousPath: string |
   `One note per step. Running that opened ${openedPath}, and the note this step ` +
   `was read against was ${previousPath}, so this call would act on a note you ` +
   `have not been shown. Send it on the next step, which reads ${openedPath} first.`
+
+const REPEATED_LOOKUP_REFUSAL =
+  'You sent this call already this turn, and nothing has been written since, so ' +
+  'it would return what it returned then. Act on that result, or ask something ' +
+  'different; sending this again ends the turn.'
 
 // One of the two outward calls a step makes: running back what the model asked
 // for. What asked for it is ModelService.
@@ -41,6 +47,7 @@ export class ToolCallExecutor {
     for (const call of toolCalls) {
       if (this.hasTargetMovedFrom(targetAtStepStart)) this.refuseAfterMove(call, targetAtStepStart)
       else if (this.isSecondEditIn(call, editApplied)) this.refuseSecondEdit(call)
+      else if (this.isRepeatedLookup(call)) this.refuseRepeatedLookup(call, refusals)
       else {
         const answered = await this.executeToolCall(call, refusals)
         answerEndingTheTurn = answerEndingTheTurn ?? answered
@@ -75,6 +82,17 @@ export class ToolCallExecutor {
     this.refuse(call, SECOND_EDIT_REFUSAL)
   }
 
+  private isRepeatedLookup(call: ToolCall): boolean {
+    return call.isLookup() && this.turnRepository.lookupsAnswered.hasAnswered(call)
+  }
+
+  // Recorded against RepeatedRefusalCounter, unlike the two above: the reason
+  // is the same for every repeat, so a second one in a row ends the turn stuck.
+  private refuseRepeatedLookup(call: ToolCall, refusals: RepeatedRefusalCounter): void {
+    this.refuse(call, REPEATED_LOOKUP_REFUSAL)
+    refusals.record(REPEATED_LOOKUP_REFUSAL)
+  }
+
   private refuse(call: ToolCall, reason: string): void {
     this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refused(call.name, reason))
     this.sessionRepository.appendChatMessage(ChatMessage.toolCallResult(call.id, reason))
@@ -89,7 +107,15 @@ export class ToolCallExecutor {
       ChatMessage.toolCallResult(call.id, toolCallOutcome.result),
     )
     this.turnRepository.storeCursorPositionAndWrittenNote(toolCallOutcome.editEndPosition)
+    this.recordLookups(call, toolCallOutcome)
     refusals.record(toolCallOutcome.refusal ?? null)
     return toolCallOutcome.answerEndingTheTurn ?? null
+  }
+
+  // A refused lookup is not recorded, so the retry its refusal asks for runs.
+  private recordLookups(call: ToolCall, toolCallOutcome: ToolCallOutcome): void {
+    const lookups = this.turnRepository.lookupsAnswered
+    if (toolCallOutcome.editEndPosition !== undefined) lookups.clear()
+    else if (call.isLookup() && toolCallOutcome.refusal === undefined) lookups.recordAnswered(call)
   }
 }
