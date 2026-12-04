@@ -8,7 +8,7 @@ export default [
   {
     // Build scripts run in Node, never in the app, so the mobile-API and
     // console rules that protect plugin code do not apply to them.
-    files: ['version-bump.mjs', 'vite.config.ts'],
+    files: ['version-bump.mjs', 'vite.config.mts'],
     languageOptions: {
       globals: { process: 'readonly' },
     },
@@ -22,7 +22,7 @@ export default [
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['vite.config.ts'],
+          allowDefaultProject: ['vite.config.mts'],
         },
         tsconfigRootDir: import.meta.dirname,
       },
