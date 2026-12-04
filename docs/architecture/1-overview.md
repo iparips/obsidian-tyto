@@ -19,20 +19,20 @@ line. The three nest, and the middle one never reaches the screen.
 
 ## Packages
 
-| Package      | Owns                                                  | Depends on             |
-| ------------ | ----------------------------------------------------- | ---------------------- |
-| shared       | Outcome, the result type every package returns        | nothing                |
-| recorder     | The microphone: one utterance per start-stop cycle    | shared                 |
-| model        | Talking to the model: prompt assembly and API access  | engine, shared         |
-| skills       | Skill discovery and reading from the vault            | shared                 |
-| agents       | AGENTS.md discovery and the instruction chain         | shared                 |
-| search       | Reading, globbing and grepping notes                  | shared                 |
-| commands     | The Obsidian commands the plugin registers            | shared                 |
-| engine       | The agent loop and note editing                       | model, skills, session |
-| session      | The Obsidian sidebar: React views and panel state     | engine, recorder       |
-| settings     | Settings storage and its settings tab                 | shared                 |
-| wiring       | Construction knowledge: how the packages fit together | every package          |
-| testUtils    | Fakes and builders. Test-only, never imported by src  | any                    |
+| Package   | Owns                                                  | Depends on             |
+| --------- | ----------------------------------------------------- | ---------------------- |
+| shared    | Outcome, the result type every package returns        | nothing                |
+| recorder  | The microphone: one utterance per start-stop cycle    | shared                 |
+| model     | Talking to the model: prompt assembly and API access  | engine, shared         |
+| skills    | Skill discovery and reading from the vault            | shared                 |
+| agents    | AGENTS.md discovery and the instruction chain         | shared                 |
+| search    | Reading, globbing and grepping notes                  | shared                 |
+| commands  | The Obsidian commands the plugin registers            | shared                 |
+| engine    | The agent loop and note editing                       | model, skills, session |
+| session   | The Obsidian sidebar: Preact views and panel state    | engine, recorder       |
+| settings  | Settings storage and its settings tab                 | shared                 |
+| wiring    | Construction knowledge: how the packages fit together | every package          |
+| testUtils | Fakes and builders. Test-only, never imported by src  | any                    |
 
 ```mermaid
 flowchart LR
@@ -102,7 +102,7 @@ The rule is positional, so it is checkable by reading a path. An exemption
 naming one class is not.
 
 The same reasoning gives the second positional rule: nothing outside a views
-folder imports React. A reader who wants the UI opens views; a reader who wants
+folder imports Preact. A reader who wants the UI opens views; a reader who wants
 the logic knows the rest of the package is free of it.
 
 testUtils is the one exception left open. It constructs across every
@@ -122,9 +122,9 @@ it, so it sits beside the services that use it however small it is. The test is
 a mutable collection surviving across calls, not the presence of methods.
 
 Files group by concept rather than by kind, and a value object sits beside the
-service that reads it. Views are the one exception: views holds the React
+service that reads it. Views are the one exception: views holds the Preact
 components, views/hooks the subscription hooks, and views/obsidian what extends
-an Obsidian class rather than rendering React.
+an Obsidian class rather than rendering Preact.
 
 A smaller package adds models, views and tests only when there is enough to
 fill each.

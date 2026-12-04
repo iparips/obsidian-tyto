@@ -11,12 +11,12 @@ The entry kinds and what a turn holds are in
 Each turn writes itself down twice: once for the model to continue from, once
 for a person to read.
 
-|                     | ChatMessage list                 | PanelEntry list                     |
-| ------------------- | -------------------------------- | ----------------------------------- |
-| Held by             | SessionRepository [Session]      | the panel's reducer [Session Views] |
-| Written by          | call sites in engine             | dispatches in views                 |
-| Read by             | the model, on the next request   | the reader, on screen               |
-| Survives an unmount | yes, nothing about it is React's | no, it is React state               |
+|                     | ChatMessage list                  | PanelEntry list                     |
+| ------------------- | --------------------------------- | ----------------------------------- |
+| Held by             | SessionRepository [Session]       | the panel's reducer [Session Views] |
+| Written by          | call sites in engine              | dispatches in views                 |
+| Read by             | the model, on the next request    | the reader, on screen               |
+| Survives an unmount | yes, nothing about it is Preact's | no, it is Preact state              |
 
 No file writes both. The engine cannot see the entries, and the panel cannot
 see the tool results.

@@ -10,7 +10,7 @@ Clears the automated review that came back on the submission. Ten findings again
 Three are about code that ships. The rest are in test support, in a dev dependency, or are disclosures the dashboard asks for rather than defects, and the spec says why each is left rather than leaving a reader to work it out.
 
 - [2-requirements.md](2-requirements.md) - each finding, what it is really about, and the ones that are out of scope
-- [3-decisions.md](3-decisions.md) - D1 the script element, which blocks, and D2 how far the build has to reproduce
+- [3-decisions.md](3-decisions.md) - D1 the script element, resolved by replacing React with Preact, and D2 how far the build has to reproduce
 - [4-acceptance-criteria.md](4-acceptance-criteria.md) - four checks, ending at the listing going live
 - [5-tasks.md](5-tasks.md) - three commits, then the dashboard fields, the reply and a release
 - [6-manual-review-request.md](6-manual-review-request.md) - the block to send the reviewers, and why it is ordered as it is
@@ -22,7 +22,7 @@ Two errors, six warnings, two recommendations. Sorted by whether the bundle cont
 | Finding                     | Ships | Verdict                                   |
 | --------------------------- | ----- | ----------------------------------------- |
 | Description names Obsidian  | yes   | Fix: one word, in three places            |
-| Script element at runtime   | yes   | D1: React DOM's, unreached                |
+| Script element at runtime   | yes   | D1: resolved, Preact replaces React       |
 | Build does not reproduce    | yes   | Fix: pin the bundler version              |
 | Unsafe call in SessionPanel | yes   | Fix: a signature                          |
 | Vault enumeration           | yes   | Disclose: it is what search does          |

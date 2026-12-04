@@ -9,7 +9,9 @@ updated: 2026-09-18
 
 ### Decisions
 
-### D1: What answers the script-element error? [open, blocking]
+### D1: What answers the script-element error? [resolved 2026-12-04]
+
+Replace React with Preact, used directly rather than through preact/compat. Ilya, for parity with the open-or-create-file plugin, which cleared review the same way. Preact has no script hoisting, so main.js carries no createElement("script") and no react-dom. [2026-12-04-review-parity-with-open-or-create](../2026-12-04-review-parity-with-open-or-create/1-index.md) builds it.
 
 React DOM's resource preloading creates a script element. Nothing in Tyto reaches it: no source file creates one, and the plugin never calls preinit or preloadModule. It is dead code in the bundle, and the scan reads the bundle.
 
