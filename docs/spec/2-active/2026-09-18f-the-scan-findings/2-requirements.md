@@ -39,7 +39,7 @@ The cause is the bundler version. build.yml pins `bun-version: latest`, so CI bu
 
 `TranscriptDocument.write(transcriptOf(state.entries))` is reported as an unsafe call for argument 0, and it does not reproduce. Every type on the line is declared, and the compiler resolves the argument to TranscriptSource rather than to any.
 
-So there is nothing here to fix, and D3 asks the review what its rule saw instead. The usual cause of the rule misfiring is a linter with no resolvable type information, where every import degrades to any.
+The rule is no-unsanitized/method, which matches the class name TranscriptDocument as if it were document. D3 records the fix.
 
 ### The disclosures the dashboard asks for
 

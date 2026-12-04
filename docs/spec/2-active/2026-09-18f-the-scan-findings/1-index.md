@@ -24,7 +24,7 @@ Two errors, six warnings, two recommendations. Sorted by whether the bundle cont
 | Description names Obsidian  | yes   | Fix: one word, in three places            |
 | Script element at runtime   | yes   | D1: resolved, Preact replaces React       |
 | Build does not reproduce    | yes   | Fix: pin the bundler version              |
-| Unsafe call in SessionPanel | yes   | Fix: a signature                          |
+| Unsafe call in SessionPanel | yes   | Fixed: renamed TranscriptDocument         |
 | Vault enumeration           | yes   | Disclose: it is what search does          |
 | Clipboard access            | yes   | Disclose: the copy controls               |
 | fetch over requestUrl       | yes   | Leave: the signal is what cancels a turn  |

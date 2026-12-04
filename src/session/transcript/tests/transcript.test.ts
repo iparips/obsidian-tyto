@@ -11,11 +11,11 @@ import {
   StepRange,
   TranscriptPart,
 } from '../models/transcript-record'
-import { TranscriptDocument } from '../transcript-document'
+import { Transcript } from '../transcript'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
-describe('TranscriptDocument', () => {
+describe('Transcript', () => {
   const copiedAt = new Date(2026, 8, 10, 15, 25)
 
   const aPart = (version = 1) => [
@@ -44,7 +44,7 @@ describe('TranscriptDocument', () => {
     settings?: Partial<TytoSettings>
     notePath?: string | null
   }) =>
-    TranscriptDocument.write(
+    Transcript.write(
       new TranscriptSource(
         {
           copiedAt,

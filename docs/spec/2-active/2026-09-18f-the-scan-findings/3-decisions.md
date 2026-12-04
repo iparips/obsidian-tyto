@@ -40,7 +40,9 @@ The scan wants its rebuild to match the released asset. Pinning `bun-version` to
 
 Not blocking. A warning rather than an error, but it is the warning most likely to worry a reader, since its own text raises the possibility that the asset was modified after building.
 
-### D3: What does the unsafe-call finding see? [open]
+### D3: What does the unsafe-call finding see? [resolved 2026-12-04]
+
+The name, not the types. The rule is no-unsanitized/method, which checks the first argument of any `write` call on an object whose name matches "document", looking for document.write. TranscriptDocument matched. The repo lint passed only because eslint.config.mjs turned the rule off for that file. Renaming the class to Transcript clears it, and the override is gone, so the repo lint now runs the rule as the scan does.
 
 Reported as an error at SessionPanel.tsx:126, and it does not reproduce. Every type on that line is declared, the repo's lint is clean on the file, and `strictTypeChecked` with `no-unsafe-argument` forced on says nothing there.
 

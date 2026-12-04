@@ -18,7 +18,7 @@ import { InputRow } from './InputRow'
 import { RecordingStrip } from './RecordingStrip'
 import { TytoSettings } from '../../settings/settings'
 import { TranscriptSource } from '../transcript/models/transcript-source'
-import { TranscriptDocument } from '../transcript/transcript-document'
+import { Transcript } from '../transcript/transcript'
 import { MarkdownRenderFn } from './markdown-render'
 
 export type { ChoiceRequest, QuestionRequest, RecorderPort }
@@ -123,7 +123,7 @@ export const SessionPanel = (props: SessionPanelProps) => {
   const transcriptOf = props.transcriptOf
   const copyTranscript =
     settings?.transcriptCopyEnabled && transcriptOf
-      ? () => TranscriptDocument.write(transcriptOf(state.entries))
+      ? () => Transcript.write(transcriptOf(state.entries))
       : undefined
 
   // A suggestion is a whole answer, so clicking one submits it rather than

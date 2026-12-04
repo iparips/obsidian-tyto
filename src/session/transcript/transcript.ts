@@ -11,9 +11,9 @@ import { TranscriptTurnSection } from './transcript-turn-section'
 // The session as Markdown: panel entries, recorded steps and settings in, one
 // string out. Pure, with no clipboard and no Preact, so the format is testable
 // without a DOM or a model.
-export class TranscriptDocument {
+export class Transcript {
   static write(source: TranscriptSource): string {
-    const skills = TranscriptDocument.skillsLoadedIn(source.chatHistory)
+    const skills = Transcript.skillsLoadedIn(source.chatHistory)
     const sections = new TranscriptTurnSection(
       source,
       TranscriptTurn.allProgressLines(source.entries),
@@ -24,7 +24,7 @@ export class TranscriptDocument {
       '',
       ...TranscriptMetadata.write(source),
       '',
-      ...TranscriptDocument.writeBeforeFirstTurn(source.entries),
+      ...Transcript.writeBeforeFirstTurn(source.entries),
       ...TranscriptTurn.split(source.entries).flatMap((turn) => sections.write(turn)),
       ...TranscriptAppendix.write(source.parts, skills),
     ]

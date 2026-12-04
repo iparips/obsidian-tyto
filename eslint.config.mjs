@@ -96,17 +96,6 @@ export default [
     },
   },
   {
-    // The rule matches the name `write` looking for document.write.
-    // TranscriptDocument.write returns a markdown string and touches no DOM.
-    files: [
-      'src/session/views/SessionPanel.tsx',
-      'src/session/transcript/tests/transcript-document.test.ts',
-    ],
-    rules: {
-      'no-unsanitized/method': 'off',
-    },
-  },
-  {
     // requestUrl exists to bypass CORS, and RequestUrlParam carries no signal.
     // Cancelling a turn aborts the request in flight, which is what makes a
     // cancel immediate rather than a wait for the model to finish, so moving
