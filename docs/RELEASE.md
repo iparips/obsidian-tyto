@@ -16,7 +16,7 @@ bun run verify
 
 This typechecks, runs the suite, lints, formats, then bundles main.js.
 
-`bun run build` is the bundle alone, minified and with React in production mode.
+`bun run build` is the bundle alone, minified.
 The community directory's scan calls it to rebuild from source and compare
 against the released main.js, so it must stay the bundle and nothing else, and
 what it produces must be what the release carries.
@@ -52,7 +52,7 @@ Go to Releases, then "Draft a new release". Select the new tag, title it
 pull requests, so a release reads as features, fixes and maintenance rather
 than as one flat list. A PR labelled ignore-for-release is left out.
 
-Creating it triggers .github/workflows/build.yml, which rebuilds from a clean
+Publishing it triggers .github/workflows/build.yml, which rebuilds from a clean
 checkout and attaches main.js, manifest.json and styles.css, attested with
 GitHub's build provenance. Nothing is uploaded by hand.
 
@@ -62,6 +62,13 @@ gh release create 0.2.0 --title "v0.2.0" --generate-notes
 
 The run fails if manifest.json disagrees with the tag, since a release the
 directory cannot resolve is worse than no release.
+
+A release whose event started no build, such as one created before the
+trigger moved to published, gets its assets from a manual run:
+
+```bash
+gh workflow run build.yml -f tag=0.2.0
+```
 
 ## 6. Check the Assets Landed
 
