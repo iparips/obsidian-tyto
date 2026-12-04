@@ -66,11 +66,11 @@ The `:has` selector at styles.css:152 is deliberate and stays. It styles a rende
 
 ### Task
 
-- [docs/spec/3-archived/2026-09-11b-community-plugin-submission/2-audit/6-the-new-process.md](../../3-archived/2026-09-11b-community-plugin-submission/2-audit/6-the-new-process.md) - open first: what the scan reads and the dashboard fields, including the clipboard capability this scan raised
+- [docs/spec/3-archived/2026-09-11b-community-plugin-submission/2-audit/6-the-new-process.md](../2026-09-11b-community-plugin-submission/2-audit/6-the-new-process.md) - open first: what the scan reads and the dashboard fields, including the clipboard capability this scan raised
 - manifest.json and package.json - the description in both, plus the directory entry the scan compares them against
 - .github/workflows/build.yml - the `bun-version: latest` pin that makes the build unreproducible
 - src/session/views/SessionPanel.tsx - the unsafe call, at line 126
 
 ### Project
 
-- [docs/spec/2-active/2026-09-18e-submission-readiness/1-index.md](../2026-09-18e-submission-readiness/1-index.md) - the spec that got the plugin submitted, whose last item this continues from
+- [docs/spec/3-archived/2026-09-18e-submission-readiness/1-index.md](../2026-09-18e-submission-readiness/1-index.md) - the spec that got the plugin submitted, whose last item this continues from
