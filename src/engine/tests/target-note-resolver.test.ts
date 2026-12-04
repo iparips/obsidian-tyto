@@ -4,10 +4,10 @@ import { NoNoteBound, ResolutionFailed, TargetResolved } from '../note-binding/t
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents/agents-md-repository'
 import { SessionRepository } from '../../session/session-repository'
-import { FakeVault } from '../../test-support/fake-vault'
-import { FakeEditor } from '../../test-support/fake-editor'
-import { FakeNoteLocator } from '../../test-support/fake-note-locator'
-import { aSession } from '../../test-support/builders'
+import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeEditor } from '../../testUtils/fake-editor'
+import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
+import { aSession } from '../../testUtils/builders'
 
 describe('TargetNoteResolver', () => {
   let noteLocator: FakeNoteLocator

@@ -5,7 +5,7 @@ import { AllowListEditor } from '../AllowListEditor'
 import { ObsidianCommandSearch } from '../../../commands/obsidian-command-search'
 import { AllowList } from '../../../commands/allow-list'
 import { AllowedObsidianCommand } from '../../../commands/models/allowed-obsidian-command'
-import { FakeCommandRegistry } from '../../../test-support/fake-command-registry'
+import { FakeCommandRegistry } from '../../../testUtils/fake-command-registry'
 
 describe('AllowListEditor', () => {
   let registry: FakeCommandRegistry

@@ -12,11 +12,11 @@ import {
   aToolCall,
   aToolTurn,
   anEngine,
-} from '../../test-support/builders'
-import { FakeEditor } from '../../test-support/fake-editor'
-import { FakeNoteLocator } from '../../test-support/fake-note-locator'
-import { FakeVault } from '../../test-support/fake-vault'
-import { FakeWorkspace } from '../../test-support/fake-workspace'
+} from '../../testUtils/builders'
+import { FakeEditor } from '../../testUtils/fake-editor'
+import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
+import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeWorkspace } from '../../testUtils/fake-workspace'
 import { SessionRepository } from '../../session/session-repository'
 
 describe('EditEngine', () => {

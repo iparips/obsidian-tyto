@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AgentsMdRepository } from '../agents-md-repository'
-import { FakeVault } from '../../test-support/fake-vault'
+import { FakeVault } from '../../testUtils/fake-vault'
 
 const NOTE = 'Projects/Acme/meeting.md'
 

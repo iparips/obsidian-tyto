@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { FakeAdapter } from '../../test-support/fake-adapter'
+import { FakeAdapter } from '../../testUtils/fake-adapter'
 import { SESSION_SNAPSHOT_VERSION, SessionSnapshot } from '../models/session-snapshot'
 import { SessionFileStore } from '../session-file-store'
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NoteEditor } from '../note-editing/note-editor'
-import { FakeEditor } from '../../test-support/fake-editor'
+import { FakeEditor } from '../../testUtils/fake-editor'
 
 const noteEditor = new NoteEditor()
 

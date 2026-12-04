@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApplicableSkillsFactory, NoSkillsArgumentSent, SkillsDeclared } from '../applicable-skills'
-import { aToolCall } from '../../../test-support/builders'
+import { aToolCall } from '../../../testUtils/builders'
 
 const applicableSkillsOf = (args: Record<string, unknown>) =>
   ApplicableSkillsFactory.from(aToolCall('insert_at', args))

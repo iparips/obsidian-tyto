@@ -6,7 +6,7 @@ import {
   SkillDeclarationSatisfied,
 } from '../skill-declaration-outcome'
 import { Skill } from '../../../skills/skill'
-import { aToolCall } from '../../../test-support/builders'
+import { aToolCall } from '../../../testUtils/builders'
 
 const JOURNAL = new Skill('journal', 'Writes the daily note.', 'Skills/journal.md')
 const SHOPPING = new Skill('shopping', 'Keeps the list.', 'Skills/shopping.md')

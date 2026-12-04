@@ -3,7 +3,7 @@ import { SettingsPanelBuilder } from '../settings-panel-builder'
 import { DEFAULT_SETTINGS, TytoSettings } from '../../settings/settings'
 import { AllowedObsidianCommand } from '../../commands/models/allowed-obsidian-command'
 import { ObsidianCommandMatch } from '../../commands/models/obsidian-command-match'
-import { FakeCommandRegistry } from '../../test-support/fake-command-registry'
+import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
 
 const builderOver = (
   registry: FakeCommandRegistry,

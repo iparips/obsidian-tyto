@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { FakeCommandRegistry } from '../../test-support/fake-command-registry'
+import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
 
 describe('ObsidianCommandRegistry', () => {
   let fake: FakeCommandRegistry

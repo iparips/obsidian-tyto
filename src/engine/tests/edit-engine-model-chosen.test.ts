@@ -23,11 +23,11 @@ import { TagReader } from '../../search/tag-reader'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
 import { NoteReader } from '../../search/note-reader'
-import { FakeEditor } from '../../test-support/fake-editor'
-import { FakeVault } from '../../test-support/fake-vault'
-import { FakeCommandRegistry } from '../../test-support/fake-command-registry'
-import { FakeWorkspace } from '../../test-support/fake-workspace'
-import { FakeNoteLocator } from '../../test-support/fake-note-locator'
+import { FakeEditor } from '../../testUtils/fake-editor'
+import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
+import { FakeWorkspace } from '../../testUtils/fake-workspace'
+import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import {
   aSession,
   aTextTurn,
@@ -35,7 +35,7 @@ import {
   aToolTurn,
   anEngine,
   stepTextOf,
-} from '../../test-support/builders'
+} from '../../testUtils/builders'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 const SHOPPING = 'Journal/Weekly/Week-36/shopping.md'

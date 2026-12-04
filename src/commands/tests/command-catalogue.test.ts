@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ObsidianCommandCatalogue } from '../obsidian-command-catalogue'
 import { AllowList } from '../allow-list'
-import { FakeCommandRegistry } from '../../test-support/fake-command-registry'
+import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
 
 describe('ObsidianCommandCatalogue', () => {
   let registry: FakeCommandRegistry

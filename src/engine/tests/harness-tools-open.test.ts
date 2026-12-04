@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { aTurnState } from '../../test-support/builders'
+import { aTurnState } from '../../testUtils/builders'
 import { App } from 'obsidian'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { HarnessResult, TurnState } from '../tools/harness-result'
@@ -16,8 +16,8 @@ import { TagReader } from '../../search/tag-reader'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
 import { NoteReader } from '../../search/note-reader'
-import { FakeVault } from '../../test-support/fake-vault'
-import { aToolCall } from '../../test-support/builders'
+import { FakeVault } from '../../testUtils/fake-vault'
+import { aToolCall } from '../../testUtils/builders'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 

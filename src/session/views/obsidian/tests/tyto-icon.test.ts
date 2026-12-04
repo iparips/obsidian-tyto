@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { REGISTERED_ICONS } from '../../../../test-support/__mocks__/obsidian'
+import { REGISTERED_ICONS } from '../../../../testUtils/__mocks__/obsidian'
 import { TYTO_OWL_PATHS } from '../../TytoOwl'
 import { registerTytoIcon, TYTO_ICON } from '../tyto-icon'
 

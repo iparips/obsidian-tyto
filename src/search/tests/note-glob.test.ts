@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { MAX_GLOB_RESULTS, NoteGlob } from '../note-glob'
 import { ResultOrder } from '../models/result-order'
-import { FakeVault } from '../../test-support/fake-vault'
+import { FakeVault } from '../../testUtils/fake-vault'
 
 const WEEK = '1 - Journal/Weekly/Week-35'
 const FRIDAY = `${WEEK}/04-09-Fri.md`

@@ -83,7 +83,7 @@ a path and both are easy to break by accident.
 
 - Vitest, in a tests/ folder beside the code under test. Vitest matches on
   filename, not directory, so the folder needs no configuration.
-- Use the helpers in src/test-support rather than writing new fakes.
+- Use the helpers in src/testUtils rather than writing new fakes.
 
 ## Build
 

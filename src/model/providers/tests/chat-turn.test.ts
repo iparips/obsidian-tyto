@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ChatTurn } from '../models/chat-turn'
-import { aToolCall } from '../../../test-support/builders'
+import { aToolCall } from '../../../testUtils/builders'
 
 describe('ChatTurn', () => {
   describe('when the reply carried calls and text', () => {

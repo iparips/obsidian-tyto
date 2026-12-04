@@ -4,8 +4,8 @@ import { ObsidianCommandRunner } from '../obsidian-command-runner'
 import { ObsidianCommandCatalogue } from '../obsidian-command-catalogue'
 import { ObsidianCommandRegistry } from '../obsidian-command-registry'
 import { AllowList } from '../allow-list'
-import { FakeCommandRegistry } from '../../test-support/fake-command-registry'
-import { FakeWorkspace } from '../../test-support/fake-workspace'
+import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
+import { FakeWorkspace } from '../../testUtils/fake-workspace'
 import { OpenedNoteWait } from '../opened-note-wait'
 
 describe('ObsidianCommandRunner', () => {

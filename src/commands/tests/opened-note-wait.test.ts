@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from 'obsidian'
 import { OpenedNoteWait } from '../opened-note-wait'
-import { FakeWorkspace } from '../../test-support/fake-workspace'
+import { FakeWorkspace } from '../../testUtils/fake-workspace'
 
 const DAILY = 'Journal/2026-09-02.md'
 

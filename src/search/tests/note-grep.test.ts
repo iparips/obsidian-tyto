@@ -3,7 +3,7 @@ import { NoteGrep } from '../note-grep'
 import { GrepRequest } from '../models/grep-request'
 import { GrepResult } from '../models/grep-result'
 import { ResultOrder } from '../models/result-order'
-import { FakeVault } from '../../test-support/fake-vault'
+import { FakeVault } from '../../testUtils/fake-vault'
 import { Attempt } from '../../shared/models/outcome'
 
 const QUOTE = 'Quotes/roofing.md'

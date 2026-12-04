@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { NoteReader } from '../note-reader'
-import { FakeVault } from '../../test-support/fake-vault'
+import { FakeVault } from '../../testUtils/fake-vault'
 
 describe('NoteReader', () => {
   let vault: FakeVault

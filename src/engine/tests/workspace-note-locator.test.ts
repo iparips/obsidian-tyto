@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { App } from 'obsidian'
 import { WorkspaceNoteLocator } from '../note-binding/workspace-note-locator'
-import { FakeWorkspace } from '../../test-support/fake-workspace'
+import { FakeWorkspace } from '../../testUtils/fake-workspace'
 
 const NOTE = 'Journal/todo.md'
 const OTHER = 'Journal/done.md'

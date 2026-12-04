@@ -4,7 +4,7 @@ import { AgentsMdChain } from '../../agents/agents-md-chain'
 import { AgentsMdFile } from '../../agents/agents-md-file'
 import { OpenNote } from '../note-editing/open-note'
 import { ResolvedNote } from '../note-binding/resolved-note'
-import { FakeEditor } from '../../test-support/fake-editor'
+import { FakeEditor } from '../../testUtils/fake-editor'
 
 const aResolvedNote = (path: string, chain = new AgentsMdChain()): ResolvedNote => {
   const editor = new FakeEditor('# Note\n\nbody')

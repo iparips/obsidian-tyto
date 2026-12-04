@@ -6,7 +6,7 @@ import { Utterance } from '../../../recorder'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
 import { PanelItem } from '../../models/panel-state'
 import { TurnResult } from '../../../engine/turn/ending/turn-result'
-import { aTurnResult } from '../../../test-support/builders'
+import { aTurnResult } from '../../../testUtils/builders'
 
 describe('SessionPanel', () => {
   let recorder: RecorderPort

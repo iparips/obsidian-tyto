@@ -5,7 +5,7 @@ import { SessionPanel, RecorderPort, SessionPanelProps } from '../SessionPanel'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
 import { DEFAULT_SETTINGS } from '../../../settings/settings'
 import { TurnResult } from '../../../engine/turn/ending/turn-result'
-import { aTurnResult } from '../../../test-support/builders'
+import { aTurnResult } from '../../../testUtils/builders'
 import { TranscriptSource } from '../../transcript/models/transcript-source'
 
 // The panel supplies what the user saw and the builder supplies what the model

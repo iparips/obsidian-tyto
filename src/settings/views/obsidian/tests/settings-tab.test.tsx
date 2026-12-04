@@ -3,7 +3,7 @@ import { App, SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem }
 import { SettingsHost, TytoSettingsTab } from '../settings-tab'
 import { DEFAULT_SETTINGS, TytoSettings } from '../../../settings'
 import { AllowListEditorInputs } from '../../allow-list-editor-inputs'
-import { FakeCommandRegistry } from '../../../../test-support/fake-command-registry'
+import { FakeCommandRegistry } from '../../../../testUtils/fake-command-registry'
 import { ObsidianCommandSearch } from '../../../../commands/obsidian-command-search'
 import { AllowList } from '../../../../commands/allow-list'
 

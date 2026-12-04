@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Vault } from 'obsidian'
 import { LegacySettingsMigration } from '../legacy-settings-migration'
 import { DEFAULT_SETTINGS, TytoSettings } from '../settings'
-import { FakeAdapter } from '../../test-support/fake-adapter'
+import { FakeAdapter } from '../../testUtils/fake-adapter'
 
 // Renamed from the default, so a hardcoded .obsidian would read nothing here.
 const CONFIG_DIR = '.my-config'

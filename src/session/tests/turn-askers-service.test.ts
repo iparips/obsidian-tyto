@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { NOTICES } from '../../test-support/__mocks__/obsidian'
+import { NOTICES } from '../../testUtils/__mocks__/obsidian'
 import { TurnAskersService } from '../turn-askers-service'
 import { TurnNotices } from '../turn-notices'
 import { ChoiceRequest } from '../../engine/waiting/choice-request'

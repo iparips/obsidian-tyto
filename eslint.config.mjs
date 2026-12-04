@@ -44,7 +44,7 @@ export default [
     // `any` by construction, `expect(fake.method)` is how Vitest asserts on a
     // call, and a parked promise left unsettled is often the case under test.
     // The rules that police those shapes say nothing useful here.
-    files: ['**/tests/**/*.{ts,tsx}', 'src/test-support/**/*.{ts,tsx}'],
+    files: ['**/tests/**/*.{ts,tsx}', 'src/testUtils/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/unbound-method': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
@@ -60,7 +60,7 @@ export default [
   {
     // This file stands in for Obsidian, so it cannot reach for Obsidian's
     // own globals: createDiv() is the thing it is mocking.
-    files: ['src/test-support/__mocks__/obsidian.ts'],
+    files: ['src/testUtils/__mocks__/obsidian.ts'],
     rules: {
       'obsidianmd/prefer-create-el': 'off',
     },
@@ -76,7 +76,7 @@ export default [
   {
     // A fake builds the minimal TFile its subject reads. The rule's advice is
     // to narrow with instanceof, which a test double has no real file to be.
-    files: ['**/tests/**/*.{ts,tsx}', 'src/test-support/**/*.{ts,tsx}'],
+    files: ['**/tests/**/*.{ts,tsx}', 'src/testUtils/**/*.{ts,tsx}'],
     rules: {
       'obsidianmd/no-tfile-tfolder-cast': 'off',
     },

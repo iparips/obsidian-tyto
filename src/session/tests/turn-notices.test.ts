@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
-import { NOTICES } from '../../test-support/__mocks__/obsidian'
+import { NOTICES } from '../../testUtils/__mocks__/obsidian'
 import { TurnNotices } from '../turn-notices'
 
 describe('TurnNotices', () => {

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { LookupsAnsweredRepository } from '../turn/lookups-answered-repository'
-import { aToolCall } from '../../test-support/builders'
+import { aToolCall } from '../../testUtils/builders'
 
 describe('LookupsAnsweredRepository', () => {
   let lookups: LookupsAnsweredRepository

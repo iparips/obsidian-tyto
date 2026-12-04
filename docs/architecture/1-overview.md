@@ -32,7 +32,7 @@ line. The three nest, and the middle one never reaches the screen.
 | session      | The Obsidian sidebar: React views and panel state     | engine, recorder       |
 | settings     | Settings storage and its settings tab                 | shared                 |
 | wiring       | Construction knowledge: how the packages fit together | every package          |
-| test-support | Fakes and builders. Test-only, never imported by src  | any                    |
+| testUtils    | Fakes and builders. Test-only, never imported by src  | any                    |
 
 ```mermaid
 flowchart LR
@@ -105,7 +105,7 @@ The same reasoning gives the second positional rule: nothing outside a views
 folder imports React. A reader who wants the UI opens views; a reader who wants
 the logic knows the rest of the package is free of it.
 
-test-support is the one exception left open. It constructs across every
+testUtils is the one exception left open. It constructs across every
 boundary and is test-only, so it is either exempt or a second wiring package.
 That is undecided.
 

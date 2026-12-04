@@ -6,7 +6,7 @@ import { Utterance } from '../../../recorder'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
 import { RetargetReport } from '../../session-listeners'
 import { TurnResult } from '../../../engine/turn/ending/turn-result'
-import { aTurnResult } from '../../../test-support/builders'
+import { aTurnResult } from '../../../testUtils/builders'
 import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
 
 describe('SessionPanel', () => {
