@@ -24,6 +24,10 @@ import { aToolCall } from '../../test-support/builders'
 import { FakeWorkspace } from '../../test-support/fake-workspace'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
+// What a read of TODO returns while the file holds '- [ ] milk': the body under
+// a line naming the note, which a batch of reads needs to tell its bodies apart.
+const MILK_READ =
+  'Contents of Journal/Weekly/Week-36/todo.md (this line is not part of the note):\n- [ ] milk'
 const MISSING = 'Journal/Weekly/Week-99/todo.md'
 const EMPTY = 'Journal/Weekly/Week-36/09-17-Thu.md'
 
@@ -77,10 +81,10 @@ describe('HarnessToolsService', () => {
   // Without the read counting as having found it, the path can never be offered
   // or opened, and every edit that follows is refused.
   describe('when the vault answers the read', () => {
-    it('yields the contents when the note exists', async () => {
+    it('yields the contents under a line naming the note when the note exists', async () => {
       const harnessResult = await readNote(TODO)
 
-      expect(harnessResult.result).toBe('- [ ] milk')
+      expect(harnessResult.result).toBe(MILK_READ)
     })
 
     it('records the path as found when the read succeeds', async () => {
@@ -102,7 +106,7 @@ describe('HarnessToolsService', () => {
         aWriter(new FakeNoteLocator().withOpenNote(TODO, editor)),
       )
 
-      expect(harnessResult.result).toBe('- [ ] milk')
+      expect(harnessResult.result).toBe(MILK_READ)
     })
 
     // D1's accepted cost: an editor holding text the file lacks reads the same
@@ -116,7 +120,7 @@ describe('HarnessToolsService', () => {
         aWriter(new FakeNoteLocator().withOpenNote(TODO, editor)),
       )
 
-      expect(harnessResult.result).toBe('- [ ] milk')
+      expect(harnessResult.result).toBe(MILK_READ)
     })
 
     it('answers from the file once the tab has moved off it', async () => {
@@ -128,7 +132,7 @@ describe('HarnessToolsService', () => {
         aWriter(new FakeNoteLocator().withOpenNote('other.md', new FakeEditor('# Other'))),
       )
 
-      expect(harnessResult.result).toBe('- [ ] milk')
+      expect(harnessResult.result).toBe(MILK_READ)
     })
   })
 
@@ -142,7 +146,7 @@ describe('HarnessToolsService', () => {
         aWriter(new FakeNoteLocator().withOpenNote('shopping.md', editor)),
       )
 
-      expect(harnessResult.result).toBe('- [ ] milk')
+      expect(harnessResult.result).toBe(MILK_READ)
     })
   })
 

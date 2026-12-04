@@ -814,7 +814,10 @@ describe('EditEngine', () => {
       await engineOf().processUtterance('find the roofing note and read it')
 
       const results = complete.mock.calls[2][0].filter((m: ChatMessage) => m.isToolResult())
-      expect(results[1]).toMatchObject({ content: 'the roofing quote came to 12k' })
+      expect(results[1]).toMatchObject({
+        content:
+          'Contents of Quotes/roofing.md (this line is not part of the note):\nthe roofing quote came to 12k',
+      })
     })
   })
 
@@ -826,7 +829,10 @@ describe('EditEngine', () => {
       await engineOf().processUtterance('read the roofing note')
 
       const results = complete.mock.calls[1][0].filter((m: ChatMessage) => m.isToolResult())
-      expect(results[0]).toMatchObject({ content: 'the roofing quote came to 12k' })
+      expect(results[0]).toMatchObject({
+        content:
+          'Contents of Quotes/roofing.md (this line is not part of the note):\nthe roofing quote came to 12k',
+      })
     })
 
     it('does not move the target when read_note names a note', async () => {

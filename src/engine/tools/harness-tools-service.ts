@@ -117,8 +117,15 @@ export class HarnessToolsService {
   // steps. Saying the note is empty is the whole fix: the read succeeded, and
   // the model needs to know it may write rather than read again.
   private static contentsOrEmptyNote(path: string, contents: string): string {
-    if (contents.trim().length > 0) return contents
+    if (contents.trim().length > 0) return HarnessToolsService.namedForItsNote(path, contents)
     return `${path} is empty; the read succeeded and there is nothing in the note to anchor to`
+  }
+
+  // A batch of reads returns bodies the model can only match to their notes by
+  // call id, so it re-read a note to learn which body was which. The line says
+  // it is not the note's, so a write_note copying the body leaves it behind.
+  private static namedForItsNote(path: string, contents: string): string {
+    return `Contents of ${path} (this line is not part of the note):\n${contents}`
   }
 
   // The turn's own note reads from the editor holding it, every other note from

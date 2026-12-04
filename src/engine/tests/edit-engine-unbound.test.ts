@@ -176,7 +176,10 @@ describe('EditEngine', () => {
 
       await engineOf().processUtterance('read the roofing note')
 
-      expect(toolResults(1)[0]).toMatchObject({ content: 'the roofing quote came to 12k' })
+      expect(toolResults(1)[0]).toMatchObject({
+        content:
+          'Contents of Quotes/roofing.md (this line is not part of the note):\nthe roofing quote came to 12k',
+      })
     })
 
     it('loads a skill when no note is open', async () => {
