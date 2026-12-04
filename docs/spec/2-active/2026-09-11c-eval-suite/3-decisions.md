@@ -93,6 +93,39 @@ The edit model the settings default to, or the one most users pick. Moving the p
 
 ### Assumptions
 
-- anEngine wires the turn the way EngineFactory does, so a pass means the shipped path works. If they have drifted, the runner needs its own wiring, built from EngineFactory rather than from the test builder.
-- Today's date needs one seam in src: src/model/prompt/index.ts calls DateMessage.build(Today.of()) with no way to pass a date, and DateToolService takes its default clock wherever it is built. The design adds the smallest parameter that lets the suite pin it. If that seam turns out wider than a parameter, it is its own change, landed before the suite.
-- A full run costs little enough to run nightly. If a nightly run costs more than the hand test it replaces is worth, the schedule moves to weekly and the prompt-change trigger stays.
+- anEngine wires the turn the way EngineFactory does. Checked 2026-12-05 and false: it defaults noteOpener to null, never passes the maxTurnSteps read, and takes search-disabled harness tools from noHarness(). Resolved by D5: the runner builds through EngineFactory itself.
+- Today's date needs one seam in src: src/model/prompt/index.ts calls DateMessage.build(Today.of()) with no way to pass a date, and DateToolService takes its default clock wherever it is built. Confirmed; D6 is the seam. It is one appended constructor parameter, two one-line methods and one defaulted field, so it lands as the suite's first commit rather than as a change of its own.
+- Running by hand is often enough: whoever changes the prompt or a tool description runs the suite before releasing. If a judgement regression ships because nobody ran it, add a pull request trigger on the prompt paths.
+
+## Design
+
+### D8: Does every case get the daily-notes command? [resolved 2026-12-05]
+
+Yes, configured as a real vault configures it. Ilya. The sample vault carries Obsidian's own .obsidian/daily-notes.json, and every case gets the daily-notes command the settings already allow, so every prompt carries the command section a user sees. Its effect comes from that file and the pinned date rather than from the case: the one command every vault has, so D2's per-case declaration covers the rest.
+
+### D9: May the suite add yaml and diff as devDependencies? [resolved 2026-12-05]
+
+Yes, both. Ilya.
+
+yaml parses frontmatter the way a real YAML parser does, which a hand-rolled subset would not, and it reads the case files. diff builds the patch a failing case prints. Neither reaches the bundle. The daily note's date format needs neither moment nor any other addition: date-fns, already a dependency, renders it (D8).
+
+### D5: Which wiring does the runner build? [resolved 2026-12-05]
+
+EngineFactory, over a FakeApp and a PluginScope. Design session, from the first requirements assumption, which the code proved false. Building from anEngine would test a turn the plugin never runs: no NoteOpener, no step budget from settings, search off.
+
+### D6: Where does the date seam go? [resolved 2026-12-05]
+
+In the clock DateToolService already holds: EngineFactory passes it, HarnessToolsService exposes today(), and ModelService puts it on ModelRequest. Design session. Rejected: vi.setSystemTime, which one process shares across concurrent cases, and a second nowFn threaded through TurnRunnerFactory and ModelService. Detail in [5-design-date-seam.md](5-design-date-seam.md).
+
+### D7: What records the tool calls? [resolved 2026-12-05]
+
+The session history, read after the turn, replacing D1's RecordingProvider. Design session. The history pairs every call with the result the model read, refusals and a turn-ending answer included, where a provider wrapper sees a result only in the next request and never sees the last one.
+
+### Assumptions
+
+- `require('obsidian')` works from Obsidian's developer console, which the fixture snippet uses to call getAllTags. If not, the snippet records cache.tags and cache.frontmatter instead, and the fixture test compares those halves separately.
+- A failed run's transcript is close enough to the panel's copy to investigate from. Its steps, history and prompt parts are the shipped records; its panel entries are rebuilt by PanelRecorder from the same callbacks, so a warning or retarget line may read differently from the panel. If one misleads, PanelRecorder takes the panel's reducer instead.
+- Obsidian splits a frontmatter tag string on whitespace as well as commas. The recorded fixture settles it: if it splits on commas only, one parser rule and its test change.
+- Obsidian merges a vault write into an editor holding unsaved edits, and the fake leaves such an editor unchanged. Only the stale-editor case reaches that state, and only if the model writes through the vault; if its runs fail there, the merge is the first thing to check.
+- MistralProvider's failure message carries the status as `API responded <status>`, which RetryingChatProvider matches. If the wording changes, rate limits stop being retried and show as errors rather than as model failures.
+- OpenedNoteWait is the only class a run reaches that uses window. If another appears, the node-environment shim grows or the suite moves to happy-dom, whose fetch has to be checked against api.mistral.ai first.
