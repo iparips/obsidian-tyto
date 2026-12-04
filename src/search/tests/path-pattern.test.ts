@@ -67,6 +67,10 @@ describe('PathPattern', () => {
       expect(matches('**/Week-[0-9][0-9]/*.md', FRIDAY)).toBe(true)
     })
 
+    it('matches a POSIX class, as a shell glob does', () => {
+      expect(matches('**/Week-[[:digit:]][[:digit:]]/*.md', FRIDAY)).toBe(true)
+    })
+
     it('negates on a leading bang, as a shell glob does', () => {
       expect(matches('**/Week-3[!5]/*.md', FRIDAY)).toBe(false)
     })
@@ -147,8 +151,8 @@ describe('PathPattern', () => {
   // The pattern comes from the model, so one that will not compile must be an
   // empty result rather than a thrown error (NFR5).
   describe('when the pattern cannot compile', () => {
-    it('matches nothing rather than throwing, as a POSIX class does not compile', () => {
-      expect(matches('**/Week-[[:digit:]][[:digit:]]/*.md', FRIDAY)).toBe(false)
+    it('matches nothing rather than throwing, as a pattern past the length cap does not compile', () => {
+      expect(matches(`**/${'x'.repeat(70_000)}`, FRIDAY)).toBe(false)
     })
   })
 

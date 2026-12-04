@@ -3,7 +3,7 @@ import { NOTICES } from '../../testUtils/__mocks__/obsidian'
 import { TurnNotices } from '../turn-notices'
 
 describe('TurnNotices', () => {
-  let revealPanel: Mock<[], void>
+  let revealPanel: Mock<() => void>
   let panelVisible: boolean
 
   beforeEach(() => {

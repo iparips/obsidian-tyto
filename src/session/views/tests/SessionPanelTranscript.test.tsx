@@ -12,8 +12,8 @@ import { TranscriptSource } from '../../transcript/models/transcript-source'
 // was sent, so this is the one case that holds the two halves together.
 describe('SessionPanel transcript copy', () => {
   let recorder: RecorderPort
-  let transcribe: Mock<[Blob, string], Promise<Attempt<string>>>
-  let processUtterance: Mock<[string], Promise<TurnResult>>
+  let transcribe: Mock<(blob: Blob, mimeType: string) => Promise<Attempt<string>>>
+  let processUtterance: Mock<(text: string) => Promise<TurnResult>>
   let writeText: ReturnType<typeof vi.fn>
 
   beforeEach(() => {

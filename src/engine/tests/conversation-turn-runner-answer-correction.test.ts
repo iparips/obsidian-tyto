@@ -30,7 +30,7 @@ const FOUND = 'Quotes/roofing.md'
 // later, so the harness checks rather than asking the prompt again. Driven from
 // the runner because the rule is about how a turn ends, not about one reply.
 describe('ConversationTurnRunner answer correction', () => {
-  let complete: Mock<Parameters<ChatProvider['complete']>, ReturnType<ChatProvider['complete']>>
+  let complete: Mock<ChatProvider['complete']>
   let transcript: TranscriptRepository
   let engine: EditEngine
   let sessions: ReturnType<typeof aSession>

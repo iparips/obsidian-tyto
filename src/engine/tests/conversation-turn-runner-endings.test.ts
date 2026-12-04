@@ -29,7 +29,7 @@ import { App } from 'obsidian'
 // shows one message for both. Only the runner knows which it was, and a
 // transcript that could not tell them apart would be read as the wrong failure.
 describe('ConversationTurnRunner endings', () => {
-  let complete: Mock<Parameters<ChatProvider['complete']>, ReturnType<ChatProvider['complete']>>
+  let complete: Mock<ChatProvider['complete']>
   let transcript: TranscriptRepository
   let engine: EditEngine
   let sessions: ReturnType<typeof aSession>

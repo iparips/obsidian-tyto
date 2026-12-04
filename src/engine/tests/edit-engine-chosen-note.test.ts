@@ -39,7 +39,7 @@ const TOMORROW = '1 - Journal/Weekly/Week-36/09-04-Fri.md'
 // found for the session, and a note the user chose is chosen for the turn. That
 // needs two turns on one engine to test at all.
 describe('EditEngine', () => {
-  let complete: Mock<Parameters<ChatProvider['complete']>, ReturnType<ChatProvider['complete']>>
+  let complete: Mock<ChatProvider['complete']>
   let vault: FakeVault
   let sessions: SessionRepository
   let registry: FakeCommandRegistry

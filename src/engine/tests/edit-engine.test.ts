@@ -22,7 +22,7 @@ import { SessionRepository } from '../../session/session-repository'
 describe('EditEngine', () => {
   let editor: FakeEditor
   let sessions: SessionRepository
-  let complete: Mock<Parameters<ChatProvider['complete']>, ReturnType<ChatProvider['complete']>>
+  let complete: Mock<ChatProvider['complete']>
   let engine: EditEngine
   let chat: ChatProvider
   let noteLocator: FakeNoteLocator

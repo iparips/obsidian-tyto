@@ -44,7 +44,7 @@ describe('EditEngine', () => {
   let editor: FakeEditor
   let todoEditor: FakeEditor
   let shoppingEditor: FakeEditor
-  let complete: Mock<Parameters<ChatProvider['complete']>, ReturnType<ChatProvider['complete']>>
+  let complete: Mock<ChatProvider['complete']>
   let vault: FakeVault
   let sessions: SessionRepository
   let noteLocator: FakeNoteLocator

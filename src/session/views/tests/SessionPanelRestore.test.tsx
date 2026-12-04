@@ -8,8 +8,8 @@ import { aTurnResult } from '../../../testUtils/builders'
 
 describe('SessionPanel', () => {
   let recorder: RecorderPort
-  let transcribe: Mock<[Blob, string], Promise<Attempt<string>>>
-  let processUtterance: Mock<[string], Promise<TurnResult>>
+  let transcribe: Mock<(blob: Blob, mimeType: string) => Promise<Attempt<string>>>
+  let processUtterance: Mock<(text: string) => Promise<TurnResult>>
 
   beforeEach(() => {
     vi.clearAllMocks()

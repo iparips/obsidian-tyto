@@ -11,8 +11,8 @@ import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
 
 describe('SessionPanel', () => {
   let recorder: RecorderPort
-  let transcribe: Mock<[Blob, string], Promise<Attempt<string>>>
-  let processUtterance: Mock<[string], Promise<TurnResult>>
+  let transcribe: Mock<(blob: Blob, mimeType: string) => Promise<Attempt<string>>>
+  let processUtterance: Mock<(text: string) => Promise<TurnResult>>
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -312,7 +312,7 @@ describe('SessionPanel', () => {
   })
 
   describe('when cancelling', () => {
-    let cancelTurn: Mock<[], void>
+    let cancelTurn: Mock<() => void>
     let resolveTurn: (value: TurnResult) => void
 
     beforeEach(() => {

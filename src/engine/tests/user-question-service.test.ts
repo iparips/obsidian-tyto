@@ -6,7 +6,7 @@ import { TurnCancellationController } from '../turn/turn-cancellation-controller
 const WHICH_LIST = new AnswerRequest('which shopping list?', ['Lists/a.md', 'Lists/b.md'])
 
 describe('UserQuestionService', () => {
-  let ask: Mock<[AnswerRequest], Promise<string>>
+  let ask: Mock<(request: AnswerRequest) => Promise<string>>
 
   beforeEach(() => {
     vi.clearAllMocks()

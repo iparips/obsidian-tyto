@@ -5,7 +5,7 @@ import { TurnCancellationController } from '../turn/turn-cancellation-controller
 
 describe('PendingAnswer', () => {
   let cancellationController: TurnCancellationController
-  let ask: Mock<[AnswerRequest], Promise<string>>
+  let ask: Mock<(request: AnswerRequest) => Promise<string>>
 
   beforeEach(() => {
     vi.clearAllMocks()

@@ -15,8 +15,8 @@ export class PathPattern {
   private constructor(private readonly matcher: Minimatch | null) {}
 
   // A pattern that will not compile matches nothing rather than failing: a glob
-  // returning no note is an answer (NFR5), and [[:digit:]] is the case that
-  // throws, since minimatch emits a \p{Nd} that V8 rejects.
+  // returning no note is an answer (NFR5), and a pattern past minimatch's
+  // length cap is the case that throws.
   static compile(pattern: string): PathPattern {
     return new PathPattern(PathPattern.compiled(pattern))
   }

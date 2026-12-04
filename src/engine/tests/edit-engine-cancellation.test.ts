@@ -14,7 +14,7 @@ import { SessionRepository } from '../../session/session-repository'
 describe('EditEngine cancellation', () => {
   let editor: FakeEditor
   let sessions: SessionRepository
-  let complete: Mock<Parameters<ChatProvider['complete']>, ReturnType<ChatProvider['complete']>>
+  let complete: Mock<ChatProvider['complete']>
   let engine: EditEngine
 
   beforeEach(() => {

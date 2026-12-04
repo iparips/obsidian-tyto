@@ -25,7 +25,7 @@ describe('EditEngine', () => {
   let noteLocator: FakeNoteLocator
   let warnings: string[]
   let steps: ProgressLine[]
-  let complete: Mock<Parameters<ChatProvider['complete']>, ReturnType<ChatProvider['complete']>>
+  let complete: Mock<ChatProvider['complete']>
 
   beforeEach(() => {
     vi.clearAllMocks()

@@ -21,7 +21,7 @@ describe('EditEngine', () => {
   let sessions: SessionRepository
   let vault: FakeVault
   let noteLocator: FakeNoteLocator
-  let complete: Mock<Parameters<ChatProvider['complete']>, ReturnType<ChatProvider['complete']>>
+  let complete: Mock<ChatProvider['complete']>
 
   beforeEach(() => {
     vi.clearAllMocks()

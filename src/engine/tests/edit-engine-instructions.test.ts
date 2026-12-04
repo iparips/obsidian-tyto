@@ -15,7 +15,7 @@ const NOTE = 'Journal/2026/today.md'
 describe('EditEngine', () => {
   let editor: FakeEditor
   let vault: FakeVault
-  let complete: Mock<Parameters<ChatProvider['complete']>, ReturnType<ChatProvider['complete']>>
+  let complete: Mock<ChatProvider['complete']>
   let reported: AgentsMdChain[]
 
   beforeEach(() => {

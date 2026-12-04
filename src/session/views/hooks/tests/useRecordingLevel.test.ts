@@ -171,7 +171,7 @@ describe('useRecordingLevel', () => {
     })
 
     it('counts the elapsed seconds, which carry the liveness instead', () => {
-      vi.useFakeTimers()
+      vi.useFakeTimers({ toFake: ['Date'] })
       const { result } = renderLevel(true)
       act(() => result.current.begin())
 
@@ -195,7 +195,7 @@ describe('useRecordingLevel', () => {
     })
 
     it('counts the clock once the stream arrives', () => {
-      vi.useFakeTimers()
+      vi.useFakeTimers({ toFake: ['Date'] })
       stream = null
       const { result } = renderLevel()
       act(() => result.current.begin())
@@ -212,7 +212,7 @@ describe('useRecordingLevel', () => {
 
   describe('when no stream ever arrives', () => {
     it('closes the context rather than looping on a refused microphone', () => {
-      vi.useFakeTimers()
+      vi.useFakeTimers({ toFake: ['Date'] })
       stream = null
       const { result } = renderLevel()
       act(() => result.current.begin())
@@ -227,7 +227,7 @@ describe('useRecordingLevel', () => {
 
   describe('when the platform has no Web Audio', () => {
     it('still counts the clock, so a recording runs without a meter', () => {
-      vi.useFakeTimers()
+      vi.useFakeTimers({ toFake: ['Date'] })
       vi.stubGlobal('AudioContext', undefined)
       const { result } = renderLevel()
 

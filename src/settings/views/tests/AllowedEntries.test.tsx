@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AllowedEntries } from '../AllowedEntries'
 
 describe('AllowedEntries', () => {
-  let onChange: ReturnType<typeof vi.fn>
+  let onChange: Mock<(entries: string[]) => void>
 
   beforeEach(() => {
     vi.clearAllMocks()
