@@ -12,6 +12,8 @@ export class GrepResult {
     // a text that is absent (FR6c). Reporting it as no match would tell the
     // model its text is missing when what is wrong is its scope.
     readonly readNothing: boolean = false,
+    // How many notes the pattern ran against, so a miss can say what it read.
+    readonly notesSearched: number = 0,
   ) {}
 
   wasTrimmed(): boolean {

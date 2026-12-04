@@ -170,6 +170,12 @@ describe('NoteGrep', () => {
 
       expect(result.readNothing).toBe(false)
     })
+
+    it('counts the notes it read, so the miss can say what it searched', async () => {
+      const result = valueOf(await find(aRequest('plumbing')))
+
+      expect(result.notesSearched).toBe(3)
+    })
   })
 
   describe('when the expression is invalid', () => {

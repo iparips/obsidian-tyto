@@ -109,7 +109,11 @@ describe('HarnessToolsService', () => {
     it('says no note contains the pattern when every note was read', async () => {
       const harnessResult = await grep('plumbing')
 
-      expect(harnessResult.result).toBe('no notes contain plumbing')
+      expect(harnessResult.result).toBe(
+        'no notes contain plumbing. Grep matches the words you give it, not what the notes are ' +
+          'about. Where the question asks for a judgement, such as highlights or how something ' +
+          'went, no word stands for the answer: glob for the notes it covers and read them',
+      )
     })
 
     // Unqualified, this reads as an answer about the vault, and a model that
@@ -118,7 +122,10 @@ describe('HarnessToolsService', () => {
       const harnessResult = await grep('plumbing', { path_pattern: 'Quotes/*.md' })
 
       expect(harnessResult.result).toBe(
-        'no notes in Quotes/*.md contain plumbing; the search went no wider than that',
+        'no notes in Quotes/*.md contain plumbing; the search read 1 note there and went no ' +
+          'wider. Grep matches the words you give it, not what the notes are about. Where the ' +
+          'question asks for a judgement, such as highlights or how something went, no word ' +
+          'stands for the answer: read those notes with read_note rather than grepping again',
       )
     })
 

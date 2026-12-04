@@ -1,6 +1,11 @@
 import { GlobResult } from './models/glob-result'
 import { GrepResult } from './models/grep-result'
 
+const WORDS_NOT_TOPICS =
+  'Grep matches the words you give it, not what the notes are about. Where the ' +
+  'question asks for a judgement, such as highlights or how something went, ' +
+  'no word stands for the answer'
+
 // What the model reads back from a search. Specified here rather than left to
 // each searcher, because the result string is what the model acts on.
 export class SearchReport {
@@ -53,7 +58,7 @@ export class SearchReport {
   // search never asked, and is what sends a model on to widen the pattern.
   static ofGrep(pattern: string, result: GrepResult, scope?: string): string {
     if (result.readNothing) return SearchReport.readNothing(scope)
-    if (result.total === 0) return SearchReport.foundNothing(pattern, scope)
+    if (result.total === 0) return SearchReport.foundNothing(pattern, result.notesSearched, scope)
     return [
       ...SearchReport.rows(result),
       ...SearchReport.trimmedLine(result.hits.length, result),
@@ -70,9 +75,16 @@ export class SearchReport {
     return `no notes to search: ${scope} matched none, so nothing was read for the pattern`
   }
 
-  private static foundNothing(pattern: string, scope?: string): string {
-    if (scope === undefined) return `no notes contain ${pattern}`
-    return `no notes in ${scope} contain ${pattern}; the search went no wider than that`
+  // Names how many notes were read, because a miss on a word the question used
+  // is not a miss on what it asked: "highlights" is a judgement, not a word.
+  private static foundNothing(pattern: string, notesSearched: number, scope?: string): string {
+    if (scope === undefined)
+      return `no notes contain ${pattern}. ${WORDS_NOT_TOPICS}: glob for the notes it covers and read them`
+    return (
+      `no notes in ${scope} contain ${pattern}; the search read ${notesSearched} ` +
+      `${notesSearched === 1 ? 'note' : 'notes'} there and went no wider. ` +
+      `${WORDS_NOT_TOPICS}: read those notes with read_note rather than grepping again`
+    )
   }
 
   private static rows(result: GrepResult): string[] {

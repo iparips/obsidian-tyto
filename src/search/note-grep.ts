@@ -63,7 +63,7 @@ export class NoteGrep {
   ): Promise<GrepResult> {
     const scanned = await Promise.all(files.map((file) => this.scan(file, expression, request)))
     const found = scanned.filter((dated): dated is DatedHit => dated !== null)
-    return NoteGrep.capped(order.sorted(found, SORT_KEYS), found.length, request)
+    return NoteGrep.capped(order.sorted(found, SORT_KEYS), found.length, request, files.length)
   }
 
   // The expression runs against the note's full text rather than line by line:
@@ -92,12 +92,19 @@ export class NoteGrep {
     return NoteExcerpt.around(content, matches[0].index ?? 0)
   }
 
-  private static capped(found: DatedHit[], total: number, request: GrepRequest): GrepResult {
+  private static capped(
+    found: DatedHit[],
+    total: number,
+    request: GrepRequest,
+    notesSearched: number,
+  ): GrepResult {
     const cap = request.pathsOnly ? MAX_PATHS : MAX_HITS
     return new GrepResult(
       found.slice(0, cap).map((dated) => dated.hit),
       total,
       request.pathsOnly,
+      false,
+      notesSearched,
     )
   }
 }
