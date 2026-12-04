@@ -12,7 +12,7 @@ import { TranscriptTurnSection } from './transcript-turn-section'
 // string out. Pure, with no clipboard and no Preact, so the format is testable
 // without a DOM or a model.
 export class Transcript {
-  static write(source: TranscriptSource): string {
+  static build(source: TranscriptSource): string {
     const skills = Transcript.skillsLoadedIn(source.chatHistory)
     const sections = new TranscriptTurnSection(
       source,
@@ -22,11 +22,11 @@ export class Transcript {
     return [
       '# Tyto session transcript',
       '',
-      ...TranscriptMetadata.write(source),
+      ...TranscriptMetadata.build(source),
       '',
-      ...Transcript.writeBeforeFirstTurn(source.entries),
-      ...TranscriptTurn.split(source.entries).flatMap((turn) => sections.write(turn)),
-      ...TranscriptAppendix.write(source.parts, skills),
+      ...Transcript.buildBeforeFirstTurn(source.entries),
+      ...TranscriptTurn.split(source.entries).flatMap((turn) => sections.build(turn)),
+      ...TranscriptAppendix.build(source.parts, skills),
     ]
       .join('\n')
       .replace(/\n{3,}/g, '\n\n')
@@ -36,7 +36,7 @@ export class Transcript {
   // A session restored before the user spoke shows entries no turn owns. They
   // open the document rather than being dropped, since the panel shows them and
   // the transcript is what the panel showed.
-  private static writeBeforeFirstTurn(entries: readonly PanelItem[]): string[] {
+  private static buildBeforeFirstTurn(entries: readonly PanelItem[]): string[] {
     const before = TranscriptTurn.before(entries)
     if (before.length === 0) return []
     return ['## Before the first turn', '', ...before.flatMap(TranscriptEntryLines.of), '']

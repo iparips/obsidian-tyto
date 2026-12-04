@@ -11,7 +11,7 @@ const PART_HEADINGS: Record<PartName, string> = {
 // Each part written once under its version, so twenty repeated steps cost one
 // copy of the prompt rather than twenty. The steps above cite these by version.
 export class TranscriptAppendix {
-  static write(parts: readonly TranscriptPart[], skills: LoadedSkills): string[] {
+  static build(parts: readonly TranscriptPart[], skills: LoadedSkills): string[] {
     return [...TranscriptAppendix.promptParts(parts), ...TranscriptAppendix.skills(skills)]
   }
 

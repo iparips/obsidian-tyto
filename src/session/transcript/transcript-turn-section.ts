@@ -23,7 +23,7 @@ export class TranscriptTurnSection {
     private skills: LoadedSkills,
   ) {}
 
-  write(turn: TranscriptTurn): string[] {
+  build(turn: TranscriptTurn): string[] {
     const steps = this.source.stepsOfTurn(turn.index)
     // Built per turn rather than per document, since the window a repeat is
     // judged in is the turn.
@@ -76,7 +76,7 @@ export class TranscriptTurnSection {
   ): string[] {
     const last = at === steps.length - 1
     const ending = last ? this.source.endingOfTurn(step.turn) : null
-    return TranscriptTurnStep.write(
+    return TranscriptTurnStep.build(
       step,
       {
         sent: this.slice(step),

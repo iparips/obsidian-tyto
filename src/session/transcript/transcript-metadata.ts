@@ -5,7 +5,7 @@ import { LocalTimestamp } from '../models/local-timestamp'
 // which sections the system prompt carries, so a transcript read months later
 // says what the model was working with. The API key is never one of them.
 export class TranscriptMetadata {
-  static write(source: TranscriptSource): string[] {
+  static build(source: TranscriptSource): string[] {
     return [
       '## Session metadata',
       '',

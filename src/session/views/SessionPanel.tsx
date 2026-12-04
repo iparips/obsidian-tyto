@@ -123,7 +123,7 @@ export const SessionPanel = (props: SessionPanelProps) => {
   const transcriptOf = props.transcriptOf
   const copyTranscript =
     settings?.transcriptCopyEnabled && transcriptOf
-      ? () => Transcript.write(transcriptOf(state.entries))
+      ? () => Transcript.build(transcriptOf(state.entries))
       : undefined
 
   // A suggestion is a whole answer, so clicking one submits it rather than

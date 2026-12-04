@@ -44,7 +44,7 @@ describe('Transcript', () => {
     settings?: Partial<TytoSettings>
     notePath?: string | null
   }) =>
-    Transcript.write(
+    Transcript.build(
       new TranscriptSource(
         {
           copiedAt,

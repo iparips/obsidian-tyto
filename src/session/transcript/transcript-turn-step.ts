@@ -34,7 +34,7 @@ export interface TurnStepHistory {
 // A step's Harness block is what the next step's Request carries as its tool
 // result, so the blocks chain and a loop reads as a loop.
 export class TranscriptTurnStep {
-  static write(
+  static build(
     step: RecordedTurnStep,
     history: TurnStepHistory,
     progressLines: readonly ProgressLine[],
