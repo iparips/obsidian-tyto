@@ -1,5 +1,5 @@
 # CI on every push and pull request, and the release's assets when one is
-# created. Drafting the release stays a person's job; this attaches the three
+# published. Drafting the release stays a person's job; this attaches the three
 # files to it, so a release is never a hand-uploaded bundle from a laptop.
 name: Build
 
@@ -8,9 +8,17 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Published rather than created: a release published from a draft fires no
+  # created event, and gets no assets.
   release:
-    types: [created]
+    types: [published]
+  # For a release whose event started no build: name its tag, and this builds
+  # that tag and attaches the assets. Left empty, it only builds.
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach assets to; leave empty to only build
+        required: false
 
 permissions:
   contents: write
@@ -22,10 +30,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Empty unless this run releases, which is what every release step checks.
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       # Pinned rather than latest: the bundler's version is what a release's
       # main.js is built by, and the directory's scan rebuilds from source and
@@ -60,27 +73,25 @@ jobs:
       # A release whose manifest disagrees with its tag is one the directory
       # cannot resolve, and it is cheaper to fail here than to yank a listing.
       - name: Check the manifest matches the release tag
-        if: github.event_name == 'release'
-        env:
-          TAG: ${{ github.event.release.tag_name }}
+        if: env.RELEASE_TAG != ''
         run: |
           manifest="$(jq -r .version manifest.json)"
-          if [[ "$manifest" != "$TAG" ]]; then
-            echo "manifest.json says $manifest, the release tag says $TAG" >&2
+          if [[ "$manifest" != "$RELEASE_TAG" ]]; then
+            echo "manifest.json says $manifest, the release tag says $RELEASE_TAG" >&2
             exit 1
           fi
 
       - name: Attest the assets
-        if: github.event_name == 'release'
+        if: env.RELEASE_TAG != ''
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: 'main.js, manifest.json, styles.css'
 
       - name: Upload to release
-        if: github.event_name == 'release'
+        if: env.RELEASE_TAG != ''
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload '${{ github.event.release.tag_name }}' \
+          gh release upload "$RELEASE_TAG" \
             main.js manifest.json styles.css \
             --repo '${{ github.repository }}' --clobber
