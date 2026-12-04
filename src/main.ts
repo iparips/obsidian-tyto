@@ -86,8 +86,9 @@ export default class TytoPlugin extends Plugin {
   }
 
   private onObsidianBackgrounded(listenerFn: () => void): () => void {
-    const handlerFn = () => document.hidden && listenerFn()
-    this.registerDomEvent(document, 'visibilitychange', handlerFn)
-    return () => document.removeEventListener('visibilitychange', handlerFn)
+    const doc = activeDocument
+    const handlerFn = () => doc.hidden && listenerFn()
+    this.registerDomEvent(doc, 'visibilitychange', handlerFn)
+    return () => doc.removeEventListener('visibilitychange', handlerFn)
   }
 }

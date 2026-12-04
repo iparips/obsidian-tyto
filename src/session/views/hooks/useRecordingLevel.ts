@@ -48,7 +48,7 @@ export const useRecordingLevel = (
   readStream.current = streamFn
 
   const release = () => {
-    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    if (frame.current !== null) window.cancelAnimationFrame(frame.current)
     frame.current = null
     running.current = false
     streamArrived.current = false
