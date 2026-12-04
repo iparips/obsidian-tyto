@@ -11,7 +11,7 @@ import { TurnAskersService } from '../session/turn-askers-service'
 import { TurnNotices } from '../session/turn-notices'
 import { TytoSettings } from '../settings/settings'
 import { TranscriptRepository } from '../session/transcript/transcript-repository'
-import { TranscriptBuilder } from '../session/transcript/transcript-builder'
+import { TranscriptSourceBuilder } from '../session/transcript/transcript-source-builder'
 import { SessionRepository } from '../session/session-repository'
 import { NoteName } from '../session/models/note-name'
 import { PanelItem } from '../session/models/panel-state'
@@ -124,7 +124,7 @@ export class SessionPanelPropsBuilder {
       startNewSession: () => startNewSessionFn(),
       onObsidianBackgrounded: (listenerFn) => onObsidianBackgroundedFn(listenerFn),
       settings: this.settings,
-      transcriptOf: (entries) => this.transcriptBuilder(sessions, transcript).build(entries),
+      transcriptOf: (entries) => this.transcriptSourceBuilder(sessions, transcript).build(entries),
       recordHistory: (entries) => recorder.record(entries),
       ...SessionPanelPropsBuilder.enginePanelProps(engine, channels),
     }
@@ -162,11 +162,11 @@ export class SessionPanelPropsBuilder {
     return Number.isNaN(at.getTime()) ? null : at
   }
 
-  private transcriptBuilder(
+  private transcriptSourceBuilder(
     sessions: SessionRepository,
     transcript: TranscriptRepository,
-  ): TranscriptBuilder {
-    return new TranscriptBuilder(this.settings, this.pluginVersion, sessions, transcript)
+  ): TranscriptSourceBuilder {
+    return new TranscriptSourceBuilder(this.settings, this.pluginVersion, sessions, transcript)
   }
 
   // Everything the panel reads off a running turn, and everything it answers a

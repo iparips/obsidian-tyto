@@ -8,7 +8,7 @@ import { TranscriptSource } from './models/transcript-source'
 // the turns recorded beside the history they index into. Gathered at the click,
 // so the document is a snapshot of the session as it stands rather than of the
 // moment the panel was built.
-export class TranscriptBuilder {
+export class TranscriptSourceBuilder {
   constructor(
     private settings: TytoSettings,
     private pluginVersion: string,
