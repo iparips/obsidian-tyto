@@ -95,11 +95,7 @@ outside your control, so D is what to build during it.
 
 ## The Eval Suite
 
-Not scheduled, and worth reaching for the moment a prompt change breaks
-something twice.
-[eval-suite/1-index.md](../spec/1-upcoming/2026-09-11c-eval-suite/1-index.md)
-is designed in five commits, the first of which is CI for the unit suite the
-repo does not yet have.
+In requirements. [eval-suite/1-index.md](../spec/2-active/2026-09-11c-eval-suite/1-index.md) runs utterances against a sample vault and the real model, and asserts what the model chose as well as what it wrote.
 
 Its case for existing gets stronger after the listing, when a prompt change
 reaches strangers rather than only the author.
