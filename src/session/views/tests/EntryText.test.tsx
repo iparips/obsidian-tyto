@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/preact'
 import { EntryText } from '../EntryText'
 
 describe('EntryText', () => {
@@ -50,14 +50,14 @@ describe('EntryText', () => {
       expect(screen.getByText('second')).toBeTruthy()
     })
 
-    it('runs the cleanup when the entry leaves, so its render children go with it', () => {
+    it('runs the cleanup when the entry leaves, so its render children go with it', async () => {
       const cleanup = vi.fn()
       const renderMarkdownFn = vi.fn().mockReturnValue(cleanup)
       const { unmount } = render(<EntryText text="a reply" renderMarkdownFn={renderMarkdownFn} />)
 
       unmount()
 
-      expect(cleanup).toHaveBeenCalled()
+      await waitFor(() => expect(cleanup).toHaveBeenCalled())
     })
   })
 })

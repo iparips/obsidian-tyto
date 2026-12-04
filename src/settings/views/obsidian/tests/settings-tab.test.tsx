@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { App, SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem } from 'obsidian'
+import {
+  App,
+  Setting,
+  SettingDefinition,
+  SettingDefinitionGroup,
+  SettingDefinitionItem,
+  SettingGroup,
+} from 'obsidian'
 import { SettingsHost, TytoSettingsTab } from '../settings-tab'
 import { DEFAULT_SETTINGS, TytoSettings } from '../../../settings'
 import { AllowListEditorInputs } from '../../allow-list-editor-inputs'
@@ -12,6 +19,8 @@ const isGroup = (item: SettingDefinitionItem): item is SettingDefinitionGroup =>
 
 const keyOf = (item: SettingDefinition): string | undefined =>
   'control' in item && item.control ? item.control.key : undefined
+
+type RenderFn = (setting: Setting, group: SettingGroup) => void | (() => void)
 
 describe('TytoSettingsTab', () => {
   let host: SettingsHost
@@ -113,6 +122,30 @@ describe('TytoSettingsTab', () => {
       const desc = (commands.items?.[0] as SettingDefinition).desc
 
       expect(desc).toContain('daily-notes or open-or-create-file-command:*')
+    })
+  })
+
+  describe('when the allow list row renders', () => {
+    let setting: Setting
+    let teardownFn: () => void
+
+    beforeEach(() => {
+      const commands = tab.getSettingDefinitions().filter(isGroup)[2]
+      const allowList = commands.items?.[0] as SettingDefinition & { render: RenderFn }
+      setting = new Setting(document.createElement('div'))
+      teardownFn = allowList.render(setting, {} as SettingGroup) as () => void
+    })
+
+    it('mounts the editor in a div under the row', () => {
+      expect(setting.settingEl.children[0].querySelector('.tyto-command-picker')).not.toBeNull()
+    })
+
+    describe('when Obsidian tears the row down', () => {
+      it("empties the editor's div", () => {
+        teardownFn()
+
+        expect(setting.settingEl.children[0].innerHTML).toBe('')
+      })
     })
   })
 

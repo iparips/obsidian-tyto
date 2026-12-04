@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from 'preact/hooks'
 import { TytoOwl } from './TytoOwl'
 
 // The note left with the turns, since a target belongs to the turn that chose

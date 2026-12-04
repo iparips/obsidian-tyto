@@ -9,7 +9,7 @@ import { TranscriptMetadata } from './transcript-metadata'
 import { TranscriptTurnSection } from './transcript-turn-section'
 
 // The session as Markdown: panel entries, recorded steps and settings in, one
-// string out. Pure, with no clipboard and no React, so the format is testable
+// string out. Pure, with no clipboard and no Preact, so the format is testable
 // without a DOM or a model.
 export class TranscriptDocument {
   static write(source: TranscriptSource): string {

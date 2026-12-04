@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 import { RecordingStrip } from '../RecordingStrip'
 
 describe('RecordingStrip', () => {
   const renderStrip = (levels: number[] = [0, 0, 0], elapsedSeconds = 0) =>
     render(<RecordingStrip phase="recording" levels={levels} elapsedSeconds={elapsedSeconds} />)
 
-  const barHeights = (container: HTMLElement) =>
+  const barHeights = (container: Element) =>
     Array.from(container.querySelectorAll<HTMLElement>('.tyto-recording-bar')).map((bar) =>
       parseFloat(bar.style.height),
     )

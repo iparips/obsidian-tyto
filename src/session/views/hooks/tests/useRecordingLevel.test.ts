@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/preact'
 import { useRecordingLevel } from '../useRecordingLevel'
 
 // happy-dom has no Web Audio, so the graph reads a fake analyser. These cover
@@ -241,13 +241,13 @@ describe('useRecordingLevel', () => {
   })
 
   describe('when the panel unmounts', () => {
-    it('closes the context so the microphone is not left graphed', () => {
+    it('closes the context so the microphone is not left graphed', async () => {
       const { result, unmount } = renderLevel()
       act(() => result.current.begin())
 
       unmount()
 
-      expect(openContexts()).toEqual([])
+      await waitFor(() => expect(openContexts()).toEqual([]))
     })
   })
 })

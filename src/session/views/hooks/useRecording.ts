@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'preact/hooks'
 import { Attempt, Outcome } from '../../../shared/models/outcome'
 import { Utterance } from '../../../recorder'
 import { PanelAction } from '../../models/panel-action'

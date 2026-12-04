@@ -1,5 +1,5 @@
 import { App, PluginSettingTab, Setting, SettingDefinition, SettingDefinitionItem } from 'obsidian'
-import { createRoot, Root } from 'react-dom/client'
+import { render } from 'preact'
 import { AllowListEditor } from '../AllowListEditor'
 import { AllowListEditorInputs } from '../allow-list-editor-inputs'
 import { TytoSettings } from '../../settings'
@@ -15,7 +15,7 @@ export interface SettingsHost {
 export type BuildSettingsPanelFn = () => AllowListEditorInputs
 
 export class TytoSettingsTab extends PluginSettingTab {
-  private root: Root | null = null
+  private container: HTMLElement | null = null
 
   constructor(
     app: App,
@@ -53,9 +53,9 @@ export class TytoSettingsTab extends PluginSettingTab {
   }
 
   // A render callback because the allow list is a live search over the command
-  // palette with a result list, which no control type expresses. The React root
-  // is the tab's only remaining one, and Obsidian calls the returned function
-  // before tearing the row down.
+  // palette with a result list, which no control type expresses. It is the
+  // tab's only Preact render, and Obsidian calls the returned function before
+  // tearing the row down.
   private allowListDefinition(): SettingDefinition {
     return {
       name: 'Allowed commands',
@@ -68,23 +68,25 @@ export class TytoSettingsTab extends PluginSettingTab {
   // two lists, which the cell's width cannot hold. The class stacks the row.
   private mountAllowListEditor(setting: Setting): () => void {
     setting.setClass('tyto-allow-list-setting')
-    this.root = createRoot(setting.settingEl.createDiv())
+    this.container = setting.settingEl.createDiv()
     this.renderAllowListEditor()
     return () => {
-      this.root?.unmount()
-      this.root = null
+      if (this.container) render(null, this.container)
+      this.container = null
     }
   }
 
   private renderAllowListEditor(): void {
     const { settings, search, resolvedCommands } = this.buildPanelFn()
-    this.root?.render(
+    if (!this.container) return
+    render(
       <AllowListEditor
         entries={settings.commandAllowList}
         search={search}
         resolved={resolvedCommands}
         onChange={(entries) => void this.saveAllowList(entries)}
       />,
+      this.container,
     )
   }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from 'preact/hooks'
 import { ObsidianCommandSearch } from '../../commands/obsidian-command-search'
 import { CommandMatchRow } from './CommandMatchRow'
 
@@ -29,7 +29,7 @@ export const CommandPicker = ({ entries, search, onChange }: CommandPickerProps)
           type="search"
           aria-label="Find a command"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onInput={(event) => setQuery(event.currentTarget.value)}
         />
       </label>
       <ul className="tyto-command-matches" aria-label="Matching commands">

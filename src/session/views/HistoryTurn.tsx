@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment } from 'preact'
 import { HistoryEntry } from './HistoryEntry'
 import { EntryProgress } from './EntryProgress'
 import { PanelTurn, ProgressLine, TurnSpendReport } from '../models/panel-state'

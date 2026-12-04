@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { AllowedEntries } from '../AllowedEntries'
 
@@ -40,6 +40,14 @@ describe('AllowedEntries', () => {
       await userEvent.paste('daily-notes\nshopping:add')
 
       expect(onChange).toHaveBeenLastCalledWith(['daily-notes', 'shopping:add'])
+    })
+
+    it('publishes on each keystroke, before the field loses focus', async () => {
+      renderEntries([])
+
+      await userEvent.type(field(), 'ab')
+
+      expect(onChange.mock.calls).toEqual([[['a']], [['ab']]])
     })
 
     it('keeps a newline typed after an entry, so a second can be started', async () => {

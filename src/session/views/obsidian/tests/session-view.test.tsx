@@ -23,9 +23,8 @@ describe('SessionView', () => {
     restored = aPanelProps({ entries: [{ kind: 'user', text: 'add a heading' }] })
   })
 
-  // onOpen mounts a React root, and every test here opens a view. Left mounted,
-  // the scheduler flushes the commit through setImmediate after the environment
-  // is torn down, and React reaches a window that is gone.
+  // onOpen renders the panel, and every test here opens a view. Left mounted,
+  // Preact runs its deferred effects after the environment is torn down.
   afterEach(async () => {
     await view?.onClose()
   })
@@ -42,6 +41,31 @@ describe('SessionView', () => {
 
     it('names the restored note when the leaf reopens', () => {
       expect(view.boundNoteName()).toBe('day')
+    })
+
+    it("renders the panel into the view's content element", () => {
+      expect(view.contentEl.querySelector('.tyto-panel')).not.toBeNull()
+    })
+  })
+
+  describe('when the view closes', () => {
+    beforeEach(async () => {
+      view = new SessionView({} as WorkspaceLeaf, () => Promise.resolve(restored))
+      await view.onOpen()
+    })
+
+    it('empties the content element', async () => {
+      await view.onClose()
+
+      expect(view.contentEl.innerHTML).toBe('')
+    })
+
+    it('renders nothing on a bind after closing', async () => {
+      await view.onClose()
+
+      view.bindSession(aPanelProps())
+
+      expect(view.contentEl.innerHTML).toBe('')
     })
   })
 

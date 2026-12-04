@@ -2,7 +2,7 @@ import { SettingDefinition } from 'obsidian'
 
 // The rows whose whole definition is data: a name, a description and the
 // settings key its control writes. The rows that need the tab itself, because
-// they mask a value or mount a React root, stay on TytoSettingsTab.
+// they mask a value or render with Preact, stay on TytoSettingsTab.
 export const MODEL_ROWS: SettingDefinition[] = [
   {
     name: 'Edit model',

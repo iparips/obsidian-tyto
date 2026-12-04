@@ -1,5 +1,5 @@
 import { ItemView, WorkspaceLeaf } from 'obsidian'
-import { createRoot, Root } from 'react-dom/client'
+import { render } from 'preact'
 import { SessionPanel, SessionPanelProps } from '../SessionPanel'
 import { TYTO_ICON } from './tyto-icon'
 import { entryMarkdownRender } from './entry-markdown-render'
@@ -13,7 +13,7 @@ export const VIEW_TYPE_SESSION = 'tyto-session'
 export type RestoreSessionFn = (view: SessionView) => Promise<SessionPanelProps | null>
 
 export class SessionView extends ItemView {
-  private root: Root | null = null
+  private container: HTMLElement | null = null
   // Built on first render rather than as a field, so it reads this.app after
   // ItemView's constructor has set it. Held after that, because a new function
   // each render would restart every entry through the effect depending on it.
@@ -81,7 +81,7 @@ export class SessionView extends ItemView {
   }
 
   private async restoreStoredSession(): Promise<void> {
-    this.root = createRoot(this.contentEl)
+    this.container = this.contentEl
     this.renderPanel()
     if (this.panelProps) return
     const restored = await this.restoreSessionFn?.(this)
@@ -91,8 +91,8 @@ export class SessionView extends ItemView {
   }
 
   async onClose(): Promise<void> {
-    this.root?.unmount()
-    this.root = null
+    if (this.container) render(null, this.container)
+    this.container = null
     this.panelProps = null
     this.opening = null
   }
@@ -103,13 +103,14 @@ export class SessionView extends ItemView {
   }
 
   private renderPanel(): void {
-    if (!this.root) return
+    if (!this.container) return
     if (!this.panelProps) return
     const key = `session-${this.sessionCount}`
     // Supplied here rather than by wiring: the renderer needs the app, and the
     // view is the only part of the panel that already holds one.
-    this.root.render(
+    render(
       <SessionPanel key={key} {...this.panelProps} renderMarkdownFn={this.renderMarkdownFn()} />,
+      this.container,
     )
   }
 }

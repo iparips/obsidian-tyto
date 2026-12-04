@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'preact/hooks'
 import { MarkdownRenderFn } from './markdown-render'
 
 export interface EntryTextProps {
@@ -12,8 +12,8 @@ export interface EntryTextProps {
 // shows a section name as **Top Ups**. Rendered, it reads the way the note it
 // describes reads.
 //
-// Two branches rather than one: React owns the text node in the plain case, and
-// Obsidian owns the children in the rendered one. Mixing them would have React
+// Two branches rather than one: Preact owns the text node in the plain case, and
+// Obsidian owns the children in the rendered one. Mixing them would have Preact
 // reconcile a subtree it did not create.
 export const EntryText = ({ text, renderMarkdownFn }: EntryTextProps) => {
   const host = useRef<HTMLDivElement>(null)

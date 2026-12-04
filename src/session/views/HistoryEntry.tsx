@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from 'preact/hooks'
 import { PanelEntry } from '../models/panel-state'
 import { EntryWeights } from '../models/entry-weight'
 import { EntryChoice } from './EntryChoice'

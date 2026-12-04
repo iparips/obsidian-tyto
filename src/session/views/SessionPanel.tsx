@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from 'preact/hooks'
 import { TurnResult } from '../../engine/turn/ending/turn-result'
 import { HistoryList } from './HistoryList'
 import { PanelItem } from '../models/panel-state'

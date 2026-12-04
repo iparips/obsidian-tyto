@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { SessionPanel, RecorderPort, SessionPanelProps } from '../SessionPanel'
 import { Utterance } from '../../../recorder'
@@ -306,6 +306,17 @@ describe('SessionPanel', () => {
       await userEvent.type(screen.getByRole('textbox', { name: 'Instruction' }), 'rename heading')
 
       await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+      await waitFor(() => expect(processUtterance).toHaveBeenCalledWith('rename heading'))
+    })
+
+    it('sends the typed text on Enter while idle, with the field still focused', async () => {
+      renderPanel()
+
+      await userEvent.type(
+        screen.getByRole('textbox', { name: 'Instruction' }),
+        'rename heading{Enter}',
+      )
 
       await waitFor(() => expect(processUtterance).toHaveBeenCalledWith('rename heading'))
     })

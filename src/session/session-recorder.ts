@@ -4,7 +4,7 @@ import { SessionSnapshotFactory } from './session-snapshot-factory'
 import { SessionFileStore } from './session-file-store'
 
 // Writes the record whenever the panel's history changes, so what was shown is
-// what is on disk. Session-scoped and outside React, which is the whole point:
+// what is on disk. Session-scoped and outside Preact, which is the whole point:
 // an unmount stops the effects that used to reach the write, and leaves this
 // holding exactly what the panel last showed.
 export class SessionRecorder {

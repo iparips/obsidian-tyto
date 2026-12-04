@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 import { EntryProgress } from '../EntryProgress'
 import { ProgressLine, TurnSpendReport } from '../../models/panel-state'
 
@@ -140,7 +140,7 @@ describe('EntryProgress', () => {
   // The turn names its target at the top, so only a line acting elsewhere has
   // news worth a name (D2).
   describe('when a line names the note it acted on', () => {
-    const noteIn = (container: HTMLElement) =>
+    const noteIn = (container: Element) =>
       container.querySelector('.tyto-progress-note')?.textContent ?? null
 
     it('names no note when the line acted on the turns target', () => {

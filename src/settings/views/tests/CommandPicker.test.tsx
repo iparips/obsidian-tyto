@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { CommandPicker } from '../CommandPicker'
 import { ObsidianCommandSearch } from '../../../commands/obsidian-command-search'
@@ -40,6 +40,18 @@ describe('CommandPicker', () => {
       await type('previous')
 
       expect(screen.getByText('Open previous daily note')).toBeDefined()
+    })
+
+    it('narrows the matches with each character typed', async () => {
+      renderPicker()
+      await userEvent.type(screen.getByLabelText('Find a command'), 'open')
+
+      await userEvent.type(screen.getByLabelText('Find a command'), ' or')
+
+      const names = screen
+        .getAllByRole('button')
+        .map((row) => row.querySelector('.tyto-command-match-name')?.textContent)
+      expect(names).toEqual(['Open or Create File: Shopping list'])
     })
 
     it('renders nothing before a query is typed', () => {

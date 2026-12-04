@@ -1,11 +1,11 @@
-import { ReactNode } from 'react'
+import { ComponentChildren } from 'preact'
 import { Phase } from '../models/panel-state'
 
 export interface InputRowProps {
   phase: Phase
   // Takes the instruction field's place while recording, so the row keeps its
   // shape and the buttons stay under the thumb that reached for them.
-  recordingStrip?: ReactNode
+  recordingStrip?: ComponentChildren
   draft: string
   onDraftChange: (text: string) => void
   onSend: () => void
@@ -38,7 +38,7 @@ export const InputRow = (props: InputRowProps) => {
           aria-label="Instruction"
           value={props.draft}
           disabled={running && props.phase !== 'asking'}
-          onChange={(event) => props.onDraftChange(event.target.value)}
+          onInput={(event) => props.onDraftChange(event.currentTarget.value)}
           onKeyDown={(event) => event.key === 'Enter' && props.onSend()}
         />
       )}

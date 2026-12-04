@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'preact/hooks'
 import { AllowList } from '../../commands/allow-list'
 
 export interface AllowedEntriesProps {
@@ -35,7 +35,7 @@ export const AllowedEntries = ({ entries, onChange }: AllowedEntriesProps) => {
         aria-label="Allowed commands"
         rows={4}
         value={draft}
-        onChange={(event) => publish(event.target.value)}
+        onInput={(event) => publish(event.currentTarget.value)}
         onBlur={validate}
       />
       {errors.length > 0 && (

@@ -22,11 +22,9 @@
   "devDependencies": {
     "@testing-library/dom": "^10.0.0",
     "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.0",
+    "@testing-library/preact": "^3.2.6",
     "@testing-library/user-event": "^14.6.1",
     "@types/node": "^20.0.0",
-    "@types/react": "^19.1.6",
-    "@types/react-dom": "^19.1.5",
     "eslint": "^9",
     "eslint-plugin-obsidianmd": "^0.6.0",
     "happy-dom": "^21.0.4",
@@ -44,7 +42,6 @@
     "chrono-node": "2.10.1",
     "date-fns": "^4.4.0",
     "minimatch": "^11.0.1",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "preact": "^11.2.0"
   }
 }

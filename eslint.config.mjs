@@ -40,6 +40,20 @@ export default [
     },
   },
   {
+    // Preact passes DOM events through, so onChange on a text field fires on
+    // blur. Component props named onChange are callbacks and stay legal.
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='onChange']",
+          message: 'Preact fires onChange on blur. Use onInput on a text field.',
+        },
+      ],
+    },
+  },
+  {
     // Test code is typed by its doubles rather than by the API. `vi.fn()` is
     // `any` by construction, `expect(fake.method)` is how Vitest asserts on a
     // call, and a parked promise left unsettled is often the case under test.

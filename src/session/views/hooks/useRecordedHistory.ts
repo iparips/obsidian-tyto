@@ -1,4 +1,4 @@
-import { useReducer, useRef } from 'react'
+import { useReducer, useRef } from 'preact/hooks'
 import { AskedEntries } from '../../models/asked-entries'
 import { PanelAction } from '../../models/panel-action'
 import { PanelItem, PanelState } from '../../models/panel-state'
