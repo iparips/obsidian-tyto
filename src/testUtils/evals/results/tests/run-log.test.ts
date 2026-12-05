@@ -95,7 +95,7 @@ describe('RunLog', () => {
 
     it('names the provider failure of an errored run in place of the table', () => {
       expect(logOf(new RunErrored('API responded 429: slow down'))).toContain(
-        'Not checked: the provider failed: API responded 429: slow down',
+        'Not checked: the run errored: API responded 429: slow down',
       )
     })
 

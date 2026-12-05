@@ -6,8 +6,9 @@ Start from the results folder, then the run log, then the transcript. Decide who
 
 A run of several cases, or one with --report, writes evals/results/<time>-<commit>[-dirty]-<model>/. The folder is gitignored and is never committed: a transcript is a verbatim copy of notes.
 
+- report.html: open it in a browser. Every case at a glance, grouped, with the failed ones linked at the top and open. Each case shows its test intent, rationale, given and when, as its run log does, then each run with its assertions, vault diff and links to its log and transcript. Rewritten after every case, like results.json.
 - results.json: each case's verdict, pass rate and issue line, and each failed run's broken assertions. It is rewritten after every case, and finishedAt stays null until the last one finishes, so a suite stopped part way still has every case that finished.
-- <group>/<case>/run-N.md: one failed or errored run, written as it ends. It holds the test intent, the rationale, the given, the utterance, a Pass table of every assertion with the broken ones first, and the vault diff.
+- <group>/<case>/run-N.md: one run, passed or not, written as it ends. It holds the test intent, the rationale, the given, the utterance, a Pass table of every assertion with the broken ones first, and the vault diff.
 - <group>/<case>/run-N-transcript.md: the plugin's own transcript, the same as the panel's copy button gives, with every turn step's request, response and tool results, and the full prompt in the appendix.
 
 ## Whose Fault Is It

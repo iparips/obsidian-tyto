@@ -1,6 +1,6 @@
 import { EvalCase } from '../case/eval-case'
 import { CheckedAssertion } from '../check/checked-assertion'
-import { RunErrored, RunFailed } from '../check/run-outcome'
+import { RunOutcome } from '../check/run-outcome'
 import { VaultDiff } from '../check/vault-diff'
 import { GroupTitles } from '../report/group-titles'
 import { TextCut } from '../report/text-cut'
@@ -8,7 +8,7 @@ import { RunRecord } from '../run/run-record'
 import { GivenSection } from './given-section'
 import { SuiteRun } from './suite-run'
 
-// One failed or errored run as Markdown: what was checked, what broke, and what it did to the vault.
+// One run as Markdown: what was checked, what broke, and what it did to the vault.
 export class RunLog {
   // The case as written, intent to when, then every assertion with broken ones first, the vault diff and a link to the transcript.
   static build(
@@ -16,7 +16,7 @@ export class RunLog {
     evalCase: EvalCase,
     runNumber: number,
     record: RunRecord,
-    outcome: RunFailed | RunErrored,
+    outcome: RunOutcome,
     transcriptKept: boolean,
   ): string {
     return [
@@ -42,8 +42,8 @@ export class RunLog {
     return ['', `## ${heading}`, '', ...lines]
   }
 
-  private static buildThen(outcome: RunFailed | RunErrored): string[] {
-    if (outcome.kind === 'errored') return [`Not checked: the provider failed: ${outcome.reason}`]
+  private static buildThen(outcome: RunOutcome): string[] {
+    if (outcome.kind === 'errored') return [`Not checked: the run errored: ${outcome.reason}`]
     return RunLog.buildTable(outcome.assertions)
   }
 

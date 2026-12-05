@@ -116,11 +116,11 @@ export class SuiteRunReader {
 export class ResultsFolder implements CaseReporter {
   // evals/results/<timestamp>-<commit>[-dirty]-<model>, named once in beforeAll.
   static create(suiteRun: SuiteRun, root?: string): ResultsFolder
-  // A failed or errored run's log and transcript, under <group>/<case id>, as the run ends.
+  // Every run's log and transcript, under <group>/<case id>, as the run ends.
   reportRun(evalCase: EvalCase, runNumber: number, record: RunRecord, outcome: RunOutcome): void
-  // results.json rewritten with every case so far, finishedAt null.
+  // results.json and report.html rewritten with every case so far, finishedAt null.
   reportCase(tally: CaseTally): void
-  // results.json once more, finishedAt stamped now.
+  // results.json and report.html once more, finishedAt stamped now.
   reportSuite(): void
   getResultsPath(): string
 }
@@ -145,5 +145,33 @@ src/testUtils/evals/report/suite-summary.ts:
 export class SuiteSummary {
   // One block per group in EVAL_GROUP_ORDER, a line per case: verdict, passes over runs, issue.
   static build(tallies: readonly CaseTally[]): string
+}
+```
+
+src/testUtils/evals/page/, report.html built from values alone, as results.json is:
+
+```typescript
+export class ReportPage {
+  // finishedAt is null while cases are still running.
+  static build(suiteRun: SuiteRun, tallies: readonly CaseTally[], finishedAt: Date | null): string
+}
+export class CaseSection {
+  static build(tally: CaseTally): string
+  // The id a Needs a look link jumps to: <group>--<case id>.
+  static getAnchor(tally: CaseTally): string
+}
+export class RunSection {
+  static build(
+    evalCase: EvalCase,
+    runNumber: number,
+    record: RunRecord,
+    outcome: RunOutcome,
+  ): string
+}
+export class GivenHtml {
+  static build(evalCase: EvalCase): string
+}
+export class HtmlText {
+  static escape(text: string): string
 }
 ```

@@ -8,11 +8,12 @@ import { RunLogPaths } from '../report/run-log-paths'
 import { RESULTS_FOLDER } from '../eval-config'
 import { CaseReporter } from './case-reporter'
 import { ResultsJson } from './results-json'
+import { ReportPage } from '../page/report-page'
 import { RunLog } from './run-log'
 import { SuiteRun } from './suite-run'
 
 // One suite run's folder under the gitignored evals/results: a log and a
-// transcript per failed run as it ends, and results.json after every case.
+// transcript per run as it ends, and results.json and report.html after every case.
 export class ResultsFolder implements CaseReporter {
   private readonly tallies: CaseTally[] = []
 
@@ -37,14 +38,13 @@ export class ResultsFolder implements CaseReporter {
     return this.path
   }
 
-  // A failed or errored run's log and transcript, under <group>/<case id>, as the run ends.
+  // Every run's log and transcript, under <group>/<case id>, as the run ends.
   reportRun(
     evalCase: EvalCase,
     runNumber: number,
     record: RunRecord,
     outcome: RunPassed | RunFailed | RunErrored,
   ): void {
-    if (outcome.kind === 'passed') return
     this.write(
       RunLogPaths.getLogPath(evalCase, runNumber),
       RunLog.build(this.suiteRun, evalCase, runNumber, record, outcome, true),
@@ -52,13 +52,13 @@ export class ResultsFolder implements CaseReporter {
     this.write(RunLogPaths.getTranscriptPath(evalCase, runNumber), record.transcript)
   }
 
-  // results.json rewritten with every case so far, finishedAt still null.
+  // results.json and report.html rewritten with every case so far, finishedAt still null.
   reportCase(tally: CaseTally): void {
     this.tallies.push(tally)
     this.writeResults(null)
   }
 
-  // results.json once more, finishedAt stamped now.
+  // results.json and report.html once more, finishedAt stamped now.
   reportSuite(): void {
     this.writeResults(new Date())
   }
@@ -66,6 +66,7 @@ export class ResultsFolder implements CaseReporter {
   private writeResults(finishedAt: Date | null): void {
     const results = ResultsJson.build(this.suiteRun, this.tallies, finishedAt)
     this.write('results.json', `${JSON.stringify(results, null, 2)}\n`)
+    this.write('report.html', ReportPage.build(this.suiteRun, this.tallies, finishedAt))
   }
 
   private write(relativePath: string, content: string): void {

@@ -77,7 +77,7 @@ describe('ResultsFolder', () => {
   })
 
   describe('reportRun', () => {
-    it("writes a failed run's log and its transcript, byte for byte", () => {
+    it("writes the run's log and its transcript, byte for byte", () => {
       const folder = create()
 
       folder.reportRun(
@@ -103,14 +103,6 @@ describe('ResultsFolder', () => {
         ],
         '# Transcript\n\nrun 2\n',
       ])
-    })
-
-    it('writes nothing for a passing run', () => {
-      const folder = create()
-
-      folder.reportRun(CASE, 1, aRunRecord(), new RunPassed([]))
-
-      expect(filesUnder(folder.getResultsPath())).toEqual([])
     })
   })
 

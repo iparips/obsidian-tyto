@@ -53,7 +53,9 @@ const reporterOf = (suiteRun: SuiteRun): CaseReporter =>
 
 const describeRun = (suiteRun: SuiteRun, reporter: CaseReporter): string => {
   const changes = suiteRun.uncommittedChanges ? ' with uncommitted changes' : ''
-  const kept = reporter.getResultsPath() ?? 'printed above, not kept: add --report to write them'
+  const path = reporter.getResultsPath()
+  const kept =
+    path === null ? 'printed above, not kept: add --report to write them' : `${path}/report.html`
   return `Commit ${suiteRun.commit}${changes}, model ${suiteRun.model}, results ${kept}`
 }
 

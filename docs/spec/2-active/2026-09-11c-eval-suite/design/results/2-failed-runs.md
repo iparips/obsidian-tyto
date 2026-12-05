@@ -24,12 +24,15 @@ One folder per suite run, under the gitignored evals/results and uploaded whole 
 
 ```text
 evals/results/2026-12-05T16-00-12Z-54280c0-dirty-mistral-medium-latest/
+  report.html
   results.json
   questions-about-my-notes/mornington-walk/run-3.md
   questions-about-my-notes/mornington-walk/run-3-transcript.md
 ```
 
-Only failed and errored runs leave files; a passing run leaves its tally. A case writes its logs as it finishes, and results.json is written once every case has, so a suite stopped part way still leaves the logs it reached.
+Every run leaves a log and a transcript, written as the run ends, so a pass can be checked for the route it took. results.json and report.html are rewritten after every case, so a suite stopped part way still leaves everything it reached.
+
+report.html is the folder's front page, built by ReportPage (Evals, new) from the same tallies as results.json. It lists the cases needing a look at the top, linked, then every case by group with its verdict, pass count and issue on one line. A case opens to the sections its run log has, under the same headings: test intent, rationale, given and when, then each run's assertions, vault diff and links to its log and transcript. GivenHtml (Evals, new) renders the Given section from GivenSection's lines, so the two never differ. Failed cases and runs start open; passed ones start closed. It is one self-contained file, so it opens from disk with no server.
 
 ## The Summary, By Group
 
@@ -98,7 +101,7 @@ The run changed nothing.
 [run-3-transcript.md](run-3-transcript.md)
 ```
 
-Given lists only what the case sets beyond the date, target and open mode: each declared command, the scripted answers in order, and the editor text and overlay notes in fences. Failed assertions sort first, so Then leads with what broke. An errored run says the provider failed in place of the table.
+Given lists only what the case sets beyond the date, target and open mode: each declared command, the scripted answers in order, and the editor text and overlay notes in fences. Failed assertions sort first, so Then leads with what broke. An errored run gives its reason in place of the table: a provider failure or the time limit.
 
 ## The Session Transcript
 
