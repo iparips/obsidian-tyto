@@ -53,6 +53,7 @@ export class TurnDriver {
       notesAfter: app.getNotes(),
       createdByCommands: app.getNotesCreatedByCommands(),
       unscriptedAsks: run.answerer.getUnscriptedAsks(),
+      answers: run.panel.getAnswers(),
       transcript: Transcript.build(run.sourceBuilder.build(run.panel.getItems())),
       timedOut: limit.hasPassed(),
     }

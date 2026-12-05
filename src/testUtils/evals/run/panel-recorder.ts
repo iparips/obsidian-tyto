@@ -5,6 +5,7 @@ import { AnswerRequest } from '../../../engine/waiting/answer-request'
 import { PanelReducer } from '../../../session/models/panel-reducer'
 import { PanelAction } from '../../../session/models/panel-action'
 import { INITIAL_PANEL_STATE, PanelItem, PanelState } from '../../../session/models/panel-state'
+import { PublishedAnswer } from './run-record'
 import { SessionListeners } from '../../../session/session-listeners'
 import { SessionProgress } from '../../../session/session-progress'
 import { TranscriptRepository } from '../../../session/transcript/transcript-repository'
@@ -63,6 +64,15 @@ export class PanelRecorder {
 
   getItems(): readonly PanelItem[] {
     return this.state.entries
+  }
+
+  // An answer sits inside the turn that published it, so the turns are opened.
+  getAnswers(): PublishedAnswer[] {
+    return this.state.entries
+      .flatMap((item) => (item.kind === 'turn' ? item.entries : [item]))
+      .flatMap((entry) =>
+        entry.kind === 'answer' ? [{ text: entry.text, sources: entry.sources }] : [],
+      )
   }
 
   private subscribeAsThePanelDoes(): void {

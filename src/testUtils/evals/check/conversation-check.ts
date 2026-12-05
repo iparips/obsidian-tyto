@@ -1,6 +1,5 @@
-import { ANSWER_FROM_SEARCH } from '../../../model/providers/models/tool-call'
 import { AnswerExpectation, ConversationExpectations } from '../case/eval-case'
-import { RecordedToolCall, RunRecord } from '../run/run-record'
+import { PublishedAnswer, RunRecord } from '../run/run-record'
 import { CheckedAssertion } from './checked-assertion'
 
 // The conversation section: how the turn ended, and what its answer said. Never the wording.
@@ -13,7 +12,7 @@ export class ConversationCheck {
         : [ConversationCheck.checkEnding(expected.ending, record.result.kind)]),
       ...(expected.answer === null
         ? []
-        : ConversationCheck.checkAnswer(expected.answer, record.calls)),
+        : ConversationCheck.checkAnswer(expected.answer, record.answers)),
     ]
   }
 
@@ -23,9 +22,11 @@ export class ConversationCheck {
 
   private static checkAnswer(
     expected: AnswerExpectation,
-    calls: readonly RecordedToolCall[],
+    answers: readonly PublishedAnswer[],
   ): CheckedAssertion[] {
-    const answer = calls.findLast((call) => call.name === ANSWER_FROM_SEARCH)
+    // What the panel showed rather than what the model sent: the harness adds a
+    // missing .md and refuses a source no tool returned before anything is published.
+    const answer = answers.at(-1)
     if (!answer)
       return [
         CheckedAssertion.broken(
@@ -35,11 +36,9 @@ export class ConversationCheck {
           'no answer_from_search call',
         ),
       ]
-    const text = typeof answer.args.answer === 'string' ? answer.args.answer : ''
-    const sources = Array.isArray(answer.args.sources) ? answer.args.sources.map(String) : []
     return [
-      ...expected.contains.map((entry) => ConversationCheck.checkContains(entry, text)),
-      ...expected.sources.map((source) => ConversationCheck.checkSource(source, sources)),
+      ...expected.contains.map((entry) => ConversationCheck.checkContains(entry, answer.text)),
+      ...expected.sources.map((source) => ConversationCheck.checkSource(source, answer.sources)),
     ]
   }
 

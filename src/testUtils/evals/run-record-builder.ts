@@ -12,6 +12,7 @@ export const aRunRecord = (fields: Partial<RunRecord> = {}): RunRecord => ({
   notesAfter: new Map(),
   createdByCommands: [],
   unscriptedAsks: [],
+  answers: [],
   transcript: '',
   timedOut: false,
   ...fields,

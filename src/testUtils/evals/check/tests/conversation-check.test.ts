@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { ConversationCheck } from '../conversation-check'
 import { CheckedAssertion } from '../checked-assertion'
-import { aRecordedCall, aRunRecord } from '../../run-record-builder'
+import { aRunRecord } from '../../run-record-builder'
 import { TurnEndingKind } from '../../../../engine/turn/ending/turn-ending-kind'
 import { TurnResult } from '../../../../engine/turn/ending/turn-result'
 import { Outcomes } from '../../../../shared/models/outcome'
 
 const WALK = 'Week-46/11-14-Sat.md'
-const answering = (answer: string, sources: string[]) =>
-  aRunRecord({ calls: [aRecordedCall('answer_from_search', { answer, sources })] })
+const answering = (text: string, sources: string[]) => aRunRecord({ answers: [{ text, sources }] })
 
 describe('ConversationCheck', () => {
   it('breaks ending naming both kinds', () => {
@@ -22,7 +21,7 @@ describe('ConversationCheck', () => {
   })
 
   describe('answer', () => {
-    it('breaks when answer_from_search was never called', () => {
+    it('breaks when no answer reached the panel', () => {
       expect(
         ConversationCheck.check(
           { ending: null, answer: { contains: ['x'], sources: [] } },
@@ -47,7 +46,7 @@ describe('ConversationCheck', () => {
       expect(contains.held).toBe(true)
     })
 
-    it('breaks a source missing from the call sources', () => {
+    it('breaks a source missing from the published sources', () => {
       expect(
         ConversationCheck.check(
           { ending: null, answer: { contains: [], sources: [WALK] } },

@@ -83,6 +83,22 @@ describe('TurnDriver', () => {
       expect(record.transcript).toContain(VERSION)
     })
 
+    // The open note is a fair source with no search, and the answer sits inside its turn's entries.
+    it('records the answer as the panel published it, sources completed', async () => {
+      respondsWith(
+        aToolTurn(
+          aToolCall('answer_from_search', {
+            answer: 'Nothing logged yet.',
+            sources: ['Journal/11-19-Thu'],
+          }),
+        ),
+      )
+
+      const record = await drive()
+
+      expect(record.answers).toEqual([{ text: 'Nothing logged yet.', sources: [TARGET] }])
+    })
+
     it('answers resolve_date with the pinned date', async () => {
       respondsWith(aToolTurn(aToolCall('resolve_date', { phrase: 'yesterday' })))
 
