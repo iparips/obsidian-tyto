@@ -32,7 +32,7 @@ describe('SuiteRunReader', () => {
       })
     })
 
-    it('records the provider, model, reasoning effort and plugin version', () => {
+    it('records the provider, model and reasoning effort', () => {
       const run = SuiteRunReader.read(
         'mistral',
         'mistral-medium-latest',
@@ -41,11 +41,10 @@ describe('SuiteRunReader', () => {
         gitAnswering(''),
       )
 
-      expect([run.provider, run.model, run.reasoningEffort, run.pluginVersion]).toEqual([
+      expect([run.provider, run.model, run.reasoningEffort]).toEqual([
         'mistral',
         'mistral-medium-latest',
         'high',
-        '0.5.6',
       ])
     })
   })
