@@ -1,4 +1,12 @@
-import { PanelState, ProgressLine, TurnSpendReport } from './panel-state'
+import {
+  PanelEntry,
+  PanelState,
+  ProgressLine,
+  TurnSpendReport,
+  TurnWaitReport,
+} from './panel-state'
+
+type ProgressEntry = Extract<PanelEntry, { kind: 'progress' }>
 
 // What lands on the open turn's progress entry: the lines it did, and the facts
 // about the turn as a whole that the block's header names.
@@ -11,10 +19,11 @@ export class ProgressEntries {
       const at = turn.entries.findLastIndex((entry) => entry.kind === 'progress')
       if (at === -1)
         return { ...turn, entries: [...turn.entries, { kind: 'progress', lines: [line] }] }
-      const open = turn.entries[at] as { kind: 'progress'; lines: ProgressLine[] }
+      // Spread, so the spend and the wait the entry already holds stay on it.
+      const open = turn.entries[at] as ProgressEntry
       return {
         ...turn,
-        entries: turn.entries.with(at, { kind: 'progress', lines: [...open.lines, line] }),
+        entries: turn.entries.with(at, { ...open, lines: [...open.lines, line] }),
       }
     })
   }
@@ -30,5 +39,28 @@ export class ProgressEntries {
       const open = turn.entries[at] as { kind: 'progress'; lines: ProgressLine[] }
       return { ...turn, entries: turn.entries.with(at, { ...open, spend }) }
     })
+  }
+
+  // Onto the same entry as the spend, and opened by the first call where no
+  // line came before it: a turn that failed on that call still names its wait.
+  static withWait(state: PanelState, durationMs: number): PanelState {
+    return state.withOpenTurn((turn) => {
+      const at = turn.entries.findLastIndex((entry) => entry.kind === 'progress')
+      if (at === -1) {
+        const wait = ProgressEntries.buildWaitWithCall(undefined, durationMs)
+        return { ...turn, entries: [...turn.entries, { kind: 'progress', lines: [], wait }] }
+      }
+      const open = turn.entries[at] as ProgressEntry
+      const wait = ProgressEntries.buildWaitWithCall(open.wait, durationMs)
+      return { ...turn, entries: turn.entries.with(at, { ...open, wait }) }
+    })
+  }
+
+  private static buildWaitWithCall(
+    wait: TurnWaitReport | undefined,
+    durationMs: number,
+  ): TurnWaitReport {
+    if (!wait) return { calls: 1, waitedMs: durationMs }
+    return { calls: wait.calls + 1, waitedMs: wait.waitedMs + durationMs }
   }
 }

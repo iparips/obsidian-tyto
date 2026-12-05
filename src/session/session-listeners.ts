@@ -38,6 +38,8 @@ export interface TurnSpendReport {
 // the engine says only when one starts and ends.
 export interface ModelCallReport {
   inFlight: boolean
+  // null while the call is in flight
+  durationMs: number | null
 }
 
 export interface ProgressLineReport {

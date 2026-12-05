@@ -26,7 +26,7 @@ export type PanelEntry =
   // One entry per turn holding every step, so the panel gains a collapsed list
   // rather than a line per tool call. The spend rides on the entry rather than
   // on a line: it is a fact about the turn, and the lines are what it did.
-  | { kind: 'progress'; lines: ProgressLine[]; spend?: TurnSpendReport }
+  | { kind: 'progress'; lines: ProgressLine[]; spend?: TurnSpendReport; wait?: TurnWaitReport }
   | { kind: 'answer'; text: string; sources: string[] }
   | { kind: 'cancelled'; text: string }
   // Where a restored session picks up, naming when it was last written. A
@@ -65,6 +65,13 @@ export type PanelItem = PanelTurn | PanelEntry
 export interface TurnSpendReport {
   used: number
   budget: number
+}
+
+// Every provider call the turn has finished, and how long they took together.
+// The transcription is not here: it is on the turn's user entry already.
+export interface TurnWaitReport {
+  calls: number
+  waitedMs: number
 }
 
 export interface ProgressLine {

@@ -25,7 +25,7 @@ export class TurnProgressPublisher {
     // Either side of each provider call, so the panel can count the wait on
     // the provider apart from the harness's own work.
     readonly modelCallStartedFn: () => void = () => undefined,
-    readonly modelCallEndedFn: () => void = () => undefined,
+    readonly modelCallEndedFn: (durationMs: number) => void = () => undefined,
   ) {}
 
   static silent(): TurnProgressPublisher {

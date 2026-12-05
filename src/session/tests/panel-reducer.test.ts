@@ -493,6 +493,64 @@ describe('PanelReducer', () => {
     })
   })
 
+  describe('when a provider call ends', () => {
+    const aCallEnded = (durationMs: number) => ({ type: 'modelCallEnded', durationMs }) as const
+
+    it('opens the progress entry with one call and its duration when the first call ends', () => {
+      const state = PanelReducer.reduce(thinking, aCallEnded(4000))
+
+      expect(state.flattened().at(-1)).toEqual({
+        kind: 'progress',
+        lines: [],
+        wait: { calls: 1, waitedMs: 4000 },
+      })
+    })
+
+    it('adds one call and its duration to the entry when a later call ends', () => {
+      const once = PanelReducer.reduce(thinking, aCallEnded(4000))
+
+      const state = PanelReducer.reduce(once, aCallEnded(2500))
+
+      expect(state.flattened().at(-1)).toEqual({
+        kind: 'progress',
+        lines: [],
+        wait: { calls: 2, waitedMs: 6500 },
+      })
+    })
+
+    it('keeps the lines and the spend when a call ends after them', () => {
+      const lined = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk'))
+      const spent = PanelReducer.reduce(lined, { type: 'turnSpent', used: 1, budget: 20 })
+
+      const state = PanelReducer.reduce(spent, aCallEnded(4000))
+
+      expect(state.flattened().at(-1)).toEqual({
+        kind: 'progress',
+        lines: [
+          { label: 'Searched', detail: 'milk', refused: false, note: null, wroteDirect: false },
+        ],
+        spend: { used: 1, budget: 20 },
+        wait: { calls: 1, waitedMs: 4000 },
+      })
+    })
+
+    // A call's tools publish their lines after it ends, so a line must not
+    // rebuild the entry without the wait it already holds.
+    it('keeps the wait when a line is published after the call ends', () => {
+      const waited = PanelReducer.reduce(thinking, aCallEnded(4000))
+
+      const state = PanelReducer.reduce(waited, aProgressLine('Searched', 'milk'))
+
+      expect(state.flattened().at(-1)).toEqual({
+        kind: 'progress',
+        lines: [
+          { label: 'Searched', detail: 'milk', refused: false, note: null, wroteDirect: false },
+        ],
+        wait: { calls: 1, waitedMs: 4000 },
+      })
+    })
+  })
+
   // Only a tool's move reaches the reducer. The user's own is dropped before
   // the dispatch, since the turn's target says what the removed entry used to.
   describe('when a tool moves the turn to another note', () => {

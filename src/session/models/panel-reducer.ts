@@ -52,6 +52,8 @@ export class PanelReducer {
         })
       case 'turnSpent':
         return ProgressEntries.withSpend(state, { used: action.used, budget: action.budget })
+      case 'modelCallEnded':
+        return ProgressEntries.withWait(state, action.durationMs)
       case 'answer':
         return state.withEntry(state.phase, {
           kind: 'answer',

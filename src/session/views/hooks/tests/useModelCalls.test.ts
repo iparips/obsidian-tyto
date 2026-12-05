@@ -14,7 +14,8 @@ describe('useModelCalls', () => {
   const renderSeen = () =>
     renderHook(() => useModelCalls({ onModelCall: (listener) => modelCalls.subscribe(listener) }))
 
-  const report = (inFlight: boolean) => act(() => modelCalls.publish({ inFlight }))
+  const report = (inFlight: boolean) =>
+    act(() => modelCalls.publish({ inFlight, durationMs: inFlight ? null : 1000 }))
 
   describe('before any report', () => {
     it('holds no call in flight and none started', () => {

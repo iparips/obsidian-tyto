@@ -119,16 +119,16 @@ describe('SessionProgress', () => {
       listeners.modelCalls.subscribe((report) => modelCalls.push(report))
     })
 
-    it('publishes a call in flight when it starts', () => {
+    it('publishes a call in flight with no duration when it starts', () => {
       publisherOf().modelCallStartedFn()
 
-      expect(modelCalls).toEqual([{ inFlight: true }])
+      expect(modelCalls).toEqual([{ inFlight: true, durationMs: null }])
     })
 
-    it('publishes no call in flight when it ends', () => {
-      publisherOf().modelCallEndedFn()
+    it('publishes no call in flight, with the call duration, when it ends', () => {
+      publisherOf().modelCallEndedFn(4200)
 
-      expect(modelCalls).toEqual([{ inFlight: false }])
+      expect(modelCalls).toEqual([{ inFlight: false, durationMs: 4200 }])
     })
   })
 })

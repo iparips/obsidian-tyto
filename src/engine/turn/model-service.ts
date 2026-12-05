@@ -44,8 +44,9 @@ export class ModelService {
       this.harnessToolsService.getToolCallSchemas(this.turnRepository.definesSkills()),
       this.turnCancellationController.signal(),
     )
-    this.recordCallEnded(this.nowMsFn() - startedAtMs, answer)
-    this.turnProgressPublisher.modelCallEndedFn()
+    const durationMs = this.nowMsFn() - startedAtMs
+    this.recordCallEnded(durationMs, answer)
+    this.turnProgressPublisher.modelCallEndedFn(durationMs)
 
     return answer
   }

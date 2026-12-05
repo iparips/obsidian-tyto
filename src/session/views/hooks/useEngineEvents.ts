@@ -6,10 +6,11 @@ import {
   ProgressLineReport,
   TurnSpendReport,
 } from '../../session-listeners'
+import { ModelCallPorts } from './useModelCalls'
 
 // What the engine reports as a turn runs. Each is a subscription returning its
 // own unsubscribe, so the panel holds none of them.
-export interface EngineEventPorts {
+export interface EngineEventPorts extends ModelCallPorts {
   onObsidianBackgrounded?(listener: () => void): () => void
   // The plugin owns the subscription, so the engine reports a resolved chain
   // without knowing the panel.
@@ -29,7 +30,7 @@ export interface EngineEventPorts {
   onTargetNoteChanged?(listener: (report: RetargetReport) => void): () => void
 }
 
-// Seven subscriptions the panel only forwards to the reducer, wired once. They
+// Eight subscriptions the panel only forwards to the reducer, wired once. They
 // share a shape, so listing them here leaves the component holding the state
 // and the markup rather than the plumbing.
 export const useEngineEvents = (
@@ -63,6 +64,16 @@ export const useEngineEvents = (
       ports.onTurnSpent?.((report) =>
         dispatchFn({ type: 'turnSpent', used: report.used, budget: report.budget }),
       ),
+    [],
+  )
+
+  // The start carries no duration and joins nothing: the pending line counts it.
+  useEffect(
+    () =>
+      ports.onModelCall?.((report) => {
+        if (report.durationMs === null) return
+        dispatchFn({ type: 'modelCallEnded', durationMs: report.durationMs })
+      }),
     [],
   )
 

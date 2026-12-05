@@ -5,7 +5,7 @@ import { AgentsMdRepository } from '../../agents/agents-md-repository'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { ChatProvider } from '../../model/providers/types'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
-import { aSession, aTextTurn, anEngine } from '../../testUtils/builders'
+import { aClock, aSession, aTextTurn, anEngine } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { EditEngine } from '../edit-engine'
@@ -15,11 +15,13 @@ import { EditEngine } from '../edit-engine'
 describe('EditEngine model call reports', () => {
   let complete: Mock<ChatProvider['complete']>
   let events: string[]
+  let endedMs: Mock<(durationMs: number) => void>
   let engine: EditEngine
 
   beforeEach(() => {
     vi.clearAllMocks()
     events = []
+    endedMs = vi.fn()
     complete = vi.fn()
     engine = anEngine(
       { complete },
@@ -36,8 +38,12 @@ describe('EditEngine model call reports', () => {
           () => undefined,
           () => undefined,
           () => events.push('started'),
-          () => events.push('ended'),
+          (durationMs) => {
+            events.push('ended')
+            endedMs(durationMs)
+          },
         ),
+        nowMsFn: aClock(1000, 4500),
       },
     )
   })
@@ -55,6 +61,14 @@ describe('EditEngine model call reports', () => {
       await engine.processUtterance('hello')
 
       expect(events).toEqual(['started', 'complete', 'ended'])
+    })
+
+    it('reports the call duration on the end', async () => {
+      completesWith(Outcomes.success(aTextTurn('Done.')))
+
+      await engine.processUtterance('hello')
+
+      expect(endedMs).toHaveBeenCalledExactlyOnceWith(3500)
     })
   })
 
