@@ -8,7 +8,7 @@ updated: 2026-12-05
 Hands the build to a fresh session. Paste the block whole.
 
 ```text
-Build the eval suite specified in docs/spec/2-active/2026-09-11c-eval-suite: a
+Build the eval suite specified in docs/spec/3-archived/2026-09-11c-eval-suite: a
 manually run Vitest suite that drives the shipped engine and the real Mistral
 model over an invented sample vault, and checks what the model did.
 

@@ -8,7 +8,7 @@ updated: 2026-12-05
 Paste the block below into a fresh session to build this spec.
 
 ```text
-Build docs/spec/2-active/2026-12-05-knowing-the-turn-budget: a budget message on every request stating the calls left and the batch cost, a narrowed grepping rule with a tag step, a narrowed grep miss message, and the recovery-by-tag seed case.
+Build docs/spec/3-archived/2026-12-05-knowing-the-turn-budget: a budget message on every request stating the calls left and the batch cost, a narrowed grepping rule with a tag step, a narrowed grep miss message, and the recovery-by-tag seed case.
 
 Read 2-requirements.md, 3-decisions.md and 7-tasks.md up front. 7-tasks.md is the build order, one commit group per heading. Read 5-design-budget-line.md and 5-design-interfaces.md before group 1, unit-tests/2-budget-line.md before group 1 too, and unit-tests/3-prompt-text-and-transcript.md before group 3. Read 5-design-prompt-text.md before group 2, and its grepping and seed case sections again before groups 4 and 5. Read 4-acceptance-criteria.md last.
 

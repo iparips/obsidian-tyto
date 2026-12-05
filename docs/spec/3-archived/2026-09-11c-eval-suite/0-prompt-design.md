@@ -8,7 +8,7 @@ updated: 2026-12-05
 Paste the block below into a fresh session to design this spec.
 
 ```text
-Design docs/spec/2-active/2026-09-11c-eval-suite. This is design only: write no production code and change nothing under src/.
+Design docs/spec/3-archived/2026-09-11c-eval-suite. This is design only: write no production code and change nothing under src/.
 
 Read 1-index.md, 2-requirements.md, 3-decisions.md and 4-acceptance-criteria.md, in that order. D1 to D4 are settled: the Obsidian API is faked beneath real tools and the real model, a command's effect is declared by its case, the sample vault is written by hand, and the pinned model is mistral-medium-latest. Implement them, do not reopen them.
 

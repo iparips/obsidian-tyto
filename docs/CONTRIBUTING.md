@@ -120,7 +120,7 @@ Each log reads on its own: the case's test intent and rationale, what it was giv
 
 ### Adding a case
 
-A case is a YAML file in `evals/cases/<group>/`, and its file name is its id. [The case format](spec/2-active/2026-09-11c-eval-suite/design/cases/2-case-format.md) lists every field. Two rules keep a case honest:
+A case is a YAML file in `evals/cases/<group>/`, and its file name is its id. [The case format](spec/3-archived/2026-09-11c-eval-suite/design/cases/2-case-format.md) lists every field. Two rules keep a case honest:
 
 - Assert only what no good answer can do without. Where the model has another route to the right result, check the result and leave the route free.
 - Every note in `evals/vault` is invented. Never copy a note from a real vault or a session transcript into it.

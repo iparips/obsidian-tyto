@@ -8,7 +8,7 @@ updated: 2026-12-05
 Paste the block below into a fresh session to design this spec.
 
 ```text
-Design docs/spec/2-active/2026-12-05-knowing-the-turn-budget. This is design only: write no production code and change nothing under src/.
+Design docs/spec/3-archived/2026-12-05-knowing-the-turn-budget. This is design only: write no production code and change nothing under src/.
 
 Read 1-index.md, 2-requirements.md, 3-decisions.md and 4-acceptance-criteria.md, in that order. D1, D2 and D3 are decided. D1: the budget sits beside the date, as a live count rebuilt for every request. D2: a question carrying the notes' own word greps the whole span in one call for the word, its near forms and its synonyms, and is answered from that grep. D3: before any topic grep, once per turn, the model lists the tags and adds the relevant ones, a hierarchy branch as its prefix, to the grep. Read the decisions file for why.
 
