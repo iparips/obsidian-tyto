@@ -51,7 +51,7 @@ export class ConversationTurnRunner {
     if (this.cancellationController.isCancelled())
       return this.turnEndingService.endTurnAsCancelled(this.repository.notesWritten())
 
-    const modelAnswer = await this.modelService.askModel()
+    const modelAnswer = await this.modelService.askModel(spend.iterationCounter.budget())
 
     // Whether an unfinished answer is a cancel or a failure is the ending
     // service's decision, so it comes back named rather than read a second time

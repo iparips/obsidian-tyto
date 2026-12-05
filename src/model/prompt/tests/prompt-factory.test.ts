@@ -4,9 +4,13 @@ import { ModelRequest } from '../../model-request'
 import { Today } from '../../today'
 import { AgentsMdChain } from '../../../agents/agents-md-chain'
 import { DateMessage } from '../date-message'
+import { BudgetMessage } from '../budget-message'
+import { ChatMessage } from '../../providers/types'
+import { TurnBudget } from '../../turn-budget'
+import { aTurnBudget } from '../../../testUtils/builders'
 
-const aRequest = (today?: Today): ModelRequest =>
-  new ModelRequest(null, [], new AgentsMdChain([]), [], [], false, 1, today)
+const aRequest = (today?: Today, budget: TurnBudget = aTurnBudget()): ModelRequest =>
+  new ModelRequest(null, [], new AgentsMdChain([]), [], [], false, 1, today, budget)
 
 describe('PromptFactory', () => {
   describe('build', () => {
@@ -22,6 +26,39 @@ describe('PromptFactory', () => {
       const parts = PromptFactory.build(aRequest())
 
       expect(parts.dateMessage.content).toBe(DateMessage.build(Today.of()).content)
+    })
+
+    it('builds the budget message from the budget the request carries', () => {
+      const budget = aTurnBudget({ callsLeft: 14 })
+
+      const parts = PromptFactory.build(aRequest(undefined, budget))
+
+      expect(parts.budgetMessage).toEqual(BudgetMessage.build(budget))
+    })
+
+    it('leaves the date message as the day alone, with no count in it', () => {
+      const today = Today.of(new Date(2026, 10, 19, 9))
+
+      const parts = PromptFactory.build(aRequest(today, aTurnBudget({ callsLeft: 14 })))
+
+      expect(parts.dateMessage).toEqual(DateMessage.build(today))
+    })
+  })
+})
+
+describe('ModelRequestParts', () => {
+  describe('asMessagesAround', () => {
+    it('sends the budget message after the date and before the note context', () => {
+      const parts = PromptFactory.build(aRequest())
+      const history = [ChatMessage.user('hello')]
+
+      expect(parts.asMessagesAround(history)).toEqual([
+        parts.systemPrompt,
+        ...history,
+        parts.dateMessage,
+        parts.budgetMessage,
+        parts.sessionTarget,
+      ])
     })
   })
 })

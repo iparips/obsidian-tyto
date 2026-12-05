@@ -11,6 +11,7 @@ import { TurnCancellationController } from './turn-cancellation-controller'
 import { TurnRepository } from './turn-repository'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteDetails } from '../note-editing/note-details'
+import { TurnBudget } from '../../model/turn-budget'
 
 // One of the two outward calls a step makes. The loop that decides when to make
 // it is ConversationTurnRunner; what it calls back is ToolCallExecutor.
@@ -25,12 +26,12 @@ export class ModelService {
     private targetNoteWriter: TargetNoteWriter,
   ) {}
 
-  async askModel(): Promise<Outcome<ChatTurn>> {
-    const request = await this.requestForModel()
+  async askModel(budget: TurnBudget): Promise<Outcome<ChatTurn>> {
+    const request = await this.requestForModel(budget)
     const parts = PromptFactory.build(request)
     // Recorded before the call rather than after it, so a step the provider
     // failed on still says what it was sent.
-    this.recordCall(parts, request.chatHistory.length)
+    this.recordCall(parts, request.chatHistory.length, request.budget)
 
     const answer = await this.modelProvider.complete(
       parts.asMessagesAround(request.chatHistory),
@@ -56,7 +57,7 @@ export class ModelService {
 
   // The reach is read here rather than deeper down, so every message the turn
   // sends states the same one.
-  private async requestForModel(): Promise<ModelRequest> {
+  private async requestForModel(budget: TurnBudget): Promise<ModelRequest> {
     return new ModelRequest(
       await this.targetNoteDetails(),
       this.turnRepository.skills(),
@@ -66,6 +67,7 @@ export class ModelService {
       this.harnessToolsService.hasSearchEnabled(),
       this.turnRepository.turnNumber,
       this.harnessToolsService.today(),
+      budget,
     )
   }
 
@@ -80,7 +82,7 @@ export class ModelService {
     )
   }
 
-  private recordCall(parts: ModelRequestParts, historyLength: number): void {
+  private recordCall(parts: ModelRequestParts, historyLength: number, budget: TurnBudget): void {
     this.transcriptRepository.recordCall(
       new Map([
         ['systemPrompt', parts.systemPrompt.content],
@@ -88,6 +90,7 @@ export class ModelService {
         ['sessionTarget', parts.sessionTarget.content],
       ]),
       historyLength,
+      budget,
     )
   }
 }

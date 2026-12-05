@@ -1,4 +1,5 @@
 import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
+import { TurnBudget } from '../../../model/turn-budget'
 
 // One of the four things a model call is made of. The history is not one: it is
 // already in SessionRepository, and a step cites the slice it was sent.
@@ -57,6 +58,9 @@ export class RecordedTurnStep {
     // Null until the step is charged: a step whose provider call failed never
     // reaches the counter.
     readonly charge: StepCharge | null = null,
+    // What the step's request told the model of its allowance. A value rather
+    // than a versioned part, since the count changes every step.
+    readonly budget: TurnBudget | null = null,
   ) {}
 
   withProgressLines(progressLines: StepRange): RecordedTurnStep {
@@ -67,6 +71,7 @@ export class RecordedTurnStep {
       this.history,
       progressLines,
       this.charge,
+      this.budget,
     )
   }
 
@@ -78,6 +83,7 @@ export class RecordedTurnStep {
       this.history,
       this.progressLines,
       charge,
+      this.budget,
     )
   }
 

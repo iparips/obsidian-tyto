@@ -3,6 +3,7 @@ import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
 import { TranscriptRepository } from '../transcript-repository'
 import { RestoredCounts } from '../models/restored-counts'
 import { PartName, StepCharge } from '../models/transcript-record'
+import { aTurnBudget } from '../../../testUtils/builders'
 
 // A recorded step holds only what it did not share with the steps around it, so
 // the reported session's twenty globs keep two system prompts rather than
@@ -251,6 +252,44 @@ describe('TranscriptRepository', () => {
   describe('when nothing has been recorded', () => {
     it('reports itself empty, so the button has nothing to copy', () => {
       expect(transcript.isEmpty()).toBe(true)
+    })
+  })
+
+  describe('when a call is recorded with a budget', () => {
+    it('keeps the budget on the step', () => {
+      transcript.recordCall(partsOf('prompt'), 1, aTurnBudget({ callsLeft: 14 }))
+
+      expect(transcript.recordedSteps()[0].budget).toEqual({
+        callsLeft: 14,
+        allowance: 20,
+        batchedCallCost: 0.5,
+        runningLow: false,
+      })
+    })
+
+    it('keeps the budget once the step is charged', () => {
+      transcript.recordCall(partsOf('prompt'), 1, aTurnBudget({ callsLeft: 14 }))
+
+      transcript.recordCharge(new StepCharge(1, 7, 20))
+
+      expect(transcript.recordedSteps()[0].budget?.callsLeft).toBe(14)
+    })
+
+    it('adds no date message version when only the count changed', () => {
+      transcript.recordCall(partsOf('prompt'), 1, aTurnBudget({ callsLeft: 20 }))
+      transcript.recordCall(partsOf('prompt'), 2, aTurnBudget({ callsLeft: 19 }))
+
+      expect(transcript.recordedParts().filter((part) => part.name === 'dateMessage')).toHaveLength(
+        1,
+      )
+    })
+  })
+
+  describe('when a call is recorded without a budget', () => {
+    it('keeps the step budget null', () => {
+      recordCall(1)
+
+      expect(transcript.recordedSteps()[0].budget).toBeNull()
     })
   })
 })

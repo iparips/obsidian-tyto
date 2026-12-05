@@ -193,4 +193,57 @@ describe('IterationCounter', () => {
       expect(new IterationCounter(5).max()).toBe(5)
     })
   })
+
+  describe('when the budget is read', () => {
+    it('states the whole allowance at the batch cost when nothing is spent', () => {
+      expect(counter.budget()).toEqual({
+        callsLeft: 20,
+        allowance: 20,
+        batchedCallCost: 0.5,
+        runningLow: false,
+      })
+    })
+
+    it('states fourteen left after six single calls', () => {
+      spend(6)
+
+      expect(counter.budget().callsLeft).toBe(14)
+    })
+
+    it('states seventeen left after a batch of four, rounding the half-call up as spent does', () => {
+      counter.spend(4)
+
+      expect(counter.budget().callsLeft).toBe(17)
+    })
+
+    it('states the allowance it was given, so the user setting reaches the model', () => {
+      expect(new IterationCounter(50).budget().allowance).toBe(50)
+    })
+
+    it('is running low with three left', () => {
+      spend(17)
+
+      expect(counter.budget().runningLow).toBe(true)
+    })
+
+    it('is not running low with four left', () => {
+      spend(16)
+
+      expect(counter.budget().runningLow).toBe(false)
+    })
+
+    it('is running low on every read past the threshold, unlike justRanLow', () => {
+      spend(17)
+      counter.budget()
+
+      expect(counter.budget().runningLow).toBe(true)
+    })
+
+    it('leaves justRanLow to fire once after the budget has been read', () => {
+      spend(17)
+      counter.budget()
+
+      expect(counter.justRanLow()).toBe(true)
+    })
+  })
 })

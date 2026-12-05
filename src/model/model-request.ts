@@ -4,6 +4,7 @@ import { NoteDetails } from '../engine/note-editing/note-details'
 import { Skill } from '../skills/skill'
 import { AgentsMdChain } from '../agents/agents-md-chain'
 import { Today } from './today'
+import { TurnBudget } from './turn-budget'
 
 // What the messages of one call are made of. A value, so the arguments travel
 // together rather than as a signature every caller has to keep in order.
@@ -23,6 +24,8 @@ export class ModelRequest {
     readonly turnNumber: number = 1,
     // Read from the harness's clock, so the prompt and resolve_date name the same day.
     readonly today: Today = Today.of(),
+    // What is left of the turn's allowance, read before this ask.
+    readonly budget: TurnBudget,
   ) {}
 
   hasCommands(): boolean {

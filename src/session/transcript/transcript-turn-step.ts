@@ -4,6 +4,7 @@ import { LoadedSkills } from './loaded-skills'
 import { PartName, RecordedEnding, RecordedTurnStep, StepCharge } from './models/transcript-record'
 import { RepeatedCalls } from './repeated-calls'
 import { TranscriptEntryLines } from './transcript-entry-lines'
+import { TurnBudget } from '../../model/turn-budget'
 
 // A step whose provider call failed appended nothing, so the slice is empty by
 // construction. The wording says why rather than reporting the model as silent.
@@ -66,6 +67,7 @@ export class TranscriptTurnStep {
     return [
       'Request to model',
       `- ${cited}`,
+      ...turnBudgetLines(step.budget),
       ...carried.flatMap((message) => requestLines(message, calls, skills)),
     ]
   }
@@ -140,6 +142,14 @@ const saidNothing = (message: ChatMessage): boolean =>
 const budgetLines = (charge: StepCharge | null): string[] => {
   if (!charge) return []
   return [`- Spend: ${charge.charged} charged, ${charge.usedAfter} of ${charge.budget} used`]
+}
+
+// The state the model was told, not the message verbatim: the text is a pure
+// function of the value, and its unit tests pin what each state reads as.
+const turnBudgetLines = (budget: TurnBudget | null): string[] => {
+  if (!budget) return []
+  const told = budget.runningLow ? ', told to answer now' : ''
+  return [`- budget: ${budget.callsLeft} of ${budget.allowance} calls left${told}`]
 }
 
 // An empty slice on a charged step means the harness cannot account for the

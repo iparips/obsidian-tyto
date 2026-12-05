@@ -42,6 +42,7 @@ import { OpenNote } from '../engine/note-editing/open-note'
 import { TurnState } from '../engine/tools/harness-result'
 import { TurnCancellationController } from '../engine/turn/turn-cancellation-controller'
 import { UserQuestionService } from '../engine/waiting/user-question-service'
+import { TurnBudget } from '../model/turn-budget'
 
 let nextCallId = 0
 
@@ -175,3 +176,13 @@ export const stepTextOf = (step: {
   if (step.detail === '') return `${step.label}: ${step.note}`
   return `${step.label}: ${step.detail} — ${step.note}`
 }
+
+// A whole allowance of 20 with nothing spent, which is what a turn's first
+// request states.
+export const aTurnBudget = (overrides: Partial<TurnBudget> = {}): TurnBudget => ({
+  callsLeft: 20,
+  allowance: 20,
+  batchedCallCost: 0.5,
+  runningLow: false,
+  ...overrides,
+})

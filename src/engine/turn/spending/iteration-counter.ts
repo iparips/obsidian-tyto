@@ -1,3 +1,5 @@
+import { TurnBudget } from '../../../model/turn-budget'
+
 // One turn's whole allowance, counted in tool calls rather than model replies:
 // a reply that batches five calls does five things, and the steps list shows
 // five. One number rather than a cap per tool, so a turn that runs out says
@@ -56,9 +58,25 @@ export class IterationCounter {
   // one line rather than one per step after it. A batch can cross the threshold
   // without landing on it exactly, which is why this is not an equality.
   justRanLow(): boolean {
-    if (this.warned || this.remaining() > WARN_AT_REMAINING || this.remaining() === 0) return false
+    if (this.warned || !this.isRunningLow()) return false
     this.warned = true
     return true
+  }
+
+  // What the next request tells the model, read before each ask so it reflects
+  // every step already charged. Unlatched, unlike justRanLow: every request says it.
+  budget(): TurnBudget {
+    return {
+      callsLeft: this.remaining(),
+      allowance: this.maxIterations,
+      batchedCallCost: BATCHED_CALL_COST,
+      runningLow: this.isRunningLow(),
+    }
+  }
+
+  // One threshold for the panel and the model, so neither is told before the other.
+  private isRunningLow(): boolean {
+    return this.remaining() > 0 && this.remaining() <= WARN_AT_REMAINING
   }
 
   warning(): string {

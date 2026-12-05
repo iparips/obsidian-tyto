@@ -2,6 +2,7 @@ import { ModelRequest } from '../model-request'
 import { ModelRequestParts } from './model-request-parts'
 import { SystemPrompt } from './system-prompt'
 import { DateMessage } from './date-message'
+import { BudgetMessage } from './budget-message'
 import { NoNoteBoundMessage } from './no-note-bound-message'
 import { NoteContextMessage } from './note-context-message'
 import { ChatMessage } from '../providers/types'
@@ -27,6 +28,7 @@ export class PromptFactory {
       // midnight resolves against the day it is on.
       DateMessage.build(request.today),
       PromptFactory.sessionTarget(request),
+      BudgetMessage.build(request.budget),
     )
   }
 

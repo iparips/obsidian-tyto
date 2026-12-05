@@ -8,6 +8,7 @@ import {
 } from './models/transcript-record'
 import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
 import { RestoredCounts } from './models/restored-counts'
+import { TurnBudget } from '../../model/turn-budget'
 
 // What a part was last recorded as, so an unchanged text is cited rather than
 // stored again.
@@ -43,7 +44,11 @@ export class TranscriptRepository {
 
   // Called before the provider call, so the parts recorded are the ones that
   // call carried rather than what the next step will change them to.
-  recordCall(parts: ReadonlyMap<PartName, string>, historyLength: number): void {
+  recordCall(
+    parts: ReadonlyMap<PartName, string>,
+    historyLength: number,
+    budget: TurnBudget | null = null,
+  ): void {
     this.closeOpenStep()
     const step = new RecordedTurnStep(
       this.turn,
@@ -51,6 +56,8 @@ export class TranscriptRepository {
       [...parts].map(([name, text]) => this.versionOf(name, text)),
       new StepRange(this.historyStart(), historyLength - 1),
       new StepRange(this.publishedProgressLines, this.publishedProgressLines - 1),
+      null,
+      budget,
     )
     this.steps.push(step)
   }

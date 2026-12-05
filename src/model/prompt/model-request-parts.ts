@@ -8,12 +8,19 @@ export class ModelRequestParts {
     readonly systemPrompt: ChatMessage,
     readonly dateMessage: ChatMessage,
     readonly sessionTarget: ChatMessage,
+    readonly budgetMessage: ChatMessage,
   ) {}
 
   // Ordered by how stale a copy the history could hold: the system prompt
   // first, then the conversation, then what the model must not read off an
   // earlier turn.
   asMessagesAround(chatHistory: readonly ChatMessage[]): ChatMessage[] {
-    return [this.systemPrompt, ...chatHistory, this.dateMessage, this.sessionTarget]
+    return [
+      this.systemPrompt,
+      ...chatHistory,
+      this.dateMessage,
+      this.budgetMessage,
+      this.sessionTarget,
+    ]
   }
 }
