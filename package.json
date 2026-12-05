@@ -1,7 +1,7 @@
 {
   "name": "tyto",
   "version": "0.5.6",
-  "description": "Talk to your notes. Edit text, format structure, and ask questions about what's in them.",
+  "description": "Edit notes by voice. Dictate, restructure lists and headings, and ask questions about your notes in plain speech. AI-powered, using your own Mistral key.",
   "main": "main.js",
   "scripts": {
     "build": "bun build src/main.ts --outdir . --entry-naming \"[name].[ext]\" --external obsidian --format cjs --minify --define process.env.NODE_ENV='\"production\"'",
