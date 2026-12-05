@@ -27,6 +27,15 @@ A case runs its runs one after another and passes when its pass rate reaches the
 | The user                      | ScriptedAnswerer, from the case's given.answers                         |
 | Today                         | The case's given.today at 09:00, through the nowFn EngineFactory takes  |
 
+## Models The Suite Runs Against
+
+Both are ids on the Mistral API, so either goes through MistralProvider (Model) unchanged.
+
+| Model                 | Role                                                                     |
+| --------------------- | ------------------------------------------------------------------------ |
+| zai-glm-5-3-flash     | GLM 5.3 Flash, pinned in eval-config.ts: what a run uses unless told     |
+| mistral-medium-latest | The plugin's settings default, run with EVAL_MODEL=mistral-medium-latest |
+
 ## Around The Model
 
 The suite wraps MistralProvider (Model) twice, outermost first:
