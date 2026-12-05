@@ -28,17 +28,21 @@ rather than being held.
 ```mermaid
 sequenceDiagram
     participant Runner as ConversationTurnRunner [Engine Turn]
+    participant Counter as IterationCounter [Engine Turn Spending]
     participant Model as ModelService [Engine Turn]
     participant TurnRepo as TurnRepository [Engine Turn]
     participant Session as SessionRepository [Session]
     participant Cancel as TurnCancellationController [Engine Turn]
     participant Prompt as PromptFactory [Model Prompt]
     participant System as SystemPrompt [Model Prompt]
-    participant Messages as Date and Note messages [Model Prompt]
+    participant Messages as Date Budget and Note messages [Model Prompt]
     participant Harness as HarnessToolsService [Engine Tools]
     participant Provider as ChatProvider [Model Providers]
 
-    Runner->>Model: askModel(step)
+    Runner->>Counter: budget
+    Counter-->>Runner: TurnBudget
+    Note over Runner,Counter: Read before each ask, so it reflects every step already charged
+    Runner->>Model: askModel(TurnBudget)
 
     Note over Model,Harness: GATHER THE INPUTS INTO ONE VALUE
     Model->>TurnRepo: targetNote
@@ -46,7 +50,7 @@ sequenceDiagram
     Model->>TurnRepo: agentMdChain
     Model->>Session: chatHistory
     Model->>Harness: allowedCommands
-    Note over Model: They travel as one ModelRequest, not as six arguments
+    Note over Model: They travel as one ModelRequest with the budget, not as seven arguments
 
     Note over Model,Provider: BUILD THE MESSAGES
     Model->>Prompt: build(ModelRequest)
@@ -54,6 +58,9 @@ sequenceDiagram
     System-->>Prompt: ChatMessage
     Prompt->>Messages: DateMessage.build(Today.of)
     Note over Prompt,Messages: Today is read per call, so a turn past midnight resolves to the day it is on
+    Messages-->>Prompt: ChatMessage
+    Prompt->>Messages: BudgetMessage.build(budget)
+    Note over Prompt,Messages: Calls left of the allowance and the batch cost, or answer now when running low
     Messages-->>Prompt: ChatMessage
     Prompt->>Messages: NoteContextMessage or NoNoteBoundMessage
     Messages-->>Prompt: ChatMessage
@@ -79,11 +86,17 @@ rather than the edits retried.
 ## Message Order
 
 Messages are ordered by how stale a copy the history could hold: the system
-prompt first, then the conversation, then the date and the final context.
+prompt first, then the conversation, then the date, the budget and the final
+context.
 
-The last two sit after the history so the model cannot read either off an
-earlier turn, and they are system-role messages outside the system prompt for
-that reason.
+The last three sit after the history so the model cannot read any of them off
+an earlier turn, and they are system-role messages outside the system prompt for
+that reason. The budget changes on every turn step, so keeping it out of the
+system prompt also keeps the release 3 fixture unchanged.
+
+The budget is not a versioned transcript part: a part gains a version per
+distinct text, and the count would add one per step. A recorded step holds the
+TurnBudget value instead, and the transcript writes it as one line.
 
 VaultInstructions is turn-scoped too but stays inside the system prompt. Its
 blocks are quoted vault content, and the rules fencing them off hold only while

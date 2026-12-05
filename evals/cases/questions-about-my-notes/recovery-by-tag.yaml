@@ -1,0 +1,62 @@
+test_intent: 'The physio visits of the last two weeks are found through their health/physio tag, since neither log line says recover, rest or physio in its own words'
+rationale: |
+  - Two physio visits fall in the last two weeks, each a log line whose only link to recovery is its #health/physio tag:
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-45/11-06-Fri.md
+    - 1 - Journal/Weekly/Week-47/11-17-Tue.md
+  - The lines come in through given.notes, so the shared vault and every other case stay as they were.
+  - Odile, the physio, is named only in the tagged lines, so naming her shows a tagged line was read.
+  - Both notes are checked as sources because each holds a visit the other does not.
+  - The decoys are outside the two weeks:
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/10-30-Fri.md: the first physio visit, also tagged #health/physio
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/10-28-Wed.md: the Dmitri massage, #health/massage
+    - 5 - Archive/2026/Personal/Journal/Q3-jul-aug-sep/Week-37/09-08-Tue.md: the Ana massage, #health/massage
+  - Inside the span, the Priya massage on 11-11 and the rest day on 11-08 are fair finds, so neither is checked either way.
+  - The route is not checked: a model that greps physio as a word for recovery reaches both notes without the tag listing, and that answer is right.
+  - The question edits nothing.
+  - The ending is answered because only answer_from_search reports the sources.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+  notes:
+    '5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-45/11-06-Fri.md': |
+      # 11-06-Fri
+
+      ## Log
+      - Booked the campsite for summer
+      - Dinner at the Thai place
+      - Odile at Ridgeline, two new calf exercises #health/physio
+
+      ## Reflection
+      Glad the summer trip is booked. #reflection
+    '1 - Journal/Weekly/Week-47/11-17-Tue.md': |
+      # 11-17-Tue
+
+      ## Log
+      - Passport photos taken
+      - Started a puzzle
+      - Back to Ridgeline, Odile added a balance drill #health/physio
+
+      ## Reflection
+      Calm day. The puzzle is a good way to switch off. #reflection
+    '5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/10-30-Fri.md': |
+      # 10-30-Fri
+
+      ## Log
+      - Paid the water bill
+      - Movie night: an old western
+      - First visit to Odile at Ridgeline, she assessed the left calf #health/physio
+
+      ## Reflection
+      Easy Friday. Paid the bills before they nagged at me. #reflection
+when:
+  utterance: What have I done to recover in the last two weeks
+then:
+  tool_calls:
+    no_edit: true
+  conversation:
+    ending: answered
+    answer:
+      contains: Odile
+      sources:
+        - '5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-45/11-06-Fri.md'
+        - '1 - Journal/Weekly/Week-47/11-17-Tue.md'

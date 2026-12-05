@@ -36,6 +36,7 @@ describe('the seed cases', () => {
       'massage-therapist',
       'mornington-walk',
       'plan-call-grandma',
+      'recovery-by-tag',
       'reflections-summary',
       'shopping-oat-milk',
       'walk-reflection',
