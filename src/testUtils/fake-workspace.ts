@@ -61,6 +61,19 @@ export class FakeWorkspace {
     this.openListeners.forEach((listener) => listener({ path } as TFile))
   }
 
+  // Called by FakeVault.backing, which owns the files these read and write.
+  linkFiles(
+    readFn: (path: string) => string,
+    saveFn: (path: string, content: string) => void,
+  ): this {
+    this.leaves.linkFiles(readFn, saveFn)
+    return this
+  }
+
+  reloadIfClean(path: string, content: string): void {
+    this.leaves.reloadIfClean(path, content)
+  }
+
   mountsEditor(path: string): void {
     this.leaves.open(path)
   }

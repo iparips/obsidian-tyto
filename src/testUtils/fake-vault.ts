@@ -1,10 +1,13 @@
 import { CachedMetadata, MetadataCache, TagCache, TFile, TFolder, Vault } from 'obsidian'
 import { FakeNoteLocator } from './fake-note-locator'
+import { FakeWorkspace } from './fake-workspace'
+import { NoteMetadataParser } from './metadata/note-metadata-parser'
 
 interface FakeNote {
   content: string
   mtime: number
-  tags: string[]
+  // Null until withTags states them; the cache then parses the note's text.
+  tags: string[] | null
 }
 
 // Backs the search tests: notes keyed by path, each with a modification time a
@@ -14,6 +17,10 @@ export class FakeVault {
   private readonly notes = new Map<string, FakeNote>()
   private readonly vanishing = new Set<string>()
   private readonly unindexed = new Set<string>()
+  private backingWorkspace: FakeWorkspace | null = null
+
+  // The clock a write stamps its mtime with, so a run can pin it.
+  constructor(private nowFn: () => number = () => Date.now()) {}
 
   asVault(): Vault {
     return this as unknown as Vault
@@ -26,7 +33,7 @@ export class FakeVault {
   }
 
   withNote(path: string, content: string, mtime = Date.now()): this {
-    this.notes.set(path, { content, mtime, tags: [] })
+    this.notes.set(path, { content, mtime, tags: null })
     return this
   }
 
@@ -42,7 +49,7 @@ export class FakeVault {
   // how each is written in a note, so a test states a frontmatter list the way
   // the vault holds it rather than saying which half of the cache it lands in.
   withTags(path: string, tags: readonly string[]): this {
-    const note = this.notes.get(path) ?? { content: '', mtime: Date.now(), tags: [] }
+    const note = this.notes.get(path) ?? { content: '', mtime: Date.now(), tags: null }
     this.notes.set(path, { ...note, tags: [...tags] })
     return this
   }
@@ -53,9 +60,14 @@ export class FakeVault {
   private cacheOf(path: string): CachedMetadata | null {
     const note = this.notes.get(path)
     if (!note || this.unindexed.has(path)) return null
+    if (note.tags === null) return NoteMetadataParser.parse(note.content)
+    return FakeVault.cacheOfStatedTags(note.tags)
+  }
+
+  private static cacheOfStatedTags(tags: readonly string[]): CachedMetadata {
     return {
-      tags: note.tags.filter(FakeVault.isInline).map(FakeVault.tagCacheOf),
-      frontmatter: { tags: note.tags.filter((tag) => !FakeVault.isInline(tag)) },
+      tags: tags.filter(FakeVault.isInline).map(FakeVault.tagCacheOf),
+      frontmatter: { tags: tags.filter((tag) => !FakeVault.isInline(tag)) },
     }
   }
 
@@ -93,6 +105,16 @@ export class FakeVault {
       if (!this.notes.has(path)) this.withNote(path, editor.getValue())
     })
     locator.savesWith((path, content) => this.withNote(path, content))
+    return this
+  }
+
+  // Opens read the file, saves write it, and a vault write reloads a clean editor.
+  backing(workspace: FakeWorkspace): this {
+    this.backingWorkspace = workspace
+    workspace.linkFiles(
+      (path) => this.contentOf(path),
+      (path, content) => this.withNote(path, content, this.nowFn()),
+    )
     return this
   }
 
@@ -149,7 +171,8 @@ export class FakeVault {
     const note = this.notes.get(file.path)
     if (!note) return ''
     const content = fn(note.content)
-    this.notes.set(file.path, { ...note, content })
+    this.notes.set(file.path, { ...note, content, mtime: this.nowFn() })
+    this.backingWorkspace?.reloadIfClean(file.path, content)
     return content
   }
 

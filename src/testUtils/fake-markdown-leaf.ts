@@ -14,6 +14,7 @@ export class FakeMarkdownLeaf {
     private editor: Editor,
     private deferred: boolean,
     private onLoadFn: (path: string) => void,
+    private onSaveFn: (path: string) => void = () => undefined,
   ) {
     this.view = deferred ? {} : this.loadedView()
   }
@@ -37,6 +38,7 @@ export class FakeMarkdownLeaf {
     view.editor = this.editor
     view.save = async () => {
       this.saves += 1
+      this.onSaveFn(this.path)
     }
     return view
   }

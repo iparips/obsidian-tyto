@@ -14,6 +14,11 @@ export class FakeMarkdownLeaves {
   // The paths loadIfDeferred was called on, in order, which is what says the
   // ordered search stopped where it claims to.
   readonly loaded: string[] = []
+  // Set once a vault backs the workspace: opens read the file and saves write it.
+  private readFn: ((path: string) => string) | null = null
+  private saveFn: (path: string, content: string) => void = () => undefined
+  private readonly savedText = new Map<string, string>()
+  private readonly fileEditors = new Map<string, FakeEditor>()
 
   open(path: string): void {
     if (!this.paths.includes(path)) this.paths.push(path)
@@ -47,16 +52,51 @@ export class FakeMarkdownLeaves {
   editorOf(path: string): Editor {
     const editor = this.editors.get(path)
     if (editor) return editor
-    const fresh = new FakeEditor('').asEditor()
-    this.editors.set(path, fresh)
-    return fresh
+    const fresh = this.readFn ? this.loadFileEditor(path, this.readFn) : new FakeEditor('')
+    this.editors.set(path, fresh.asEditor())
+    return fresh.asEditor()
+  }
+
+  linkFiles(
+    readFn: (path: string) => string,
+    saveFn: (path: string, content: string) => void,
+  ): void {
+    this.readFn = readFn
+    this.saveFn = saveFn
+  }
+
+  // An editor holding unsaved edits keeps them: Obsidian merges there, and
+  // this fake does not attempt the merge.
+  reloadIfClean(path: string, content: string): void {
+    const editor = this.fileEditors.get(path)
+    if (!editor || editor.content !== this.savedText.get(path)) return
+    editor.content = content
+    this.savedText.set(path, content)
+  }
+
+  private loadFileEditor(path: string, readFn: (path: string) => string): FakeEditor {
+    const editor = new FakeEditor(readFn(path))
+    this.fileEditors.set(path, editor)
+    this.savedText.set(path, editor.content)
+    return editor
+  }
+
+  private recordSave(path: string): void {
+    const editor = this.fileEditors.get(path)
+    if (!editor) return
+    this.saveFn(path, editor.content)
+    this.savedText.set(path, editor.content)
   }
 
   private leafOf(path: string): FakeMarkdownLeaf {
     const existing = this.leaves.get(path)
     if (existing) return existing
-    const leaf = new FakeMarkdownLeaf(path, this.editorOf(path), this.deferred.has(path), (p) =>
-      this.recordLoad(p),
+    const leaf = new FakeMarkdownLeaf(
+      path,
+      this.editorOf(path),
+      this.deferred.has(path),
+      (p) => this.recordLoad(p),
+      (p) => this.recordSave(p),
     )
     this.leaves.set(path, leaf)
     return leaf

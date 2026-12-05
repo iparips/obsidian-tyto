@@ -7,6 +7,7 @@ import { ObsidianCommandRegistry } from '../commands/obsidian-command-registry'
 export class FakeCommandRegistry {
   readonly executed: string[] = []
   private readonly commands: Command[] = []
+  private readonly effects = new Map<string, () => void>()
   private missing = false
 
   asApp(): App {
@@ -20,6 +21,12 @@ export class FakeCommandRegistry {
   withCommand(id: string, name: string): this {
     this.commands.push({ id, name })
     return this
+  }
+
+  // A command whose run does something, such as opening the note it names.
+  withCommandEffect(id: string, name: string, effectFn: () => void): this {
+    this.effects.set(id, effectFn)
+    return this.withCommand(id, name)
   }
 
   withUnavailableCommand(id: string, name: string): this {
@@ -38,6 +45,7 @@ export class FakeCommandRegistry {
 
   executeCommandById(id: string): boolean {
     this.executed.push(id)
+    this.effects.get(id)?.()
     return this.commands.some((command) => command.id === id)
   }
 
