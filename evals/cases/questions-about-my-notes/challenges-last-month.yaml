@@ -1,0 +1,22 @@
+test_intent: The challenge from the last month is the early swim, found in the archive, not the tax return from September
+rationale: |
+  - The swim is the challenge in two Week-44 reflections, and Week-44 is filed in the archive, so the answer must name it and can only find it there.
+  - Either note is a fair source, so no source is checked.
+  - Week-44 falls in October and within the past 30 days, so the swim is last month's challenge whichever way the question is read.
+  - The tax return and the headwind are challenges from September, the decoys a search ignoring the date would find.
+  - Nothing from 1 November onwards is called a challenge, so neither reading of last month has another answer.
+  - The question edits nothing, so no edit is a call a good answer never makes.
+  - The ending is answered because only answer_from_search reports where an answer came from; a plain reply cannot.
+  - Whether the model loaded the journal skill, which says older weeks are archived, is not checked: searching the whole vault reaches the same notes.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+when:
+  utterance: What did I find challenging in the last month
+then:
+  tool_calls:
+    no_edit: true
+  conversation:
+    ending: answered
+    answer:
+      contains: swim

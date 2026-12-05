@@ -82,7 +82,7 @@ Stop here and ask Ilya before any run with a key: each one is paid for.
 
 1. The judge fields on the case, JudgedQuestion, JudgeRequest, JudgePrompt, Judge and RunRecord.judged, per [3-interfaces.md](design/judge/3-interfaces.md).
 2. The two judged checks join CaseChecker; judgeModel joins the run block.
-3. The judge questions [4-seed-cases.md](design/cases/4-seed-cases.md) gives reflections-summary, challenges-last-week and walk-reflection. Group 6 leaves them out, since the parser rejects a judge key until this group adds it.
+3. The judge questions [4-seed-cases.md](design/cases/4-seed-cases.md) gives reflections-summary, challenges-last-month and walk-reflection. Group 6 leaves them out, since the parser rejects a judge key until this group adds it.
 4. Tests from [9-judge.md](unit-tests/9-judge.md), with a scripted judge provider.
 
 ### 12. Run it from Actions

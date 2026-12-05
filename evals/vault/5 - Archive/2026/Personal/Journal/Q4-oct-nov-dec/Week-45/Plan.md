@@ -6,7 +6,7 @@ tags:
 # Plan for Week-45
 
 ## To do
-- [ ] lodge the tax return
+- [ ] book the summer campsite
 - [ ] buy a birthday gift for Rosa
 
 ## Thursday

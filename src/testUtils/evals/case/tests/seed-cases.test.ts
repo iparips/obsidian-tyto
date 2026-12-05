@@ -31,7 +31,7 @@ describe('the seed cases', () => {
         .map((evalCase) => evalCase.id)
         .sort(),
     ).toEqual([
-      'challenges-last-week',
+      'challenges-last-month',
       'grandma-visit-checklist',
       'massage-therapist',
       'mornington-walk',
