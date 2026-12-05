@@ -49,7 +49,9 @@ Three cases, each a refusal naming what it needs rather than a guess.
   the first would be choosing for the user. The refusal names both and says to
   ask which.
 - A month or a year with no day. "September" resolves only to a month, so the
-  refusal says the phrase names no single day.
+  refusal names the span it covers, its first and last day and, for a month,
+  its weeks, and says to search every day in it rather than ask the user. A
+  phrase knowing no month or year either still says to ask.
 
 The third case is detected from what chrono says it knew, not from the date it
 returned. A phrase resolving through a weekday reports that weekday as known,

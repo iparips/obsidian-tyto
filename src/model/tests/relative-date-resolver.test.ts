@@ -89,18 +89,25 @@ describe('RelativeDateResolver', () => {
 
     // One result, so the count cannot catch it: a bare month name knows a month
     // and no day, where every resolvable phrase knows a day or a weekday.
-    it('refuses a bare month, which parses to one result knowing no day', () => {
+    it('refuses a bare month, naming it as a span to search rather than a day to ask for', () => {
       expect(reasonOf('September')).toBe(
-        '"September" names no single day. Ask the user which date they mean.',
+        '"September" names a month, not a day: September 2026, 2026-09-01 to 2026-09-30, weeks 36 to 40. ' +
+          'Treat it as that span and search every day in it, rather than asking the user which day they mean.',
       )
     })
 
-    // Same shape as a bare month: chrono knows the month and implies the day
-    // from the reference date, so resolving it would glob one day out of
-    // thirty on nothing the user said.
-    it('refuses a phrase shifting only the month, since the day would be implied', () => {
-      expect(reasonOf('last month')).toBe(
-        '"last month" names no single day. Ask the user which date they mean.',
+    it('refuses a year, naming it as a span with no weeks', () => {
+      expect(reasonOf('last year')).toBe(
+        '"last year" names a year, not a day: 2025, 2025-01-01 to 2025-12-31. ' +
+          'Treat it as that span and search every day in it, rather than asking the user which day they mean.',
+      )
+    })
+
+    // chrono knows nothing of "this week", so there is no span to build and the
+    // old refusal stands.
+    it('refuses a phrase knowing neither day nor month nor year, and says to ask', () => {
+      expect(reasonOf('this week')).toBe(
+        '"this week" names no single day. Ask the user which date they mean.',
       )
     })
 

@@ -1,5 +1,6 @@
 import * as chrono from 'chrono-node'
 import { ParsedResult } from 'chrono-node'
+import { CalendarSpan } from './calendar-span'
 import { ResolvedDate } from './resolved-date'
 
 // What a phrase could not be read as, in the model's terms. It says what to do
@@ -37,8 +38,20 @@ export class RelativeDateResolver {
   // returned: a bare month resolves to its first day, so the date alone cannot
   // tell an underspecified phrase from a precise one.
   private static oneParsed(phrase: string, result: ParsedResult): DateResolution {
+    const span = RelativeDateResolver.findSpanNamed(phrase, result)
+    if (span) return new UnresolvedDate(span.describe())
     if (!RelativeDateResolver.namesADay(result)) return RelativeDateResolver.noSingleDay(phrase)
     return new ResolvedDate(phrase, result.start.date())
+  }
+
+  // Still a refusal, since no one day is the answer, but asking the user which
+  // day sent a turn to ask_user over a question that wanted the whole span read.
+  // Null when the phrase knows a day, or knows nothing a span can be built on.
+  private static findSpanNamed(phrase: string, result: ParsedResult): CalendarSpan | null {
+    if (RelativeDateResolver.namesADay(result)) return null
+    if (result.start.isCertain('month')) return CalendarSpan.ofMonth(phrase, result.start.date())
+    if (result.start.isCertain('year')) return CalendarSpan.ofYear(phrase, result.start.date())
+    return null
   }
 
   private static namesADay(result: ParsedResult): boolean {
