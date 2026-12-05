@@ -38,7 +38,7 @@ Once every case has finished, the console prints one block per group, in EVAL_GR
 ```text
 Questions about my notes            3 of 4 passed
   pass  reflections-summary   5/5
-  fail  mornington-walk       2/5  tool_calls.before broke in 3 of 5 runs: ...
+  fail  mornington-walk       2/5  conversation.answer.contains broke in 3 of 5 runs: ...
 Working with lists                  2 of 2 passed
 ```
 
@@ -49,31 +49,55 @@ A group's title is its folder name in sentence case. Failing cases' FailureRepor
 CaseTally names the assertion that most failed runs broke, so a red case reads as one sentence in the console and in results.json:
 
 ```text
-tool_calls.before broke in 3 of 5 runs: expected resolve_date before glob_notes, got glob_notes at call 1 and resolve_date at call 3
+conversation.answer.contains broke in 3 of 5 runs: expected Saltmarsh Point, got You walked the Kestrel Ridge loop
 ```
 
 Errored runs give their own line, `2 of 5 runs errored: API responded 429`, since a provider failure is not the model's (FR15). An unscripted question counts as a broken assertion in the given section: expected a scripted answer, got the question the model asked.
 
 ## The Run Log
 
-run-3.md opens with the case, then every assertion the run checked, held or not, then the vault diff:
+run-3.md reads on its own, without the case file: the case as written, then what the run did against it.
 
 ```markdown
 # Questions about my notes: mornington-walk, run 3 of 5: failed
 
-Last week's Mornington walk is found by date, not by an older walk
-
 Commit 54280c0, with uncommitted changes. Model mistral-medium-latest.
 
-| Held | Section      | Assertion | Expected                       | Actual                                  |
-| ---- | ------------ | --------- | ------------------------------ | --------------------------------------- |
-| no   | tool_calls   | before    | resolve_date before glob_notes | glob_notes at call 1, resolve_date at 3 |
-| yes  | conversation | ending    | replied                        | replied                                 |
+## Test intent
 
-Transcript: [run-3-transcript.md](run-3-transcript.md)
+Last week's Mornington walk is found in Week-46, not the earlier one in Week-44
+
+## Rationale
+
+Saltmarsh Point is in the Week-46 Saturday note only; ...
+
+## Given
+
+- Today: Thursday 2026-11-19
+- Target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+- Open mode: confirm
+
+## When
+
+> Which walk did I do in Mornington last week
+
+## Then
+
+| Pass | Section      | Assertion       | Expected        | Actual                            |
+| ---- | ------------ | --------------- | --------------- | --------------------------------- |
+| no   | conversation | answer.contains | Saltmarsh Point | You walked the Kestrel Ridge loop |
+| yes  | conversation | ending          | answered        | answered                          |
+
+## Vault diff
+
+The run changed nothing.
+
+## Transcript
+
+[run-3-transcript.md](run-3-transcript.md)
 ```
 
-The vault diff follows in a diff fence. Failed assertions sort first, so the table leads with what broke.
+Given lists only what the case sets beyond the date, target and open mode: each declared command, the scripted answers in order, and the editor text and overlay notes in fences. Failed assertions sort first, so Then leads with what broke. An errored run says the provider failed in place of the table.
 
 ## The Session Transcript
 

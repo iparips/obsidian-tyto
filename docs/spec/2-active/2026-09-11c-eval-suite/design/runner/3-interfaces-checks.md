@@ -23,6 +23,8 @@ export interface RunRecord {
   result: TurnResult
   notesBefore: ReadonlyMap<string, string>
   notesAfter: ReadonlyMap<string, string>
+  // From FakeApp.getNotesCreatedByCommands: the default changed_only allows them.
+  createdByCommands: readonly string[]
   unscriptedAsks: readonly string[]
   // The plugin's transcript of the run, as the panel's copy button builds it.
   transcript: string

@@ -15,6 +15,30 @@ src/testUtils/evals/case/eval-case-parser.ts:
 export class EvalCaseParser {
   // path is <group>/<id>.yaml under evals/cases. Fails naming the file and the field: a malformed case is the author's error, not the model's.
   static parse(path: string, source: string): Attempt<EvalCase>
+  // Every case file, keyed <group>/<id>.yaml; two cases with one id fail naming both paths.
+  static parseAll(sources: ReadonlyMap<string, string>): Attempt<EvalCase[]>
+}
+```
+
+src/testUtils/evals/case/case-files.ts, the loader the suite and the seed-case test share:
+
+```typescript
+export class CaseFiles {
+  // evals/cases/**/*.yaml through import.meta.glob, parsed with parseAll.
+  static load(): Attempt<EvalCase[]>
+}
+```
+
+src/testUtils/evals/case/case-selection.ts, so a trial run costs one case once rather than the suite:
+
+```typescript
+export class CaseSelection {
+  // filter is EVAL_CASE, comma-separated ids; runs is EVAL_RUNS, overriding each chosen case's count. An unknown id fails.
+  static select(
+    cases: readonly EvalCase[],
+    filter: string | undefined,
+    runs: string | undefined,
+  ): Attempt<EvalCase[]>
 }
 ```
 
@@ -23,12 +47,13 @@ src/testUtils/evals/eval-config.ts, constants:
 ```typescript
 // Pinned apart from DEFAULT_SETTINGS, so moving the settings default does not move the suite (D4).
 export const EVAL_MODEL = 'mistral-medium-latest'
-export const EVAL_CONCURRENCY = 4
 // Where the sample vault keeps its skills, fixed for every case like the model.
 export const EVAL_SKILLS_PATH = '0 - Meta/Skills'
 export const API_KEY_VARIABLE = 'MISTRAL_API_KEY'
 export const RESULTS_FOLDER = 'evals/results'
 export const RETRY_DELAYS_MS = [2000, 4000, 8000]
+export const CASE_FILTER_VARIABLE = 'EVAL_CASE'
+export const RUNS_VARIABLE = 'EVAL_RUNS'
 ```
 
 src/testUtils/evals/run/daily-notes-settings.ts, a value read from evals/vault/.obsidian/daily-notes.json:
@@ -74,6 +99,8 @@ export class FakeApp {
   asApp(): App
   saveOpenEditors(): Promise<void>
   getNotes(): ReadonlyMap<string, string>
+  // A note daily-notes or a declared command created, which changed_only allows by default.
+  getNotesCreatedByCommands(): readonly string[]
 }
 ```
 

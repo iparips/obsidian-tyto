@@ -14,13 +14,13 @@ Offline throughout. Group 1 is the only change to production code.
 ### 1. Pin the date
 
 1. Make the edits listed in [3-date-seam.md](design/3-date-seam.md), appending and defaulting every new parameter.
-2. Tests from [7-date-seam.md](unit-tests/7-date-seam.md). The release 3 prompt fixture stays green untouched.
+2. Tests from [7-date-seam.md](unit-tests/7-date-seam.md). The release 3 prompt fixture stays green untouched. EngineFactory's test runs over FakeApp, so it lands in group 5.
 
 ### 2. Parse tags and frontmatter from note text
 
 1. Add yaml and diff as devDependencies (D9).
 2. InlineTagScanner and NoteMetadataParser, per [2-fakes.md](design/fakes/2-fakes.md), and the getAllTags change in the obsidian mock.
-3. Tests from [2-metadata.md](unit-tests/2-metadata.md). The fixture test is skipped until evals/obsidian-tags.json exists.
+3. Tests from [2-metadata.md](unit-tests/2-metadata.md). The fixture test reads SampleVault, so it lands in group 6, skipped until evals/obsidian-tags.json exists.
 
 ### 3. Teach the fakes editors and commands
 
@@ -74,7 +74,7 @@ Stop here and ask Ilya before any run with a key: each one is paid for.
 
 ### 10. Keep the results
 
-1. SuiteRun, RunLog, ResultsFolder, SuiteSummary and EVAL_GROUP_ORDER, per [4-interfaces.md](design/results/4-interfaces.md). The suite writes each case's logs as it finishes and results.json in afterAll.
+1. SuiteRun, RunLog, ResultsJson, ResultsFolder, SuiteSummary and EVAL_GROUP_ORDER, per [4-interfaces.md](design/results/4-interfaces.md). The suite writes each case's logs as it finishes and results.json in afterAll.
 2. evals/results/ joins .gitignore.
 3. Tests from [8-results.md](unit-tests/8-results.md).
 
@@ -82,7 +82,8 @@ Stop here and ask Ilya before any run with a key: each one is paid for.
 
 1. The judge fields on the case, JudgedQuestion, JudgeRequest, JudgePrompt, Judge and RunRecord.judged, per [3-interfaces.md](design/judge/3-interfaces.md).
 2. The two judged checks join CaseChecker; judgeModel joins the run block.
-3. Tests from [9-judge.md](unit-tests/9-judge.md), with a scripted judge provider.
+3. The judge questions [4-seed-cases.md](design/cases/4-seed-cases.md) gives reflections-summary, challenges-last-week and walk-reflection. Group 6 leaves them out, since the parser rejects a judge key until this group adds it.
+4. Tests from [9-judge.md](unit-tests/9-judge.md), with a scripted judge provider.
 
 ### 12. Run it from Actions
 

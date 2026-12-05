@@ -10,13 +10,14 @@ What a parsed case file holds, after the fakes in [3-interfaces.md](../fakes/3-i
 src/testUtils/evals/case/eval-case.ts, declaration only:
 
 ```typescript
-// Flat, though the file groups it as description, given, when and then: the parser maps the groups.
+// Flat, though the file groups it as test_intent, rationale, given, when and then: the parser maps the groups.
 export interface EvalCase {
   // The file name without .yaml, unique across the suite.
   id: string
   // The folder under evals/cases.
   group: string
-  description: string
+  testIntent: string
+  rationale: string
   utterance: string
   today: Date
   target: string | null

@@ -13,17 +13,23 @@ src/testUtils/evals/run/panel-recorder.ts, built per run. TurnDriver hands its p
 
 ```typescript
 export class PanelRecorder {
-  constructor(private utterance: string)
-  // The callbacks the panel takes, appending the entries the panel would show.
+  // The run's TranscriptRepository, since SessionProgress advances its step range on every progress line.
+  constructor(utterance: string, target: string | null, private transcriptRepository: TranscriptRepository)
+  // SessionProgress's publisher over SessionListeners, each channel dispatched to PanelReducer as the panel does.
   buildPublisher(): TurnProgressPublisher
-  // A scripted choice or question, settled, as the panel shows one once answered.
-  recordEntry(entry: PanelEntry): void
+  // A scripted choice or question, requested then answered through the reducer, as the panel settles one.
+  recordChoice(request: ChoiceRequest, chosen: string | null): void
+  recordQuestion(request: AnswerRequest): void
+  // How the panel settles a turn once processUtterance returns.
+  recordResult(result: TurnResult): void
   // One PanelTurn opened on the utterance, for TranscriptSourceBuilder (Session).
   getItems(): readonly PanelItem[]
 }
 ```
 
 ScriptedAnswerer takes the recorder as an appended constructor parameter, and records each answer it gives.
+
+The recorder drives the shipped PanelReducer (Session) rather than appending entries itself. An entry appended directly would skip the step-range bookkeeping in SessionProgress (Session), and the transcript's turn steps would index the wrong lines.
 
 ## One Checked Assertion
 
@@ -55,7 +61,7 @@ export class CheckedAssertion {
 
 ## Writing The Results
 
-src/testUtils/evals/report/suite-run.ts, a value; ResultsFolder.create reads it from git, the environment and manifest.json:
+The writers live in src/testUtils/evals/results, since the report folder holds what both the console and the folder read. src/testUtils/evals/results/suite-run.ts, a value; ResultsFolder.create reads it from git, the environment and manifest.json. judgeModel joins it in group 11, with the judge:
 
 ```typescript
 export interface SuiteRun {
@@ -63,39 +69,61 @@ export interface SuiteRun {
   uncommittedChanges: boolean
   provider: string
   model: string
-  judgeModel: string
   pluginVersion: string
   startedAt: Date
 }
 ```
 
-src/testUtils/evals/report/run-log.ts:
+src/testUtils/evals/results/run-log.ts:
 
 ```typescript
 export class RunLog {
-  // The case, every assertion with broken ones first, a link to the transcript, then the vault diff.
+  // The case as written, intent to when, then every assertion with broken ones first, the vault diff and a link to the transcript.
   static build(
     suiteRun: SuiteRun,
     evalCase: EvalCase,
     runNumber: number,
     record: RunRecord,
     outcome: RunFailed | RunErrored,
+    // False when the log is printed: the transcript section then says how to keep it.
+    transcriptKept: boolean,
   ): string
 }
 ```
 
-src/testUtils/evals/report/results-folder.ts, the one file using Node's fs and child_process:
+GivenSection (Evals, new) beside it writes the case's given as lines and fences, for RunLog alone.
+
+src/testUtils/evals/results/results-folder.ts uses Node's fs, and git-state.ts beside it child_process. ResultsJson builds the file's object from values alone, so no settings object reaches it:
 
 ```typescript
-export class ResultsFolder {
+// Where a suite run's failed runs go: a ResultsFolder for several cases or --report, else a ConsoleReporter.
+export interface CaseReporter {
+  reportCase(tally: CaseTally): void
+  reportSuite(tallies: readonly CaseTally[]): void
+  // Null when nothing is written to disk.
+  getResultsPath(): string | null
+}
+export class SuiteRunReader {
+  // Git, GITHUB_SHA and manifest.json; env and runGitFn default to process.env and git itself.
+  static read(
+    provider: string,
+    model: string,
+    env?: Record<string, string | undefined>,
+    runGitFn?: RunGitFn,
+  ): SuiteRun
+}
+export class ResultsFolder implements CaseReporter {
   // evals/results/<timestamp>-<commit>[-dirty]-<model>, named once in beforeAll.
-  static create(provider: string, model: string): ResultsFolder
-  getPath(): string
-  getSuiteRun(): SuiteRun
+  static create(suiteRun: SuiteRun, root?: string): ResultsFolder
   // Each failed or errored run's log and transcript, under <group>/<case id>, as the case finishes.
-  writeCaseLogs(tally: CaseTally): void
+  reportCase(tally: CaseTally): void
   // The run block, finishedAt stamped now, then each group with its counts and cases.
-  writeResults(tallies: readonly CaseTally[]): void
+  reportSuite(tallies: readonly CaseTally[]): void
+  getResultsPath(): string
+}
+export class ConsoleReporter implements CaseReporter {
+  // Prints each failed run's RunLog, its transcript marked not kept.
+  constructor(suiteRun: SuiteRun, printFn?: (text: string) => void)
 }
 ```
 
@@ -105,6 +133,8 @@ src/testUtils/evals/eval-config.ts, one constant added, since group folders carr
 // The order the report lists groups in; a group not named here follows, alphabetically.
 export const EVAL_GROUP_ORDER = ['questions-about-my-notes', 'working-with-lists', 'editing-a-note']
 ```
+
+GroupTitles (Evals, new) in report/ sorts groups by EVAL_GROUP_ORDER and titles them, for SuiteSummary and ResultsJson both. TextCut (Evals, new) holds the 600-character cut FailureReport and RunLog share.
 
 src/testUtils/evals/report/suite-summary.ts:
 

@@ -11,14 +11,14 @@ updated: 2026-12-05
 
 ```text
 yaml-parse source; a parse error fails naming the file
-require description, given.today, when.utterance and one then section; fail naming the first missing field
+require test_intent, rationale, given.today, when.utterance and one then section; fail naming the first missing field
 apply each default; a decline in choose_note becomes null
 today becomes local 09:00 on that date
 ```
 
 ```text
 a complete case parses every field
-the id is the file name without .yaml, and the group its folder; the description is the case's own sentence
+the id is the file name without .yaml, and the group its folder; test_intent and rationale are the case's own text, and a blank rationale fails
 two cases with one id in different groups fail, naming both paths
 edit in a tool list stands for the four writing tools
 a case giving only the required fields takes every default

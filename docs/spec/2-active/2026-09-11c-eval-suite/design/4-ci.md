@@ -11,18 +11,30 @@ One script runs the suite on a laptop, a workflow beside build.yml runs it when 
 
 ## Repo Changes Outside src
 
-| File                            | Change                                                                                                                                                                               |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| package.json                    | `"evals": "vitest run --config vite.evals.config.mts"`; devDependencies yaml and diff                                                                                                |
-| vite.evals.config.mts           | New: obsidian alias as vite.config.mts, include `src/testUtils/evals/**/*.eval.ts`, node environment, setupFiles node-window.ts, maxConcurrency EVAL_CONCURRENCY, testTimeout 900000 |
-| .gitignore                      | `evals/results/`, and `evals/vault/.obsidian/*` except daily-notes.json, which opening the vault in Obsidian leaves beside it                                                        |
-| .prettierignore                 | `evals/vault/`: the notes are fixture text, and a reflow changes what the model reads and what the tag fixture recorded                                                              |
-| eslint.config.mjs               | vite.evals.config.mts joins the build-script override and allowDefaultProject; results-folder.ts and suite.eval.ts get no-nodejs-modules off, with the reason                        |
-| AGENTS.md                       | `bun run evals` in the Build block, with when to run it                                                                                                                              |
-| docs/architecture/1-overview.md | testUtils row: fakes, builders and the eval runner                                                                                                                                   |
-| .github/workflows/evals.yml     | New, below                                                                                                                                                                           |
+| File                            | Change                                                                                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| package.json                    | `"evals": "bun scripts/evals.mjs"`; devDependencies yaml and diff                                                                                                                        |
+| scripts/evals.mjs               | New: takes --report off the arguments as EVAL_REPORT, since Vitest rejects an option it does not know, and runs vitest with the rest                                                     |
+| vite.evals.config.mts           | New: obsidian alias as vite.config.mts, include `src/testUtils/evals/**/*.eval.ts`, node environment, setupFiles node-window.ts, maxConcurrency 4, testTimeout 900000                    |
+| tsconfig.json                   | `"module": "ES2022"`, without which tsc rejects import.meta.glob in SampleVault, CaseFiles and PluginManifest                                                                            |
+| .gitignore                      | `evals/results/`, and `evals/vault/.obsidian/*` except daily-notes.json, which opening the vault in Obsidian leaves beside it                                                            |
+| .prettierignore                 | `evals/vault/`: the notes are fixture text, and a reflow changes what the model reads and what the tag fixture recorded                                                                  |
+| eslint.config.mjs               | vite.evals.config.mts joins the build-script override and allowDefaultProject; results-folder.ts, git-state.ts, their tests and suite.eval.ts get no-nodejs-modules off, with the reason |
+| AGENTS.md                       | `bun run evals` in the Build block, with when to run it                                                                                                                                  |
+| docs/architecture/1-overview.md | testUtils row: fakes, builders and the eval runner                                                                                                                                       |
+| .github/workflows/evals.yml     | New, below                                                                                                                                                                               |
 
 vite.config.mts keeps `src/**/*.{test,spec}.{ts,tsx}`, which no `.eval.ts` file matches.
+
+The config loads .env with process.loadEnvFile when the file exists, since bun run does not pass it to the script. A variable already set wins, so the workflow's secret is untouched.
+
+maxConcurrency is written in the config rather than imported from eval-config.ts: Vite loads a config importing TypeScript from this CommonJS package with a deprecation warning on every run.
+
+## A Trial Run
+
+`EVAL_CASE=mornington-walk EVAL_RUNS=1 bun run evals` runs one case once, a few model calls rather than about 240. EVAL_CASE takes comma-separated ids and EVAL_RUNS overrides each chosen case's run count; a misspelt id fails before any call is made.
+
+A run of several cases writes the results folder. A single case prints each failed run's log to the console and writes nothing; `--report` writes the folder for it too, which is how to check the report itself on one cheap run. `MISTRAL_API_KEY= bun run evals` skips every case even with a key in .env, since a variable already set wins.
 
 ## The Workflow
 

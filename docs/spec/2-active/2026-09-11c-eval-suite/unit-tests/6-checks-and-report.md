@@ -105,7 +105,7 @@ under half the runs completed is error, whatever the passes
 ### build
 
 ```text
-names the case by id and description, its utterance and the tally
+names the case by id and test intent, its rationale, its utterance and the tally
 names the issue line
 each failed run lists its broken assertions, expected against actual, and the paths of its log and transcript
 a result past 600 characters is cut and says how many were dropped

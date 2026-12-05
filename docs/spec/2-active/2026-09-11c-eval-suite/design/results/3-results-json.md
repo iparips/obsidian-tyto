@@ -33,21 +33,22 @@ Every result file opens with the facts that make a red run mean something: which
       "cases": [
         {
           "id": "mornington-walk",
-          "description": "Last week's Mornington walk is found by date, not by an older walk",
+          "testIntent": "Last week's Mornington walk is found in Week-46, not the earlier one in Week-44",
+          "rationale": "Saltmarsh Point is in the Week-46 Saturday note only; ...",
           "verdict": "fail",
           "passRate": 0.4,
           "threshold": 0.8,
-          "issue": "tool_calls.before broke in 3 of 5 runs: expected resolve_date before glob_notes, got glob_notes at call 1 and resolve_date at call 3",
+          "issue": "conversation.answer.contains broke in 3 of 5 runs: expected Saltmarsh Point, got You walked the Kestrel Ridge loop",
           "failedRuns": [
             {
               "run": 3,
               "outcome": "failed",
               "failed": [
                 {
-                  "section": "tool_calls",
-                  "assertion": "before",
-                  "expected": "resolve_date before glob_notes",
-                  "actual": "glob_notes at call 1, resolve_date at call 3"
+                  "section": "conversation",
+                  "assertion": "answer.contains",
+                  "expected": "Saltmarsh Point",
+                  "actual": "You walked the Kestrel Ridge loop"
                 }
               ],
               "log": "questions-about-my-notes/mornington-walk/run-3.md",

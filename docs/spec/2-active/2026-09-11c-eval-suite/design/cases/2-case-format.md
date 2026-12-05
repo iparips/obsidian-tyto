@@ -9,17 +9,24 @@ How a case is written, and what each field means. The vault it runs against is i
 
 ## Case File Format
 
-YAML, one case per file in a group folder under evals/cases (FR11), such as evals/cases/editing-a-note/grandma-visit-checklist.yaml. The folder is the case's group, which the report sorts and heads its results by. The file name is the case's id, unique across the suite: what the results file and a rerun filter key on. YAML because note bodies and editor text are multi-line, and the yaml package is already added for frontmatter (D9). A case reads as a test does, in four groups:
+YAML, one case per file in a group folder under evals/cases (FR11), such as evals/cases/editing-a-note/grandma-visit-checklist.yaml. The folder is the case's group, which the report sorts and heads its results by. The file name is the case's id, unique across the suite: what the results file and a rerun filter key on. YAML because note bodies and editor text are multi-line, and the yaml package is already added for frontmatter (D9). A case reads as a test does, in two lines then three groups:
 
-- description: the scenario in one sentence, what the case proves, printed above its tally and its failures
+- test_intent: the behaviour the case tests, in one sentence, printed above its tally and its failures
+- rationale: why each assertion is one no good answer can do without, and why what is left unchecked is left free; required and not blank, and printed with every failure so a reader can tell the model's fault from the case's
 - given: the pinned date, the target, any overlay notes, editor text and commands, and the user's scripted answers
 - when: the utterance
 - then: what must hold, in three sections, and how often
 
-Every field but description, given.today, when.utterance and one then section has a default. A case names only what it needs. Here, grandma-visit-checklist.yaml:
+Every field but test_intent, rationale, given.today, when.utterance and one then section has a default. A case names only what it needs. Here, grandma-visit-checklist.yaml:
 
 ```yaml
-description: A heading with a checklist lands in today's note, and nowhere else
+test_intent: A heading with a checklist lands in today's note, and nowhere else
+rationale: >-
+  The note's own headings are level two, and the journal skill puts a new heading at the level of
+  Log, so the heading is checked at ## Grandma visit. The utterance names every item and the note to
+  write to, so a good answer asks nothing: ask_user is never called. The item text is checked as
+  said, since a checklist line is the only reading of "with a checklist". The default changed_only
+  holds the edit to today's note.
 given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
@@ -43,6 +50,8 @@ The target is the default note path, and with no changed_only the vault check st
 
 Three sections, each optional, each checked by its own class. A then naming no section fails to parse, as does an empty section or an unknown key at any level.
 
+A tool_calls assertion names only a call no good answer can do without, or a call a good answer never makes. Where the model has another route to the right result, such as deriving last week from the date message or reading a list's sections instead of loading its skill, the case asserts the result in vault or conversation and leaves the route free.
+
 | Section      | Key            | Asserts                                                                                         |
 | ------------ | -------------- | ----------------------------------------------------------------------------------------------- |
 | vault        | note           | A note equals, contains, or contains under a heading                                            |
@@ -55,7 +64,7 @@ Three sections, each optional, each checked by its own class. A then naming no s
 | tool_calls   | called_with    | Some call to a tool had these arguments, matched loosely                                        |
 | tool_calls   | no_edit        | No edit tool was called, even one that was refused                                              |
 | tool_calls   | max_turn_steps | The turn took at most this many model calls                                                     |
-| conversation | ending         | How the turn ended: replied, exhausted, stuck or cancelled                                      |
+| conversation | ending         | How the turn ended: replied, answered, exhausted, stuck or cancelled                            |
 | conversation | answer.judge   | Yes-or-no questions a judge model answers about the answer                                      |
 | conversation | answer         | answer_from_search's text contains these, its sources name these                                |
 
