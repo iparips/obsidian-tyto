@@ -41,6 +41,7 @@ export class ToolCallExecutor {
     spokenContent = '',
   ): Promise<string | null> {
     this.sessionRepository.appendChatMessage(ChatMessage.modelToolCalls(toolCalls, spokenContent))
+    refusals.startStep()
     let editApplied = false
     let answerEndingTheTurn: string | null = null
     const targetAtStepStart = this.sessionRepository.targetNote()

@@ -8,12 +8,25 @@ const MAX_REPEATS = 2
 export class RepeatedRefusalCounter {
   private lastReason: string | null = null
   private repeats = 0
+  private countedThisStep = false
+
+  // A reason counts once per step: two calls in one batch refused alike were
+  // sent before the model read either refusal, so the second is not a retry.
+  startStep(): void {
+    this.countedThisStep = false
+  }
 
   // Any other outcome clears the count: a turn that got somewhere between two
   // refusals is making progress, however slowly.
   record(reason: string | null): void {
+    if (this.isRepeatWithinStep(reason)) return
+    this.countedThisStep = true
     if (reason === null || reason !== this.lastReason) return this.restart(reason)
     this.repeats += 1
+  }
+
+  private isRepeatWithinStep(reason: string | null): boolean {
+    return reason !== null && reason === this.lastReason && this.countedThisStep
   }
 
   private restart(reason: string | null): void {

@@ -716,7 +716,7 @@ describe('EditEngine', () => {
     })
 
     describe('when the batch holds an answer and two identical refusals', () => {
-      it('ends the turn as stuck rather than as answered', async () => {
+      it('ends the turn with the answer, which is progress the refusals do not undo', async () => {
         respondsWith(
           aToolTurn(
             anAnswer('It was 12k.'),
@@ -727,7 +727,23 @@ describe('EditEngine', () => {
 
         const result = await engineOf().processUtterance('what was the roofing quote')
 
-        expect(result.outcome.succeeded()).toBe(false)
+        expect(result.outcome).toEqual(Outcomes.success('It was 12k.'))
+      })
+    })
+
+    // The GLM shape: two calls in one batch refused alike, before the model read either.
+    describe('when one batch is refused twice for the same reason', () => {
+      it('keeps the turn going so the model reads the refusal', async () => {
+        respondsWith(
+          aToolTurn(
+            aToolCall('open_note', { path: 'elsewhere.md' }),
+            aToolCall('open_note', { path: 'elsewhere.md' }),
+          ),
+        )
+
+        const result = await engineOf().processUtterance('what was the roofing quote')
+
+        expect(result.outcome).toEqual(Outcomes.success('done'))
       })
     })
 

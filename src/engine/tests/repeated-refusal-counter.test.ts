@@ -32,9 +32,10 @@ describe('RepeatedRefusalCounter', () => {
     })
   })
 
-  describe('when the same refusal repeats', () => {
+  describe('when the same refusal repeats on the next step', () => {
     beforeEach(() => {
       repeatedRefusalCounter.record(UNOPENED)
+      repeatedRefusalCounter.startStep()
       repeatedRefusalCounter.record(UNOPENED)
     })
 
@@ -61,10 +62,22 @@ describe('RepeatedRefusalCounter', () => {
     it('counts from the new reason when a third refusal repeats the second', () => {
       repeatedRefusalCounter.record(UNOPENED)
       repeatedRefusalCounter.record(UNCHOSEN)
+      repeatedRefusalCounter.startStep()
 
       repeatedRefusalCounter.record(UNCHOSEN)
 
       expect(repeatedRefusalCounter.isStuck()).toBe(true)
+    })
+  })
+
+  // Both calls were sent before the model read either refusal, so neither is a retry.
+  describe('when one step is refused twice for the same reason', () => {
+    it('counts the reason once, leaving the turn unstuck', () => {
+      repeatedRefusalCounter.record(UNOPENED)
+
+      repeatedRefusalCounter.record(UNOPENED)
+
+      expect(repeatedRefusalCounter.isStuck()).toBe(false)
     })
   })
 

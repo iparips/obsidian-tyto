@@ -64,8 +64,7 @@ export class ConversationTurnRunner {
     return this.executeToolCalls(modelAnswer.value.calls, spend, modelAnswer.value.content)
   }
 
-  // The answer is read after the stuck check, so a batch that answered beside
-  // two identical refusals still ends as stuck, and before the keep-going it
+  // The answer is read after the stuck check and before the keep-going it
   // replaces. The spend runs either way: the batch is charged for its calls.
   private async executeToolCalls(
     calls: ToolCall[],

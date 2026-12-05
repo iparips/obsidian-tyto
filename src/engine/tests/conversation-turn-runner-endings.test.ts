@@ -236,8 +236,9 @@ describe('ConversationTurnRunner endings', () => {
     })
   })
 
+  // The refusals count once for the step and the answer is progress, so the answer stands.
   describe('when the model answers from search beside two identical refusals', () => {
-    it('records the ending as stuck', async () => {
+    it('records the ending as answered', async () => {
       complete.mockResolvedValue(
         Outcomes.success(
           aToolTurn(
@@ -250,7 +251,7 @@ describe('ConversationTurnRunner endings', () => {
 
       await engine.processUtterance('what was the roofing quote')
 
-      expect(endings()).toEqual([TurnEndingKind.Stuck])
+      expect(endings()).toEqual([TurnEndingKind.Answered])
     })
   })
 
