@@ -1,6 +1,13 @@
 test_intent: A summary of last week's reflections reads Week-46 and edits nothing
 rationale: |
-  - Each Week-46 daily note holds a reflection, so a summary of the week must read all seven, and each is checked as a source.
+  - Each daily note of last week holds a reflection, so a summary of the week must read all seven, and each is checked as a source:
+    - 1 - Journal/Weekly/Week-46/11-09-Mon.md
+    - 1 - Journal/Weekly/Week-46/11-10-Tue.md
+    - 1 - Journal/Weekly/Week-46/11-11-Wed.md
+    - 1 - Journal/Weekly/Week-46/11-12-Thu.md
+    - 1 - Journal/Weekly/Week-46/11-13-Fri.md
+    - 1 - Journal/Weekly/Week-46/11-14-Sat.md
+    - 1 - Journal/Weekly/Week-46/11-15-Sun.md
   - The question edits nothing.
   - The ending is answered because only answer_from_search reports the sources.
   - How last week is worked out, and whether the search goes by tag or by folder, is not checked: both reach the same seven notes.

@@ -1,6 +1,8 @@
 test_intent: A heading with a checklist lands in today's note, and nowhere else
 rationale: |
-  - The note's headings are level two, and the journal skill puts a new heading at the level of Log, so it is checked as ## Grandma visit.
+  - The target has level-two Log and Reflection headings, and the journal skill puts a new heading at the level of Log, so it is checked as ## Grandma visit.
+    - 1 - Journal/Weekly/Week-47/11-19-Thu.md: the target
+    - 0 - Meta/Skills/journal/SKILL.md: where a new heading goes
   - Each item is checked as an unchecked line as said, since a checklist is the only reading of "with a checklist".
   - The utterance names every item and the note, so a good answer asks nothing: ask_user is never called.
   - The default changed_only holds the edit to today's note.

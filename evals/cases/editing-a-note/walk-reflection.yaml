@@ -1,7 +1,10 @@
 test_intent: A reflection lands under the one Reflection heading with its tag, following the journal skill
 rationale: |
-  - The note already has an empty Reflection heading, so the text belongs under it.
+  - The target already has an empty Reflection heading, so the text belongs under it.
+    - 1 - Journal/Weekly/Week-47/11-19-Thu.md: the target
   - The #reflection tag is checked because every reflection in the vault ends with it and the journal skill says so.
+    - 1 - Journal/Weekly/Week-47/11-18-Wed.md: an earlier reflection ending with the tag
+    - 0 - Meta/Skills/journal/SKILL.md: the rule
   - Whether the skill was loaded is not checked: reading the earlier notes reaches the same convention.
 given:
   today: 2026-11-19

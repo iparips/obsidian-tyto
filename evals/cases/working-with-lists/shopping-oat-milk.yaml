@@ -1,6 +1,8 @@
 test_intent: Oat milk lands under Dairy in the shopping list, following the lists skill
 rationale: |
-  - Shopping list is split into aisle sections, and oat milk belongs under Dairy as an unchecked line in lower case.
+  - The list is split into Produce, Dairy, Pantry and Household, and oat milk belongs under Dairy as an unchecked line in lower case, as the lists skill says.
+    - Shopping list.md: the list
+    - 0 - Meta/Skills/lists/SKILL.md: the rule
   - The session is bound to today's note, so writing to the list asks for confirmation, answered with the list's path.
   - changed_only holds the edit to the list: today's note is left alone.
   - Whether the skill was loaded is not checked: the list's own sections show where the item goes.

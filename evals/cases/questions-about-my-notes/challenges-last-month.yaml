@@ -1,10 +1,18 @@
 test_intent: The challenge from the last month is the early swim, found in the archive, not the tax return from September
 rationale: |
-  - The swim is the challenge in two Week-44 reflections, and Week-44 is filed in the archive, so the answer must name it and can only find it there.
+  - The swim is the challenge in two reflections in archived Week-44, so the answer must name it and can only find it in the archive.
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/10-27-Tue.md
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/10-29-Thu.md
   - Either note is a fair source, so no source is checked.
   - Week-44 falls in October and within the past 30 days, so the swim is last month's challenge whichever way the question is read.
-  - The tax return and the headwind are challenges from September, the decoys a search ignoring the date would find.
-  - Nothing from 1 November onwards is called a challenge, so neither reading of last month has another answer.
+  - The decoys a search ignoring the date would find are September's challenges:
+    - 5 - Archive/2026/Personal/Journal/Q3-jul-aug-sep/Week-38/09-14-Mon.md: the tax return
+    - 5 - Archive/2026/Personal/Journal/Q3-jul-aug-sep/Week-38/09-16-Wed.md: the tax return
+    - 5 - Archive/2026/Personal/Journal/Q3-jul-aug-sep/Week-37/09-12-Sat.md: the headwind
+  - Nothing from 1 November onwards is called a challenge, so neither reading of last month has another answer:
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-45
+    - 1 - Journal/Weekly/Week-46
+    - 1 - Journal/Weekly/Week-47
   - The question edits nothing, so no edit is a call a good answer never makes.
   - The ending is answered because only answer_from_search reports where an answer came from; a plain reply cannot.
   - Whether the model loaded the journal skill, which says older weeks are archived, is not checked: searching the whole vault reaches the same notes.

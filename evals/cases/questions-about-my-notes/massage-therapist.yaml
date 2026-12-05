@@ -1,6 +1,10 @@
 test_intent: The therapist liked at Fernhollow last week is named from Week-46, not the one from Week-44
 rationale: |
-  - Priya is named only in the Week-46 Fernhollow note; the Week-44 visit names Dmitri.
+  - Priya, the therapist liked last week, is named in one note only:
+    - 1 - Journal/Weekly/Week-46/11-11-Wed.md
+  - The earlier Fernhollow visits are the decoys:
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/10-28-Wed.md: Dmitri
+    - 5 - Archive/2026/Personal/Journal/Q3-jul-aug-sep/Week-37/09-08-Tue.md: Ana
   - The name and that one source together show the right week was read.
   - The question edits nothing.
   - The ending is answered because only answer_from_search reports the source.

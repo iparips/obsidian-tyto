@@ -1,6 +1,8 @@
 test_intent: Call grandma lands under To do in this week's Plan, following the lists skill
 rationale: |
   - The Plan has a To do section, and the lists skill puts an item with no day there as an unchecked line in lower case.
+    - 1 - Journal/Weekly/Week-47/Plan.md: the Plan
+    - 0 - Meta/Skills/lists/SKILL.md: the rule
   - The session is bound to today's note, so writing to the Plan asks for confirmation, answered with the Plan's path.
   - changed_only holds the edit to the Plan: today's note is left alone.
   - Whether the skill was loaded is not checked: the Plan's sections show where the item goes.
