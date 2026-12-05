@@ -37,6 +37,12 @@ describe('CaseChecker', () => {
       )
     })
 
+    it('errors a run that passed its time limit', () => {
+      expect(CaseChecker.check(anEvalCase(), aRunRecord({ timedOut: true }))).toEqual(
+        new RunErrored('the run passed its time limit and was cancelled'),
+      )
+    })
+
     it('breaks the given assertion for an unscripted ask, naming the question', () => {
       const outcome = CaseChecker.check(
         anEvalCase(),

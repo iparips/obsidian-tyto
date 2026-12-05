@@ -4,19 +4,27 @@ import { RunOutcome } from '../check/run-outcome'
 import { CaseTally } from '../report/case-tally'
 import { RunRecord } from './run-record'
 import { TurnDriver } from './turn-driver'
+import { CaseReporter } from '../results/case-reporter'
 
 export class CaseRunner {
-  constructor(private driver: TurnDriver) {}
+  constructor(
+    private driver: TurnDriver,
+    private reporter: CaseReporter,
+  ) {}
 
-  // Runs one after another, so a case's runs never compete with each other for the rate limit.
+  // Runs one after another, each reported as it ends, so a case's runs never compete with each other for the rate limit.
   async runCase(evalCase: EvalCase): Promise<CaseTally> {
     const records: RunRecord[] = []
     const outcomes: RunOutcome[] = []
     for (let run = 0; run < evalCase.runs; run++) {
       const record = await this.driver.drive(evalCase)
+      const outcome = CaseChecker.check(evalCase, record)
+      this.reporter.reportRun(evalCase, run + 1, record, outcome)
       records.push(record)
-      outcomes.push(CaseChecker.check(evalCase, record))
+      outcomes.push(outcome)
     }
-    return CaseTally.of(evalCase, outcomes, records)
+    const tally = CaseTally.of(evalCase, outcomes, records)
+    this.reporter.reportCase(tally)
+    return tally
   }
 }

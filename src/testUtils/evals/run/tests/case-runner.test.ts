@@ -5,6 +5,14 @@ import { RunRecord } from '../run-record'
 import { RunFailed, RunPassed } from '../../check/run-outcome'
 import { anEvalCase } from '../../eval-case-builder'
 import { aRunRecord } from '../../run-record-builder'
+import { CaseReporter } from '../../results/case-reporter'
+
+const aReporter = (): CaseReporter => ({
+  reportRun: vi.fn(),
+  reportCase: vi.fn(),
+  reportSuite: vi.fn(),
+  getResultsPath: () => null,
+})
 
 describe('CaseRunner', () => {
   describe('runCase', () => {
@@ -19,9 +27,30 @@ describe('CaseRunner', () => {
         return aRunRecord()
       })
 
-      await new CaseRunner({ drive } as unknown as TurnDriver).runCase(anEvalCase({ runs: 3 }))
+      await new CaseRunner({ drive } as unknown as TurnDriver, aReporter()).runCase(
+        anEvalCase({ runs: 3 }),
+      )
 
       expect(overlaps).toEqual([1, 1, 1])
+    })
+
+    it('reports each run as it ends, then the case', async () => {
+      const reporter = aReporter()
+      const order: string[] = []
+      vi.mocked(reporter.reportRun).mockImplementation((_, runNumber) =>
+        order.push(`run ${runNumber}`),
+      )
+      vi.mocked(reporter.reportCase).mockImplementation(() => order.push('case'))
+      const drive = vi.fn(async (): Promise<RunRecord> => {
+        order.push('drive')
+        return aRunRecord()
+      })
+
+      await new CaseRunner({ drive } as unknown as TurnDriver, reporter).runCase(
+        anEvalCase({ runs: 2 }),
+      )
+
+      expect(order).toEqual(['drive', 'run 1', 'drive', 'run 2', 'case'])
     })
 
     it('holds every outcome in order', async () => {
@@ -29,7 +58,7 @@ describe('CaseRunner', () => {
       const drive = vi.fn<() => Promise<RunRecord>>()
       records.forEach((record) => drive.mockResolvedValueOnce(record))
 
-      const tally = await new CaseRunner({ drive } as unknown as TurnDriver).runCase(
+      const tally = await new CaseRunner({ drive } as unknown as TurnDriver, aReporter()).runCase(
         anEvalCase({ runs: 2 }),
       )
 

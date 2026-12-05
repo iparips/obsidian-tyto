@@ -1,9 +1,8 @@
 import { ChatMessage, ChatProvider, ChatTurn, ToolSchema } from '../../../model/providers/types'
 import { Outcome } from '../../../shared/models/outcome'
 import { RETRY_DELAYS_MS } from '../eval-config'
+import { ProviderStatus } from './provider-status'
 
-// MistralProvider's wording for a response that was not ok.
-const STATUS = /^API responded (\d{3})/
 const TOO_MANY_REQUESTS = 429
 const SERVER_ERROR = 500
 
@@ -32,8 +31,7 @@ export class RetryingChatProvider implements ChatProvider {
   }
 
   private static isRetryable(outcome: Outcome<ChatTurn>): boolean {
-    if (!outcome.hasFailed()) return false
-    const status = Number(STATUS.exec(outcome.message)?.[1] ?? 0)
+    const status = ProviderStatus.of(outcome)
     return status === TOO_MANY_REQUESTS || status >= SERVER_ERROR
   }
 }

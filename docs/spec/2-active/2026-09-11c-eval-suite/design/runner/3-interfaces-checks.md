@@ -28,6 +28,8 @@ export interface RunRecord {
   unscriptedAsks: readonly string[]
   // The plugin's transcript of the run, as the panel's copy button builds it.
   transcript: string
+  // The run passed RUN_TIMEOUT_MS and was cancelled; CaseChecker errors it.
+  timedOut: boolean
 }
 ```
 

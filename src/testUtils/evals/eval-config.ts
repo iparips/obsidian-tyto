@@ -15,3 +15,7 @@ export const RUNS_VARIABLE = 'EVAL_RUNS'
 export const EVAL_GROUP_ORDER = ['questions-about-my-notes', 'working-with-lists', 'editing-a-note']
 // Set by bun run evals --report: keep the results folder for a single case too, which otherwise prints.
 export const REPORT_VARIABLE = 'EVAL_REPORT'
+// A run past this is cancelled and counted as errored, so one hang costs a run rather than its case.
+export const RUN_TIMEOUT_MS = 5 * 60 * 1000
+// Account failures in a row before the suite stops calling the provider: credit spent or a key revoked.
+export const ACCOUNT_FAILURES_TO_STOP = 3

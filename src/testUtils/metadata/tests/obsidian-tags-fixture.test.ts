@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { getAllTags, TFile } from 'obsidian'
 import { FakeVault } from '../../fake-vault'
-import { SampleVault } from '../../evals/run/sample-vault'
+import { SampleVault } from '../../evals/vault/sample-vault'
 import { anEvalCase } from '../../evals/eval-case-builder'
 
 // Recorded once from Obsidian by hand; until then this is skipped rather than

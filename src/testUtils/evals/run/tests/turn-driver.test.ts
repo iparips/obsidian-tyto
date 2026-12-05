@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TurnDriver } from '../turn-driver'
-import { SampleVault } from '../sample-vault'
+import { SampleVault } from '../../vault/sample-vault'
 import { ChatMessage, ChatProvider, ChatTurn, ToolSchema } from '../../../../model/providers/types'
 import { Outcomes } from '../../../../shared/models/outcome'
 import { aTextTurn, aToolCall, aToolTurn } from '../../../builders'
@@ -154,6 +154,27 @@ describe('TurnDriver', () => {
       respondsWith(aToolTurn(aToolCall('resolve_date', { phrase: 'yesterday' })))
 
       expect((await drive()).turnSteps).toBe(2)
+    })
+
+    it('cancels a run past its time limit and marks it timed out', async () => {
+      complete.mockImplementation(
+        (_messages, _tools, signal) =>
+          new Promise((resolve) =>
+            signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat'))),
+          ),
+      )
+
+      const record = await new TurnDriver(sampleVault(), { complete }, VERSION, 10).drive(
+        anEvalCase({ target: TARGET }),
+      )
+
+      expect(record.timedOut).toBe(true)
+    })
+
+    it('leaves a run inside its time limit not timed out', async () => {
+      respondsWith()
+
+      expect((await drive()).timedOut).toBe(false)
     })
 
     it('starts two drives of one case from the same vault', async () => {

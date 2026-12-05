@@ -54,9 +54,11 @@ export const RESULTS_FOLDER = 'evals/results'
 export const RETRY_DELAYS_MS = [2000, 4000, 8000]
 export const CASE_FILTER_VARIABLE = 'EVAL_CASE'
 export const RUNS_VARIABLE = 'EVAL_RUNS'
+export const RUN_TIMEOUT_MS = 5 * 60 * 1000
+export const ACCOUNT_FAILURES_TO_STOP = 3
 ```
 
-src/testUtils/evals/run/daily-notes-settings.ts, a value read from evals/vault/.obsidian/daily-notes.json:
+src/testUtils/evals/vault/daily-notes-settings.ts, a value read from evals/vault/.obsidian/daily-notes.json:
 
 ```typescript
 export class DailyNotesSettings {
@@ -68,7 +70,7 @@ export class DailyNotesSettings {
 }
 ```
 
-src/testUtils/evals/run/sample-vault.ts:
+src/testUtils/evals/vault/sample-vault.ts:
 
 ```typescript
 export interface SampleNote {
@@ -115,21 +117,31 @@ export class ScriptedAnswerer {
 }
 ```
 
-src/testUtils/evals/run/retrying-chat-provider.ts:
+src/testUtils/evals/provider/, the wrappers the suite builds around MistralProvider (Model), outermost first:
 
 ```typescript
+// Shared by every case: after ACCOUNT_FAILURES_TO_STOP 401, 402 or 403 failures in a row it answers every call with its stop reason, so spent credit ends the suite with one message.
+export class AccountFailureBreaker implements ChatProvider {
+  constructor(private provider: ChatProvider)
+  complete(messages: ChatMessage[], tools: ToolSchema[], signal?: AbortSignal): Promise<Outcome<ChatTurn>>
+  // Null while the provider is still being called.
+  getStopReason(): string | null
+}
 export class RetryingChatProvider implements ChatProvider {
   constructor(private provider: ChatProvider, private waitFn: (ms: number) => Promise<void> = wait)
   complete(messages: ChatMessage[], tools: ToolSchema[], signal?: AbortSignal): Promise<Outcome<ChatTurn>>
 }
 ```
 
+ProviderStatus (Evals, new) beside them reads the HTTP status out of MistralProvider's failure message for both.
+
 src/testUtils/evals/run/turn-driver.ts, one run against a fresh vault:
 
 ```typescript
 export class TurnDriver {
   // transcriptVersion is the transcript's Plugin row: the version, eval and the commit.
-  constructor(private sampleVault: SampleVault, private provider: ChatProvider, private transcriptVersion: string)
+  // A run past runTimeoutMs, RUN_TIMEOUT_MS by default, is cancelled through EditEngine.cancelTurn and recorded as timedOut.
+  constructor(private sampleVault: SampleVault, private provider: ChatProvider, private transcriptVersion: string, private runTimeoutMs?: number)
   drive(evalCase: EvalCase): Promise<RunRecord>
 }
 ```
@@ -138,8 +150,8 @@ src/testUtils/evals/run/case-runner.ts:
 
 ```typescript
 export class CaseRunner {
-  constructor(private driver: TurnDriver)
-  // Runs one after another, so a case's runs never compete with each other for the rate limit.
+  constructor(private driver: TurnDriver, private reporter: CaseReporter)
+  // Runs one after another, so a case's runs never compete with each other for the rate limit; each run is reported as it ends, then the case.
   runCase(evalCase: EvalCase): Promise<CaseTally>
 }
 ```

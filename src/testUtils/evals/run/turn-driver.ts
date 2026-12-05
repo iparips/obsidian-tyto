@@ -12,9 +12,11 @@ import { EvalSettings } from './eval-settings'
 import { FakeApp } from './fake-app'
 import { PanelRecorder } from './panel-recorder'
 import { RunRecord } from './run-record'
-import { SampleVault } from './sample-vault'
+import { SampleVault } from '../vault/sample-vault'
 import { ScriptedAnswerer } from './scripted-answerer'
 import { TrajectoryReader } from './trajectory-reader'
+import { RunTimeLimit } from './run-time-limit'
+import { RUN_TIMEOUT_MS } from '../eval-config'
 
 // One run of a case against a fresh copy of the vault, through the shipped
 // wiring: EngineFactory over a FakeApp, with only the user scripted.
@@ -24,6 +26,7 @@ export class TurnDriver {
     private provider: ChatProvider,
     // The transcript's Plugin row: the version, eval and the commit.
     private transcriptVersion: string,
+    private runTimeoutMs: number = RUN_TIMEOUT_MS,
   ) {}
 
   async drive(evalCase: EvalCase): Promise<RunRecord> {
@@ -36,7 +39,9 @@ export class TurnDriver {
     )
     const notesBefore = TurnDriver.getNotesAsShown(app, evalCase)
     const run = this.buildRun(app, evalCase, nowFn)
+    const limit = new RunTimeLimit(this.runTimeoutMs, () => run.engine.cancelTurn())
     const result = await run.engine.processUtterance(evalCase.utterance)
+    limit.clear()
     run.panel.recordResult(result)
     await app.saveOpenEditors()
     return {
@@ -48,6 +53,7 @@ export class TurnDriver {
       createdByCommands: app.getNotesCreatedByCommands(),
       unscriptedAsks: run.answerer.getUnscriptedAsks(),
       transcript: Transcript.build(run.sourceBuilder.build(run.panel.getItems())),
+      timedOut: limit.hasPassed(),
     }
   }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CaseFiles } from '../case-files'
 import { EvalCase } from '../eval-case'
-import { SampleVault } from '../../run/sample-vault'
+import { SampleVault } from '../../vault/sample-vault'
 import { anEvalCase } from '../../eval-case-builder'
 
 const loadCases = (): EvalCase[] => {

@@ -18,4 +18,6 @@ export interface RunRecord {
   unscriptedAsks: readonly string[]
   // The plugin's transcript of the run, as the panel's copy button builds it.
   transcript: string
+  // True when the run passed its time limit and was cancelled.
+  timedOut: boolean
 }

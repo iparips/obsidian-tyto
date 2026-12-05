@@ -6,13 +6,14 @@ import { SuiteRun } from './suite-run'
 // results.json: the run block, then each group with its cases. Built from
 // values alone, so no settings object, and with it no key, can reach the file (NFR2).
 export class ResultsJson {
-  static build(suiteRun: SuiteRun, tallies: readonly CaseTally[], finishedAt: Date): object {
+  // finishedAt is null until the last case has finished, so a file cut short says it is.
+  static build(suiteRun: SuiteRun, tallies: readonly CaseTally[], finishedAt: Date | null): object {
     const groups = GroupTitles.sort([...new Set(tallies.map((tally) => tally.evalCase.group))])
     return {
       run: {
         ...suiteRun,
         startedAt: suiteRun.startedAt.toISOString(),
-        finishedAt: finishedAt.toISOString(),
+        finishedAt: finishedAt?.toISOString() ?? null,
       },
       groups: groups.map((group) => ResultsJson.buildGroup(group, tallies)),
     }

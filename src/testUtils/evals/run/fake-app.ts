@@ -5,8 +5,8 @@ import { FakeCommandRegistry } from '../../fake-command-registry'
 import { FakeMarkdownLeaf } from '../../fake-markdown-leaf'
 import { PositionConverter } from '../../../engine/note-editing/position-converter'
 import { DeclaredCommand, EvalCase } from '../case/eval-case'
-import { DailyNotesSettings } from './daily-notes-settings'
-import { SampleNote } from './sample-vault'
+import { DailyNotesSettings } from '../vault/daily-notes-settings'
+import { SampleNote } from '../vault/sample-vault'
 
 const DAILY_NOTES_ID = 'daily-notes'
 const DAILY_NOTES_NAME = "Daily notes: Open today's daily note"

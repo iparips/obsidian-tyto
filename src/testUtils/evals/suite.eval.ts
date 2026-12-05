@@ -11,8 +11,9 @@ import {
   RUNS_VARIABLE,
 } from './eval-config'
 import { CaseRunner } from './run/case-runner'
-import { RetryingChatProvider } from './run/retrying-chat-provider'
-import { SampleVault } from './run/sample-vault'
+import { AccountFailureBreaker } from './provider/account-failure-breaker'
+import { RetryingChatProvider } from './provider/retrying-chat-provider'
+import { SampleVault } from './vault/sample-vault'
 import { TurnDriver } from './run/turn-driver'
 import { CaseTally } from './report/case-tally'
 import { FailureReport } from './report/failure-report'
@@ -56,10 +57,15 @@ const describeRun = (suiteRun: SuiteRun, reporter: CaseReporter): string => {
   return `Commit ${suiteRun.commit}${changes}, model ${suiteRun.model}, results ${kept}`
 }
 
-const runnerOf = (suiteRun: SuiteRun): CaseRunner => {
-  const provider = new RetryingChatProvider(new MistralProvider(apiKey, EVAL_MODEL))
+// Shared by every case, so spent credit stops the whole suite calling the provider.
+const breaker = new AccountFailureBreaker(
+  new RetryingChatProvider(new MistralProvider(apiKey, EVAL_MODEL)),
+)
+
+const runnerOf = (suiteRun: SuiteRun, reporter: CaseReporter): CaseRunner => {
   const transcriptVersion = `${suiteRun.pluginVersion}, eval at ${suiteRun.commit}`
-  return new CaseRunner(new TurnDriver(loaded(SampleVault.load()), provider, transcriptVersion))
+  const driver = new TurnDriver(loaded(SampleVault.load()), breaker, transcriptVersion)
+  return new CaseRunner(driver, reporter)
 }
 
 describe.skipIf(apiKey === '')('eval suite', () => {
@@ -71,13 +77,15 @@ describe.skipIf(apiKey === '')('eval suite', () => {
   beforeAll(() => {
     suiteRun = SuiteRunReader.read(PROVIDER, EVAL_MODEL)
     reporter = reporterOf(suiteRun)
-    runner = runnerOf(suiteRun)
+    runner = runnerOf(suiteRun, reporter)
     console.log(describeRun(suiteRun, reporter))
   })
 
   afterAll(() => {
-    reporter.reportSuite(tallies)
-    console.log(`${describeRun(suiteRun, reporter)}\n\n${SuiteSummary.build(tallies)}`)
+    reporter.reportSuite()
+    const stopped = breaker.getStopReason()
+    const summary = `${describeRun(suiteRun, reporter)}\n\n${SuiteSummary.build(tallies)}`
+    console.log(stopped === null ? summary : `${summary}\n\nThe suite ${stopped}.`)
   })
 
   groups.forEach((group) =>
@@ -88,7 +96,6 @@ describe.skipIf(apiKey === '')('eval suite', () => {
           test.concurrent(evalCase.id, async () => {
             const tally = await runner.runCase(evalCase)
             tallies.push(tally)
-            reporter.reportCase(tally)
 
             expect(tally.getVerdict(), FailureReport.build(tally, reporter.getResultsPath())).toBe(
               'pass',

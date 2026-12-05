@@ -10,6 +10,7 @@ import { VaultCheck } from './vault-check'
 // Judges one run against its case. A provider failure is an error, not the model's failure (FR15).
 export class CaseChecker {
   static check(evalCase: EvalCase, record: RunRecord): RunOutcome {
+    if (record.timedOut) return new RunErrored('the run passed its time limit and was cancelled')
     if (record.result.kind === TurnEndingKind.Failed)
       return new RunErrored(CaseChecker.reasonOf(record))
     const assertions = [

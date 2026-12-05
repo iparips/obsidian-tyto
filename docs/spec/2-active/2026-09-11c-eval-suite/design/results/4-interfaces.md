@@ -96,10 +96,11 @@ GivenSection (Evals, new) beside it writes the case's given as lines and fences,
 src/testUtils/evals/results/results-folder.ts uses Node's fs, and git-state.ts beside it child_process. ResultsJson builds the file's object from values alone, so no settings object reaches it:
 
 ```typescript
-// Where a suite run's failed runs go: a ResultsFolder for several cases or --report, else a ConsoleReporter.
+// Where a suite run's results go: a ResultsFolder for several cases or --report, else a ConsoleReporter. Each call lands as its run or case ends, so a suite stopped part way keeps what finished.
 export interface CaseReporter {
+  reportRun(evalCase: EvalCase, runNumber: number, record: RunRecord, outcome: RunOutcome): void
   reportCase(tally: CaseTally): void
-  reportSuite(tallies: readonly CaseTally[]): void
+  reportSuite(): void
   // Null when nothing is written to disk.
   getResultsPath(): string | null
 }
@@ -115,10 +116,12 @@ export class SuiteRunReader {
 export class ResultsFolder implements CaseReporter {
   // evals/results/<timestamp>-<commit>[-dirty]-<model>, named once in beforeAll.
   static create(suiteRun: SuiteRun, root?: string): ResultsFolder
-  // Each failed or errored run's log and transcript, under <group>/<case id>, as the case finishes.
+  // A failed or errored run's log and transcript, under <group>/<case id>, as the run ends.
+  reportRun(evalCase: EvalCase, runNumber: number, record: RunRecord, outcome: RunOutcome): void
+  // results.json rewritten with every case so far, finishedAt null.
   reportCase(tally: CaseTally): void
-  // The run block, finishedAt stamped now, then each group with its counts and cases.
-  reportSuite(tallies: readonly CaseTally[]): void
+  // results.json once more, finishedAt stamped now.
+  reportSuite(): void
   getResultsPath(): string
 }
 export class ConsoleReporter implements CaseReporter {

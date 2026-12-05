@@ -69,6 +69,7 @@ Every result file opens with the facts that make a red run mean something: which
 | provider, model    | EVAL_MODEL and the provider the suite builds, never DEFAULT_SETTINGS (D4)        |
 | judgeModel         | EVAL_JUDGE_MODEL (D10)                                                           |
 | pluginVersion      | manifest.json                                                                    |
+| finishedAt         | Null while cases are still running, since the file is rewritten after each case  |
 
 uncommittedChanges matters most locally, where a run usually tests an edit not yet committed: true says the commit is the base the change sits on, not the code that ran.
 

@@ -19,7 +19,8 @@ export default defineConfig({
     setupFiles: ['src/testUtils/evals/node-window.ts'],
     // Cases running at once: the provider's rate limit, not the machine, sets it.
     maxConcurrency: 4,
-    testTimeout: 900000,
+    // A backstop: each run is cancelled at RUN_TIMEOUT_MS, and a case needs room for all its runs.
+    testTimeout: 3600000,
     hookTimeout: 60000,
     passWithNoTests: true,
   },

@@ -1,4 +1,6 @@
-import { CaseTally } from '../report/case-tally'
+import { EvalCase } from '../case/eval-case'
+import { RunErrored, RunFailed, RunPassed } from '../check/run-outcome'
+import { RunRecord } from '../run/run-record'
 import { CaseReporter } from './case-reporter'
 import { RunLog } from './run-log'
 import { SuiteRun } from './suite-run'
@@ -10,14 +12,17 @@ export class ConsoleReporter implements CaseReporter {
     private readonly printFn: (text: string) => void = console.log,
   ) {}
 
-  reportCase(tally: CaseTally): void {
-    tally.outcomes.forEach((outcome, at) => {
-      if (outcome.kind === 'passed') return
-      this.printFn(
-        RunLog.build(this.suiteRun, tally.evalCase, at + 1, tally.records[at], outcome, false),
-      )
-    })
+  reportRun(
+    evalCase: EvalCase,
+    runNumber: number,
+    record: RunRecord,
+    outcome: RunPassed | RunFailed | RunErrored,
+  ): void {
+    if (outcome.kind === 'passed') return
+    this.printFn(RunLog.build(this.suiteRun, evalCase, runNumber, record, outcome, false))
   }
+
+  reportCase(): void {}
 
   reportSuite(): void {}
 

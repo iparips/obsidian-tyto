@@ -10,7 +10,7 @@ import { RunFailed, RunPassed } from '../../check/run-outcome'
 import { anEvalCase } from '../../eval-case-builder'
 import { aRunRecord } from '../../run-record-builder'
 import { TurnDriver } from '../../run/turn-driver'
-import { SampleVault } from '../../run/sample-vault'
+import { SampleVault } from '../../vault/sample-vault'
 import { CaseChecker } from '../../check/case-checker'
 import { ChatProvider } from '../../../../model/providers/types'
 import { Outcomes } from '../../../../shared/models/outcome'
@@ -59,6 +59,9 @@ describe('ResultsFolder', () => {
 
   const create = (suiteRun: SuiteRun = SUITE_RUN) => ResultsFolder.create(suiteRun, root)
 
+  const readResults = (folder: ResultsFolder) =>
+    JSON.parse(readFileSync(join(folder.getResultsPath(), 'results.json'), 'utf8'))
+
   describe('create', () => {
     it('names the folder with the start time, the commit and the model', () => {
       expect(create().getResultsPath()).toBe(
@@ -73,15 +76,16 @@ describe('ResultsFolder', () => {
     })
   })
 
-  describe('reportCase', () => {
-    it('writes a log and the transcript, byte for byte, for each failed run only', () => {
+  describe('reportRun', () => {
+    it("writes a failed run's log and its transcript, byte for byte", () => {
       const folder = create()
-      const records = [
-        aRunRecord({ transcript: 'passed run' }),
-        aRunRecord({ transcript: '# Transcript\n\nrun 2\n' }),
-      ]
 
-      folder.reportCase(CaseTally.of(CASE, [new RunPassed([]), new RunFailed([BROKEN])], records))
+      folder.reportRun(
+        CASE,
+        2,
+        aRunRecord({ transcript: '# Transcript\n\nrun 2\n' }),
+        new RunFailed([BROKEN]),
+      )
 
       expect([
         filesUnder(folder.getResultsPath()),
@@ -100,10 +104,40 @@ describe('ResultsFolder', () => {
         '# Transcript\n\nrun 2\n',
       ])
     })
+
+    it('writes nothing for a passing run', () => {
+      const folder = create()
+
+      folder.reportRun(CASE, 1, aRunRecord(), new RunPassed([]))
+
+      expect(filesUnder(folder.getResultsPath())).toEqual([])
+    })
+  })
+
+  describe('reportCase', () => {
+    it('rewrites results.json with every case so far, not yet finished', () => {
+      const folder = create()
+      const other = anEvalCase({
+        id: 'massage-therapist',
+        group: 'questions-about-my-notes',
+        runs: 1,
+      })
+
+      folder.reportCase(
+        CaseTally.of(CASE, [new RunPassed([]), new RunPassed([])], [aRunRecord(), aRunRecord()]),
+      )
+      folder.reportCase(CaseTally.of(other, [new RunPassed([])], [aRunRecord()]))
+
+      const results = readResults(folder)
+      expect([
+        results.run.finishedAt,
+        results.groups[0].cases.map((one: { id: string }) => one.id),
+      ]).toEqual([null, ['mornington-walk', 'massage-therapist']])
+    })
   })
 
   describe('reportSuite', () => {
-    it('writes the run block, then each group with its cases and failed runs', () => {
+    it('stamps the finish, after the run block and each group with its cases and failed runs', () => {
       const folder = create()
       const tally = CaseTally.of(
         CASE,
@@ -111,11 +145,10 @@ describe('ResultsFolder', () => {
         [aRunRecord(), aRunRecord()],
       )
 
-      folder.reportSuite([tally])
+      folder.reportCase(tally)
+      folder.reportSuite()
 
-      const results = JSON.parse(
-        readFileSync(join(folder.getResultsPath(), 'results.json'), 'utf8'),
-      )
+      const results = readResults(folder)
       expect(results).toEqual({
         run: {
           commit: 'abc1234',
@@ -124,7 +157,7 @@ describe('ResultsFolder', () => {
           model: 'mistral-medium-latest',
           pluginVersion: '0.5.6',
           startedAt: '2026-12-05T00:23:25.000Z',
-          finishedAt: expect.any(String),
+          finishedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
         },
         groups: [
           {
@@ -192,8 +225,9 @@ describe('ResultsFolder', () => {
         ...(CaseChecker.check(evalCase, record) as RunPassed).assertions,
       ])
 
+      folder.reportRun(evalCase, 1, record, failing)
       folder.reportCase(CaseTally.of(evalCase, [failing], [record]))
-      folder.reportSuite([CaseTally.of(evalCase, [failing], [record])])
+      folder.reportSuite()
 
       const files = filesUnder(folder.getResultsPath()).map((file) =>
         readFileSync(join(folder.getResultsPath(), file), 'utf8'),

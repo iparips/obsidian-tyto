@@ -13,6 +13,7 @@ export const aRunRecord = (fields: Partial<RunRecord> = {}): RunRecord => ({
   createdByCommands: [],
   unscriptedAsks: [],
   transcript: '',
+  timedOut: false,
   ...fields,
 })
 
