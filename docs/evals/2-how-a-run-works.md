@@ -30,13 +30,32 @@ A case runs its runs one after another and passes when its pass rate reaches the
 
 ## Models The Suite Runs Against
 
-All are ids on the Mistral API, so each goes through MistralProvider (Model) unchanged.
+All are ids on the Mistral API, so each goes through MistralProvider (Model) unchanged. A model other than the pinned one runs with EVAL_MODEL set to its id.
 
-| Model                    | Role                                                                     |
-| ------------------------ | ------------------------------------------------------------------------ |
-| zai-glm-5-3-flash        | GLM 5.3 Flash, pinned in eval-config.ts: what a run uses unless told     |
-| mistral-medium-latest    | The plugin's settings default, run with EVAL_MODEL=mistral-medium-latest |
-| deepseek-v4-1-flash-1017 | DeepSeek V4.1 Flash, run with EVAL_MODEL=deepseek-v4-1-flash-1017        |
+| Id                       | Model                    | Role                                      |
+| ------------------------ | ------------------------ | ----------------------------------------- |
+| zai-glm-5-3-flash        | GLM 5.3 Flash            | Pinned in eval-config.ts: the run default |
+| mistral-medium-latest    | Mistral Medium 3.5       | The plugin's settings default             |
+| deepseek-v4-1-flash-1017 | DeepSeek V4.1 Flash 1017 | Candidate                                 |
+| zai-glm-5-3              | GLM 5.3                  | Candidate                                 |
+| zai-glm-5-4              | GLM 5.4                  | Candidate                                 |
+| mistral-large-4          | Mistral Large 4          | Candidate                                 |
+
+### How They Compare
+
+Figures as of December 2026, fastest first answer first. The effort is the value to send as EVAL_REASONING; default sends none.
+
+| Model                    | Reasoning effort | First answer token | Output tok/s             | AA Index v5 | AutomationBench | Price in / out (USD per M tokens) | Cost per AA task |
+| ------------------------ | ---------------- | ------------------ | ------------------------ | ----------- | --------------- | --------------------------------- | ---------------- |
+| DeepSeek V4.1 Flash 1017 | none             | 0.92 s             | 162                      | 19          | 48.8%           | $0.30 / $1.20                     | $0.43            |
+| GLM 5.3                  | low              | 6.6 s              | 75                       | 23          | 52.0%           | $1.40 / $4.40                     | $1.57            |
+| DeepSeek V4.1 Flash 1017 | high             | 20 s               | 172                      | 29          | 68.5%           | $0.30 / $1.20                     | $0.46            |
+| Mistral Medium 3.5       | default          | 25 to 28 s         | 125 to 131               | 5           | n/a             | $1.50 / $7.50                     | $1.04            |
+| Mistral Large 4          | medium           | 28 to 31 s         | 80 to 88                 | 23          | 52.8%           | $0.70 / $2.10                     | $1.41            |
+| GLM 5.4                  | max              | 30 s               | 83 to 87                 | 42          | n/a             | $1.40 / $4.40                     | $5.08            |
+| GLM 5.3 Flash            | max              | 95 to 99 s         | 53 (about 98 on Mistral) | 28          | 60.4%           | $0.15 / $0.50                     | $0.58            |
+
+Mistral Small 4 is left out: the suite's failures on Medium 3.5 are ones a smaller model of the same family would only repeat.
 
 ## Around The Model
 
