@@ -86,7 +86,7 @@ Tyto tells you when this happened. The step that made the edit reads "Undo not a
 ## What It Does Not Do
 
 - Mistral only, using your own API key. There is no other provider and no local model.
-- Manually tested against mistral-medium-latest, the default. The model is a free text field, so another Mistral model will run untested, and a smaller one is likelier to mistake the instruction.
+- The default model is deepseek-v4-1-flash-1017 at low reasoning effort, served through the Mistral API, which passes the eval suite. Manual testing in a real vault was against mistral-medium-latest. The model is a free text field, so another model will run untested, and a smaller one is likelier to mistake the instruction.
 - One turn has a step budget, twenty by default. A long instruction that runs out reports what it did rather than continuing.
 - One recording per request, up to Mistral's limits on its latest transcription model, currently 60 minutes or 500 MB. A longer one is rejected rather than split, and the panel offers a retry rather than losing the audio. Normal dictation is nowhere near either, since five minutes is about 1 MB.
 

@@ -25,7 +25,7 @@ export interface TytoSettings {
 export const DEFAULT_SETTINGS: TytoSettings = {
   provider: 'mistral',
   mistralApiKey: '',
-  editModel: 'mistral-medium-latest',
+  editModel: 'deepseek-v4-1-flash-1017',
   skillsPath: '0 - Meta/Skills',
   // Opening the daily note creates or reveals one note and destroys nothing,
   // so it is the one command worth shipping allowed. No colon: Obsidian's core
@@ -35,5 +35,7 @@ export const DEFAULT_SETTINGS: TytoSettings = {
   openMode: 'confirm',
   transcriptCopyEnabled: false,
   maxTurnSteps: 20,
-  reasoningEffort: '',
+  // The effort the default model passed every eval case at. Empty it for a
+  // model without the setting, which refuses any request naming one.
+  reasoningEffort: 'low',
 }

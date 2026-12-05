@@ -32,14 +32,14 @@ A case runs its runs one after another and passes when its pass rate reaches the
 
 All are ids on the Mistral API, so each goes through MistralProvider (Model) unchanged. A model other than the pinned one runs with EVAL_MODEL set to its id, and an effort other than low with EVAL_REASONING.
 
-| Id                       | Model                    | Role                                                    |
-| ------------------------ | ------------------------ | ------------------------------------------------------- |
-| deepseek-v4-1-flash-1017 | DeepSeek V4.1 Flash 1017 | Pinned in eval-config.ts at low effort: the run default |
-| mistral-medium-latest    | Mistral Medium 3.5       | The plugin's settings default                           |
-| zai-glm-5-3-flash        | GLM 5.3 Flash            | Candidate                                               |
-| zai-glm-5-3              | GLM 5.3                  | Candidate                                               |
-| zai-glm-5-4              | GLM 5.4                  | Candidate                                               |
-| mistral-large-4          | Mistral Large 4          | Candidate                                               |
+| Id                       | Model                    | Role                                                                      |
+| ------------------------ | ------------------------ | ------------------------------------------------------------------------- |
+| deepseek-v4-1-flash-1017 | DeepSeek V4.1 Flash 1017 | Pinned in eval-config.ts at low effort, and the plugin's settings default |
+| mistral-medium-latest    | Mistral Medium 3.5       | Candidate                                                                 |
+| zai-glm-5-3-flash        | GLM 5.3 Flash            | Candidate                                                                 |
+| zai-glm-5-3              | GLM 5.3                  | Candidate                                                                 |
+| zai-glm-5-4              | GLM 5.4                  | Candidate                                                                 |
+| mistral-large-4          | Mistral Large 4          | Candidate                                                                 |
 
 ### How They Compare
 
