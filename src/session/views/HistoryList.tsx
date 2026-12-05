@@ -3,10 +3,12 @@ import { HistoryTurn } from './HistoryTurn'
 import { PendingEntry } from './PendingEntry'
 import { PanelItem, Phase } from '../models/panel-state'
 import { MarkdownRenderFn } from './markdown-render'
+import { ModelCallsSeen } from './hooks/useModelCalls'
 
 export interface HistoryListProps {
   entries: PanelItem[]
   phase: Phase
+  modelCalls: ModelCallsSeen
   onChooseNote?: (chosen: string | null) => void
   onPickSuggestion?: (suggestion: string) => void
   onRetry?: () => void
@@ -16,6 +18,7 @@ export interface HistoryListProps {
 export const HistoryList = ({
   entries,
   phase,
+  modelCalls,
   onChooseNote,
   onPickSuggestion,
   onRetry,
@@ -43,6 +46,6 @@ export const HistoryList = ({
         />
       ),
     )}
-    <PendingEntry phase={phase} />
+    <PendingEntry phase={phase} modelCalls={modelCalls} />
   </div>
 )

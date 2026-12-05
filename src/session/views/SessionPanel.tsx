@@ -14,6 +14,7 @@ import { useRecordingLevel } from './hooks/useRecordingLevel'
 import { EngineEventPorts, useEngineEvents } from './hooks/useEngineEvents'
 import { RecordedHistoryPorts, useRecordedHistory } from './hooks/useRecordedHistory'
 import { TargetNotePorts, useTargetNote } from './hooks/useTargetNote'
+import { ModelCallPorts, useModelCalls } from './hooks/useModelCalls'
 import { InputRow } from './InputRow'
 import { RecordingStrip } from './RecordingStrip'
 import { TytoSettings } from '../../settings/settings'
@@ -29,7 +30,8 @@ export interface SessionPanelProps
     RecordingPorts,
     EngineEventPorts,
     TargetNotePorts,
-    RecordedHistoryPorts {
+    RecordedHistoryPorts,
+    ModelCallPorts {
   processUtterance: (text: string) => Promise<TurnResult>
   // The engine owns the running turn's cancellation, so the panel asks rather
   // than holding it.
@@ -117,6 +119,7 @@ export const SessionPanel = (props: SessionPanelProps) => {
   }
 
   useEngineEvents(props, dispatch, () => recorded.sendOnBackground())
+  const modelCalls = useModelCalls(props)
 
   // Built at the click rather than held: the entries are the reducer's, and a
   // document rebuilt per render would be thrown away every step.
@@ -156,6 +159,7 @@ export const SessionPanel = (props: SessionPanelProps) => {
       <HistoryList
         entries={state.entries}
         phase={state.phase}
+        modelCalls={modelCalls}
         onChooseNote={settleChoice}
         onPickSuggestion={fireAndForget(pickSuggestion)}
         onRetry={fireAndForget(recorded.retry)}

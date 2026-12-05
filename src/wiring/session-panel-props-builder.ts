@@ -186,6 +186,7 @@ export class SessionPanelPropsBuilder {
       onWarning: (listener) => session.warnings.subscribe(listener),
       onProgressLine: (listener) => session.steps.subscribe(listener),
       onTurnSpent: (listener) => session.spends.subscribe(listener),
+      onModelCall: (listener) => session.modelCalls.subscribe(listener),
       onAnswer: (listener) => session.answers.subscribe(listener),
       onTargetNoteChanged: (listener) => session.retargets.subscribe(listener),
       onChoiceRequested: (listener) => askers.choices.subscribe(listener),
@@ -242,6 +243,7 @@ type EnginePanelProps = Pick<
   | 'onWarning'
   | 'onProgressLine'
   | 'onTurnSpent'
+  | 'onModelCall'
   | 'onAnswer'
   | 'onTargetNoteChanged'
   | 'onChoiceRequested'

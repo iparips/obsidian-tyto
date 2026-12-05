@@ -87,6 +87,8 @@ The system prompt. Each request rebuilds its framing rather than storing it,
 which is why a restored session gets today's date and the current note's
 context rather than the copies its last turn ran with.
 
+The wait count. It lives in the view for the length of one call, so a restored panel shows none and a copied transcript names the call's duration instead.
+
 ## Where The Two Meet
 
 Once, in SessionSnapshotFactory, the only place both lists are in scope
