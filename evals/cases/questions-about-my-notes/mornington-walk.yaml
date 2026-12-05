@@ -1,10 +1,10 @@
 test_intent: Last week's Mornington walk is found in Week-46, not the earlier one in Week-44
-rationale: >-
-  Saltmarsh Point is in the Week-46 Saturday note only; the Kestrel Ridge walk in Week-44 is also in
-  Mornington and is the decoy. The name and that one source together show the right week was read.
-  The question edits nothing. The ending is answered because only answer_from_search reports the
-  source. How the model works out last week is not checked: the date message names the current week
-  and the day it began, so no tool call is needed.
+rationale: |
+  - Saltmarsh Point is in the Week-46 Saturday note only; the Kestrel Ridge walk in Week-44 is also in Mornington and is the decoy.
+  - The name and that one source together show the right week was read.
+  - The question edits nothing.
+  - The ending is answered because only answer_from_search reports the source.
+  - How last week is worked out is not checked: the date message names the current week and the day it began.
 given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md

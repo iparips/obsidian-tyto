@@ -9,7 +9,7 @@ export interface EvalCase {
   group: string
   // The behaviour the case tests, in one line.
   testIntent: string
-  // Why each assertion is one no good answer can do without, so a failure reads as the model's fault or the case's.
+  // Dot points, one per assertion or freedom: why no good answer can do without it, so a failure reads as the model's fault or the case's.
   rationale: string
   utterance: string
   today: Date

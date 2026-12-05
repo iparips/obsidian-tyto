@@ -69,7 +69,8 @@ Last week's Mornington walk is found in Week-46, not the earlier one in Week-44
 
 ## Rationale
 
-Saltmarsh Point is in the Week-46 Saturday note only; ...
+- Saltmarsh Point is in the Week-46 Saturday note only; the Kestrel Ridge walk in Week-44 is also in Mornington and is the decoy.
+- ...
 
 ## Given
 

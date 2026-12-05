@@ -6,7 +6,7 @@ export const anEvalCase = (fields: Partial<EvalCase> = {}): EvalCase => ({
   id: 'a-case',
   group: 'a-group',
   testIntent: 'A case',
-  rationale: 'Why it holds',
+  rationale: '- Why it holds',
   utterance: 'do the thing',
   today: new Date(2026, 10, 19, 9),
   target: null,

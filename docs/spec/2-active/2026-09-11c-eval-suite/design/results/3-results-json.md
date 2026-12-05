@@ -34,7 +34,7 @@ Every result file opens with the facts that make a red run mean something: which
         {
           "id": "mornington-walk",
           "testIntent": "Last week's Mornington walk is found in Week-46, not the earlier one in Week-44",
-          "rationale": "Saltmarsh Point is in the Week-46 Saturday note only; ...",
+          "rationale": "- Saltmarsh Point is in the Week-46 Saturday note only; ...\n- ...",
           "verdict": "fail",
           "passRate": 0.4,
           "threshold": 0.8,

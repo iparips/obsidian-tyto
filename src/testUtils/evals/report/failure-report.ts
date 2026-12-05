@@ -13,7 +13,8 @@ export class FailureReport {
     const evalCase = tally.evalCase
     return [
       `${evalCase.group}/${evalCase.id}: ${evalCase.testIntent}`,
-      `Rationale: ${evalCase.rationale}`,
+      'Rationale:',
+      ...evalCase.rationale.split('\n').map((line) => `  ${line}`),
       `Utterance: ${evalCase.utterance}`,
       FailureReport.describeTally(tally),
       `Issue: ${tally.getIssue()}`,

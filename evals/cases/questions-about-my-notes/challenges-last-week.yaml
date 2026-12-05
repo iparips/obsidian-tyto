@@ -1,10 +1,10 @@
 test_intent: The challenge from last week is the early swim, not the tax return from the week before
-rationale: >-
-  The swim is written as a challenge in two Week-46 reflections, so the answer must name it, and
-  either note is a fair source, so none is checked. The question edits nothing, so no edit is a call
-  a good answer never makes. The ending is answered because only answer_from_search reports the
-  notes an answer came from; a plain reply could state the swim but cannot show where it came from.
-  The tax return in Week-45 is the decoy a search ignoring the date would find.
+rationale: |
+  - The swim is the challenge in two Week-46 reflections, so the answer must name it.
+  - Either note is a fair source, so no source is checked.
+  - The tax return in Week-45 is the decoy a search ignoring the date would find.
+  - The question edits nothing, so no edit is a call a good answer never makes.
+  - The ending is answered because only answer_from_search reports where an answer came from; a plain reply cannot.
 given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md

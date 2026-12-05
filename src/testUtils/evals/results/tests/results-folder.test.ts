@@ -20,7 +20,7 @@ const CASE = anEvalCase({
   id: 'mornington-walk',
   group: 'questions-about-my-notes',
   testIntent: 'Finds the walk',
-  rationale: 'Only Week-46 holds it',
+  rationale: '- Only Week-46 holds it',
   runs: 2,
 })
 const BROKEN = CheckedAssertion.broken(
@@ -137,7 +137,7 @@ describe('ResultsFolder', () => {
               {
                 id: 'mornington-walk',
                 testIntent: 'Finds the walk',
-                rationale: 'Only Week-46 holds it',
+                rationale: '- Only Week-46 holds it',
                 verdict: 'fail',
                 passRate: 0.5,
                 threshold: 0.8,

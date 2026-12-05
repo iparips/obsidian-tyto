@@ -1,9 +1,9 @@
 test_intent: A summary of last week's reflections reads Week-46 and edits nothing
-rationale: >-
-  Each Week-46 daily note holds a reflection, so a summary of the week must have read all seven, and
-  each is checked as a source. The question edits nothing. The ending is answered because only
-  answer_from_search reports the sources. How the model works out last week, and whether it searches
-  by tag or by folder, is not checked: both reach the same seven notes.
+rationale: |
+  - Each Week-46 daily note holds a reflection, so a summary of the week must read all seven, and each is checked as a source.
+  - The question edits nothing.
+  - The ending is answered because only answer_from_search reports the sources.
+  - How last week is worked out, and whether the search goes by tag or by folder, is not checked: both reach the same seven notes.
 given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md

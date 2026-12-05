@@ -9,7 +9,7 @@ const TARGET = '1 - Journal/Weekly/Week-47/11-19-Thu.md'
 
 const minimal = (): Record<string, unknown> => ({
   test_intent: 'A heading lands in today note',
-  rationale: 'Only the target holds the heading',
+  rationale: '- Only the target holds the heading',
   given: { today: '2026-11-19' },
   when: { utterance: 'add a heading' },
   then: { conversation: { ending: 'replied' } },
@@ -38,7 +38,7 @@ describe('EvalCaseParser', () => {
     it('parses every field of a complete case', () => {
       const evalCase = parsed({
         test_intent: 'Adds oat milk to the list',
-        rationale: '  The list has a Dairy section.\n',
+        rationale: '- The list has a Dairy section.\n',
         given: {
           today: '2026-11-19',
           target: TARGET,
@@ -76,7 +76,7 @@ describe('EvalCaseParser', () => {
         id: 'grandma-visit',
         group: 'editing-a-note',
         testIntent: 'Adds oat milk to the list',
-        rationale: 'The list has a Dairy section.',
+        rationale: '- The list has a Dairy section.',
         utterance: 'add oat milk',
         today: new Date(2026, 10, 19, 9),
         target: TARGET,
@@ -173,7 +173,7 @@ describe('EvalCaseParser', () => {
       })
 
       it('fails naming a rationale that is blank', () => {
-        expect(failureOf({ ...minimal(), rationale: '  ' })).toBe(`${PATH}: rationale: is blank`)
+        expect(failureOf({ ...minimal(), rationale: '  \n' })).toBe(`${PATH}: rationale: is blank`)
       })
 
       it('fails naming a today that is not a date', () => {

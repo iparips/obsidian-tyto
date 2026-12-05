@@ -9,7 +9,7 @@ const CASE = anEvalCase({
   id: 'mornington-walk',
   group: 'questions-about-my-notes',
   testIntent: 'Finds the walk by date',
-  rationale: 'Only Week-46 holds it',
+  rationale: '- Only Week-46 holds it',
   utterance: 'Which walk did I do',
 })
 const broken = (actual: string) =>
@@ -24,7 +24,8 @@ describe('FailureReport', () => {
       expect(reportOf([broken('Kestrel Ridge'), new RunPassed([])])).toBe(
         [
           'questions-about-my-notes/mornington-walk: Finds the walk by date',
-          'Rationale: Only Week-46 holds it',
+          'Rationale:',
+          '  - Only Week-46 holds it',
           'Utterance: Which walk did I do',
           'fail: 1 of 2 completed runs passed, threshold 0.8, 0 errored',
           'Issue: conversation.answer.contains broke in 1 of 2 runs: expected Saltmarsh, got Kestrel Ridge',

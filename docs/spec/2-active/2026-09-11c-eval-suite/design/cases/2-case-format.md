@@ -12,7 +12,7 @@ How a case is written, and what each field means. The vault it runs against is i
 YAML, one case per file in a group folder under evals/cases (FR11), such as evals/cases/editing-a-note/grandma-visit-checklist.yaml. The folder is the case's group, which the report sorts and heads its results by. The file name is the case's id, unique across the suite: what the results file and a rerun filter key on. YAML because note bodies and editor text are multi-line, and the yaml package is already added for frontmatter (D9). A case reads as a test does, in two lines then three groups:
 
 - test_intent: the behaviour the case tests, in one sentence, printed above its tally and its failures
-- rationale: why each assertion is one no good answer can do without, and why what is left unchecked is left free; required and not blank, and printed with every failure so a reader can tell the model's fault from the case's
+- rationale: a block of dot points, one per assertion or deliberate freedom: why no good answer can do without it, or why it is left unchecked; required and not blank, and printed with every failure so a reader can tell the model's fault from the case's
 - given: the pinned date, the target, any overlay notes, editor text and commands, and the user's scripted answers
 - when: the utterance
 - then: what must hold, in three sections, and how often
@@ -21,12 +21,11 @@ Every field but test_intent, rationale, given.today, when.utterance and one then
 
 ```yaml
 test_intent: A heading with a checklist lands in today's note, and nowhere else
-rationale: >-
-  The note's own headings are level two, and the journal skill puts a new heading at the level of
-  Log, so the heading is checked at ## Grandma visit. The utterance names every item and the note to
-  write to, so a good answer asks nothing: ask_user is never called. The item text is checked as
-  said, since a checklist line is the only reading of "with a checklist". The default changed_only
-  holds the edit to today's note.
+rationale: |
+  - The note's headings are level two, and the journal skill puts a new heading at the level of Log, so it is checked as ## Grandma visit.
+  - Each item is checked as an unchecked line as said, since a checklist is the only reading of "with a checklist".
+  - The utterance names every item and the note, so a good answer asks nothing: ask_user is never called.
+  - The default changed_only holds the edit to today's note.
 given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
