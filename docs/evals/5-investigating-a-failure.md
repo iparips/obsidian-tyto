@@ -26,7 +26,9 @@ One failed run out of five is noise at a 0.8 threshold. Rerun the case at its fu
 
 ## Failures Seen So Far
 
-- A tool call written as text, such as grep_notes{"pattern": "x"}. The harness sends such a reply back once per turn; a second one ended the turn as the reply. The prompt now says every call goes through the tool-calling interface.
+- A tool call written as text, such as grep_notes{"pattern": "x"}. The harness sends such a reply back once per turn; a second one ended the turn as the reply. The prompt says every call goes through the tool-calling interface, and mistral-medium-latest still did it in four of five runs of challenges-last-month, once with thousands of repeated characters after the call.
+- A grep that found the answer, followed by reading every note in the span. The prompt says a question asking for a judgement has no word to grep for, so the model reads the month note by note to be sure. A month is about 37 notes, more than the 20-step budget holds, and the turn ends exhausted with the answer in hand. The model is never told the budget is running low: the warning reaches the panel only.
+- A plain reply after the spoken-call correction. The two corrections share one allowance per turn, so a turn already sent back for a spoken call ends on its next plain reply, however unfinished. One run ended on a reply cut off mid-sentence, with no answer_from_search call.
 - A tool declaring applicable_skills for a skill not yet loaded is refused, and the refusal tells the model to call load_skill first. It costs a step, not the run.
 - An answer written as a plain reply after a search found notes. The harness sends it back once to answer through answer_from_search; a second plain reply ends the turn as replied, which an ending: answered case fails.
 
