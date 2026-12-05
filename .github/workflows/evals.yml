@@ -2,6 +2,8 @@
 # person: no push, pull request or schedule, and a fork's pull request never
 # sees the key.
 name: Evals
+# The list of runs shows this rather than the bare workflow name, so each says what it tested.
+run-name: Evals on ${{ inputs.model || 'the pinned model' }}${{ inputs.case && format(' - {0}', inputs.case) || '' }}${{ inputs.runs && format(' x{0}', inputs.runs) || '' }}
 
 on:
   workflow_dispatch:
