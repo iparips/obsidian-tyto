@@ -1,0 +1,109 @@
+import { TurnEndingKind } from '../engine/turn/ending/turn-ending-kind'
+import { ChatMessage, ToolCall } from '../model/providers/types'
+import { DEFAULT_SETTINGS, TytoSettings } from '../settings/settings'
+import { PanelEntry, PanelItem } from '../session/models/panel-state'
+import { TranscriptSource } from '../session/transcript/models/transcript-source'
+import {
+  RecordedEnding,
+  RecordedTurnStep,
+  StepRange,
+  TranscriptPart,
+} from '../session/transcript/models/transcript-record'
+import { Transcript } from '../session/transcript/transcript'
+
+// Transcript documents built from what a case states, shared by the tests that
+// read one section of the document each.
+const copiedAt = new Date(2026, 8, 10, 15, 25)
+
+export const aPart = (version = 1) => [
+  new TranscriptPart('systemPrompt', version, `prompt v${version}`),
+  new TranscriptPart('dateMessage', 1, 'today is Wednesday'),
+  new TranscriptPart('sessionTarget', 1, 'note context'),
+]
+
+export const aStep = (step: number, history: StepRange, progressLines: StepRange, version = 1) =>
+  new RecordedTurnStep(0, step, aPart(version), history, progressLines)
+
+export const aGlob = (pattern: string) => new ToolCall('c1', 'glob_notes', { pattern })
+
+// entries are one turn's, which is what most cases are about. items says the
+// shape outright, for the cases about what sits beside a turn.
+export const turnOf = (entries: PanelEntry[] = []): PanelItem[] =>
+  entries.length === 0 ? [] : [{ kind: 'turn', target: 'Journal/09-09-Wed.md', entries }]
+
+export const documentOf = (options: {
+  entries?: PanelEntry[]
+  items?: PanelItem[]
+  history?: ChatMessage[]
+  steps?: RecordedTurnStep[]
+  endings?: RecordedEnding[]
+  parts?: TranscriptPart[]
+  settings?: Partial<TytoSettings>
+  notePath?: string | null
+}) =>
+  Transcript.build(
+    new TranscriptSource(
+      {
+        copiedAt,
+        pluginVersion: '0.1.0',
+        notePath: options.notePath === undefined ? 'Journal/09-09-Wed.md' : options.notePath,
+      },
+      { ...DEFAULT_SETTINGS, ...options.settings },
+      options.items ?? turnOf(options.entries),
+      options.history ?? [],
+      options.steps ?? [],
+      options.endings ?? [],
+      options.parts ?? [],
+    ),
+  )
+
+// Two glob steps, the second ending the turn exhausted.
+export const twoSteps = () => ({
+  entries: [
+    { kind: 'user', text: 'find it' },
+    {
+      kind: 'progress',
+      lines: [
+        {
+          label: 'Globbed',
+          detail: '**/a.md - 1 note',
+          refused: false,
+          note: null,
+          wroteDirect: false,
+        },
+        {
+          label: 'Globbed',
+          detail: '**/b.md - nothing matched',
+          refused: false,
+          note: null,
+          wroteDirect: false,
+        },
+      ],
+    },
+  ] as PanelEntry[],
+  history: [
+    ChatMessage.user('find it'),
+    ChatMessage.modelToolCalls([aGlob('**/a.md')]),
+    ChatMessage.toolCallResult('c1', 'a.md'),
+    ChatMessage.modelToolCalls([aGlob('**/b.md')]),
+    ChatMessage.toolCallResult('c1', 'nothing matched'),
+  ],
+  steps: [
+    aStep(0, new StepRange(0, 0), new StepRange(0, 0)),
+    aStep(1, new StepRange(1, 2), new StepRange(1, 1)),
+  ],
+  endings: [new RecordedEnding(0, TurnEndingKind.Exhausted, 1)],
+})
+
+// One turn's section alone, so a case about what a turn holds cannot pass on
+// text that belongs to the turn after it.
+export const turnSectionOf = (document: string, turn: number): string =>
+  document.split('## Conversation turn ')[turn] ?? ''
+
+// Asserted as an order rather than as one string, so a case says what has to
+// come before what without freezing the blank lines between them.
+export const lineOrderIn = (document: string, lines: string[]): boolean =>
+  lines.every((line, index) => {
+    const at = document.indexOf(line)
+    return at !== -1 && (index === 0 || at > document.indexOf(lines[index - 1]))
+  })

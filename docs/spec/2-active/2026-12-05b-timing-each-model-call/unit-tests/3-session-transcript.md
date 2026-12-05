@@ -5,7 +5,7 @@ updated: 2026-12-05
 
 # Unit Tests: Session Transcript
 
-Tests sit in src/session/transcript/tests. Renderer tests build RecordedTurnStep values directly, as transcript.test.ts does today.
+Tests sit in src/session/transcript/tests. Renderer tests build RecordedTurnStep values directly through src/testUtils/transcript-documents.ts, and sit in tests/document, one file per section of the document.
 
 ## TranscriptRepository
 
@@ -49,7 +49,7 @@ a duration under 50 ms reads 0.0 s
 
 ### response
 
-In transcript.test.ts, under the existing response cases.
+In document/transcript-step-call-line.test.ts. TranscriptCallLine.of (Session Transcript, new) writes the Call and Spend line that response opens on.
 
 ```text
 if nothing spoke and no charge: the no-reply line, ending " after <Seconds>" where a call is recorded
@@ -77,7 +77,7 @@ a step with no ProviderCall
 
 ### rows
 
-In transcript.test.ts, beside the existing metadata cases.
+In document/transcript-metadata.test.ts.
 
 ```text
 durations = steps with a ProviderCall, sorted
@@ -102,7 +102,7 @@ steps with no ProviderCall
 
 ### build and of
 
-In transcript.test.ts, which renders entries through Transcript.build. A turn's utterance renders in TranscriptTurnSection.build, and an error in TranscriptEntryLines.of.
+In document/transcript-session-edges.test.ts, which renders entries through Transcript.build. A turn's utterance renders in TranscriptTurnSection.build, and an error in TranscriptEntryLines.of.
 
 ```text
 turn: the Utterance line, then Transcription: <Seconds> where the turn's user entry carries transcriptionMs

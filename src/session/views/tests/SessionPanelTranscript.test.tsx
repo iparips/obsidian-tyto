@@ -103,7 +103,7 @@ describe('SessionPanel transcript copy', () => {
     }
 
     const aFailedTranscription = () =>
-      Outcomes.failure('transcription', 'API responded 503: upstream timeout')
+      Outcomes.failure<string>('transcription', 'API responded 503: upstream timeout')
 
     it('names the transcription time under the utterance', async () => {
       transcribe.mockResolvedValue(Outcomes.success('add bananas'))
