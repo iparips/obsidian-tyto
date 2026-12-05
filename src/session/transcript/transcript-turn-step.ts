@@ -1,7 +1,14 @@
 import { ChatMessage, ToolCall } from '../../model/providers/types'
 import { ProgressLine } from '../models/panel-state'
 import { LoadedSkills } from './loaded-skills'
-import { PartName, RecordedEnding, RecordedTurnStep, StepCharge } from './models/transcript-record'
+import {
+  PartName,
+  ProviderCall,
+  RecordedEnding,
+  RecordedTurnStep,
+  StepCharge,
+} from './models/transcript-record'
+import { Seconds } from './models/seconds'
 import { RepeatedCalls } from './repeated-calls'
 import { TranscriptEntryLines } from './transcript-entry-lines'
 import { TurnBudget } from '../../model/turn-budget'
@@ -48,7 +55,7 @@ export class TranscriptTurnStep {
       '',
       ...TranscriptTurnStep.request(step, history.sent, skills),
       '',
-      ...TranscriptTurnStep.response(history.answered, step.charge, repeats),
+      ...TranscriptTurnStep.response(history.answered, step.charge, step.providerCall, repeats),
       '',
       ...TranscriptTurnStep.harness(progressLines, ending, history.harnessNotes),
     ]
@@ -77,10 +84,16 @@ export class TranscriptTurnStep {
   private static response(
     answered: readonly ChatMessage[],
     charge: StepCharge | null,
+    providerCall: ProviderCall | null,
     repeats: RepeatedCalls,
   ): string[] {
-    const opening = ['Response from model', ...budgetLines(charge)]
     const spoke = answered.filter((message) => message.hasToolCalls() || isModelText(message))
+    if (spoke.length === 0 && !charge && providerCall)
+      return [
+        'Response from model',
+        `- ${NO_REPLY_RECORDED} after ${Seconds.of(providerCall.durationMs)}`,
+      ]
+    const opening = ['Response from model', ...callLines(charge, providerCall)]
     if (spoke.length === 0) return [...opening, `- ${chargedNothingRecorded(charge)}`]
     if (spoke.every(saidNothing)) return [...opening, `- ${AN_EMPTY_REPLY}`]
     return [...opening, ...spoke.flatMap((message) => responseLines(message, repeats))]
@@ -143,6 +156,26 @@ const budgetLines = (charge: StepCharge | null): string[] => {
   if (!charge) return []
   return [`- Spend: ${charge.charged} charged, ${charge.usedAfter} of ${charge.budget} used`]
 }
+
+// The duration shares the line Spend already holds, so a step keeps its one
+// line. Without a recorded call the step reads as it did before calls were timed.
+const callLines = (charge: StepCharge | null, providerCall: ProviderCall | null): string[] => {
+  if (!providerCall) return budgetLines(charge)
+  const spend = charge
+    ? [`Spend: ${charge.charged} charged, ${charge.usedAfter} of ${charge.budget} used`]
+    : []
+  return [`- ${[`Call: ${callSummary(providerCall)}`, ...spend].join('. ')}`]
+}
+
+const callSummary = (providerCall: ProviderCall): string => {
+  const duration = Seconds.of(providerCall.durationMs)
+  const usage = providerCall.usage
+  if (!usage) return duration
+  return `${duration}, ${tokens(usage.prompt)} prompt and ${tokens(usage.completion)} completion tokens`
+}
+
+// en-US rather than the machine's locale, so a pasted transcript reads the same anywhere.
+const tokens = (count: number): string => count.toLocaleString('en-US')
 
 // The state the model was told, not the message verbatim: the text is a pure
 // function of the value, and its unit tests pin what each state reads as.
