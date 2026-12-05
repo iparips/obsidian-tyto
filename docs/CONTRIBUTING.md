@@ -84,6 +84,41 @@ Two bundles, because the one worth shipping is the one worth debugging least. `b
 
 After a rebuild, reload the plugin: toggle it off and on in Community plugins, or run "Reload app without saving".
 
+## Run The Evals
+
+The eval suite drives the shipped engine and the real Mistral model over an invented sample vault in `evals/vault`, then checks what each run did to the notes and the conversation. Every run is paid for, so nothing runs it automatically: `bun run test` and `verify` leave it out.
+
+It needs a Mistral key, in `.env` beside OBSIDIAN_VAULT_PATH or in the shell:
+
+```text
+MISTRAL_API_KEY=your-key
+```
+
+Without one, every case is skipped rather than failed.
+
+```bash
+bun run evals                                                # every case, each at its own run count
+EVAL_CASE=mornington-walk EVAL_RUNS=1 bun run evals           # one case, once: a few model calls
+EVAL_CASE=mornington-walk,shopping-oat-milk bun run evals     # several cases, comma-separated
+EVAL_CASE=mornington-walk EVAL_RUNS=1 bun run evals --report  # one case, writing the results folder
+MISTRAL_API_KEY= bun run evals                                # skip every case, even with a key in .env
+```
+
+A full run is about 240 model calls. Try a single case first. A misspelt case id fails before any call is made.
+
+### Where results go
+
+A run of several cases writes `evals/results/<time>-<commit>[-dirty]-<model>/`, which is gitignored. It holds `results.json` with each case's verdict and issue, and for each failed run a log and the plugin's transcript of it. A single case prints each failed run's log to the console instead, unless `--report` asks for the folder.
+
+Each log reads on its own: the case's test intent and rationale, what it was given, the utterance, a table of every assertion with what broke first, and the vault diff.
+
+### Adding a case
+
+A case is a YAML file in `evals/cases/<group>/`, and its file name is its id. [The case format](spec/2-active/2026-09-11c-eval-suite/design/cases/2-case-format.md) lists every field. Two rules keep a case honest:
+
+- Assert only what no good answer can do without. Where the model has another route to the right result, check the result and leave the route free.
+- Every note in `evals/vault` is invented. Never copy a note from a real vault or a session transcript into it.
+
 ## Code Conventions
 
 - Tests use Vitest, in a tests/ folder beside the code under test
