@@ -9,11 +9,12 @@ import { RESULTS_FOLDER } from '../eval-config'
 import { CaseReporter } from './case-reporter'
 import { ResultsJson } from './results-json'
 import { ReportPage } from '../page/report-page'
+import { SummaryMarkdown } from '../page/summary-markdown'
 import { RunLog } from './run-log'
 import { SuiteRun } from './suite-run'
 
 // One suite run's folder under the gitignored evals/results: a log and a
-// transcript per run as it ends, and results.json and report.html after every case.
+// transcript per run as it ends, and results.json, report.html and summary.md after every case.
 export class ResultsFolder implements CaseReporter {
   private readonly tallies: CaseTally[] = []
 
@@ -67,6 +68,7 @@ export class ResultsFolder implements CaseReporter {
     const results = ResultsJson.build(this.suiteRun, this.tallies, finishedAt)
     this.write('results.json', `${JSON.stringify(results, null, 2)}\n`)
     this.write('report.html', ReportPage.build(this.suiteRun, this.tallies, finishedAt))
+    this.write('summary.md', SummaryMarkdown.build(this.suiteRun, this.tallies, finishedAt))
   }
 
   private write(relativePath: string, content: string): void {

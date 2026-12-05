@@ -48,6 +48,12 @@ jobs:
           EVAL_CASE: ${{ inputs.case }}
           EVAL_RUNS: ${{ inputs.runs }}
 
+      # The verdicts and broken assertions, rendered on the run's Summary page,
+      # where the artifact is only a download.
+      - name: Write the job summary
+        if: always()
+        run: cat evals/results/*/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
       # Always, since a failed case is the run worth reading.
       - name: Upload the results folder
         if: always()

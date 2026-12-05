@@ -123,8 +123,21 @@ describe('ResultsFolder', () => {
       const results = readResults(folder)
       expect([
         results.run.finishedAt,
+        results.run.duration,
         results.groups[0].cases.map((one: { id: string }) => one.id),
-      ]).toEqual([null, ['mornington-walk', 'massage-therapist']])
+      ]).toEqual([null, null, ['mornington-walk', 'massage-therapist']])
+    })
+
+    it('writes results.json, report.html and summary.md beside the case folders', () => {
+      const folder = create()
+
+      folder.reportCase(CaseTally.of(CASE, [new RunPassed([])], [aRunRecord()]))
+
+      expect(filesUnder(folder.getResultsPath())).toEqual([
+        'report.html',
+        'results.json',
+        'summary.md',
+      ])
     })
   })
 
@@ -150,6 +163,7 @@ describe('ResultsFolder', () => {
           pluginVersion: '0.5.6',
           startedAt: '2026-12-05T00:23:25.000Z',
           finishedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+          duration: expect.any(String),
         },
         groups: [
           {
