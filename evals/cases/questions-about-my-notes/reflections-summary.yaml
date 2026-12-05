@@ -10,12 +10,13 @@ rationale: |
     - 1 - Journal/Weekly/Week-46/11-15-Sun.md
   - The question edits nothing.
   - The ending is answered because only answer_from_search reports the sources.
+  - The utterance says from last week, which names the calendar week. For the last week reads as the past seven days, 13 to 19 November, and every model tried took that reading.
   - How last week is worked out, and whether the search goes by tag or by folder, is not checked: both reach the same seven notes.
 given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
 when:
-  utterance: Summarise my reflections for the last week
+  utterance: Summarise my reflections from last week
 then:
   tool_calls:
     no_edit: true

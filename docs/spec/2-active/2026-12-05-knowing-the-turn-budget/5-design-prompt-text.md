@@ -84,7 +84,7 @@ no notes in <scope> contain <pattern>; the search read 7 notes there and went no
 
 ## How reflections-summary Still Passes
 
-"Summarise my reflections for the last week" carries a word the notes use: every Week-46 daily note ends its reflection line with #reflection. Each route reaches all seven notes.
+"Summarise my reflections from last week" carries a word the notes use: every Week-46 daily note ends its reflection line with #reflection. Each route reaches all seven notes.
 
 - The word rule: one grep of Week-46 for reflect, after the tag listing. Each hit row's excerpt is the reflection line itself, so the answer can cite all seven from the grep.
 - The reflection tag rule: the same grep, reached through the listing rather than the word. Seven hits fit under the ten-hit cap.
