@@ -7,3 +7,7 @@ docs/spec/**/*-transcript.md
 # indentation and its double spaces after full stops, which is a change to a
 # document whose own terms forbid changing it.
 LICENSE.md
+
+# The sample vault's notes are fixture text: a reflow changes what the model
+# reads and what the tag fixture recorded.
+evals/vault/

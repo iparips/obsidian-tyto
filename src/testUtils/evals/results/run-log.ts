@@ -1,0 +1,81 @@
+import { EvalCase } from '../case/eval-case'
+import { CheckedAssertion } from '../check/checked-assertion'
+import { RunErrored, RunFailed } from '../check/run-outcome'
+import { VaultDiff } from '../check/vault-diff'
+import { GroupTitles } from '../report/group-titles'
+import { TextCut } from '../report/text-cut'
+import { RunRecord } from '../run/run-record'
+import { GivenSection } from './given-section'
+import { SuiteRun } from './suite-run'
+
+// One failed or errored run as Markdown: what was checked, what broke, and what it did to the vault.
+export class RunLog {
+  // The case as written, intent to when, then every assertion with broken ones first, the vault diff and a link to the transcript.
+  static build(
+    suiteRun: SuiteRun,
+    evalCase: EvalCase,
+    runNumber: number,
+    record: RunRecord,
+    outcome: RunFailed | RunErrored,
+    transcriptKept: boolean,
+  ): string {
+    return [
+      `# ${GroupTitles.titleOf(evalCase.group)}: ${evalCase.id}, run ${runNumber} of ${evalCase.runs}: ${outcome.kind}`,
+      '',
+      RunLog.describeRun(suiteRun),
+      ...RunLog.section('Test intent', [evalCase.testIntent]),
+      ...RunLog.section('Rationale', [evalCase.rationale]),
+      ...RunLog.section('Given', GivenSection.build(evalCase)),
+      ...RunLog.section('When', [`> ${evalCase.utterance}`]),
+      ...RunLog.section('Then', RunLog.buildThen(outcome)),
+      ...RunLog.section('Vault diff', RunLog.buildDiff(record)),
+      ...RunLog.section('Transcript', [RunLog.describeTranscript(runNumber, transcriptKept)]),
+    ].join('\n')
+  }
+
+  private static describeTranscript(runNumber: number, transcriptKept: boolean): string {
+    if (!transcriptKept) return 'Not kept: add --report to write it.'
+    return `[run-${runNumber}-transcript.md](run-${runNumber}-transcript.md)`
+  }
+
+  private static section(heading: string, lines: readonly string[]): string[] {
+    return ['', `## ${heading}`, '', ...lines]
+  }
+
+  private static buildThen(outcome: RunFailed | RunErrored): string[] {
+    if (outcome.kind === 'errored') return [`Not checked: the provider failed: ${outcome.reason}`]
+    return RunLog.buildTable(outcome.assertions)
+  }
+
+  private static describeRun(suiteRun: SuiteRun): string {
+    const changes = suiteRun.uncommittedChanges
+      ? 'with uncommitted changes'
+      : 'with no uncommitted changes'
+    return `Commit ${suiteRun.commit}, ${changes}. Model ${suiteRun.model}.`
+  }
+
+  private static buildTable(assertions: readonly CheckedAssertion[]): string[] {
+    const ordered = [
+      ...assertions.filter((one) => !one.held),
+      ...assertions.filter((one) => one.held),
+    ]
+    return [
+      '| Pass | Section | Assertion | Expected | Actual |',
+      '| ---- | ------- | --------- | -------- | ------ |',
+      ...ordered.map(
+        (one) =>
+          `| ${one.held ? 'yes' : 'no'} | ${one.section} | ${RunLog.cell(one.assertion)} | ${RunLog.cell(one.expected)} | ${RunLog.cell(one.actual)} |`,
+      ),
+    ]
+  }
+
+  private static cell(text: string): string {
+    return TextCut.cut(text).replace(/\|/g, '\\|').replace(/\n/g, '<br>')
+  }
+
+  private static buildDiff(record: RunRecord): string[] {
+    const patch = VaultDiff.between(record.notesBefore, record.notesAfter).buildPatch()
+    if (patch === '') return ['The run changed nothing.']
+    return ['```diff', patch.trimEnd(), '```']
+  }
+}

@@ -14,7 +14,8 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write . --log-level warn",
-    "test": "vitest run --reporter=verbose --no-watch"
+    "test": "vitest run --reporter=verbose --no-watch",
+    "evals": "bun scripts/evals.mjs"
   },
   "keywords": [],
   "author": "Ilya Paripsa",

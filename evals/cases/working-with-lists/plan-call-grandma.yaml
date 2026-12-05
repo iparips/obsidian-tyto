@@ -1,0 +1,22 @@
+test_intent: Call grandma lands under To do in this week's Plan, following the lists skill
+rationale: >-
+  The Plan has a To do section and the lists skill puts an item with no day under it, as an
+  unchecked line in lower case as said. The session is bound to today's note, so writing to the Plan
+  asks for confirmation, which the case answers with the Plan's path. changed_only holds the edit to
+  the Plan: today's note is left alone. Whether the skill was loaded is not checked, since the
+  Plan's sections show where the item goes.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+  answers:
+    choose_note: [1 - Journal/Weekly/Week-47/Plan.md]
+when:
+  utterance: Add call grandma to my plan for this week
+then:
+  vault:
+    note:
+      path: 1 - Journal/Weekly/Week-47/Plan.md
+      under:
+        heading: '## To do'
+        contains: '- [ ] call grandma'
+    changed_only: [1 - Journal/Weekly/Week-47/Plan.md]

@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { stringify } from 'yaml'
+import { EvalSettings } from '../eval-settings'
+import { EvalCaseParser } from '../../case/eval-case-parser'
+import { EvalCase } from '../../case/eval-case'
+
+const aCase = (given: Record<string, unknown> = {}): EvalCase => {
+  const attempt = EvalCaseParser.parse(
+    'group/id.yaml',
+    stringify({
+      test_intent: 'd',
+      rationale: 'r',
+      given: { today: '2026-11-19', ...given },
+      when: { utterance: 'u' },
+      then: { tool_calls: { no_edit: true } },
+    }),
+  )
+  if (attempt.hasFailed()) throw new Error(attempt.message)
+  return attempt.value
+}
+
+describe('EvalSettings', () => {
+  describe('build', () => {
+    it('fixes the suite settings, with daily-notes allowed and confirm mode', () => {
+      expect(EvalSettings.build(aCase())).toEqual({
+        provider: 'mistral',
+        mistralApiKey: '',
+        editModel: 'mistral-medium-latest',
+        skillsPath: '0 - Meta/Skills',
+        commandAllowList: ['daily-notes'],
+        searchEnabled: true,
+        openMode: 'confirm',
+        transcriptCopyEnabled: false,
+        maxTurnSteps: 20,
+      })
+    })
+
+    it('takes open mode from the case', () => {
+      expect(EvalSettings.build(aCase({ open_mode: 'auto' })).openMode).toBe('auto')
+    })
+
+    it('allows each declared command after daily-notes', () => {
+      const commands = [{ id: 'app:inbox', name: 'Inbox', opens: 'Inbox.md' }]
+
+      expect(EvalSettings.build(aCase({ commands })).commandAllowList).toEqual([
+        'daily-notes',
+        'app:inbox',
+      ])
+    })
+  })
+})

@@ -8,7 +8,7 @@ export default [
   {
     // Build scripts run in Node, never in the app, so the mobile-API and
     // console rules that protect plugin code do not apply to them.
-    files: ['version-bump.mjs', 'vite.config.mts'],
+    files: ['version-bump.mjs', 'scripts/evals.mjs', 'vite.config.mts', 'vite.evals.config.mts'],
     languageOptions: {
       globals: { process: 'readonly' },
     },
@@ -22,7 +22,7 @@ export default [
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['vite.config.mts'],
+          allowDefaultProject: ['vite.config.mts', 'vite.evals.config.mts'],
         },
         tsconfigRootDir: import.meta.dirname,
       },
@@ -93,6 +93,19 @@ export default [
     files: ['**/tests/**/*.{ts,tsx}', 'src/testUtils/**/*.{ts,tsx}'],
     rules: {
       'obsidianmd/no-tfile-tfolder-cast': 'off',
+    },
+  },
+  {
+    // The eval suite runs in Node, never in the app: it writes its results
+    // folder to disk and asks git which commit it ran.
+    files: [
+      'src/testUtils/evals/suite.eval.ts',
+      'src/testUtils/evals/results/results-folder.ts',
+      'src/testUtils/evals/results/git-state.ts',
+      'src/testUtils/evals/results/tests/**/*.ts',
+    ],
+    rules: {
+      'obsidianmd/no-nodejs-modules': 'off',
     },
   },
   {

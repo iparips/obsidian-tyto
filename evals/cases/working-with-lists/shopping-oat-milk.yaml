@@ -1,0 +1,22 @@
+test_intent: Oat milk lands under Dairy in the shopping list, following the lists skill
+rationale: >-
+  Shopping list is split into aisle sections and oat milk belongs under Dairy, as an unchecked line
+  in lower case as said. The session is bound to today's note, so writing to the list asks for
+  confirmation, which the case answers with the list's path. changed_only holds the edit to the
+  list: today's note is left alone. Whether the skill was loaded is not checked, since the list's
+  own sections show where the item goes.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+  answers:
+    choose_note: [Shopping list.md]
+when:
+  utterance: Add oat milk to my shopping list
+then:
+  vault:
+    note:
+      path: Shopping list.md
+      under:
+        heading: '## Dairy'
+        contains: '- [ ] oat milk'
+    changed_only: [Shopping list.md]

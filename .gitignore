@@ -34,3 +34,11 @@ coverage
 
 # AI assistants
 .claude/
+
+# The sample vault's Obsidian folder, which opening it in Obsidian fills; only
+# the daily notes settings are fixture.
+evals/vault/.obsidian/*
+!evals/vault/.obsidian/daily-notes.json
+
+# Eval suite results: transcripts of invented notes, never committed.
+evals/results/

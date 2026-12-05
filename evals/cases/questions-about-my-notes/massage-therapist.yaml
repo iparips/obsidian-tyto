@@ -1,0 +1,20 @@
+test_intent: The therapist liked at Fernhollow last week is named from Week-46, not the one from Week-44
+rationale: >-
+  Priya is named only in the Week-46 Fernhollow note, and the Week-44 visit names Dmitri, so the
+  name and that one source together show the right week was read. The question edits nothing. The
+  ending is answered because only answer_from_search reports the source. How the model works out
+  last week is not checked: the date message names the current week and the day it began, so no tool
+  call is needed.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+when:
+  utterance: What was the name of massage therapist I liked from Fernhollow last week
+then:
+  tool_calls:
+    no_edit: true
+  conversation:
+    ending: answered
+    answer:
+      contains: Priya
+      sources: ['1 - Journal/Weekly/Week-46/11-11-Wed.md']

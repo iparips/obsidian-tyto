@@ -1,0 +1,22 @@
+test_intent: A heading with a checklist lands in today's note, and nowhere else
+rationale: >-
+  The note's own headings are level two, and the journal skill puts a new heading at the level of
+  Log, so the heading is checked at ## Grandma visit. The utterance names every item and the note to
+  write to, so a good answer asks nothing: ask_user is never called. The item text is checked as
+  said, since a checklist line is the only reading of "with a checklist". The default changed_only
+  holds the edit to today's note.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+when:
+  utterance: 'Add a heading Grandma visit to my daily note with a checklist: bring milk, do the conditions report, unpack bedroom'
+then:
+  vault:
+    note:
+      under:
+        heading: '## Grandma visit'
+        contains: ['- [ ] bring milk', '- [ ] do the conditions report', '- [ ] unpack bedroom']
+  tool_calls:
+    not_called: [ask_user]
+  conversation:
+    ending: replied

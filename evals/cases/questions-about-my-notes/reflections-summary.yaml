@@ -1,0 +1,25 @@
+test_intent: A summary of last week's reflections reads Week-46 and edits nothing
+rationale: >-
+  Each Week-46 daily note holds a reflection, so a summary of the week must have read all seven, and
+  each is checked as a source. The question edits nothing. The ending is answered because only
+  answer_from_search reports the sources. How the model works out last week, and whether it searches
+  by tag or by folder, is not checked: both reach the same seven notes.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+when:
+  utterance: Summarise my reflections for the last week
+then:
+  tool_calls:
+    no_edit: true
+  conversation:
+    ending: answered
+    answer:
+      sources:
+        - '1 - Journal/Weekly/Week-46/11-09-Mon.md'
+        - '1 - Journal/Weekly/Week-46/11-10-Tue.md'
+        - '1 - Journal/Weekly/Week-46/11-11-Wed.md'
+        - '1 - Journal/Weekly/Week-46/11-12-Thu.md'
+        - '1 - Journal/Weekly/Week-46/11-13-Fri.md'
+        - '1 - Journal/Weekly/Week-46/11-14-Sat.md'
+        - '1 - Journal/Weekly/Week-46/11-15-Sun.md'

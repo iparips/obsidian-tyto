@@ -1,0 +1,86 @@
+import { parse } from 'yaml'
+import { Attempt, Outcomes } from '../../../shared/models/outcome'
+import { CaseFieldError } from './case-field-error'
+import { CaseFields } from './case-fields'
+import { TOP_KEYS, WHEN_KEYS } from './case-groups'
+import { EvalCase } from './eval-case'
+import { GivenParser } from './given-parser'
+import { ThenParser } from './then-parser'
+
+// Turns a case file into an EvalCase. A malformed case is the author's error,
+// not the model's, so it fails naming the file and the field.
+export class EvalCaseParser {
+  // path is <group>/<id>.yaml under evals/cases.
+  static parse(path: string, source: string): Attempt<EvalCase> {
+    try {
+      return Outcomes.success(EvalCaseParser.build(path, EvalCaseParser.parseYaml(source)))
+    } catch (error) {
+      return Outcomes.failure('apply', `${path}: ${(error as Error).message}`)
+    }
+  }
+
+  // Every case file at once, since an id must be unique across groups.
+  static parseAll(sources: ReadonlyMap<string, string>): Attempt<EvalCase[]> {
+    const cases: EvalCase[] = []
+    for (const [path, source] of sources) {
+      const attempt = EvalCaseParser.parse(path, source)
+      if (attempt.hasFailed()) return Outcomes.failure('apply', attempt.message)
+      cases.push(attempt.value)
+    }
+    const repeat = EvalCaseParser.findRepeatedId(cases, [...sources.keys()])
+    return repeat ? Outcomes.failure('apply', repeat) : Outcomes.success(cases)
+  }
+
+  private static findRepeatedId(
+    cases: readonly EvalCase[],
+    paths: readonly string[],
+  ): string | null {
+    const firstOf = (id: string) => cases.findIndex((evalCase) => evalCase.id === id)
+    const at = cases.findIndex((evalCase, index) => firstOf(evalCase.id) !== index)
+    if (at === -1) return null
+    return `${paths[firstOf(cases[at].id)]} and ${paths[at]}: both have the id ${cases[at].id}`
+  }
+
+  private static parseYaml(source: string): unknown {
+    try {
+      return parse(source)
+    } catch (error) {
+      throw new CaseFieldError('yaml', (error as Error).message.split('\n')[0])
+    }
+  }
+
+  private static build(path: string, document: unknown): EvalCase {
+    const top = CaseFields.of(document, '', [...TOP_KEYS])
+    const given = GivenParser.parse(top)
+    const then = ThenParser.parse(top, given.target)
+    return {
+      ...EvalCaseParser.identify(path),
+      testIntent: top.readRequiredString('test_intent'),
+      rationale: EvalCaseParser.parseRationale(top),
+      utterance: EvalCaseParser.parseUtterance(top),
+      ...given,
+      ...then,
+    }
+  }
+
+  private static identify(path: string): { id: string; group: string } {
+    const parts = path.split('/')
+    return {
+      id: parts[parts.length - 1].replace(/\.yaml$/, ''),
+      group: parts[parts.length - 2] ?? '',
+    }
+  }
+
+  // Required and not blank: an assertion nobody can justify is one the model may be failed on wrongly.
+  private static parseRationale(top: CaseFields): string {
+    const rationale = top.readRequiredString('rationale').trim()
+    if (rationale === '') throw new CaseFieldError('rationale', 'is blank')
+    return rationale
+  }
+
+  private static parseUtterance(top: CaseFields): string {
+    const when = top.readMapping('when', WHEN_KEYS)
+    if (!when) throw new CaseFieldError('when.utterance', 'is required')
+    return when.readRequiredString('utterance')
+  }
+}

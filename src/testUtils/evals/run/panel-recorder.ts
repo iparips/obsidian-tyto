@@ -1,0 +1,81 @@
+import { TurnProgressPublisher } from '../../../engine/turn-progress-publisher'
+import { TurnResult } from '../../../engine/turn/ending/turn-result'
+import { ChoiceRequest } from '../../../engine/waiting/choice-request'
+import { AnswerRequest } from '../../../engine/waiting/answer-request'
+import { PanelReducer } from '../../../session/models/panel-reducer'
+import { PanelAction } from '../../../session/models/panel-action'
+import { INITIAL_PANEL_STATE, PanelItem, PanelState } from '../../../session/models/panel-state'
+import { SessionListeners } from '../../../session/session-listeners'
+import { SessionProgress } from '../../../session/session-progress'
+import { TranscriptRepository } from '../../../session/transcript/transcript-repository'
+
+// The panel's half of a transcript: the entries the panel would show for one
+// turn, built by the shipped reducer from the channels the panel subscribes to.
+export class PanelRecorder {
+  private state: PanelState
+  private readonly listeners = new SessionListeners()
+
+  constructor(
+    utterance: string,
+    target: string | null,
+    // The run's own, since a published progress line advances its step range.
+    private transcriptRepository: TranscriptRepository,
+  ) {
+    this.state = PanelReducer.reduce(INITIAL_PANEL_STATE, {
+      type: 'transcript',
+      text: utterance,
+      target,
+    })
+    this.subscribeAsThePanelDoes()
+  }
+
+  buildPublisher(): TurnProgressPublisher {
+    return new SessionProgress(this.listeners, this.transcriptRepository).publisher()
+  }
+
+  recordChoice(request: ChoiceRequest, chosen: string | null): void {
+    this.dispatch({
+      type: 'choiceRequested',
+      candidates: [...request.candidates],
+      purpose: request.purpose,
+    })
+    this.dispatch({ type: 'choiceAnswered', chosen })
+  }
+
+  recordQuestion(request: AnswerRequest): void {
+    this.dispatch({
+      type: 'questionAsked',
+      text: request.question,
+      suggestions: [...request.suggestions],
+    })
+    this.dispatch({ type: 'questionAnswered' })
+  }
+
+  // How the panel settles a turn once processUtterance returns.
+  recordResult(result: TurnResult): void {
+    const outcome = result.outcome
+    if (result.answered() && outcome.succeeded()) return this.dispatch({ type: 'turnAnswered' })
+    if (outcome.succeeded()) return this.dispatch({ type: 'summary', text: outcome.value })
+    if (outcome.wasCancelled())
+      return this.dispatch({ type: 'turnCancelled', notesWritten: outcome.notesWritten })
+    this.dispatch({ type: 'failed', step: outcome.step, message: outcome.message })
+  }
+
+  getItems(): readonly PanelItem[] {
+    return this.state.entries
+  }
+
+  private subscribeAsThePanelDoes(): void {
+    this.listeners.warnings.subscribe((text) => this.dispatch({ type: 'warned', text }))
+    this.listeners.steps.subscribe((step) => this.dispatch({ type: 'progressLine', ...step }))
+    this.listeners.spends.subscribe((spend) => this.dispatch({ type: 'turnSpent', ...spend }))
+    this.listeners.answers.subscribe((answer) => this.dispatch({ type: 'answer', ...answer }))
+    this.listeners.retargets.subscribe((report) => {
+      if (!report.byUser) this.dispatch({ type: 'targetMoved', path: report.path })
+    })
+  }
+
+  private dispatch(action: PanelAction): void {
+    this.state = PanelReducer.reduce(this.state, action)
+  }
+}

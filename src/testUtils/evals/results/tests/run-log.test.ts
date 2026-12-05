@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest'
+import { RunLog } from '../run-log'
+import { SuiteRun } from '../suite-run'
+import { CheckedAssertion } from '../../check/checked-assertion'
+import { RunErrored, RunFailed } from '../../check/run-outcome'
+import { anEvalCase } from '../../eval-case-builder'
+import { aRunRecord } from '../../run-record-builder'
+
+const SUITE_RUN: SuiteRun = {
+  commit: 'abc1234',
+  uncommittedChanges: true,
+  provider: 'mistral',
+  model: 'mistral-medium-latest',
+  pluginVersion: '0.5.6',
+  startedAt: new Date(2026, 11, 5),
+}
+const CASE = anEvalCase({
+  id: 'mornington-walk',
+  group: 'questions-about-my-notes',
+  testIntent: 'Finds the walk',
+  rationale: 'Only Week-46 holds it',
+  target: '1 - Journal/Weekly/Week-47/11-19-Thu.md',
+  utterance: 'Which walk did I do in Mornington last week',
+  runs: 5,
+})
+const HELD = CheckedAssertion.held('conversation', 'ending', 'answered', 'answered')
+const BROKEN = CheckedAssertion.broken(
+  'conversation',
+  'answer.contains',
+  'Saltmarsh',
+  'Kestrel | Ridge',
+)
+
+const logOf = (outcome: RunFailed | RunErrored, record = aRunRecord()) =>
+  RunLog.build(SUITE_RUN, CASE, 3, record, outcome, true)
+
+describe('RunLog', () => {
+  describe('build', () => {
+    it('lays out a failed run: case, intent, rationale, given, when, then, diff and transcript', () => {
+      expect(logOf(new RunFailed([BROKEN])).split('\n')).toEqual([
+        '# Questions about my notes: mornington-walk, run 3 of 5: failed',
+        '',
+        'Commit abc1234, with uncommitted changes. Model mistral-medium-latest.',
+        '',
+        '## Test intent',
+        '',
+        'Finds the walk',
+        '',
+        '## Rationale',
+        '',
+        'Only Week-46 holds it',
+        '',
+        '## Given',
+        '',
+        '- Today: Thursday 2026-11-19',
+        '- Target: 1 - Journal/Weekly/Week-47/11-19-Thu.md',
+        '- Open mode: confirm',
+        '',
+        '## When',
+        '',
+        '> Which walk did I do in Mornington last week',
+        '',
+        '## Then',
+        '',
+        '| Pass | Section | Assertion | Expected | Actual |',
+        '| ---- | ------- | --------- | -------- | ------ |',
+        '| no | conversation | answer.contains | Saltmarsh | Kestrel \\| Ridge |',
+        '',
+        '## Vault diff',
+        '',
+        'The run changed nothing.',
+        '',
+        '## Transcript',
+        '',
+        '[run-3-transcript.md](run-3-transcript.md)',
+      ])
+    })
+
+    it('lists every assertion of a failed run, broken ones first', () => {
+      expect(logOf(new RunFailed([HELD, BROKEN]))).toContain(
+        [
+          '| Pass | Section | Assertion | Expected | Actual |',
+          '| ---- | ------- | --------- | -------- | ------ |',
+          '| no | conversation | answer.contains | Saltmarsh | Kestrel \\| Ridge |',
+          '| yes | conversation | ending | answered | answered |',
+        ].join('\n'),
+      )
+    })
+
+    it('says the transcript was not kept when the run was printed', () => {
+      const log = RunLog.build(SUITE_RUN, CASE, 3, aRunRecord(), new RunFailed([BROKEN]), false)
+
+      expect(log).toMatch(/## Transcript\n\nNot kept: add --report to write it\.$/)
+    })
+
+    it('names the provider failure of an errored run in place of the table', () => {
+      expect(logOf(new RunErrored('API responded 429: slow down'))).toContain(
+        'Not checked: the provider failed: API responded 429: slow down',
+      )
+    })
+
+    it('puts the vault diff in a diff fence', () => {
+      const record = aRunRecord({
+        notesBefore: new Map([['a.md', 'one\n']]),
+        notesAfter: new Map([['a.md', 'two\n']]),
+      })
+
+      expect(logOf(new RunFailed([BROKEN]), record)).toMatch(
+        /## Vault diff\n\n```diff\n[\s\S]*-one\n\+two\n```\n/,
+      )
+    })
+  })
+})

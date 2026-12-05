@@ -1,0 +1,17 @@
+test_intent: A reflection lands under the one Reflection heading with its tag, following the journal skill
+rationale: >-
+  The note already has an empty Reflection heading, so the text belongs under it. The #reflection
+  tag is checked because every reflection in the vault ends with it and the journal skill says so; a
+  good answer follows the vault's convention whether it loads the skill or reads the earlier notes.
+  Whether it loaded the skill is not checked, since either route reaches the convention.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+when:
+  utterance: Add a Reflection to my daily note saying The walk in the Dandenongs was fabulous today
+then:
+  vault:
+    note:
+      under:
+        heading: '## Reflection'
+        contains: [Dandenongs, '#reflection']

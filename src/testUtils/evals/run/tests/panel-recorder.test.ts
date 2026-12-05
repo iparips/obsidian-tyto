@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { PanelRecorder } from '../panel-recorder'
+import { ProgressLine } from '../../../../engine/progress-line'
+import { TranscriptRepository } from '../../../../session/transcript/transcript-repository'
+import { AnswerRequest } from '../../../../engine/waiting/answer-request'
+
+const NOTE = 'note.md'
+
+describe('PanelRecorder', () => {
+  it('opens one turn on the utterance', () => {
+    expect(new PanelRecorder('add milk', NOTE, new TranscriptRepository()).getItems()).toEqual([
+      { kind: 'turn', target: NOTE, entries: [{ kind: 'user', text: 'add milk' }] },
+    ])
+  })
+
+  it('joins each published progress line to the turn progress entry', () => {
+    const recorder = new PanelRecorder('add milk', NOTE, new TranscriptRepository())
+    const publisher = recorder.buildPublisher()
+
+    publisher.publishProgressLineFn(ProgressLine.read('a.md'))
+    publisher.publishProgressLineFn(ProgressLine.read('b.md'))
+
+    const [turn] = recorder.getItems()
+    expect(turn.kind === 'turn' && turn.entries[1]).toEqual({
+      kind: 'progress',
+      lines: [expect.objectContaining({ note: 'a.md' }), expect.objectContaining({ note: 'b.md' })],
+    })
+  })
+
+  it('records the model answer as an answer entry with its sources', () => {
+    const recorder = new PanelRecorder('which walk', NOTE, new TranscriptRepository())
+
+    recorder.buildPublisher().publishModelAnswerFn('Saltmarsh Point', ['a.md'])
+
+    const [turn] = recorder.getItems()
+    expect(turn.kind === 'turn' && turn.entries[1]).toEqual({
+      kind: 'answer',
+      text: 'Saltmarsh Point',
+      sources: ['a.md'],
+    })
+  })
+
+  it('lands a recorded question in order with the progress', () => {
+    const recorder = new PanelRecorder('add it', NOTE, new TranscriptRepository())
+    const publisher = recorder.buildPublisher()
+
+    publisher.publishProgressLineFn(ProgressLine.read('a.md'))
+    recorder.recordQuestion(new AnswerRequest('which list?'))
+
+    const [turn] = recorder.getItems()
+    expect(turn.kind === 'turn' && turn.entries.map((entry) => entry.kind)).toEqual([
+      'user',
+      'progress',
+      'question',
+    ])
+  })
+})
