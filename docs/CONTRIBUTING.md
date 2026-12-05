@@ -102,7 +102,7 @@ EVAL_CASE=mornington-walk EVAL_RUNS=1 bun run evals           # one case, once: 
 EVAL_CASE=mornington-walk,shopping-oat-milk bun run evals     # several cases, comma-separated
 EVAL_CASE=mornington-walk EVAL_RUNS=1 bun run evals --report  # one case, writing the results folder
 EVAL_MODEL=mistral-medium-latest bun run evals                # another model on the Mistral API, for this run only
-EVAL_REASONING=low bun run evals                              # a reasoning_effort the model offers; unset sends none
+EVAL_REASONING=high bun run evals                             # a reasoning_effort the model offers, in place of the pinned low
 MISTRAL_API_KEY= bun run evals                                # skip every case, even with a key in .env
 ```
 

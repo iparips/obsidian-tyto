@@ -16,7 +16,7 @@ import { SampleVault } from '../vault/sample-vault'
 import { ScriptedAnswerer } from './scripted-answerer'
 import { TrajectoryReader } from './trajectory-reader'
 import { RunTimeLimit } from './run-time-limit'
-import { EVAL_MODEL, RUN_TIMEOUT_MS } from '../eval-config'
+import { EVAL_MODEL, EVAL_REASONING_EFFORT, RUN_TIMEOUT_MS } from '../eval-config'
 
 // One run of a case against a fresh copy of the vault, through the shipped
 // wiring: EngineFactory over a FakeApp, with only the user scripted.
@@ -28,7 +28,7 @@ export class TurnDriver {
     private transcriptVersion: string,
     private runTimeoutMs: number = RUN_TIMEOUT_MS,
     private model: string = EVAL_MODEL,
-    private reasoningEffort: string = '',
+    private reasoningEffort: string = EVAL_REASONING_EFFORT,
   ) {}
 
   async drive(evalCase: EvalCase): Promise<RunRecord> {

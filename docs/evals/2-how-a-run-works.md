@@ -21,7 +21,7 @@ A case runs its runs one after another and passes when its pass rate reaches the
 | Engine, tools, prompt, skills | The shipped code, built through EngineFactory                           |
 | Model                         | Real Mistral API, EVAL_MODEL, pinned apart from the settings default    |
 | Model override                | The EVAL_MODEL environment variable, for one run                        |
-| Reasoning effort              | EVAL_REASONING, sent as reasoning_effort only when set                  |
+| Reasoning effort              | Pinned to low beside the model; EVAL_REASONING overrides it for one run |
 | Vault, workspace, editors     | FakeVault and FakeWorkspace from src/testUtils, loaded from evals/vault |
 | Tags and frontmatter          | Parsed from note text the way Obsidian's metadata cache reads them      |
 | Daily notes command           | Registered from evals/vault/.obsidian/daily-notes.json                  |
@@ -30,16 +30,16 @@ A case runs its runs one after another and passes when its pass rate reaches the
 
 ## Models The Suite Runs Against
 
-All are ids on the Mistral API, so each goes through MistralProvider (Model) unchanged. A model other than the pinned one runs with EVAL_MODEL set to its id.
+All are ids on the Mistral API, so each goes through MistralProvider (Model) unchanged. A model other than the pinned one runs with EVAL_MODEL set to its id, and an effort other than low with EVAL_REASONING.
 
-| Id                       | Model                    | Role                                      |
-| ------------------------ | ------------------------ | ----------------------------------------- |
-| zai-glm-5-3-flash        | GLM 5.3 Flash            | Pinned in eval-config.ts: the run default |
-| mistral-medium-latest    | Mistral Medium 3.5       | The plugin's settings default             |
-| deepseek-v4-1-flash-1017 | DeepSeek V4.1 Flash 1017 | Candidate                                 |
-| zai-glm-5-3              | GLM 5.3                  | Candidate                                 |
-| zai-glm-5-4              | GLM 5.4                  | Candidate                                 |
-| mistral-large-4          | Mistral Large 4          | Candidate                                 |
+| Id                       | Model                    | Role                                                    |
+| ------------------------ | ------------------------ | ------------------------------------------------------- |
+| deepseek-v4-1-flash-1017 | DeepSeek V4.1 Flash 1017 | Pinned in eval-config.ts at low effort: the run default |
+| mistral-medium-latest    | Mistral Medium 3.5       | The plugin's settings default                           |
+| zai-glm-5-3-flash        | GLM 5.3 Flash            | Candidate                                               |
+| zai-glm-5-3              | GLM 5.3                  | Candidate                                               |
+| zai-glm-5-4              | GLM 5.4                  | Candidate                                               |
+| mistral-large-4          | Mistral Large 4          | Candidate                                               |
 
 ### How They Compare
 

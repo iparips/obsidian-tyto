@@ -7,6 +7,7 @@ import {
   API_KEY_VARIABLE,
   CASE_FILTER_VARIABLE,
   EVAL_MODEL,
+  EVAL_REASONING_EFFORT,
   MODEL_VARIABLE,
   REASONING_VARIABLE,
   REPORT_VARIABLE,
@@ -47,9 +48,9 @@ const cases = loaded(
     process.env[RUNS_VARIABLE],
   ),
 )
-// Empty counts as unset, so a CI input left blank keeps the pinned model.
+// Empty counts as unset, so a CI input left blank keeps the pinned model and effort.
 const model = process.env[MODEL_VARIABLE]?.trim() || EVAL_MODEL
-const reasoningEffort = process.env[REASONING_VARIABLE]?.trim() ?? ''
+const reasoningEffort = process.env[REASONING_VARIABLE]?.trim() || EVAL_REASONING_EFFORT
 
 const groups = [...new Set(cases.map((evalCase) => evalCase.group))]
 

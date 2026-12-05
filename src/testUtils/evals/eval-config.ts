@@ -1,6 +1,9 @@
 // Pinned apart from DEFAULT_SETTINGS, so moving the settings default does not move the suite (D4).
 // MODEL_VARIABLE overrides it for one run, to compare models without a commit.
-export const EVAL_MODEL = 'zai-glm-5-3-flash'
+export const EVAL_MODEL = 'deepseek-v4-1-flash-1017'
+// Low passed 8 of 9 cases in under two minutes; none looped on date phrases.
+// REASONING_VARIABLE overrides it for one run.
+export const EVAL_REASONING_EFFORT = 'low'
 // Where the sample vault keeps its skills, fixed for every case like the model.
 export const EVAL_SKILLS_PATH = '0 - Meta/Skills'
 export const API_KEY_VARIABLE = 'MISTRAL_API_KEY'
@@ -13,7 +16,6 @@ export const EVAL_MAX_TURN_STEPS = 20
 export const CASE_FILTER_VARIABLE = 'EVAL_CASE'
 export const RUNS_VARIABLE = 'EVAL_RUNS'
 export const MODEL_VARIABLE = 'EVAL_MODEL'
-// Empty or unset sends no reasoning_effort, leaving the model on its default.
 export const REASONING_VARIABLE = 'EVAL_REASONING'
 // The order the report lists groups in; a group not named here follows, alphabetically.
 export const EVAL_GROUP_ORDER = ['questions-about-my-notes', 'working-with-lists', 'editing-a-note']

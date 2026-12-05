@@ -12,7 +12,7 @@ on:
         description: Model id on the Mistral API; empty uses the suite's pinned model
         required: false
       reasoning:
-        description: Reasoning effort the model offers, such as low or high; empty sends none
+        description: Reasoning effort the model offers, such as none, low or high; empty uses the pinned effort
         required: false
       case:
         description: Case ids, comma-separated; empty runs every case
