@@ -15,10 +15,10 @@ Timed, rendered on the utterance entry. Ilya: the wait starts at the end of spee
 
 The voxtral call runs from the panel's recording hook, before any turn exists, so no turn step can hold it. It is half of what the user waits for between speaking and seeing an edit.
 
-| Option                                 | Cost                                                                                   |
-| -------------------------------------- | -------------------------------------------------------------------------------------- |
-| Timed, rendered on the utterance entry | A path from the view hook to the transcript that does not exist today                  |
-| Not timed                              | "Slow" may be the transcription, and the transcript cannot say so                      |
+| Option                                 | Cost                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| Timed, rendered on the utterance entry | A path from the view hook to the transcript that does not exist today |
+| Not timed                              | "Slow" may be the transcription, and the transcript cannot say so     |
 
 #### D2: Does the step carry token usage? [resolved 2026-12-05]
 
@@ -26,10 +26,10 @@ Duration and tokens, on one line. Ilya: a duration alone cannot separate a slow 
 
 Mistral's chat response carries usage: prompt, completion and total tokens. Latency rises with both.
 
-| Option                           | Cost                                                                         |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| Duration and tokens on one line  | ChatTurn (Model Providers) gains a usage field the engine does not otherwise use |
-| Duration only                    | A slow step is ambiguous between the provider and the prompt size            |
+| Option                          | Cost                                                                             |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| Duration and tokens on one line | ChatTurn (Model Providers) gains a usage field the engine does not otherwise use |
+| Duration only                   | A slow step is ambiguous between the provider and the prompt size                |
 
 The note context and history are re-sent every step, so prompt size grows through a turn. That is the likeliest innocent explanation of a slow call.
 
@@ -37,11 +37,11 @@ The note context and history are re-sent every step, so prompt size grows throug
 
 Count, total, median and slowest. Ilya, taking the recommendation: the median says whether calls are generally slow; the slowest says whether one call is.
 
-| Option                                | Cost                                                   |
-| ------------------------------------- | ------------------------------------------------------ |
-| Count, total, median, slowest         | One row, four numbers                                  |
-| Count and total only                  | One outlier hides in the total                         |
-| No summary; per-step only             | A reader adds up twenty steps to answer one question   |
+| Option                        | Cost                                                 |
+| ----------------------------- | ---------------------------------------------------- |
+| Count, total, median, slowest | One row, four numbers                                |
+| Count and total only          | One outlier hides in the total                       |
+| No summary; per-step only     | A reader adds up twenty steps to answer one question |
 
 ### Assumptions
 
