@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/preact'
 import { EntryProgress } from '../EntryProgress'
-import { ProgressLine, TurnSpendReport } from '../../models/panel-state'
+import { ProgressLine, TurnSpendReport, TurnWaitReport } from '../../models/panel-state'
 
 const aStep = (
   label: string,
@@ -78,6 +78,58 @@ describe('EntryProgress', () => {
       render(<EntryProgress lines={[aStep('Searched', 'milk')]} target={null} />)
 
       expect(screen.queryByText(/line/)).toBeNull()
+    })
+  })
+
+  describe('when the turn waited on providers', () => {
+    const aWait = (calls: number, waitedMs: number): TurnWaitReport => ({ calls, waitedMs })
+
+    const headerOf = (wait?: TurnWaitReport, transcriptionMs?: number, refused = false) =>
+      render(
+        <EntryProgress
+          lines={[aStep('Searched', 'milk', refused)]}
+          target={null}
+          spend={aSpend(4)}
+          wait={wait}
+          transcriptionMs={transcriptionMs}
+        />,
+      ).container.querySelector('summary')?.textContent
+
+    it('shows the header without it when the wait is under 10 s', () => {
+      expect(headerOf(aWait(2, 9999))).toBe('4 of 20 steps used')
+    })
+
+    it('appends the wait across the calls when it reaches 10 s', () => {
+      expect(headerOf(aWait(2, 10_000))).toBe('4 of 20 steps used, waited 10 s across 2 calls')
+    })
+
+    it('adds the transcription to the time and counts it as a call when the turn was spoken', () => {
+      expect(headerOf(aWait(4, 94_000), 6000)).toBe(
+        '4 of 20 steps used, waited 1 m 40 s across 5 calls',
+      )
+    })
+
+    it('says call rather than calls when there was one', () => {
+      expect(headerOf(aWait(1, 12_000))).toBe('4 of 20 steps used, waited 12 s across 1 call')
+    })
+
+    it('names minutes and seconds when the wait passes a minute', () => {
+      expect(headerOf(aWait(3, 75_500))).toBe('4 of 20 steps used, waited 1 m 15 s across 3 calls')
+    })
+
+    it('names the minutes alone when the wait is a whole minute', () => {
+      expect(headerOf(aWait(3, 120_000))).toBe('4 of 20 steps used, waited 2 m across 3 calls')
+    })
+
+    it('puts the wait after the refusals when the turn refused a step', () => {
+      expect(headerOf(aWait(2, 10_000), undefined, true)).toBe(
+        '4 of 20 steps used, 1 refused, waited 10 s across 2 calls',
+      )
+    })
+
+    // The transcription alone would undercount a turn whose calls went unrecorded.
+    it('shows no wait when the turn was recorded before the wait, whatever the transcription took', () => {
+      expect(headerOf(undefined, 30_000)).toBe('4 of 20 steps used')
     })
   })
 

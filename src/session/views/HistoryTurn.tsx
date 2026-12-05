@@ -1,7 +1,7 @@
 import { Fragment } from 'preact'
 import { HistoryEntry } from './HistoryEntry'
 import { EntryProgress } from './EntryProgress'
-import { PanelTurn, ProgressLine, TurnSpendReport } from '../models/panel-state'
+import { PanelTurn, ProgressLine, TurnSpendReport, TurnWaitReport } from '../models/panel-state'
 import { NoteName } from '../models/note-name'
 import { MarkdownRenderFn } from './markdown-render'
 
@@ -28,7 +28,13 @@ export const HistoryTurn = ({
     {turn.entries.map((entry, index) => (
       <Fragment key={index}>
         {entry.kind === 'progress' ? (
-          <ProgressEntry lines={entry.lines} target={turn.target} spend={entry.spend} />
+          <ProgressEntry
+            lines={entry.lines}
+            target={turn.target}
+            spend={entry.spend}
+            wait={entry.wait}
+            transcriptionMs={transcriptionMsOf(turn)}
+          />
         ) : (
           <HistoryEntry
             entry={entry}
@@ -43,6 +49,11 @@ export const HistoryTurn = ({
     ))}
   </div>
 )
+
+const transcriptionMsOf = (turn: PanelTurn): number | undefined => {
+  const first = turn.entries[0]
+  return first?.kind === 'user' ? first.transcriptionMs : undefined
+}
 
 // The name reads as the turn's heading and the path sits under it: the name is
 // what a reader scans for, and the path is what says which of the weekly notes
@@ -64,14 +75,24 @@ const ProgressEntry = ({
   lines,
   target,
   spend,
+  wait,
+  transcriptionMs,
 }: {
   lines: ProgressLine[]
   target: string | null
   spend?: TurnSpendReport
+  wait?: TurnWaitReport
+  transcriptionMs?: number
 }) => (
   <div className="tyto-entry tyto-entry-context tyto-entry-progress-line">
     <div className="tyto-entry-body">
-      <EntryProgress lines={lines} target={target} spend={spend} />
+      <EntryProgress
+        lines={lines}
+        target={target}
+        spend={spend}
+        wait={wait}
+        transcriptionMs={transcriptionMs}
+      />
     </div>
   </div>
 )

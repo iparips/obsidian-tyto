@@ -1,4 +1,7 @@
-import { ProgressLine, TurnSpendReport } from '../models/panel-state'
+import { ProgressLine, TurnSpendReport, TurnWaitReport } from '../models/panel-state'
+
+// Most turns wait less, and naming every one would make the header noise.
+export const SHOW_WAIT_FROM_SECONDS = 10
 
 // Collapsed by default, like the resolved commands in settings: the reply is
 // what the user reads, and how the turn got there is a check they open when a
@@ -7,13 +10,17 @@ export const EntryProgress = ({
   lines,
   target,
   spend,
+  wait,
+  transcriptionMs,
 }: {
   lines: ProgressLine[]
   target: string | null
   spend?: TurnSpendReport
+  wait?: TurnWaitReport
+  transcriptionMs?: number
 }) => (
   <details className="tyto-entry-progress">
-    <summary>{summaryOf(lines, spend)}</summary>
+    <summary>{summaryOf(lines, spend) + waitTextOf(wait, transcriptionMs)}</summary>
     {/* Unordered, because a row is a progress line rather than a turn step: a
         batched step draws several rows, so an ordinal would run past the budget
         the summary names and read as arithmetic that does not add up. */}
@@ -64,6 +71,23 @@ const summaryOf = (lines: ProgressLine[], spend?: TurnSpendReport): string => {
   const refused = lines.filter((line) => line.refused).length
   const headline = spend ? `${spend.used} of ${spend.budget} steps used` : WORKING
   return refused === 0 ? headline : `${headline}, ${refused} refused`
+}
+
+// The transcription counts as a call, read off the turn's user entry (D1, D4).
+// No wait on the entry is a turn recorded before it was totalled, where the
+// transcription alone would undercount the turn, so nothing shows.
+const waitTextOf = (wait?: TurnWaitReport, transcriptionMs?: number): string => {
+  if (!wait) return ''
+  const seconds = Math.floor((wait.waitedMs + (transcriptionMs ?? 0)) / 1000)
+  if (seconds < SHOW_WAIT_FROM_SECONDS) return ''
+  const calls = wait.calls + (transcriptionMs === undefined ? 0 : 1)
+  return `, waited ${durationOf(seconds)} across ${calls} ${calls === 1 ? 'call' : 'calls'}`
+}
+
+const durationOf = (seconds: number): string => {
+  if (seconds < 60) return `${seconds} s`
+  const minutes = Math.floor(seconds / 60)
+  return seconds % 60 === 0 ? `${minutes} m` : `${minutes} m ${seconds % 60} s`
 }
 
 // What a turn says before its first charge lands. The setup lines publish
