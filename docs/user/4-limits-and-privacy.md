@@ -27,4 +27,4 @@ Tyto talks only to Mistral, at api.mistral.ai, and only during a turn you start.
 
 Your API key is stored in the plugin's folder in your vault and sent only to Mistral.
 
-The default model was built by DeepSeek, but Mistral hosts it. Your notes go only to Mistral, an EU company, and never to DeepSeek's own service in China. Mistral's [privacy policy](https://legal.mistral.ai/terms/privacy-policy/) covers what happens to them.
+The default model was built by DeepSeek, but Mistral hosts it. Your notes go only to Mistral, an EU company, not to the DeepSeek Platform API, based in China. Mistral's [privacy policy](https://legal.mistral.ai/terms/privacy-policy/) covers what happens to them.
