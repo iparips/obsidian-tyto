@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MistralMapper } from '../mistral-mapper'
 import { ChatMessage } from '../models/chat-message'
 import { ToolCall } from '../models/tool-call'
+import { TokenUsage } from '../models/token-usage'
 
 describe('MistralMapper', () => {
   describe('when naming the uploaded audio file', () => {
@@ -175,6 +176,28 @@ describe('MistralMapper', () => {
         role: 'user',
         content: 'add a heading',
       })
+    })
+  })
+
+  describe('when the usage of a reply is read', () => {
+    it('returns both counts when usage carries prompt and completion tokens', () => {
+      expect(MistralMapper.toTokenUsage({ prompt_tokens: 5200, completion_tokens: 140 })).toEqual(
+        new TokenUsage(5200, 140),
+      )
+    })
+
+    it('ignores the total when usage carries total_tokens as well', () => {
+      const usage = { prompt_tokens: 5200, completion_tokens: 140, total_tokens: 5340 }
+
+      expect(MistralMapper.toTokenUsage(usage)).toEqual(new TokenUsage(5200, 140))
+    })
+
+    it('returns null when usage is absent', () => {
+      expect(MistralMapper.toTokenUsage(undefined)).toBeNull()
+    })
+
+    it('returns null rather than a zero when usage omits completion_tokens', () => {
+      expect(MistralMapper.toTokenUsage({ prompt_tokens: 5200 })).toBeNull()
     })
   })
 })

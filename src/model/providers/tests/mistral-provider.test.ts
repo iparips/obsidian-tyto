@@ -3,6 +3,7 @@ import { MistralProvider } from '../mistral-provider'
 import { Outcomes } from '../../../shared/models/outcome'
 import { TOOL_SCHEMAS } from '../../../engine/tools/tool-schemas'
 import { ChatMessage } from '../models/chat-message'
+import { TokenUsage } from '../models/token-usage'
 
 const abortError = (): Error => {
   const error = new Error('The operation was aborted')
@@ -164,6 +165,54 @@ describe('MistralProvider', () => {
       const sent = JSON.parse(fetchMock.mock.calls[0][1].body).messages
 
       expect(sent).toEqual([{ role: 'tool', tool_call_id: 'call-1', content: '' }])
+    })
+  })
+
+  describe('when the chat response carries usage', () => {
+    const usage = { prompt_tokens: 5200, completion_tokens: 140, total_tokens: 5340 }
+
+    it('carries the tokens on a tool-call reply', async () => {
+      const call = { id: 'c1', function: { name: 'grep_notes', arguments: '{}' } }
+      fetchMock.mockResolvedValue(
+        jsonResponse({ choices: [{ message: { tool_calls: [call] } }], usage }),
+      )
+
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+
+      if (!outcome.succeeded()) throw new Error('expected a reply')
+      expect(outcome.value.usage).toEqual(new TokenUsage(5200, 140))
+    })
+
+    it('carries the tokens on a text reply', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({ choices: [{ message: { content: 'ok' } }], usage }),
+      )
+
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+
+      if (!outcome.succeeded()) throw new Error('expected a reply')
+      expect(outcome.value.usage).toEqual(new TokenUsage(5200, 140))
+    })
+  })
+
+  describe('when the chat response carries no usage', () => {
+    it('returns the reply with null usage', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ choices: [{ message: { content: 'ok' } }] }))
+
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+
+      if (!outcome.succeeded()) throw new Error('expected a reply')
+      expect(outcome.value.usage).toBeNull()
+    })
+  })
+
+  describe('when the chat API responds non-2xx', () => {
+    it('returns the chat failure', async () => {
+      fetchMock.mockResolvedValue(new Response('rate limited', { status: 429 }))
+
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+
+      expect(outcome).toEqual(Outcomes.failure('chat', 'API responded 429: rate limited'))
     })
   })
 

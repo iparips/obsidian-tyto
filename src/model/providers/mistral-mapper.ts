@@ -1,3 +1,4 @@
+import { TokenUsage } from './models/token-usage'
 import { ChatMessage, ChatTurn, ToolCall, ToolSchema } from './types'
 
 interface ApiToolCall {
@@ -18,6 +19,11 @@ export interface ApiContentChunk {
 export interface ApiMessage {
   content?: string | ApiContentChunk[] | null
   tool_calls?: ApiToolCall[] | null
+}
+
+export interface ApiUsage {
+  prompt_tokens?: number
+  completion_tokens?: number
 }
 
 export class MistralMapper {
@@ -49,6 +55,13 @@ export class MistralMapper {
         MistralMapper.contentOf(message),
       )
     return ChatTurn.ofText(MistralMapper.contentOf(message))
+  }
+
+  // Null unless both counts are numbers: half a usage would render as a fact.
+  static toTokenUsage(usage: ApiUsage | undefined): TokenUsage | null {
+    if (typeof usage?.prompt_tokens !== 'number' || typeof usage.completion_tokens !== 'number')
+      return null
+    return new TokenUsage(usage.prompt_tokens, usage.completion_tokens)
   }
 
   static fileNameFor(mimeType: string): string {

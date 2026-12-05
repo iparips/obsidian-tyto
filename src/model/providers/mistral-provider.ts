@@ -6,7 +6,7 @@ import {
   Outcome,
   Outcomes,
 } from '../../shared/models/outcome'
-import { ApiMessage, MistralMapper } from './mistral-mapper'
+import { ApiMessage, ApiUsage, MistralMapper } from './mistral-mapper'
 import { ChatMessage, ChatProvider, ChatTurn, ToolSchema, TranscriptionProvider } from './types'
 
 const API_BASE = 'https://api.mistral.ai/v1'
@@ -55,8 +55,9 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
       signal,
     })
     if (!body.succeeded()) return Outcomes.relay(body)
-    const data = body.value as { choices?: { message?: ApiMessage }[] }
-    return Outcomes.success(MistralMapper.toChatTurn(data.choices?.[0]?.message ?? {}))
+    const data = body.value as { choices?: { message?: ApiMessage }[]; usage?: ApiUsage }
+    const turn = MistralMapper.toChatTurn(data.choices?.[0]?.message ?? {})
+    return Outcomes.success(turn.withUsage(MistralMapper.toTokenUsage(data.usage)))
   }
 
   // fetch rather than Obsidian's requestUrl, which the guidelines otherwise

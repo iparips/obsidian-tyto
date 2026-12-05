@@ -1,4 +1,5 @@
 import { ToolCall } from '../types'
+import { TokenUsage } from './token-usage'
 
 // One model response: a batch of tool calls to apply, the text that ends the
 // utterance, or both at once. Built through the two factories, so the payload
@@ -8,6 +9,8 @@ export class ChatTurn {
     private readonly kind: 'toolCalls' | 'text',
     readonly calls: ToolCall[],
     readonly content: string,
+    // Null where the response carried none, so a step never renders an invented zero.
+    readonly usage: TokenUsage | null = null,
   ) {}
 
   // The content defaults to empty, so a caller naming calls alone keeps the
@@ -18,6 +21,10 @@ export class ChatTurn {
 
   static ofText(content: string): ChatTurn {
     return new ChatTurn('text', [], content)
+  }
+
+  withUsage(usage: TokenUsage | null): ChatTurn {
+    return new ChatTurn(this.kind, this.calls, this.content, usage)
   }
 
   isToolCalls(): boolean {
