@@ -30,12 +30,13 @@ A case runs its runs one after another and passes when its pass rate reaches the
 
 ## Models The Suite Runs Against
 
-Both are ids on the Mistral API, so either goes through MistralProvider (Model) unchanged.
+All are ids on the Mistral API, so each goes through MistralProvider (Model) unchanged.
 
-| Model                 | Role                                                                     |
-| --------------------- | ------------------------------------------------------------------------ |
-| zai-glm-5-3-flash     | GLM 5.3 Flash, pinned in eval-config.ts: what a run uses unless told     |
-| mistral-medium-latest | The plugin's settings default, run with EVAL_MODEL=mistral-medium-latest |
+| Model                    | Role                                                                     |
+| ------------------------ | ------------------------------------------------------------------------ |
+| zai-glm-5-3-flash        | GLM 5.3 Flash, pinned in eval-config.ts: what a run uses unless told     |
+| mistral-medium-latest    | The plugin's settings default, run with EVAL_MODEL=mistral-medium-latest |
+| deepseek-v4-1-flash-1017 | DeepSeek V4.1 Flash, run with EVAL_MODEL=deepseek-v4-1-flash-1017        |
 
 ## Around The Model
 
