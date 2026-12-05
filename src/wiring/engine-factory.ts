@@ -158,6 +158,7 @@ export class EngineFactory {
         new NoteGlob(this.scope.app.vault),
         new NoteGrep(this.scope.app.vault),
         new TagReader(this.scope.app.vault, this.scope.app.metadataCache),
+        () => this.scope.settings.skillsPath,
       ),
       new DateToolService(this.nowFn),
       this.buildTargetNoteWriter(),

@@ -30,7 +30,7 @@ describe('HarnessToolsService', () => {
     turn = aTurnState()
   })
 
-  const toolsOf = (searchEnabled = true): HarnessToolsService => {
+  const toolsOf = (searchEnabled = true, skillsPathFn = () => ''): HarnessToolsService => {
     const app = {} as App
     const catalogue = new ObsidianCommandCatalogue(
       new ObsidianCommandRegistry(app),
@@ -50,6 +50,7 @@ describe('HarnessToolsService', () => {
         new NoteGlob(vault.asVault()),
         new NoteGrep(vault.asVault()),
         new TagReader(vault.asVault(), vault.asMetadataCache()),
+        skillsPathFn,
       ),
       new DateToolService(),
     )
@@ -164,6 +165,34 @@ describe('HarnessToolsService', () => {
       const harnessResult = await grep('roofing(')
 
       expect(harnessResult.publishStepSummary?.refused).toBe(true)
+    })
+  })
+
+  describe('when the skills path is set', () => {
+    const REFERENCE = 'Meta/Skills/journal/references/roofing.md'
+
+    beforeEach(() => {
+      vault.withNote(REFERENCE, 'how to log a roofing job')
+    })
+
+    const grepWithSkills = () =>
+      toolsOf(true, () => 'Meta/Skills').execute(
+        aToolCall('grep_notes', { pattern: 'roofing' }),
+        turn,
+      )
+
+    it('records a hit under the skills folder for the session, not for the turn', async () => {
+      await grepWithSkills()
+
+      expect(turn.pathsReturnedByVault.includes(REFERENCE)).toBe(true)
+      expect(turn.pathsFoundBySearch.includes(REFERENCE)).toBe(false)
+    })
+
+    it('records a hit elsewhere for both the session and the turn', async () => {
+      await grepWithSkills()
+
+      expect(turn.pathsReturnedByVault.includes(QUOTE)).toBe(true)
+      expect(turn.pathsFoundBySearch.includes(QUOTE)).toBe(true)
     })
   })
 

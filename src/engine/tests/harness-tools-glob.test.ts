@@ -30,7 +30,7 @@ describe('HarnessToolsService', () => {
     turn = aTurnState()
   })
 
-  const toolsOf = (searchEnabled = true): HarnessToolsService => {
+  const toolsOf = (searchEnabled = true, skillsPathFn = () => ''): HarnessToolsService => {
     const app = {} as App
     const catalogue = new ObsidianCommandCatalogue(
       new ObsidianCommandRegistry(app),
@@ -50,6 +50,7 @@ describe('HarnessToolsService', () => {
         new NoteGlob(vault.asVault()),
         new NoteGrep(vault.asVault()),
         new TagReader(vault.asVault(), vault.asMetadataCache()),
+        skillsPathFn,
       ),
       new DateToolService(),
     )
@@ -139,6 +140,41 @@ describe('HarnessToolsService', () => {
       expect(harnessResult.result).toContain(
         'showing the first 50 of 55; narrow the pattern to see the rest',
       )
+    })
+  })
+
+  describe('when the skills path is set', () => {
+    const REFERENCE = 'Meta/Skills/journal/references/format.md'
+
+    beforeEach(() => {
+      vault.withNote(REFERENCE, 'format')
+    })
+
+    const globWithSkillsAt = (skillsPathFn: () => string, pattern: string) =>
+      toolsOf(true, skillsPathFn).execute(aToolCall('glob_notes', { pattern }), turn)
+
+    it('records a hit under the skills folder for the session, not for the turn', async () => {
+      await globWithSkillsAt(() => 'Meta/Skills', '**/*.md')
+
+      expect(turn.pathsReturnedByVault.includes(REFERENCE)).toBe(true)
+      expect(turn.pathsFoundBySearch.includes(REFERENCE)).toBe(false)
+    })
+
+    it('records a hit elsewhere for both the session and the turn', async () => {
+      await globWithSkillsAt(() => 'Meta/Skills', '**/*.md')
+
+      expect(turn.pathsReturnedByVault.includes(FRIDAY)).toBe(true)
+      expect(turn.pathsFoundBySearch.includes(FRIDAY)).toBe(true)
+    })
+
+    it('filters against the skills path as set at the glob when it changed after construction', async () => {
+      let skillsPath = 'Elsewhere'
+      const tools = toolsOf(true, () => skillsPath)
+      skillsPath = 'Meta/Skills'
+
+      await tools.execute(aToolCall('glob_notes', { pattern: 'Meta/**/*.md' }), turn)
+
+      expect(turn.pathsFoundBySearch.includes(REFERENCE)).toBe(false)
     })
   })
 
