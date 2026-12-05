@@ -4,7 +4,6 @@ import { SystemPrompt } from './system-prompt'
 import { DateMessage } from './date-message'
 import { NoNoteBoundMessage } from './no-note-bound-message'
 import { NoteContextMessage } from './note-context-message'
-import { Today } from '../today'
 import { ChatMessage } from '../providers/types'
 
 // Re-exported so a caller reaching the factory reaches what it returns through
@@ -26,7 +25,7 @@ export class PromptFactory {
       ),
       // Today is read per call rather than per session, so a turn running past
       // midnight resolves against the day it is on.
-      DateMessage.build(Today.of()),
+      DateMessage.build(request.today),
       PromptFactory.sessionTarget(request),
     )
   }

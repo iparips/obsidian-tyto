@@ -13,6 +13,7 @@ import { ObsidianCommandRanResult, OpenNoteResult, TextResult } from './harness-
 import { SearchToolsService } from './search-tools-service'
 import { NotePathsShortlistTool } from './note-paths-shortlist-tool'
 import { DateToolService } from './date-tool-service'
+import { Today } from '../../model/today'
 
 export class HarnessToolsService {
   constructor(
@@ -42,6 +43,10 @@ export class HarnessToolsService {
 
   hasSearchEnabled(): boolean {
     return this.searchEnabled
+  }
+
+  today(): Today {
+    return this.dateToolService.today()
   }
 
   // The offered set is fixed for a turn: one budget bounds the cost, so no tool

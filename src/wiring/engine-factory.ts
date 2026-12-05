@@ -43,7 +43,11 @@ export interface EngineAskers {
 // Assembles one session's engine. Every collaborator is explicit, and this is
 // the only place that knows how they fit together.
 export class EngineFactory {
-  constructor(private scope: PluginScope) {}
+  constructor(
+    private scope: PluginScope,
+    // The instant a turn treats as now. The eval suite pins it per case; the plugin keeps the system clock.
+    private nowFn: () => Date = () => new Date(),
+  ) {}
 
   build(
     modelProvider: ChatProvider,
@@ -155,7 +159,7 @@ export class EngineFactory {
         new NoteGrep(this.scope.app.vault),
         new TagReader(this.scope.app.vault, this.scope.app.metadataCache),
       ),
-      new DateToolService(),
+      new DateToolService(this.nowFn),
       this.buildTargetNoteWriter(),
       // Both modes ask about several candidates now, so both need the tool that
       // asks. The parameter stays because ToolCatalogue carries the search gate

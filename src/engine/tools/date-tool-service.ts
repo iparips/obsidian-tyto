@@ -3,6 +3,7 @@ import { RelativeDateResolver } from '../../model/relative-date-resolver'
 import { HarnessResult, Refusal } from './harness-result'
 import { TextResult } from './harness-results'
 import { ProgressLine } from '../progress-line'
+import { Today } from '../../model/today'
 
 // The harness side of resolve_date: it reads the phrase off the call, asks the
 // resolver, and reports. It reaches no vault, so it takes no turn state.
@@ -11,6 +12,10 @@ export class DateToolService {
   // DateMessage reads it, so a turn running past midnight resolves against the
   // day it is on rather than the day it started.
   constructor(private nowFn: () => Date = () => new Date()) {}
+
+  today(): Today {
+    return Today.of(this.nowFn())
+  }
 
   resolve(call: ToolCall): HarnessResult {
     const phrase = call.argument('phrase')

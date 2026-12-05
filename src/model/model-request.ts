@@ -3,6 +3,7 @@ import { AllowedObsidianCommand } from '../commands/models/allowed-obsidian-comm
 import { NoteDetails } from '../engine/note-editing/note-details'
 import { Skill } from '../skills/skill'
 import { AgentsMdChain } from '../agents/agents-md-chain'
+import { Today } from './today'
 
 // What the messages of one call are made of. A value, so the arguments travel
 // together rather than as a signature every caller has to keep in order.
@@ -20,6 +21,8 @@ export class ModelRequest {
     // it, which is what lets the model read an edit result's turn number as
     // recency rather than as a bare label.
     readonly turnNumber: number = 1,
+    // Read from the harness's clock, so the prompt and resolve_date name the same day.
+    readonly today: Today = Today.of(),
   ) {}
 
   hasCommands(): boolean {

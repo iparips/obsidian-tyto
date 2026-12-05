@@ -65,6 +65,7 @@ export class ModelService {
       this.harnessToolsService.allowedCommands(),
       this.harnessToolsService.hasSearchEnabled(),
       this.turnRepository.turnNumber,
+      this.harnessToolsService.today(),
     )
   }
 
