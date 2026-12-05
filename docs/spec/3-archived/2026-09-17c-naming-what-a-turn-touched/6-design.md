@@ -85,10 +85,10 @@ limit.
   discards a record of the wrong shape, and removing a kind changes the shape.
 - Saying where the next turn will start. The panel records where edits landed,
   per D4 of
-  [reaching-a-note-by-path](../../3-archived/2026-09-16b-reaching-a-note-by-path/4-decisions-showing.md).
+  [reaching-a-note-by-path](../2026-09-16b-reaching-a-note-by-path/4-decisions-showing.md).
 
 ## References
 
 - [4-decisions.md](4-decisions.md) - D1 on what stops showing, D2 on which lines name a note, D3 on the direct write
-- [architecture/2-vocabulary.md](../../../architecture/2-vocabulary.md) - the entry kinds this removes one of
+- [architecture/2-vocabulary.md](../../../developer/architecture/2-vocabulary.md) - the entry kinds this removes one of
 - [3-requirements.md](3-requirements.md) - the files each change starts in, with a brief each

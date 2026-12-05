@@ -19,7 +19,7 @@ the design's Rollout section; there is no tasks file.
 
 Defer these until the commit that needs them:
 - unit-tests/2-engine.md before commits 1 and 2, unit-tests/3-session.md before 4 and 5
-- docs/architecture/2-vocabulary.md before commit 6, which is where its endings table
+- docs/developer/architecture/2-vocabulary.md before commit 6, which is where its endings table
   and its entry-kinds prose are corrected
 
 CLAUDE.md owns the conventions, the skills to load, the architecture docs to read

@@ -17,7 +17,7 @@ The turn itself is fine. The audio is sent, the transcript comes back, the model
 runs and the note changes, all of which survive the panel because the engine
 owns them. What does not survive is the record saying it happened.
 
-[not-losing-a-recording](../../3-archived/2026-09-14f-not-losing-a-recording/1-index.md)
+[not-losing-a-recording](../2026-09-14f-not-losing-a-recording/1-index.md)
 is what made this reachable. Before it, closing the panel mid-recording
 discarded the audio, so no turn ran and there was nothing to persist. It now
 sends instead, which is the right behaviour and exposed the hole beneath it.
@@ -59,10 +59,10 @@ turn runs. A WebView evicted mid-turn loses that turn entirely: the utterance,
 the steps and the summary all go, because none of them were written.
 
 Mobile evicts a backgrounded app, which
-[session-persistence](../../3-archived/2026-09-07c-session-persistence/1-index.md) is
+[session-persistence](../2026-09-07c-session-persistence/1-index.md) is
 the record of. The window is one turn long, a few seconds against an eviction
 measured in minutes, and
-[not-losing-a-recording](../../3-archived/2026-09-14f-not-losing-a-recording/2-requirements.md)
+[not-losing-a-recording](../2026-09-14f-not-losing-a-recording/2-requirements.md)
 named it and deferred it.
 
 It is deferred no longer, because the fix is the same fix. A record written
@@ -98,7 +98,7 @@ problem; it makes the existing handling load-bearing.
 ## What is not in this spec
 
 Persisting audio. The held utterance stays in memory, as
-[not-losing-a-recording](../../3-archived/2026-09-14f-not-losing-a-recording/2-requirements.md)
+[not-losing-a-recording](../2026-09-14f-not-losing-a-recording/2-requirements.md)
 decided. A record written mid-turn holds the transcript, not the recording
 behind it.
 
@@ -171,5 +171,5 @@ Then  the session record holds the cancellation
 
 ### Project
 
-- [not-losing-a-recording](../../3-archived/2026-09-14f-not-losing-a-recording/1-index.md) - the spec that made this reachable, and where the eviction window was named
-- [session-persistence](../../3-archived/2026-09-07c-session-persistence/2-requirements.md) - why a session is persisted at all, and the eviction this closes
+- [not-losing-a-recording](../2026-09-14f-not-losing-a-recording/1-index.md) - the spec that made this reachable, and where the eviction window was named
+- [session-persistence](../2026-09-07c-session-persistence/2-requirements.md) - why a session is persisted at all, and the eviction this closes

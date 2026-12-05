@@ -99,6 +99,6 @@ Repo-relative links: this repo sets no sdd.link_base row, so they resolve in a c
 
 ### Architecture
 
-- [docs/architecture/6-reaching-a-note.md](../../../architecture/6-reaching-a-note.md) - open first of these. Owns the read-only tools and what the search setting gates.
-- [docs/architecture/5-asking-the-model.md](../../../architecture/5-asking-the-model.md) - open when changing the system prompt or the offered tool set.
-- [docs/architecture/2-vocabulary.md](../../../architecture/2-vocabulary.md) - turn and turn step, before naming anything new.
+- [docs/developer/architecture/6-reaching-a-note.md](../../../developer/architecture/6-reaching-a-note.md) - open first of these. Owns the read-only tools and what the search setting gates.
+- [docs/developer/architecture/5-asking-the-model.md](../../../developer/architecture/5-asking-the-model.md) - open when changing the system prompt or the offered tool set.
+- [docs/developer/architecture/2-vocabulary.md](../../../developer/architecture/2-vocabulary.md) - turn and turn step, before naming anything new.

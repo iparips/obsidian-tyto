@@ -67,4 +67,4 @@ cheaper than a runtime dependency in a plugin that ships two.
 ## Not covered here
 
 That a pasted transcript reads as the session did is a format judgement rather
-than a behaviour, and belongs in the manual tests under docs/manual-tests.
+than a behaviour, and belongs in the manual tests under docs/developer/manual-testing.

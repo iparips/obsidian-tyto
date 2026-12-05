@@ -14,6 +14,7 @@ feeling: a step in the panel, a line in the note, a refusal the model reads.
 - [4-finding-notes.md](4-finding-notes.md) - globbing for a note rather than guessing at folders
 - [5-session-and-recovery.md](5-session-and-recovery.md) - what a session binds to, and what survives a failure
 - [6-panel-and-settings.md](6-panel-and-settings.md) - the steps list, the picker, and the allow-list
+- [7-mobile-debugging.md](7-mobile-debugging.md) - inspecting the plugin on an Android phone with desktop Chrome
 
 ## How to run these
 

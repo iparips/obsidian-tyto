@@ -14,7 +14,7 @@ Read 1-index.md, 2-requirements.md, 3-decisions.md and 4-acceptance-criteria.md,
 
 The change: replace React with Preact so the bundle creates no script element, lint with eslint-plugin-obsidianmd 0.6.0 at zero warnings, rename src/test-support to src/testUtils, fix the release trigger and the install script's settings carry-over, and clear the audit advisories. All of it is parity with changes the open-or-create-file plugin made in early December 2026, in the sibling checkout at ../open-or-create-file-obsidian-plugin.
 
-Load the sdd skill and follow references/design-conventions.md, plus AGENTS.md and docs/architecture/1-overview.md. Most of this is mechanical, so drop the behaviour sequence diagram and the logging section: behaviour is unchanged, and the review flags console logging. Keep New interfaces only if the swap needs a helper. The other plugin built its swap from a tasks file with no design doc; a 7-tasks.md giving the build order, with a short design for the parts that are not mechanical, is the expected shape.
+Load the sdd skill and follow references/design-conventions.md, plus AGENTS.md and docs/developer/architecture/1-overview.md. Most of this is mechanical, so drop the behaviour sequence diagram and the logging section: behaviour is unchanged, and the review flags console logging. Keep New interfaces only if the swap needs a helper. The other plugin built its swap from a tasks file with no design doc; a 7-tasks.md giving the build order, with a short design for the parts that are not mechanical, is the expected shape.
 
 Verify before trusting, as read on 2026-12-04:
 - createRoot is called in exactly two places: src/session/views/obsidian/session-view.tsx and src/settings/views/obsidian/settings-tab.tsx.

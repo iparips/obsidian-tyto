@@ -14,7 +14,7 @@ Build order for [5-design-review-parity.md](5-design-review-parity.md). Each num
 1. git mv src/test-support src/testUtils.
 2. Repoint every import: 60 files under src today.
 3. Update the Vitest alias in vite.config.ts and the three test-support globs in eslint.config.mjs (lines 47, 63, 79).
-4. Update AGENTS.md:80 and docs/architecture/1-overview.md:35 and :108.
+4. Update AGENTS.md:80 and docs/developer/architecture/1-overview.md:35 and :108.
 
 ### 2. Rename the Vitest config
 
@@ -64,8 +64,8 @@ Change .github/workflows/build.yml as the design says. The manifest check reads 
 ### 9. Update the docs
 
 1. AGENTS.md:74 says nothing outside views/ imports Preact. AGENTS.md:87 and :93 drop "React in production mode". AGENTS.md carries uncommitted edits of Ilya's; edit on top of them.
-2. docs/CONTRIBUTING.md:75 and :83, the same.
-3. docs/architecture/1-overview.md:32, :105 and :125-127 name Preact. docs/architecture/7-the-panel.md:19 says Preact state.
+2. CONTRIBUTING.md:75 and :83, the same.
+3. docs/developer/architecture/1-overview.md:32, :105 and :125-127 name Preact. docs/developer/architecture/7-the-panel.md:19 says Preact state.
 4. Resolve D1 in docs/spec/2-active/2026-09-18f-the-scan-findings/3-decisions.md: Preact, citing this spec.
 
 ## Gotchas

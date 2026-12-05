@@ -17,7 +17,7 @@ first. 5-tasks.md owns the build order: thirteen commits in three phases. Read
 each design folder and its unit-tests file just before the group that builds it.
 All eleven decisions are resolved, so nothing in decisions/ is waiting on you.
 
-Conventions are in CLAUDE.md and docs/architecture/1-overview.md.
+Conventions are in CLAUDE.md and docs/developer/architecture/1-overview.md.
 
 Verify these before trusting them; they were read on 2026-12-05 at 8385983. The
 date seam's edited lines in design/3-date-seam.md. That EngineFactory takes its

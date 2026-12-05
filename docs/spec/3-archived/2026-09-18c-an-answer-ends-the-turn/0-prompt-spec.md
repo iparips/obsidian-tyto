@@ -21,7 +21,7 @@ The spec folder exists and holds only this prompt:
 docs/spec/2-active/2026-09-18c-an-answer-ends-the-turn
 
 Read CLAUDE.md first. It sets the spec stages, says a new spec goes in 2-active,
-and points at docs/architecture. Read docs/architecture/2-vocabulary.md before
+and points at docs/developer/architecture. Read docs/developer/architecture/2-vocabulary.md before
 naming anything: a turn, a turn step and a progress line are three different
 things and this change touches all three.
 

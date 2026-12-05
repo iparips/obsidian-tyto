@@ -61,7 +61,7 @@ inert without it.
 
 ## After the commits
 
-The end-to-end case is a model outcome and belongs in docs/manual-tests. On a
+The end-to-end case is a model outcome and belongs in docs/developer/manual-testing. On a
 Friday, say "find a daily note from last Friday and write, I ate eggs on toast
 on top of the note", and confirm the turn sends the phrase to resolve_date,
 globs once on what came back, and offers the previous week's Friday note.

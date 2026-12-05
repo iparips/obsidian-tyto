@@ -41,7 +41,7 @@ and say so.
 src/main.ts imports two of the files views/obsidian takes, so commit 4 fixes an
 import outside session.
 
-Commit 5 re-counts the size table in docs/architecture/7-package-design.md and
+Commit 5 re-counts the size table in docs/developer/architecture/7-package-design.md and
 removes its "over the limit today" line. That line is the reason this spec
 exists, so leaving it would be the one thing that makes the work invisible.
 

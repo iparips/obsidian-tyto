@@ -59,5 +59,5 @@ SearchSection
 - The glob rules name resolve_date as what precedes a glob on a spoken date
 
 The end-to-end case is a model outcome: whether the model sends the phrase
-rather than a date of its own. It belongs in docs/manual-tests, not in the
+rather than a date of its own. It belongs in docs/developer/manual-testing, not in the
 suite.

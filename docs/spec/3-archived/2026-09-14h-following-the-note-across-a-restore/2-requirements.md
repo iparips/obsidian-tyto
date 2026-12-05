@@ -94,9 +94,9 @@ over drops the conversation. Under the rule there is nothing to ask: the note
 moved, so the binding moves.
 
 This reverses a decision from
-[desktop-mvp](../../3-archived/2026-08-28a-desktop-mvp/5-settings-ui.md), which said no
+[desktop-mvp](../2026-08-28a-desktop-mvp/5-settings-ui.md), which said no
 implicit rebinding. That decision predates the active-note wiring added in
-[sessions-without-a-note](../../3-archived/2026-09-03d-sessions-without-a-note/1-index.md),
+[sessions-without-a-note](../2026-09-03d-sessions-without-a-note/1-index.md),
 which made an unbound session bind to the first note the user opens. Once a
 running session follows silently, a prompt on one entry point is an
 inconsistency rather than a safeguard.
@@ -268,10 +268,10 @@ Then  the edit applies rather than failing as not open
 
 ### Project
 
-- [sessions-without-a-note](../../3-archived/2026-09-03d-sessions-without-a-note/1-index.md) - the active-note wiring that made following the user the norm
-- [session-persistence](../../3-archived/2026-09-07c-session-persistence/1-index.md) - why a session is restored at all, and what a record holds
+- [sessions-without-a-note](../2026-09-03d-sessions-without-a-note/1-index.md) - the active-note wiring that made following the user the norm
+- [session-persistence](../2026-09-07c-session-persistence/1-index.md) - why a session is restored at all, and what a record holds
 - [writing-the-session-outside-the-panel](../2026-09-14i-writing-the-session-outside-the-panel/2-requirements.md) - the change to when a record is written, which this reads back
 
 ### Architecture
 
-- [model-chosen-targets](../../3-archived/2026-09-03f-model-chosen-targets/1-index.md) - how a command moves the target, which is the move being replayed
+- [model-chosen-targets](../2026-09-03f-model-chosen-targets/1-index.md) - how a command moves the target, which is the move being replayed

@@ -13,7 +13,7 @@ at, and nothing on screen said so.
 
 The rule the codebase already states is that a session is bound to the open
 markdown note, or to null when nothing markdown is open. Archived spec
-[following-the-note-across-a-restore](../../3-archived/2026-09-14h-following-the-note-across-a-restore/1-index.md)
+[following-the-note-across-a-restore](../2026-09-14h-following-the-note-across-a-restore/1-index.md)
 wrote that down and applied it to the two entry points that build a session. The
 third path, the file-open subscription that moves a running session, was not
 changed and still implements only the first half.
@@ -56,9 +56,9 @@ the subscription and the retarget path both work. Only the empty tab is dropped.
 
 ### Project
 
-- [following-the-note-across-a-restore](../../3-archived/2026-09-14h-following-the-note-across-a-restore/1-index.md) - states the binding rule and fixes the two entry points this one misses
+- [following-the-note-across-a-restore](../2026-09-14h-following-the-note-across-a-restore/1-index.md) - states the binding rule and fixes the two entry points this one misses
 - [recording-a-retarget](../2026-09-16d-recording-a-retarget/1-index.md) - the sibling: this spec fixes when a retarget happens, that one records that it did
 
 ### Architecture
 
-- [1-overview.md](../../../architecture/1-overview.md) - the open note recording that the retarget rule sits in wiring, reads as engine's, and has no test
+- [1-overview.md](../../../developer/architecture/1-overview.md) - the open note recording that the retarget rule sits in wiring, reads as engine's, and has no test

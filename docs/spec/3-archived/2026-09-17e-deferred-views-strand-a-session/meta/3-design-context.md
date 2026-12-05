@@ -45,7 +45,7 @@ flowchart LR
     Transcript["obsidian-tyto src/session/transcript/transcript-turn-section.ts<br/>[high impact]"]
     FakeWs["obsidian-tyto src/test-support/fake-workspace.ts<br/>[high impact]"]
     FakeLoc["obsidian-tyto src/test-support/fake-note-locator.ts<br/>[high impact]"]
-    Arch["obsidian-tyto docs/architecture/6-reaching-a-note.md<br/>[medium impact]"]
+    Arch["obsidian-tyto docs/developer/architecture/6-reaching-a-note.md<br/>[medium impact]"]
 
     Typings["node_modules/obsidian/obsidian.d.ts<br/>isDeferred, loadIfDeferred, activeEditor<br/>[high impact]"]
 
@@ -55,7 +55,7 @@ flowchart LR
     LocTest["obsidian-tyto src/engine/tests/workspace-note-locator.test.ts<br/>[medium impact]"]
 
     Guide["docs.obsidian.md guides defer-views<br/>[not read]"]
-    ArchTurn["obsidian-tyto docs/architecture/4-the-turn.md<br/>[not read]"]
+    ArchTurn["obsidian-tyto docs/developer/architecture/4-the-turn.md<br/>[not read]"]
 
     Artefact["5-design-deferred-leaves.md and 6-unit-tests.md<br/>[artefact]"]
 

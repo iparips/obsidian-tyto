@@ -91,7 +91,7 @@ without a model.
 - The glob rules carry the clause holding a later glob to a seen format
 
 The end-to-end behaviour, that "Saturday last week" reaches the Week-36 note, is
-a model outcome. It belongs in the manual tests under docs/manual-tests, not in
+a model outcome. It belongs in the manual tests under docs/developer/manual-testing, not in
 the suite.
 
 ## Out of scope

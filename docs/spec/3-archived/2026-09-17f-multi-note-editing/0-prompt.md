@@ -17,7 +17,7 @@ Read 1-index.md, then 7-tasks.md, which owns the build order. Read
 before writing the tests. 3-decisions.md holds why, and every decision in it is
 resolved, so nothing there is waiting on you.
 
-The repo's conventions are in CLAUDE.md and docs/architecture. Read
+The repo's conventions are in CLAUDE.md and docs/developer/architecture. Read
 2-vocabulary.md before naming anything, since turn, turn step and retarget are
 easy to confuse, and 6-reaching-a-note.md before moving anything that touches
 the target.

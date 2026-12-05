@@ -44,7 +44,7 @@ Commit four landed after the budget became a setting, so IterationCounter.max (E
 - [../3-decisions.md](../3-decisions.md) - D1, D2 and D3 resolved, D4 and D5 closed as no change during design
 - [../4-acceptance-criteria.md](../4-acceptance-criteria.md) - the five checks a person runs by hand
 - [../unit-tests/1-index.md](../unit-tests/1-index.md) - the test plan
-- [../../../3-archived/2026-09-18b-charging-a-batch-of-calls/2-requirements.md](../../../3-archived/2026-09-18b-charging-a-batch-of-calls/2-requirements.md) - what a step costs, and why a call count is the wrong number to render
+- [../../../3-archived/2026-09-18b-charging-a-batch-of-calls/2-requirements.md](../../2026-09-18b-charging-a-batch-of-calls/2-requirements.md) - what a step costs, and why a call count is the wrong number to render
 
 Sites this design touches, at today's lines.
 

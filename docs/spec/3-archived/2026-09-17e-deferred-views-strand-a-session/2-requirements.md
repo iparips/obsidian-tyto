@@ -118,5 +118,5 @@ checkout rather than in a hosted view.
 
 ### Architecture
 
-- [docs/architecture/6-reaching-a-note.md](../../../architecture/6-reaching-a-note.md) - open first of these. Owns note-binding and the rule that a path becomes writable only through an editor.
-- [docs/architecture/4-the-turn.md](../../../architecture/4-the-turn.md) - open when changing where a resolve happens. Owns the turn's shape and what dies with it.
+- [docs/developer/architecture/6-reaching-a-note.md](../../../developer/architecture/6-reaching-a-note.md) - open first of these. Owns note-binding and the rule that a path becomes writable only through an editor.
+- [docs/developer/architecture/4-the-turn.md](../../../developer/architecture/4-the-turn.md) - open when changing where a resolve happens. Owns the turn's shape and what dies with it.

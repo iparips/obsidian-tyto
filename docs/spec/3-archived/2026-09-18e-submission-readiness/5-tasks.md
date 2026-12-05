@@ -36,7 +36,7 @@ gh repo edit iparips/obsidian-tyto \
 
 Push first: the licence fix is local, and GitHub re-runs licence detection on a push to the default branch. Confirm the Build workflow is green before tagging.
 
-docs/RELEASE.md owns the six steps. The two that matter to the directory:
+docs/developer/2-releasing.md owns the six steps. The two that matter to the directory:
 
 - The tag matches the manifest version exactly, with no `v` prefix. The workflow fails the run when they disagree, which is the guard rather than the check.
 - The release is created rather than published from a draft, because the workflow triggers on `release: created`.

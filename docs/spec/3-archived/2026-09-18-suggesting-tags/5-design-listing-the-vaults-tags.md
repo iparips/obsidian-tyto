@@ -256,8 +256,8 @@ The obsidian mock and the fakes need extending before any of it runs. src/test-s
 - [2-requirements.md](2-requirements.md) - what the tool returns and what stays out
 - [3-decisions.md](3-decisions.md) - D1 to D3 resolved, D4 settled here, D5 to D7 raised by this design
 - [4-acceptance-criteria.md](4-acceptance-criteria.md) - the checks a person runs against a real vault
-- [docs/architecture/6-reaching-a-note.md](../../../architecture/6-reaching-a-note.md) - why a tool returning paths is a write-permission question
-- [docs/architecture/1-overview.md](../../../architecture/1-overview.md) - the package table, the construction rule and the ten-file limit
+- [docs/developer/architecture/6-reaching-a-note.md](../../../developer/architecture/6-reaching-a-note.md) - why a tool returning paths is a write-permission question
+- [docs/developer/architecture/1-overview.md](../../../developer/architecture/1-overview.md) - the package table, the construction rule and the ten-file limit
 - [src/engine/tools/tool-schemas.ts:23](../../../../src/engine/tools/tool-schemas.ts) - TOOL_SCHEMAS, with ToolCatalogue.isOffered at line 293 and SEARCH_TOOLS at line 335
 - [src/engine/tools/harness-tools-service.ts:60](../../../../src/engine/tools/harness-tools-service.ts) - execute, whose last line falls through to the shortlist
 - [src/engine/tools/search-tools-service.ts:21](../../../../src/engine/tools/search-tools-service.ts) - glob, the shape listTags follows

@@ -18,7 +18,7 @@ Read 6-design.md and 7-unit-tests.md before commit 1, and
 checks afterwards.
 
 Repo conventions are in AGENTS.md. Read
-docs/architecture/12-the-panel-vocabulary.md before naming anything: it defines
+docs/developer/architecture/12-the-panel-vocabulary.md before naming anything: it defines
 the three levels this spec talks about.
 
 Check the prerequisite in 8-tasks.md before anything else. A tree without

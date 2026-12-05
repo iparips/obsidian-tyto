@@ -35,9 +35,9 @@ invisible forever. What is open has an answer at any moment, so the binding need
 not be reconstructed from the events that led there.
 
 The rebind prompt goes, reversing "no implicit rebinding" from
-[desktop-mvp](../../3-archived/2026-08-28a-desktop-mvp/5-settings-ui.md). That decision
+[desktop-mvp](../2026-08-28a-desktop-mvp/5-settings-ui.md). That decision
 predates the active-note wiring in
-[sessions-without-a-note](../../3-archived/2026-09-03d-sessions-without-a-note/1-index.md).
+[sessions-without-a-note](../2026-09-03d-sessions-without-a-note/1-index.md).
 Nothing is lost by rebinding: the conversation is the session, the binding is
 not, so there is no loss to warn about.
 

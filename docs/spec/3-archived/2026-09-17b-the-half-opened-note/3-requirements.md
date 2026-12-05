@@ -99,9 +99,9 @@ as designed.
 
 ### Project
 
-- [reaching-a-note-by-path](../../3-archived/2026-09-16b-reaching-a-note-by-path/1-index.md) - gave the write the vault fallback this reuses
-- [naming-what-a-turn-touched](../../3-archived/2026-09-17c-naming-what-a-turn-touched/1-index.md) - the edit line this reuses, whose wording names a cause that is now one of two
+- [reaching-a-note-by-path](../2026-09-16b-reaching-a-note-by-path/1-index.md) - gave the write the vault fallback this reuses
+- [naming-what-a-turn-touched](../2026-09-17c-naming-what-a-turn-touched/1-index.md) - the edit line this reuses, whose wording names a cause that is now one of two
 
 ### Architecture
 
-- [architecture/6-reaching-a-note.md](../../../architecture/6-reaching-a-note.md) - how a turn reaches the note it writes to
+- [architecture/6-reaching-a-note.md](../../../developer/architecture/6-reaching-a-note.md) - how a turn reaches the note it writes to

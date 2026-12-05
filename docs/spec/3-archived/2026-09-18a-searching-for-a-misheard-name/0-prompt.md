@@ -19,7 +19,7 @@ to 3, and 3-endings-and-the-prompt.md with 6-new-interfaces-engine.md before 4
 to 6. Read 6-unit-tests.md before writing a method's tests. All nine decisions
 in 3-decisions.md are resolved, so nothing there is waiting on you.
 
-Conventions are in CLAUDE.md and docs/architecture: 4-the-turn.md for where an
+Conventions are in CLAUDE.md and docs/developer/architecture: 4-the-turn.md for where an
 ending fits, 5-asking-the-model.md for prompt text.
 
 Verify these before trusting them. They were read on 2026-09-18 after pull

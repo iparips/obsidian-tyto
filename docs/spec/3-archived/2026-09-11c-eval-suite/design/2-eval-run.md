@@ -80,7 +80,7 @@ sequenceDiagram
 
 ## Where The Code Lives
 
-The runner is test infrastructure, so it lives in src/testUtils/evals beside the fakes it drives. testUtils is the package already exempt from the construction rule (docs/architecture/1-overview.md), which the runner needs: it builds EngineFactory, SessionRepository and TranscriptRepository directly. Nothing in src imports it, so the bundle never contains it.
+The runner is test infrastructure, so it lives in src/testUtils/evals beside the fakes it drives. testUtils is the package already exempt from the construction rule (docs/developer/architecture/1-overview.md), which the runner needs: it builds EngineFactory, SessionRepository and TranscriptRepository directly. Nothing in src imports it, so the bundle never contains it.
 
 The data lives outside src, at the repo root:
 

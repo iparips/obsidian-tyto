@@ -20,10 +20,10 @@ Never push, force-push, or merge without being asked.
 
 ## Where Things Are
 
-- [docs/architecture/1-overview.md](docs/architecture/1-overview.md) - the architecture docs, indexed, and the rules that hold across packages
-- [docs/architecture/2-vocabulary.md](docs/architecture/2-vocabulary.md) - read before naming anything a turn, a turn step or a progress line; the three are easily confused
-- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) - setup and build, for a person rather than an agent
-- [docs/evals/1-index.md](docs/evals/1-index.md) - how the eval suite drives the real model, and how to investigate a failed case
+- [docs/developer/architecture/1-overview.md](docs/developer/architecture/1-overview.md) - the architecture docs, indexed, and the rules that hold across packages
+- [docs/developer/architecture/2-vocabulary.md](docs/developer/architecture/2-vocabulary.md) - read before naming anything a turn, a turn step or a progress line; the three are easily confused
+- [CONTRIBUTING.md](CONTRIBUTING.md) - setup for a person, and the index of docs/developer: building, releasing, evals, manual testing
+- [docs/developer/evals/1-index.md](docs/developer/evals/1-index.md) - how the eval suite drives the real model, and how to investigate a failed case
 - [README.md](README.md) - installing, a first turn, the risks and what leaves the vault
 - [docs/user/1-index.md](docs/user/1-index.md) - the user guide: using it, settings, limits and privacy, troubleshooting
 
@@ -63,7 +63,7 @@ specific to this repo.
 
 ## Package Layout
 
-[docs/architecture/1-overview.md](docs/architecture/1-overview.md) owns it:
+[docs/developer/architecture/1-overview.md](docs/developer/architecture/1-overview.md) owns it:
 what each package holds, which way dependencies run, and the two open cycles.
 The layout within a package sits in the subsystem file that governs it, so
 engine's folders are in 4-the-turn.md. Read the overview before adding a file.

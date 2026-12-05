@@ -9,12 +9,12 @@ The architecture claims the change falsifies, what it leaves alone, the commit o
 
 ## Documentation corrections
 
-Two claims in docs/architecture/2-vocabulary.md stop being true, per D4, and both are part of this change.
+Two claims in docs/developer/architecture/2-vocabulary.md stop being true, per D4, and both are part of this change.
 
 - The endings table gains Answered: the model answered from search, and the panel shows an answer entry. Five endings becomes six in the heading prose and in the 4-the-turn.md reference line that counts them.
 - The entry-kinds prose says an answer never reaches the chat history. That held because a Replied ending always followed and put a summary there. The three ways an assistant entry and an answer entry differ become two: an assistant entry is the turn's ending and happens once, where an answer is a tool result and can happen any number of times. Both now reach the chat history.
 
-docs/architecture/4-the-turn.md needs one more edit. Its How A Turn Ends table describes the returned type as Outcome of string, which is now TurnResult carrying that outcome beside the kind, and the Why The Ending Returns Rather Than Publishes section still holds unchanged.
+docs/developer/architecture/4-the-turn.md needs one more edit. Its How A Turn Ends table describes the returned type as Outcome of string, which is now TurnResult carrying that outcome beside the kind, and the Why The Ending Returns Rather Than Publishes section still holds unchanged.
 
 ## Out of scope
 
@@ -49,5 +49,5 @@ docs/architecture/4-the-turn.md needs one more edit. Its How A Turn Ends table d
 - src/session/views/SessionPanel.tsx:81 - runTurn and its three branches
 - src/session/models/panel-reducer.ts:23 - the summary case, which turnAnswered is minus the entry; the answer case at :51 leaves the phase alone
 - src/session/transcript/transcript-turn-section.ts:93 - answered, the site outside the enum that assumes five endings
-- [docs/architecture/2-vocabulary.md](../../../../architecture/2-vocabulary.md) - the endings table and the entry-kinds prose this corrects
-- [docs/architecture/4-the-turn.md](../../../../architecture/4-the-turn.md) - how the ending reaches the panel as a returned value
+- [docs/developer/architecture/2-vocabulary.md](../../../../developer/architecture/2-vocabulary.md) - the endings table and the entry-kinds prose this corrects
+- [docs/developer/architecture/4-the-turn.md](../../../../developer/architecture/4-the-turn.md) - how the ending reaches the panel as a returned value

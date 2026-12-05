@@ -126,6 +126,6 @@ then:
         - '1 - Journal/Weekly/Week-47/11-17-Tue.md'
 ```
 
-The case asserts the result, not the route, per docs/evals/4-writing-a-case.md. A model that guesses physio as a word for recovery reaches both notes without the listing, and that answer is right. Whether the listing and the health/ branch did the work is the transcript check in [4-acceptance-criteria.md](4-acceptance-criteria.md).
+The case asserts the result, not the route, per docs/developer/evals/5-writing-a-case.md. A model that guesses physio as a word for recovery reaches both notes without the listing, and that answer is right. Whether the listing and the health/ branch did the work is the transcript check in [4-acceptance-criteria.md](4-acceptance-criteria.md).
 
 The case cannot assert a decoy's absence either: answer checks only what must appear. The rationale lists the decoy by path so a failing run can be read by hand.

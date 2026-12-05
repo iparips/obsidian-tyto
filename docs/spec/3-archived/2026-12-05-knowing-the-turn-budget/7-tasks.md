@@ -42,5 +42,5 @@ ModelRequest cannot be built without a budget once it has one, so the message an
 ### 5. The seed case and the docs
 
 1. Add evals/cases/questions-about-my-notes/recovery-by-tag.yaml, per the seed case section, with a rationale in the shape of the other question cases.
-2. Update docs/architecture/5-asking-the-model.md: the budget message in its sequence and in Message Order.
+2. Update docs/developer/architecture/5-asking-the-model.md: the budget message in its sequence and in Message Order.
 3. Do not run the evals. Every run is paid for; say the case is ready to run.

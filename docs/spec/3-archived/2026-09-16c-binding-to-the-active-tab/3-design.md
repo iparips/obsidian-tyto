@@ -159,13 +159,13 @@ existing behaviour for a note the resolver cannot reach, and it needs no change.
 - Saying "no note bound" in the panel beyond the header going blank. The
   sibling's retarget step already says it (D1).
 - Moving the markdown-only rule out of wiring and into engine, which
-  [1-overview.md](../../../architecture/1-overview.md) records as
+  [1-overview.md](../../../developer/architecture/1-overview.md) records as
   open.
 
 ## References
 
 - [2-requirements.md](2-requirements.md) - the rule, the replication steps and the scenarios
-- [following-the-note-across-a-restore](../../3-archived/2026-09-14h-following-the-note-across-a-restore/1-index.md) - states the rule and fixes the two entry points this one misses
+- [following-the-note-across-a-restore](../2026-09-14h-following-the-note-across-a-restore/1-index.md) - states the rule and fixes the two entry points this one misses
 - [src/wiring/session-controller.ts:96](../../../../src/wiring/session-controller.ts) - retargetActiveEngine, the guard that drops the event
 - [src/wiring/active-note.ts:10](../../../../src/wiring/active-note.ts) - the same test, returning null where the guard returns nothing
 - [src/session/session-repository.ts:32](../../../../src/session/session-repository.ts) - changeTargetNote and bindTo, the two mutators that collapse

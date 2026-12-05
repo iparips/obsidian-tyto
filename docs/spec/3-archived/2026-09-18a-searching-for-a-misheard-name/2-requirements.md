@@ -106,5 +106,5 @@ The note read at step 3 contains the answer, which is what makes this a prompt d
 
 ### Architecture
 
-- [docs/architecture/5-asking-the-model.md](../../../architecture/5-asking-the-model.md) - what one model call is made of and the order the messages go in, before moving any prompt text
-- [docs/architecture/4-the-turn.md](../../../architecture/4-the-turn.md) - the agent loop and how a turn ends, for where a new ending kind fits
+- [docs/developer/architecture/5-asking-the-model.md](../../../developer/architecture/5-asking-the-model.md) - what one model call is made of and the order the messages go in, before moving any prompt text
+- [docs/developer/architecture/4-the-turn.md](../../../developer/architecture/4-the-turn.md) - the agent loop and how a turn ends, for where a new ending kind fits

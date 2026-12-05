@@ -1,6 +1,6 @@
 # Writing A Case
 
-A case is a YAML file in evals/cases/<group>/, and its file name is its id. The full field list is in [the case format](../spec/3-archived/2026-09-11c-eval-suite/design/cases/2-case-format.md); this file holds the rules that make a case fair.
+A case is a YAML file in evals/cases/<group>/, and its file name is its id. The full field list is in [the case format](../../spec/3-archived/2026-09-11c-eval-suite/design/cases/2-case-format.md); this file holds the rules that make a case fair.
 
 ## Shape
 

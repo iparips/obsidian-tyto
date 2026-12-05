@@ -198,7 +198,7 @@ Request block already renders it.
 
 ## Risk
 
-[following-the-note-across-a-restore](../../3-archived/2026-09-14h-following-the-note-across-a-restore/1-index.md)
+[following-the-note-across-a-restore](../2026-09-14h-following-the-note-across-a-restore/1-index.md)
 found the model re-running a command that dragged the target back mid-turn. It
 named NoteContextMessage as one of three causes. That message asserts the
 current note last and says it supersedes everything above, which reads as a

@@ -168,10 +168,10 @@ Open first.
 
 ### Project
 
-- [../../3-archived/2026-09-18b-charging-a-batch-of-calls/2-requirements.md](../../3-archived/2026-09-18b-charging-a-batch-of-calls/2-requirements.md) - open before writing the budget line: what a step costs, and why a call count is the wrong number to show
-- [../../3-archived/2026-09-18a-searching-for-a-misheard-name/2-requirements.md](../../3-archived/2026-09-18a-searching-for-a-misheard-name/2-requirements.md) - open when judging whether a search reason needs more than the tool result carries
+- [../../3-archived/2026-09-18b-charging-a-batch-of-calls/2-requirements.md](../2026-09-18b-charging-a-batch-of-calls/2-requirements.md) - open before writing the budget line: what a step costs, and why a call count is the wrong number to show
+- [../../3-archived/2026-09-18a-searching-for-a-misheard-name/2-requirements.md](../2026-09-18a-searching-for-a-misheard-name/2-requirements.md) - open when judging whether a search reason needs more than the tool result carries
 
 ### Architecture
 
-- [../../../architecture/2-vocabulary.md](../../../architecture/2-vocabulary.md) - open first: a turn, a turn step and a progress line are three things and the transcript renders all three
-- [../../../architecture/4-the-turn.md](../../../architecture/4-the-turn.md) - open when the budget line needs the six endings and where each is recorded
+- [../../../architecture/2-vocabulary.md](../../../developer/architecture/2-vocabulary.md) - open first: a turn, a turn step and a progress line are three things and the transcript renders all three
+- [../../../architecture/4-the-turn.md](../../../developer/architecture/4-the-turn.md) - open when the budget line needs the six endings and where each is recorded

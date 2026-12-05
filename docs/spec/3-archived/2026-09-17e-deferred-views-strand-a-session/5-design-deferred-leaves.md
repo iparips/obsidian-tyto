@@ -269,7 +269,7 @@ needs.
 5. Make `OpenNote.editor` nullable and narrow `ResolutionFailed` to the
    non-markdown case, which removes the refusal.
 6. Narrow `focusEdit` to the active editor.
-7. Update [6-reaching-a-note.md](../../../architecture/6-reaching-a-note.md).
+7. Update [6-reaching-a-note.md](../../../developer/architecture/6-reaching-a-note.md).
    It says a path becomes writable through an editor, and after step 5 a path
    with no editor is writable through the vault. Record the deferred-view
    constraint there too: it governs every leaf read in the plugin and is
@@ -288,7 +288,7 @@ model is told, which no step above asks for.
 - [3-decisions.md](3-decisions.md) - D2 the leaf search, D3 the async signature, D5 the removed refusal, D6 the focus guard, D7 the correction to D5
 - [4-acceptance-criteria.md](4-acceptance-criteria.md) - the six manual checks
 - [Defer views](https://docs.obsidian.md/plugins/guides/defer-views) - the instanceof rule and the warning about loading sparingly
-- [docs/architecture/6-reaching-a-note.md](../../../architecture/6-reaching-a-note.md) - owns note-binding and the rule that a path becomes writable through an editor
+- [docs/developer/architecture/6-reaching-a-note.md](../../../developer/architecture/6-reaching-a-note.md) - owns note-binding and the rule that a path becomes writable through an editor
 - [src/engine/note-binding/workspace-note-locator.ts:31-41](../../../../src/engine/note-binding/workspace-note-locator.ts) - `findEditor` and `findView`, the unchecked cast and the search that replaces it
 - [src/engine/note-binding/workspace-note-locator.ts:26-29](../../../../src/engine/note-binding/workspace-note-locator.ts) - `notOpenMessage`, whose two cases split
 - [src/engine/note-binding/target-note-resolver.ts:37-44](../../../../src/engine/note-binding/target-note-resolver.ts) - `resolveFor`, already async, and the one `ResolutionFailed` construction

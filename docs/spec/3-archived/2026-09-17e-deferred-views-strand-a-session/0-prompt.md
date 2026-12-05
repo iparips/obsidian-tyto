@@ -20,7 +20,7 @@ first commit that adds a test rather than up front: it opens with the three
 things FakeWorkspace needs, and those are rollout step 3. 2-requirements.md
 narrates the failure and is optional. Read 4-acceptance-criteria.md at the end.
 
-The repo's conventions are in CLAUDE.md, and docs/architecture/6-reaching-a-note.md
+The repo's conventions are in CLAUDE.md, and docs/developer/architecture/6-reaching-a-note.md
 owns note-binding. Read it before moving anything there.
 
 Verify these before trusting them. All were read on 2026-09-17.

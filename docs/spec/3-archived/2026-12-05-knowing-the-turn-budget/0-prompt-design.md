@@ -14,7 +14,7 @@ Read 1-index.md, 2-requirements.md, 3-decisions.md and 4-acceptance-criteria.md,
 
 The change: every request states, beside the date, the calls left of the turn's allowance and the batch cost, and the same line tells the model to answer from what it has once the turn runs low. The grepping rule narrows so a question carrying the notes' own word is answered from one grep of the word and its synonyms. Before any topic grep, the model lists the vault's tags once per turn and adds the relevant ones to the pattern.
 
-Load the sdd skill and follow references/design-conventions.md, plus CLAUDE.md, docs/architecture/1-overview.md and docs/architecture/5-asking-the-model.md. Drop the logging section: nothing here logs. Read docs/architecture/2-vocabulary.md before naming anything a turn, a turn step or a progress line.
+Load the sdd skill and follow references/design-conventions.md, plus CLAUDE.md, docs/developer/architecture/1-overview.md and docs/developer/architecture/5-asking-the-model.md. Drop the logging section: nothing here logs. Read docs/developer/architecture/2-vocabulary.md before naming anything a turn, a turn step or a progress line.
 
 Verify before trusting, as read on 2026-12-05:
 - IterationCounter (src/engine/turn/spending/iteration-counter.ts) holds DEFAULT_MAX_ITERATIONS 20, BATCHED_CALL_COST 0.5 and WARN_AT_REMAINING 3, and justRanLow() returns true once.

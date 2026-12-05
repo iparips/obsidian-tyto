@@ -47,12 +47,12 @@ flowchart LR
     subgraph Conventions["Artefact Rules"]
         Sdd["skills/sdd, text-generation, mermaid [Skill]<br/>file shape, prose rules, diagram rules<br/>[high impact]"]
         Precedent["docs/spec/2-active community-plugin-submission [Navigation]<br/>house style<br/>[medium impact]"]
-        Arch["docs/architecture/6-reaching-a-note.md [Code]<br/>[low impact]"]
+        Arch["docs/developer/architecture/6-reaching-a-note.md [Code]<br/>[low impact]"]
     end
 
     Spec["Spec: index, requirements, decisions, acceptance criteria [Artefact]"]
 
-    Cycles["docs/architecture/1-overview.md [Never Opened]<br/>[not read]"]
+    Cycles["docs/developer/architecture/1-overview.md [Never Opened]<br/>[not read]"]
 
     Paste --> Grep
     Grep --> Locator

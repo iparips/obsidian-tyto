@@ -14,7 +14,7 @@ Read 1-index.md, 2-requirements.md, 3-decisions.md and 4-acceptance-criteria.md,
 
 The change: an eval suite, run by its own command, that loads a hand-written sample vault into the Obsidian fakes, runs each case's utterance through the real engine and Mistral several times, records every tool call with its result, and checks the calls and the vault diff against the case.
 
-Load the sdd skill and follow references/design-conventions.md, plus AGENTS.md and docs/architecture/1-overview.md. Behaviour inside src is unchanged, so the combined sequence diagram shows one eval run rather than a before and after. Drop the logging section.
+Load the sdd skill and follow references/design-conventions.md, plus AGENTS.md and docs/developer/architecture/1-overview.md. Behaviour inside src is unchanged, so the combined sequence diagram shows one eval run rather than a before and after. Drop the logging section.
 
 Verify before trusting, as read on 2026-12-05:
 - anEngine in src/testUtils/builders.ts takes any ChatProvider, and wires the turn as src/wiring/engine-factory.ts does.

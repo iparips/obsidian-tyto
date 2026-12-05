@@ -104,9 +104,9 @@ A grep built from the user's words alone also misses a note that carries the top
 ### Project
 
 - [3-decisions.md](3-decisions.md) - open for why the budget sits beside the date, why one grep then answer, and why tags before every topic grep
-- [../../../evals/5-investigating-a-failure.md](../../../evals/5-investigating-a-failure.md) - open when retesting: the failure modes this spec answers, and how to rerun a case
-- [../../3-archived/2026-09-18b-charging-a-batch-of-calls/2-requirements.md](../../3-archived/2026-09-18b-charging-a-batch-of-calls/2-requirements.md) - open when wording the cost: the batch cost the prompt must state correctly
+- [../../../evals/5-investigating-a-failure.md](../../../developer/evals/6-investigating-a-failure.md) - open when retesting: the failure modes this spec answers, and how to rerun a case
+- [../../3-archived/2026-09-18b-charging-a-batch-of-calls/2-requirements.md](../2026-09-18b-charging-a-batch-of-calls/2-requirements.md) - open when wording the cost: the batch cost the prompt must state correctly
 
 ### Architecture
 
-- [../../../architecture/5-asking-the-model.md](../../../architecture/5-asking-the-model.md) - open when placing a message: what reaches one ask and in which order
+- [../../../architecture/5-asking-the-model.md](../../../developer/architecture/5-asking-the-model.md) - open when placing a message: what reaches one ask and in which order

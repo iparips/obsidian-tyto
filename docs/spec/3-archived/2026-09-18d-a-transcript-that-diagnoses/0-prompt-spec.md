@@ -20,7 +20,7 @@ defect is diagnosed from it rather than around it.
 The spec folder exists and holds only this prompt:
 docs/spec/2-active/2026-09-18d-a-transcript-that-diagnoses
 
-Read CLAUDE.md first, then docs/architecture/2-vocabulary.md before naming
+Read CLAUDE.md first, then docs/developer/architecture/2-vocabulary.md before naming
 anything: a turn, a turn step and a progress line are three different things and
 the transcript renders all three.
 

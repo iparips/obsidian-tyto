@@ -82,4 +82,4 @@ More in [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/
 
 ## Contributing and Releasing
 
-Building, testing and releasing are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) and [docs/RELEASE.md](docs/RELEASE.md). How it works inside is in [docs/architecture](docs/architecture/1-overview.md), and why each feature behaves as it does is in [docs/spec](docs/spec/3-archived).
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, and links to the developer docs: building, releasing, the architecture, the evals and manual testing. Why each feature behaves as it does is in [docs/spec](docs/spec/3-archived).

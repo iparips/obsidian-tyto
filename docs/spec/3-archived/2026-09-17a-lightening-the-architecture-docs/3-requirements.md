@@ -69,10 +69,10 @@ A third, engine/turn, has reached it.
 
 ### Task
 
-- [docs/architecture/1-overview.md](../../../architecture/1-overview.md) - open first: the 13 files, and which are cross-cutting
-- [docs/architecture/1-overview.md](../../../architecture/1-overview.md) - the most-cited file, holding the package table, the layout rules, the stale size table and one open question
-- [docs/architecture/2-vocabulary.md](../../../architecture/2-vocabulary.md) - the newest file, already subsystem-shaped rather than release-shaped
-- [docs/architecture/1-overview.md](../../../architecture/1-overview.md) - the head of the delta chain, and the only one of the six that is not a delta
+- [docs/developer/architecture/1-overview.md](../../../developer/architecture/1-overview.md) - open first: the 13 files, and which are cross-cutting
+- [docs/developer/architecture/1-overview.md](../../../developer/architecture/1-overview.md) - the most-cited file, holding the package table, the layout rules, the stale size table and one open question
+- [docs/developer/architecture/2-vocabulary.md](../../../developer/architecture/2-vocabulary.md) - the newest file, already subsystem-shaped rather than release-shaped
+- [docs/developer/architecture/1-overview.md](../../../developer/architecture/1-overview.md) - the head of the delta chain, and the only one of the six that is not a delta
 
 ### Project
 

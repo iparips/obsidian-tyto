@@ -11,7 +11,7 @@ so the link script can run after any of them.
 ## 1. Script the link check
 
 Write the check before moving a file, so it can prove the move. It finds every
-markdown link into docs/architecture, resolves it relative to its own file, and
+markdown link into docs/developer/architecture, resolves it relative to its own file, and
 fails on a target that does not exist.
 
 Run it once before any change: thirty-four links, zero broken, is the baseline.

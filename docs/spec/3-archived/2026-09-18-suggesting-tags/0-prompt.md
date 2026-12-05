@@ -17,7 +17,7 @@ production code. Read its New interfaces section before creating any file, and
 6-unit-tests.md before writing tests. 3-decisions.md holds why, and every
 decision in it is resolved, so nothing there is waiting on you.
 
-The repo's conventions are in CLAUDE.md and docs/architecture, and
+The repo's conventions are in CLAUDE.md and docs/developer/architecture, and
 6-reaching-a-note.md governs the tool dispatch path.
 
 Verify these before trusting them. They were read on 2026-09-18 and the code may

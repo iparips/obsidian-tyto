@@ -19,7 +19,7 @@ Exit test: the word appears in neither manifest.json nor package.json, and the l
 
 ## 2. Pin the Bundler So the Build Reproduces (done)
 
-D2 resolved on both halves. build.yml pins 1.3.13 rather than latest, and the prerequisites in docs/CONTRIBUTING.md name the same version and say why.
+D2 resolved on both halves. build.yml pins 1.3.13 rather than latest, and the prerequisites in CONTRIBUTING.md name the same version and say why.
 
 Also done here, and not a finding: `build` is now the release bundle, minified and with React in production mode, which is 410 KB against 1.36 MB. `build:dev` is the same bundle unminified, and `verify` and `./install` both use it, because an installed build is one being debugged and a minified stack trace names nothing. CI and the scan both call `build`, so what a release ships is what a rebuild produces.
 
@@ -63,4 +63,4 @@ Per D1, answer the review rather than rebuilding the panel: the finding is React
 
 ### Cut a release and re-scan
 
-The scan reads a release rather than the branch, so the fixes need one. docs/RELEASE.md owns the steps, and the description has to match in the release's manifest.json, in package.json and in the directory entry.
+The scan reads a release rather than the branch, so the fixes need one. docs/developer/2-releasing.md owns the steps, and the description has to match in the release's manifest.json, in package.json and in the directory entry.

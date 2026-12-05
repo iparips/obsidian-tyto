@@ -146,5 +146,5 @@ In [6-unit-tests.md](6-unit-tests.md), which holds the plan for ToolCallExecutor
 - [src/engine/turn/model-service.ts:58](../../../../src/engine/turn/model-service.ts) - targetNoteDetails, the once-per-step read
 - [src/engine/turn/conversation-turn-runner.ts:73](../../../../src/engine/turn/conversation-turn-runner.ts) - spendOn, which D3 turns on
 - [src/model/prompt/system-prompt-sections/models-role.ts:19](../../../../src/model/prompt/system-prompt-sections/models-role.ts) - the one-edit rule the new line sits beside
-- [docs/architecture/6-reaching-a-note.md](../../../architecture/6-reaching-a-note.md) - the target, the retarget and the three routes
-- [docs/architecture/2-vocabulary.md](../../../architecture/2-vocabulary.md) - turn, turn step and retarget
+- [docs/developer/architecture/6-reaching-a-note.md](../../../developer/architecture/6-reaching-a-note.md) - the target, the retarget and the three routes
+- [docs/developer/architecture/2-vocabulary.md](../../../developer/architecture/2-vocabulary.md) - turn, turn step and retarget

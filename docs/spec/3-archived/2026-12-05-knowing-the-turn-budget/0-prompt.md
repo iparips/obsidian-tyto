@@ -12,7 +12,7 @@ Build docs/spec/3-archived/2026-12-05-knowing-the-turn-budget: a budget message 
 
 Read 2-requirements.md, 3-decisions.md and 7-tasks.md up front. 7-tasks.md is the build order, one commit group per heading. Read 5-design-budget-line.md and 5-design-interfaces.md before group 1, unit-tests/2-budget-line.md before group 1 too, and unit-tests/3-prompt-text-and-transcript.md before group 3. Read 5-design-prompt-text.md before group 2, and its grepping and seed case sections again before groups 4 and 5. Read 4-acceptance-criteria.md last.
 
-CLAUDE.md owns the repo's conventions: branching, commits, tests, package layout and prompt changes. Read docs/architecture/2-vocabulary.md before naming anything a turn, a turn step or a progress line. Load the code-generation and code-unit-tests skills before writing code. Leave each group in the tree and say it is ready to commit; do not commit unasked.
+CLAUDE.md owns the repo's conventions: branching, commits, tests, package layout and prompt changes. Read docs/developer/architecture/2-vocabulary.md before naming anything a turn, a turn step or a progress line. Load the code-generation and code-unit-tests skills before writing code. Leave each group in the tree and say it is ready to commit; do not commit unasked.
 
 Run bun run test and bun run lint, not bun run verify: verify reformats the whole repo. Never run bun run evals without asking: every run is paid for.
 

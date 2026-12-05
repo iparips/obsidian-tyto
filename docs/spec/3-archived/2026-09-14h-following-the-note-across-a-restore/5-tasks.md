@@ -59,7 +59,7 @@ and binding if nothing is bound.
 - No test deletions: RebindModal has none
 
 This reverses "no implicit rebinding" from
-[desktop-mvp](../../3-archived/2026-08-28a-desktop-mvp/5-settings-ui.md). Note it in the
+[desktop-mvp](../2026-08-28a-desktop-mvp/5-settings-ui.md). Note it in the
 commit message, since the architecture docs cite that spec.
 
 ## What to measure before building

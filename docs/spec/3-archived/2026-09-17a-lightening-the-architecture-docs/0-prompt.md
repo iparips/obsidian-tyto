@@ -10,18 +10,18 @@ The block to hand a fresh session that will design and build this.
 ```text
 Design and then build the spec in
 docs/spec/2-active/2026-09-17a-lightening-the-architecture-docs. It rewrites
-docs/architecture: 13 release-shaped files become 7 subsystem-shaped ones.
+docs/developer/architecture: 13 release-shaped files become 7 subsystem-shaped ones.
 
 Read 1-index.md, 3-requirements.md and 4-decisions.md; all three decisions are
 settled, and D1 tables which packages each of the seven files covers.
 5-acceptance-criteria.md holds the checks.
 
-Then read all 13 files in docs/architecture before writing anything: the design
+Then read all 13 files in docs/developer/architecture before writing anything: the design
 decides what survives, so it cannot come from the index alone. Write 6-design.md
 saying where each file's content lands, then 7-tasks.md, then build it.
 
 Repo conventions are in AGENTS.md. Read
-docs/architecture/12-the-panel-vocabulary.md early: it is already
+docs/developer/architecture/12-the-panel-vocabulary.md early: it is already
 subsystem-shaped and is the model for the other six.
 
 The brief is lightweight. A subsystem file holds one diagram and the boundaries

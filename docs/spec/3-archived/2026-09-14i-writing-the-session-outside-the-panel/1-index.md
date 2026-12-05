@@ -27,12 +27,12 @@ mid-turn keeps what was already shown.
 - [4-tasks.md](4-tasks.md) - build order in two commits
 
 Made reachable by
-[not-losing-a-recording](../../3-archived/2026-09-14f-not-losing-a-recording/1-index.md),
+[not-losing-a-recording](../2026-09-14f-not-losing-a-recording/1-index.md),
 which changed a closing panel from discarding the recording to sending it. That
 is the right behaviour, and it exposed the hole beneath it: before, no turn ran,
 so there was nothing to record.
 
 Closes the eviction window in
-[session-persistence](../../3-archived/2026-09-07c-session-persistence/2-requirements.md),
+[session-persistence](../2026-09-07c-session-persistence/2-requirements.md),
 which deferred it on the grounds that a completed turn is written and an
 interrupted one is rare.

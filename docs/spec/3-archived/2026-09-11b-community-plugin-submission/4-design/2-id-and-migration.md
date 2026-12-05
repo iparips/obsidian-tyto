@@ -73,7 +73,7 @@ migrate it, because a workspace migration reaches into a file Obsidian owns.
 ## Other Places
 
 The install script reads the id from the manifest rather than hardcoding it, so
-it needs no change. docs/CONTRIBUTING.md names the folder in prose and does.
+it needs no change. CONTRIBUTING.md names the folder in prose and does.
 
 48 files under docs, plus README.md and AGENTS.md, mention Owl. Prose only, and
 no reader is blocked by a stale name, so they are swept once at the end rather

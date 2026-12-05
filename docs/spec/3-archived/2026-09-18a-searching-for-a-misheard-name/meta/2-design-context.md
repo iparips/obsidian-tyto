@@ -32,11 +32,11 @@ flowchart LR
     Decisions["spec/3-decisions.md [high impact]"]
     Accept["spec/4-acceptance-criteria.md [high impact]"]
 
-    Overview["docs/architecture/1-overview.md [high impact]"]
-    Vocab["docs/architecture/2-vocabulary.md [low impact]"]
-    Turn["docs/architecture/4-the-turn.md [medium impact]"]
-    Asking["docs/architecture/5-asking-the-model.md [low impact]"]
-    Reaching["docs/architecture/6-reaching-a-note.md [not read]"]
+    Overview["docs/developer/architecture/1-overview.md [high impact]"]
+    Vocab["docs/developer/architecture/2-vocabulary.md [low impact]"]
+    Turn["docs/developer/architecture/4-the-turn.md [medium impact]"]
+    Asking["docs/developer/architecture/5-asking-the-model.md [low impact]"]
+    Reaching["docs/developer/architecture/6-reaching-a-note.md [not read]"]
 
     Sibling["spec/2026-09-18-suggesting-tags/5-design [high impact]"]
     SiblingTests["spec/2026-09-18-suggesting-tags/6-unit-tests.md [medium impact]"]

@@ -44,7 +44,7 @@ jobs:
       # main.js is built by, and the directory's scan rebuilds from source and
       # compares. On latest the two differ whenever Bun ships between them, and
       # the scan reads that as an asset changed after building. Raise it
-      # deliberately, and say the same version in docs/CONTRIBUTING.md.
+      # deliberately, and say the same version in CONTRIBUTING.md.
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
         with:

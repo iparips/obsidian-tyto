@@ -42,4 +42,4 @@ is something neither reading found, and it does not block the submission.
 
 ## Design
 
-No design phase. Every item is a removal, a repo setting, or a hand-run step that docs/RELEASE.md already describes. Nothing here introduces a class, a seam or a signature to design against.
+No design phase. Every item is a removal, a repo setting, or a hand-run step that docs/developer/2-releasing.md already describes. Nothing here introduces a class, a seam or a signature to design against.

@@ -60,8 +60,8 @@ The no-impact fifth is almost entirely skill bodies whose reference files carrie
 
 ## Reference data improvements
 
-- docs/architecture/2-vocabulary.md should name the file each table row is read from. Its endings table is the spec's source for "five endings", and the reader has to grep to learn that transcript-turn-section.ts also encodes the count. A file column would have put the missed site in front of the requirements phase.
-- docs/architecture/4-the-turn.md describes the turn's return type in prose that this change falsifies. A pointer to conversation-turn-runner.ts:31 beside that table would make the staleness checkable rather than something a design phase discovers.
+- docs/developer/architecture/2-vocabulary.md should name the file each table row is read from. Its endings table is the spec's source for "five endings", and the reader has to grep to learn that transcript-turn-section.ts also encodes the count. A file column would have put the missed site in front of the requirements phase.
+- docs/developer/architecture/4-the-turn.md describes the turn's return type in prose that this change falsifies. A pointer to conversation-turn-runner.ts:31 beside that table would make the staleness checkable rather than something a design phase discovers.
 
 ## Skills refinements
 

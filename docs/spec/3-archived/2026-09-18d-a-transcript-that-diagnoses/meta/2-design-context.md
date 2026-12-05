@@ -28,8 +28,8 @@ flowchart LR
     TextGen["skills/text-generation/SKILL.md [skill]<br/>high impact"]
     Mermaid["skills/mermaid/SKILL.md [skill]<br/>medium impact"]
 
-    Vocab["docs/architecture/2-vocabulary.md [reference document]<br/>medium impact"]
-    Overview["docs/architecture/1-overview.md [reference document]<br/>low impact"]
+    Vocab["docs/developer/architecture/2-vocabulary.md [reference document]<br/>medium impact"]
+    Overview["docs/developer/architecture/1-overview.md [reference document]<br/>low impact"]
     Sibling["spec/2026-09-18c/ folder shape [navigation]<br/>medium impact"]
 
     TurnStep["tyto src/session/transcript/transcript-turn-step.ts [code]<br/>high impact"]

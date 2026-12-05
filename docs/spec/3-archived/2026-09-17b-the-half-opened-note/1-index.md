@@ -36,5 +36,5 @@ of the file for two seconds, so the guard needs a flush before it compares, and
 must never flush the half-opened view it is there to catch.
 
 Downstream of
-[reaching-a-note-by-path](../../3-archived/2026-09-16b-reaching-a-note-by-path/1-index.md),
+[reaching-a-note-by-path](../2026-09-16b-reaching-a-note-by-path/1-index.md),
 whose vault fallback this reuses.

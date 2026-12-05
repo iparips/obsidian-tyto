@@ -25,7 +25,7 @@ that might have moved it.
 Load the sdd skill and follow references/design-conventions.md. This repo has no
 feature flags and no flag registry, so the Feature flag and Gating sections have
 no content: say so once and drop them rather than inventing a flag. The repo's
-conventions are in CLAUDE.md and docs/architecture; read 6-reaching-a-note.md
+conventions are in CLAUDE.md and docs/developer/architecture; read 6-reaching-a-note.md
 before moving anything that touches the target, and 2-vocabulary.md before
 naming anything, since turn, turn step and retarget are easy to confuse.
 

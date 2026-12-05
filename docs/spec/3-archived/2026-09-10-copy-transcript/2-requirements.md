@@ -130,4 +130,4 @@ And   the last harness block of the second names stuck
 
 ### Architecture
 
-- [docs/architecture/1-overview.md](../../../architecture/1-overview.md) - the dependency direction, which decides where the prompt may be stored and read
+- [docs/developer/architecture/1-overview.md](../../../developer/architecture/1-overview.md) - the dependency direction, which decides where the prompt may be stored and read

@@ -21,7 +21,7 @@ target. A transcript of the reported session was removed: held personal vault co
 making sense.
 
 Repo conventions are in AGENTS.md. Read
-docs/architecture/12-the-panel-vocabulary.md before naming anything.
+docs/developer/architecture/12-the-panel-vocabulary.md before naming anything.
 
 Verify two claims before trusting them. PromptFactory is said to be the only
 reader of ModelRequest.note, which is what makes narrowing the field to

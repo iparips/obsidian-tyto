@@ -23,7 +23,7 @@ and none is current alone.
 ### Every inbound link still resolves
 
 ```gherkin
-Given the thirty-four markdown links into docs/architecture from specs and AGENTS.md
+Given the thirty-four markdown links into docs/developer/architecture from specs and AGENTS.md
 When  the files are renamed or removed
 Then  every one of those references points at a file that exists
 ```

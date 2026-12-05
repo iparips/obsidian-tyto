@@ -22,7 +22,7 @@ Load the sdd skill and follow references/design-conventions.md. This repo has no
 feature flags and no flag registry, so the Feature flag and Gating sections have
 no content here: say so once and drop them rather than inventing a flag. Logging
 is console.debug with a [tyto] prefix, so shape that section to what the repo
-does. The repo's own conventions are in CLAUDE.md and docs/architecture; read
+does. The repo's own conventions are in CLAUDE.md and docs/developer/architecture; read
 6-reaching-a-note.md before moving anything in note-binding.
 
 Verify these before trusting them. Each was read on 2026-09-17 and the code may

@@ -104,5 +104,5 @@ A threshold is measured before it is written down. A new case runs about ten tim
 
 ### Architecture
 
-- [docs/architecture/4-the-turn.md](../../../architecture/4-the-turn.md) - open when deciding what the runner records, since a turn is several model calls
-- [docs/architecture/5-asking-the-model.md](../../../architecture/5-asking-the-model.md) - open when pinning the date, since the prompt carries it
+- [docs/developer/architecture/4-the-turn.md](../../../developer/architecture/4-the-turn.md) - open when deciding what the runner records, since a turn is several model calls
+- [docs/developer/architecture/5-asking-the-model.md](../../../developer/architecture/5-asking-the-model.md) - open when pinning the date, since the prompt carries it

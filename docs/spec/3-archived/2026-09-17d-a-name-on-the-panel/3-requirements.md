@@ -62,8 +62,8 @@ buttons never shrink to make room for it.
 
 ### Project
 
-- [tidy-up-chat-panel](../../3-archived/2026-09-03c-tidy-up-chat-panel/1-index.md) - took the note name out of this header, and why the row is a toolbar today
+- [tidy-up-chat-panel](../2026-09-03c-tidy-up-chat-panel/1-index.md) - took the note name out of this header, and why the row is a toolbar today
 
 ### Architecture
 
-- [architecture/1-overview.md](../../../architecture/1-overview.md) - the rule that only src/wiring constructs across packages, and that only views/ imports React
+- [architecture/1-overview.md](../../../developer/architecture/1-overview.md) - the rule that only src/wiring constructs across packages, and that only views/ imports React

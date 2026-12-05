@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every markdown link into docs/architecture must resolve to a file that exists.
+# Every markdown link into docs/developer/architecture must resolve to a file that exists.
 # Renaming or removing a file in that folder breaks links from specs and
 # AGENTS.md, which nothing else catches.
 set -u
@@ -25,9 +25,9 @@ done < <(
   grep -rnoE '\]\([^)]*architecture/[0-9][0-9A-Za-z._/-]*\.md[^)]*\)' \
     --include='*.md' . \
     --exclude-dir=node_modules |
-    grep -v '^\./docs/architecture/' |
+    grep -v '^\./docs/developer/architecture/' |
     sed -E 's/^\.\///; s/:[0-9]+:\]\(/:/; s/\)$//; s/#[^:]*$//'
 )
 
-echo "checked $total links into docs/architecture, $broken broken"
+echo "checked $total links into docs/developer/architecture, $broken broken"
 [ "$broken" -eq 0 ]

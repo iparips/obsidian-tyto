@@ -20,7 +20,7 @@ Read first:
 - 3-decisions.md in that folder, D2, for where the numbers come from.
 - src/session/views/EntryProgress.tsx: summaryOf renders "22 steps" from
   lines.length, and is the only place the panel states a count.
-- docs/architecture/2-vocabulary.md, the concept table. It gives a panel row the
+- docs/developer/architecture/2-vocabulary.md, the concept table. It gives a panel row the
   word progress line and names "step" as the wrong word for one. summaryOf uses
   the wrong word, which is the root of the confusion as much as the count is.
 - docs/spec/3-archived/2026-09-18b-charging-a-batch-of-calls, for why a call
@@ -41,6 +41,6 @@ The end-to-end check is a judgement the suite cannot make: run a question that
 makes the model batch its searches, then confirm a reader can tell what the turn
 spent without counting rows or knowing a batched call costs half.
 
-Conventions are in CLAUDE.md and docs/architecture/1-overview.md. If the spec is
+Conventions are in CLAUDE.md and docs/developer/architecture/1-overview.md. If the spec is
 wrong, say so and fix it rather than working around it.
 ```

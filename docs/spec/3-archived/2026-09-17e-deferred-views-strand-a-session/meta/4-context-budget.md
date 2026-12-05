@@ -93,7 +93,7 @@ its largest reads on the things it is there to decide.
 
 - Both requirements-phase recommendations still stand and neither has been
   actioned: record the deferred-view constraint in
-  docs/architecture/6-reaching-a-note.md, and note there that FakeWorkspace
+  docs/developer/architecture/6-reaching-a-note.md, and note there that FakeWorkspace
   cannot represent a deferred leaf. The design phase re-derived both, at roughly
   1,900 tokens.
 - `6-reaching-a-note.md` says a path becomes writable through an editor. The

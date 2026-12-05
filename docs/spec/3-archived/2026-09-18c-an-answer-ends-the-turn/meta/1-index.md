@@ -41,6 +41,6 @@ Impact scale, used in every node label and table row:
 
 ## Categories
 
-The category set is the template's, with one local reading. This repo keeps its architecture docs in the checkout rather than in the notes vault, so reference document means docs/architecture and code means src. The distinction still earns its place: the architecture docs are the layer the design had to correct, and the design corrects two of them.
+The category set is the template's, with one local reading. This repo keeps its architecture docs in the checkout rather than in the notes vault, so reference document means docs/developer/architecture and code means src. The distinction still earns its place: the architecture docs are the layer the design had to correct, and the design corrects two of them.
 
 System of record covers three things here, all of them state a document would have got wrong: the git status that proved src stayed untouched, the suite run that proved it, and the spec files themselves, which the prompt described and the session had to confirm.

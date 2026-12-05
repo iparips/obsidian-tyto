@@ -52,7 +52,7 @@ The flush in [5-the-dirty-editor.md](5-the-dirty-editor.md) adds four more.
 
 ## Related Specs
 
-Sister: [naming-what-a-turn-touched](../../../3-archived/2026-09-17c-naming-what-a-turn-touched/1-index.md),
+Sister: [naming-what-a-turn-touched](../../2026-09-17c-naming-what-a-turn-touched/1-index.md),
 whose edit line this reuses. Upstream:
-[reaching-a-note-by-path](../../../3-archived/2026-09-16b-reaching-a-note-by-path/1-index.md),
+[reaching-a-note-by-path](../../2026-09-16b-reaching-a-note-by-path/1-index.md),
 whose vault fallback this reuses.

@@ -84,7 +84,7 @@ moves the target note in passing. It holds what a turn needs while running. The
 engine does not import PanelEntry today, and giving it a reason to would widen the
 engine-to-session cycle the package design already names as a compromise.
 
-[7-the-panel.md](../../../architecture/7-the-panel.md) is the map
+[7-the-panel.md](../../../developer/architecture/7-the-panel.md) is the map
 of what each list holds and where the two overlap.
 
 ## Entries are rewritten, not appended
@@ -193,7 +193,7 @@ screen. The panel is the right place to ask that from. A record is not.
 ## Out of scope
 
 - Persisting audio, which
-  [not-losing-a-recording](../../3-archived/2026-09-14f-not-losing-a-recording/2-requirements.md)
+  [not-losing-a-recording](../2026-09-14f-not-losing-a-recording/2-requirements.md)
   holds in memory by design.
 - Marking a turn that ran unwatched, which is an open question in the
   requirements.

@@ -111,4 +111,4 @@ In [unit-tests/1-index.md](unit-tests/1-index.md).
 - src/session/transcript/models/transcript-record.ts:50-87 RecordedTurnStep
 - src/session/transcript/transcript-turn-step.ts:58-71 the Request block
 - src/engine/turn/turn-runner-factory.ts:122 and src/wiring/engine-factory.ts:137, where maxTurnSteps reaches the runner
-- docs/architecture/5-asking-the-model.md: its sequence and Message Order section gain the budget message in the build
+- docs/developer/architecture/5-asking-the-model.md: its sequence and Message Order section gain the budget message in the build

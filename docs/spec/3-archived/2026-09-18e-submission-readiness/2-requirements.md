@@ -35,7 +35,7 @@ One topic reads text-to-speech, which is speech synthesis and the opposite of wh
 
 The manifest says 0.1.0 and versions.json maps it to 1.13.0, but the repository has no tags and no releases. The directory reads a release's assets, so there is nothing for it to read. The default branch is in sync with the local tree, so the release is the only thing standing between the verified code and something the directory can scan.
 
-This is the hand-run sequence docs/RELEASE.md already describes. It is in scope as a checklist to run, not as code to write.
+This is the hand-run sequence docs/developer/2-releasing.md already describes. It is in scope as a checklist to run, not as code to write.
 
 ### The submission itself
 
@@ -51,10 +51,10 @@ Re-auditing the rules the earlier spec already cleared. Its audit folder holds t
 
 ### Task
 
-- [docs/spec/3-archived/2026-09-11b-community-plugin-submission/1-index.md](../../3-archived/2026-09-11b-community-plugin-submission/1-index.md) - open first: the audit, the design and the ten commits this spec continues from
-- [docs/spec/3-archived/2026-09-11b-community-plugin-submission/5-tasks.md](../../3-archived/2026-09-11b-community-plugin-submission/5-tasks.md) - its Before Submitting section, which is the unfinished half of this work
-- docs/RELEASE.md - the six-step release ritual the release task runs
+- [docs/spec/3-archived/2026-09-11b-community-plugin-submission/1-index.md](../2026-09-11b-community-plugin-submission/1-index.md) - open first: the audit, the design and the ten commits this spec continues from
+- [docs/spec/3-archived/2026-09-11b-community-plugin-submission/5-tasks.md](../2026-09-11b-community-plugin-submission/5-tasks.md) - its Before Submitting section, which is the unfinished half of this work
+- docs/developer/2-releasing.md - the six-step release ritual the release task runs
 
 ### Project
 
-- [docs/spec/3-archived/2026-09-11b-community-plugin-submission/2-audit/6-the-new-process.md](../../3-archived/2026-09-11b-community-plugin-submission/2-audit/6-the-new-process.md) - open when filling the submission dashboard: the payment categories and what the scan does after submitting
+- [docs/spec/3-archived/2026-09-11b-community-plugin-submission/2-audit/6-the-new-process.md](../2026-09-11b-community-plugin-submission/2-audit/6-the-new-process.md) - open when filling the submission dashboard: the payment categories and what the scan does after submitting

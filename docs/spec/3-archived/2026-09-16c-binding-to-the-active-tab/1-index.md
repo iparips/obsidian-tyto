@@ -16,7 +16,7 @@ it. The next instruction edited that note, out of sight.
 - [6-tasks.md](6-tasks.md) - two commits: widen the types, then stop dropping the event
 
 One rule, already written down in
-[following-the-note-across-a-restore](../../3-archived/2026-09-14h-following-the-note-across-a-restore/1-index.md):
+[following-the-note-across-a-restore](../2026-09-14h-following-the-note-across-a-restore/1-index.md):
 a session is bound to the open markdown note, or to null when nothing markdown
 is open.
 

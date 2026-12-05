@@ -15,9 +15,9 @@ not start building what you design. A design doc plus its unit test plan is the
 whole deliverable.
 
 Read in this order: 1-index.md, 2-requirements.md, 3-decisions.md, then
-4-acceptance-criteria.md. Read docs/architecture/2-vocabulary.md before naming
+4-acceptance-criteria.md. Read docs/developer/architecture/2-vocabulary.md before naming
 anything: a turn, a turn step and a progress line are three different things and
-the transcript renders all three. Read docs/architecture/1-overview.md before
+the transcript renders all three. Read docs/developer/architecture/1-overview.md before
 adding a file, and 4-the-turn.md for engine's own folder layout.
 
 The change: Tyto's session transcript is what defects are diagnosed from, and six

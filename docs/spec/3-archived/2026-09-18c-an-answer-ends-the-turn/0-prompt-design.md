@@ -25,7 +25,7 @@ Load the sdd skill and follow references/design-conventions.md, plus the
 code-generation, code-unit-tests, mermaid and text-generation skills. This repo
 has no feature flags and no logging layer: drop the Feature flag, Gating and
 Logging sections and the flag precedent search, and draw one sequence diagram
-with no alt branch on a flag. Read docs/architecture/1-overview.md before adding
+with no alt branch on a flag. Read docs/developer/architecture/1-overview.md before adding
 a file, 2-vocabulary.md before calling anything a turn, a turn step or a
 progress line, and 4-the-turn.md before moving anything about how a turn ends.
 

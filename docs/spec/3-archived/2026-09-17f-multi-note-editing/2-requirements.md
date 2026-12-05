@@ -71,6 +71,6 @@ Repo-relative links: this repo sets no sdd.link_base row, so they resolve in a c
 
 ### Architecture
 
-- [docs/architecture/6-reaching-a-note.md](../../../architecture/6-reaching-a-note.md) - open first of these. Owns the target, the retarget, and the three routes that reach a note.
-- [docs/architecture/4-the-turn.md](../../../architecture/4-the-turn.md) - open when changing the step loop or how a turn ends.
-- [docs/architecture/2-vocabulary.md](../../../architecture/2-vocabulary.md) - turn, turn step and retarget, before naming anything new.
+- [docs/developer/architecture/6-reaching-a-note.md](../../../developer/architecture/6-reaching-a-note.md) - open first of these. Owns the target, the retarget, and the three routes that reach a note.
+- [docs/developer/architecture/4-the-turn.md](../../../developer/architecture/4-the-turn.md) - open when changing the step loop or how a turn ends.
+- [docs/developer/architecture/2-vocabulary.md](../../../developer/architecture/2-vocabulary.md) - turn, turn step and retarget, before naming anything new.

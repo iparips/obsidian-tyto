@@ -70,6 +70,6 @@ The other plugin's fix was to replace React with Preact, which has no script hoi
 
 ### Architecture
 
-- [docs/architecture/7-the-panel.md](../../../architecture/7-the-panel.md) - open when checking how the panel mounts and holds state.
+- [docs/developer/architecture/7-the-panel.md](../../../developer/architecture/7-the-panel.md) - open when checking how the panel mounts and holds state.
 
 Open decisions and assumptions are in [3-decisions.md](3-decisions.md).

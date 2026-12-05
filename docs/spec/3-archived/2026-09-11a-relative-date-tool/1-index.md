@@ -28,4 +28,4 @@ respecified here.
 - [4-tasks.md](4-tasks.md) - build order in three commits
 
 Built. The manual cases are FN9 to FN11 in
-[4-finding-notes.md](../../../manual-tests/4-finding-notes.md).
+[4-finding-notes.md](../../../developer/manual-testing/4-finding-notes.md).

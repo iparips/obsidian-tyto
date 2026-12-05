@@ -113,5 +113,5 @@ An answer is the other shape. Nothing carries it into a note, the search tools h
 
 ### Architecture
 
-- [docs/architecture/2-vocabulary.md](../../../architecture/2-vocabulary.md) - the entry kinds, and why an assistant entry and an answer entry differ in three ways
-- [docs/architecture/4-the-turn.md](../../../architecture/4-the-turn.md) - how the ending reaches the panel as a returned value where progress lines reach it by subscription
+- [docs/developer/architecture/2-vocabulary.md](../../../developer/architecture/2-vocabulary.md) - the entry kinds, and why an assistant entry and an answer entry differ in three ways
+- [docs/developer/architecture/4-the-turn.md](../../../developer/architecture/4-the-turn.md) - how the ending reaches the panel as a returned value where progress lines reach it by subscription

@@ -44,8 +44,8 @@ One gap to know before starting: search-report.test.ts covers ofGlob only and ha
 - [2-requirements.md](../2-requirements.md) - the seven changes and the two things that turned out not to be broken
 - [3-decisions.md](../3-decisions.md) - D1 to D4, all resolved before this design
 - [4-acceptance-criteria.md](../4-acceptance-criteria.md) - the six checks a person runs against a real vault
-- [docs/architecture/4-the-turn.md](../../../../architecture/4-the-turn.md) - how a turn ends, and what lives under engine/turn
-- [docs/architecture/5-asking-the-model.md](../../../../architecture/5-asking-the-model.md) - what one model call is made of, read before moving prompt text
+- [docs/developer/architecture/4-the-turn.md](../../../../developer/architecture/4-the-turn.md) - how a turn ends, and what lives under engine/turn
+- [docs/developer/architecture/5-asking-the-model.md](../../../../developer/architecture/5-asking-the-model.md) - what one model call is made of, read before moving prompt text
 - [src/search/note-grep.ts:86](../../../../../src/search/note-grep.ts) - excerpt, taking matches[0].index at line 92, with MAX_HITS at line 11
 - [src/search/note-excerpt.ts:1](../../../../../src/search/note-excerpt.ts) - the fixed 200-character window this replaces
 - [src/search/models/search-hit.ts:4](../../../../../src/search/models/search-hit.ts) - the hit, with describe at line 13

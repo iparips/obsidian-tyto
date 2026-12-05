@@ -88,7 +88,7 @@ Stop here and ask Ilya before any run with a key: each one is paid for.
 ### 12. Run it from Actions
 
 1. .github/workflows/evals.yml, per [4-ci.md](design/4-ci.md).
-2. AGENTS.md's Build block gains bun run evals; docs/architecture/1-overview.md's testUtils row names the eval runner.
+2. AGENTS.md's Build block gains bun run evals; docs/developer/architecture/1-overview.md's testUtils row names the eval runner.
 
 ### 13. Verify
 

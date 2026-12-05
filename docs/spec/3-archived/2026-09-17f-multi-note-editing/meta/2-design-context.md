@@ -28,9 +28,9 @@ flowchart LR
     Decisions["spec/2026-09-17f/3-decisions.md<br/>[high impact]"]
     Accept["spec/2026-09-17f/4-acceptance-criteria.md<br/>[medium impact]"]
 
-    Reaching["tyto docs/architecture/6-reaching-a-note.md<br/>[medium impact]"]
-    Vocab["tyto docs/architecture/2-vocabulary.md<br/>[medium impact]"]
-    TheTurn["tyto docs/architecture/4-the-turn.md<br/>[low impact]"]
+    Reaching["tyto docs/developer/architecture/6-reaching-a-note.md<br/>[medium impact]"]
+    Vocab["tyto docs/developer/architecture/2-vocabulary.md<br/>[medium impact]"]
+    TheTurn["tyto docs/developer/architecture/4-the-turn.md<br/>[low impact]"]
 
     Executor["tyto src/engine/turn/tool-call-executor.ts<br/>[high impact]"]
     Dispatcher["tyto src/engine/tool-dispatcher.ts<br/>[high impact]"]

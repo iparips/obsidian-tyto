@@ -173,9 +173,9 @@ The default allow list ships holding daily-notes
 
 ### Project
 
-- [../../../RELEASE.md](../../../RELEASE.md) - open when cutting the release
+- [../../../RELEASE.md](../../../developer/2-releasing.md) - open when cutting the release
   the submission points at; its step 2 names the build script that changes
-- [../../../CONTRIBUTING.md](../../../CONTRIBUTING.md) - open when the build
+- [../../../CONTRIBUTING.md](../../../../CONTRIBUTING.md) - open when the build
   scripts change; it documents them for a person
 
 ### Architecture

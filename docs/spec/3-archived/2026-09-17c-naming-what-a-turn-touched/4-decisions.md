@@ -80,7 +80,7 @@ A note is named by its whole path rather than its basename. Weekly notes repeat
 their names, so shopping-list says nothing about which week was edited. The
 turn's own label shows the name as a heading with the path small beneath it,
 which supersedes NFR10 of
-[model-chosen-targets](../../3-archived/2026-09-03f-model-chosen-targets/2-requirements.md):
+[model-chosen-targets](../2026-09-03f-model-chosen-targets/2-requirements.md):
 that rule truncated a long path to keep the header on one line, and the header
 it governed no longer exists.
 
@@ -88,7 +88,7 @@ A path in the steps list sits on its own line under the step it belongs to. A
 path wrapping mid-token beside the text runs into it and reads as one blur.
 
 The label sits under the utterance rather than above it, which narrows D4 of
-[reaching-a-note-by-path](../../3-archived/2026-09-16b-reaching-a-note-by-path/4-decisions-showing.md).
+[reaching-a-note-by-path](../2026-09-16b-reaching-a-note-by-path/4-decisions-showing.md).
 D4 asked for the target to be the most prominent thing a turn says about
 itself, and put it first to get that. A turn resolves its target from what the
 user said, so showing it first claims the note was settled before they spoke.

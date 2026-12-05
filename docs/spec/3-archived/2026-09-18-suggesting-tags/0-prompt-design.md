@@ -28,7 +28,7 @@ so nothing new writes.
 Load the sdd skill and follow references/design-conventions.md. This repo has no
 feature flags and no flag registry, so the Feature flag and Gating sections have
 no content: say so once and drop them rather than inventing a flag. The repo's
-conventions are in CLAUDE.md and docs/architecture; read 6-reaching-a-note.md
+conventions are in CLAUDE.md and docs/developer/architecture; read 6-reaching-a-note.md
 before adding a tool that reaches the vault, 1-overview.md before placing a new
 file, and 2-vocabulary.md before naming anything.
 

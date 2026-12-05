@@ -64,5 +64,5 @@ The plugin already has this act. NoteChoiceService.confirmsWrite (Engine Waiting
 
 ### Architecture
 
-- [docs/architecture/6-reaching-a-note.md](../../../../docs/architecture/6-reaching-a-note.md) - open first of the two: how a note becomes the one a turn writes to, which is what a create has to end by doing
-- [docs/architecture/2-vocabulary.md](../../../../docs/architecture/2-vocabulary.md) - open before naming anything a turn or a step in the design
+- [docs/developer/architecture/6-reaching-a-note.md](../../../developer/architecture/6-reaching-a-note.md) - open first of the two: how a note becomes the one a turn writes to, which is what a create has to end by doing
+- [docs/developer/architecture/2-vocabulary.md](../../../developer/architecture/2-vocabulary.md) - open before naming anything a turn or a step in the design
