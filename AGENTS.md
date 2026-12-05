@@ -24,7 +24,8 @@ Never push, force-push, or merge without being asked.
 - [docs/architecture/2-vocabulary.md](docs/architecture/2-vocabulary.md) - read before naming anything a turn, a turn step or a progress line; the three are easily confused
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) - setup and build, for a person rather than an agent
 - [docs/evals/1-index.md](docs/evals/1-index.md) - how the eval suite drives the real model, and how to investigate a failed case
-- [README.md](README.md) - what the plugin does and does not do, and why
+- [README.md](README.md) - installing, a first turn, the risks and what leaves the vault
+- [docs/user/1-index.md](docs/user/1-index.md) - the user guide: using it, settings, limits and privacy, troubleshooting
 
 ## Skill Inputs
 
@@ -142,6 +143,6 @@ however useful the evidence is, and whatever a spec's prompt asks for.
 
 Where a defect needs evidence, write down the behaviour rather than the content:
 the tool calls, what each returned, and the shape of the note. Where an example
-needs a name, invent one. `docs/spec/2-active/2026-09-18a-searching-for-a-misheard-name`
+needs a name, invent one. `docs/spec/3-archived/2026-09-18a-searching-for-a-misheard-name`
 is the worked example - it turns on a misheard name and uses Jon and John, which
 carry the homophone without carrying anyone real.
