@@ -1,4 +1,5 @@
 import { PanelEntry, ProgressLine } from '../models/panel-state'
+import { Seconds } from './models/seconds'
 
 // The PanelEntry union rendered case by case, as HistoryEntry renders it for
 // display. What the user saw goes in the transcript verbatim, so a reader
@@ -11,7 +12,10 @@ export class TranscriptEntryLines {
       case 'assistant':
         return [`Reply: ${entry.text}`]
       case 'error':
-        return [`Error (${entry.step}): ${entry.text}`]
+        return [
+          `Error (${entry.step}): ${entry.text}`,
+          ...TranscriptEntryLines.transcription(entry.transcriptionMs),
+        ]
       case 'instructions':
         return [`- ${entry.text}`]
       case 'warning':
@@ -39,6 +43,11 @@ export class TranscriptEntryLines {
     const written = [line.label, line.detail, line.note].filter(Boolean).join(' - ')
     if (line.refused) return `- ${written} - refused`
     return line.wroteDirect ? `- ${written} - written directly, undo not available` : `- ${written}`
+  }
+
+  // Only a spoken utterance, or its failed transcription, carries a time.
+  static transcription(transcriptionMs: number | undefined): string[] {
+    return transcriptionMs === undefined ? [] : [`Transcription: ${Seconds.of(transcriptionMs)}`]
   }
 
   private static answer(text: string, sources: readonly string[]): string[] {

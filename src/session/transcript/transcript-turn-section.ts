@@ -34,6 +34,7 @@ export class TranscriptTurnSection {
       `## Conversation turn ${turn.index + 1}`,
       '',
       `Utterance: ${turn.utterance}`,
+      ...TranscriptEntryLines.transcription(turn.transcriptionMs()),
       '',
       ...this.setup(turn.index, steps),
       ...steps.flatMap((step, index) => [...this.step(step, steps, index, repeats), '']),

@@ -92,7 +92,7 @@ useRecording reads its clock either side of ports.transcribe, per D6. RecordingP
 
 The duration rides on PanelAction (Session Models), which the hook already dispatches. The hook therefore imports nothing it does not import today. A success reaches the reducer through runTurnFn, which gains an optional transcriptionMs; a typed or suggested turn passes none and renders no line.
 
-PanelReducer copies it onto the user entry, or onto the error entry for a failed call (D7). TranscriptEntryLines (Session Transcript) writes a second line beneath either.
+PanelReducer copies it onto the user entry, or onto the error entry for a failed call (D7). TranscriptTurnSection (Session Transcript) writes the utterance's second line, since it writes a turn's Utterance line from TranscriptTurn.transcriptionMs (Session Transcript, new). TranscriptEntryLines (Session Transcript) writes the error's, and owns the line's text for both.
 
 ## New Interfaces And Unit Tests
 
@@ -113,6 +113,7 @@ PanelReducer copies it onto the user entry, or onto the error entry for a failed
 - src/session/transcript/transcript-repository.ts:68-72 - recordCharge, the shape recordCallEnded copies
 - src/session/transcript/models/transcript-record.ts:51-88 - RecordedTurnStep and its two with methods
 - src/session/transcript/transcript-turn-step.ts:77-87, 142-145 and 157-158 - response, budgetLines, chargedNothingRecorded
-- src/session/transcript/transcript-metadata.ts:18-32 and transcript-entry-lines.ts:9-14 - the rows and the user and error cases
+- src/session/transcript/transcript-metadata.ts:18-32 and transcript-entry-lines.ts:9-14 - the rows and the error case
+- src/session/transcript/transcript-turn-section.ts:36 - the turn's Utterance line, written from TranscriptTurn rather than through TranscriptEntryLines
 - src/session/views/hooks/useRecording.ts:15-23 and 66-80, and SessionPanel.tsx:79 - the port, the call and runTurn
 - src/session/models/panel-state.ts:10-15 and panel-action.ts:11-15 - the entries and actions gaining transcriptionMs

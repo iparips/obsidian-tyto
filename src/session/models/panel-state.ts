@@ -8,11 +8,19 @@ export type Phase =
   'idle' | 'recording' | 'transcribing' | 'thinking' | 'cancelling' | 'choosing' | 'asking'
 
 export type PanelEntry =
-  | { kind: 'user'; text: string }
+  // transcriptionMs is how long the transcription call ran. Absent on a typed
+  // utterance, and on the error of any failure other than transcription.
+  | { kind: 'user'; text: string; transcriptionMs?: number }
   | { kind: 'assistant'; text: string }
   // retryable only where the panel still holds the audio behind the failure,
   // which is why the reducer is told rather than deriving it from the step.
-  | { kind: 'error'; step: FailureStep; text: string; retryable?: boolean }
+  | {
+      kind: 'error'
+      step: FailureStep
+      text: string
+      retryable?: boolean
+      transcriptionMs?: number
+    }
   | { kind: 'instructions'; text: string }
   | { kind: 'warning'; text: string }
   // One entry per turn holding every step, so the panel gains a collapsed list

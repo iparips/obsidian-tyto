@@ -18,7 +18,7 @@ export class PanelReducer {
         return PanelReducer.withNothingToRetry(state).withItem('thinking', {
           kind: 'turn',
           target: action.target,
-          entries: [{ kind: 'user', text: action.text }],
+          entries: [{ kind: 'user', text: action.text, transcriptionMs: action.transcriptionMs }],
         })
       case 'summary':
         return AskedEntries.turnEnded(state).withEntry('idle', {
@@ -31,6 +31,7 @@ export class PanelReducer {
           step: action.step,
           text: action.message,
           retryable: action.retryable,
+          transcriptionMs: action.transcriptionMs,
         })
       case 'instructions':
         return state.withEntry(state.phase, { kind: 'instructions', text: action.text })

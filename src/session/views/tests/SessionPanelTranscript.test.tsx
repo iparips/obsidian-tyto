@@ -5,7 +5,8 @@ import { SessionPanel, RecorderPort, SessionPanelProps } from '../SessionPanel'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
 import { DEFAULT_SETTINGS } from '../../../settings/settings'
 import { TurnResult } from '../../../engine/turn/ending/turn-result'
-import { aTurnResult } from '../../../testUtils/builders'
+import { aClock, aTurnResult } from '../../../testUtils/builders'
+import { Utterance } from '../../../recorder'
 import { TranscriptSource } from '../../transcript/models/transcript-source'
 
 // The panel supplies what the user saw and the builder supplies what the model
@@ -19,8 +20,8 @@ describe('SessionPanel transcript copy', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     recorder = {
-      start: vi.fn(),
-      stop: vi.fn(),
+      start: vi.fn().mockResolvedValue(Outcomes.success(undefined)),
+      stop: vi.fn().mockResolvedValue(new Utterance(new Blob(['a']), 'audio/webm')),
       cancel: vi.fn(),
       stream: vi.fn().mockReturnValue(null),
     }
@@ -86,5 +87,80 @@ describe('SessionPanel transcript copy', () => {
     expect(screen.getByRole('button', { name: 'Copy transcript' }).hasAttribute('disabled')).toBe(
       true,
     )
+  })
+
+  describe('when the utterance was spoken', () => {
+    const copyEnabled = { ...DEFAULT_SETTINGS, transcriptCopyEnabled: true }
+
+    const speakIt = async () => {
+      await userEvent.click(screen.getByRole('button', { name: 'Record' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Send recording' }))
+    }
+
+    const copyTranscript = async (): Promise<string> => {
+      await userEvent.click(screen.getByRole('button', { name: 'Copy transcript' }))
+      return writeText.mock.calls[0][0] as string
+    }
+
+    const aFailedTranscription = () =>
+      Outcomes.failure('transcription', 'API responded 503: upstream timeout')
+
+    it('names the transcription time under the utterance', async () => {
+      transcribe.mockResolvedValue(Outcomes.success('add bananas'))
+      renderPanel({ settings: copyEnabled, nowMsFn: aClock(0, 1800) })
+      await speakIt()
+      await waitFor(() => expect(screen.getByText('made the edit')).toBeTruthy())
+
+      const copied = await copyTranscript()
+
+      expect(copied).toContain('Utterance: add bananas\nTranscription: 1.8 s')
+    })
+
+    it('names the transcription time under the error when the call failed', async () => {
+      transcribe.mockResolvedValue(aFailedTranscription())
+      renderPanel({ settings: copyEnabled, nowMsFn: aClock(0, 12000) })
+      await speakIt()
+      await waitFor(() => expect(screen.getByLabelText('Retry transcription')).toBeTruthy())
+
+      const copied = await copyTranscript()
+
+      expect(copied).toContain(
+        'Error (transcription): API responded 503: upstream timeout\nTranscription: 12.0 s',
+      )
+    })
+
+    it('times the retried call alone, not the sum of both', async () => {
+      transcribe
+        .mockResolvedValueOnce(aFailedTranscription())
+        .mockResolvedValueOnce(Outcomes.success('add bananas'))
+      renderPanel({ settings: copyEnabled, nowMsFn: aClock(0, 12000, 20000, 21800) })
+      await speakIt()
+      await userEvent.click(await screen.findByLabelText('Retry transcription'))
+      await waitFor(() => expect(screen.getByText('made the edit')).toBeTruthy())
+
+      const copied = await copyTranscript()
+
+      expect(copied).toContain('Utterance: add bananas\nTranscription: 1.8 s')
+    })
+
+    it('transcribes and runs the turn as before when no clock is given', async () => {
+      transcribe.mockResolvedValue(Outcomes.success('add bananas'))
+      renderPanel()
+
+      await speakIt()
+
+      await waitFor(() => expect(processUtterance).toHaveBeenCalledWith('add bananas'))
+    })
+  })
+
+  describe('when the utterance was typed', () => {
+    it('names no transcription time', async () => {
+      renderPanel({ settings: { ...DEFAULT_SETTINGS, transcriptCopyEnabled: true } })
+      await sayIt()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Copy transcript' }))
+
+      expect(writeText.mock.calls[0][0] as string).not.toContain('Transcription:')
+    })
   })
 })

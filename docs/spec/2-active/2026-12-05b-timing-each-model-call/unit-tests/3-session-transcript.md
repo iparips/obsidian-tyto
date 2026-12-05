@@ -98,14 +98,14 @@ steps with no ProviderCall
   reads none timed
 ```
 
-## TranscriptEntryLines
+## TranscriptTurnSection And TranscriptEntryLines
 
-### of
+### build and of
 
-In transcript.test.ts, which renders entries through Transcript.build.
+In transcript.test.ts, which renders entries through Transcript.build. A turn's utterance renders in TranscriptTurnSection.build, and an error in TranscriptEntryLines.of.
 
 ```text
-user: the Utterance line, then Transcription: <Seconds> where transcriptionMs is set
+turn: the Utterance line, then Transcription: <Seconds> where the turn's user entry carries transcriptionMs
 error: the Error line, then the same where set
 ```
 

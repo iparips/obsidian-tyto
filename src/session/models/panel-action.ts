@@ -8,11 +8,18 @@ export type PanelAction =
   | { type: 'cancelled' }
   // The note the turn starts on, which is the session's: a user who says "add
   // bananas" expects the edit to land on the note in front of them (D5).
-  | { type: 'transcript'; text: string; target: string | null }
+  // transcriptionMs is how long the transcription call ran. Absent on a typed utterance.
+  | { type: 'transcript'; text: string; target: string | null; transcriptionMs?: number }
   | { type: 'summary'; text: string }
   // retryable is the hook saying it is still holding the audio, which only a
   // transcription failure has behind it.
-  | { type: 'failed'; step: FailureStep; message: string; retryable?: boolean }
+  | {
+      type: 'failed'
+      step: FailureStep
+      message: string
+      retryable?: boolean
+      transcriptionMs?: number
+    }
   | { type: 'instructions'; text: string }
   | { type: 'warned'; text: string }
   // A tool opened a note, so the running turn is writing somewhere new. Its own

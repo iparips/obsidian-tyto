@@ -657,4 +657,54 @@ describe('PanelReducer', () => {
       })
     })
   })
+
+  describe('when a spoken utterance opens a turn', () => {
+    it('puts the transcription time on the user entry', () => {
+      const state = PanelReducer.reduce(INITIAL_PANEL_STATE, {
+        type: 'transcript',
+        text: 'add bananas',
+        target: TARGET,
+        transcriptionMs: 1800,
+      })
+
+      expect(state.entries).toEqual([
+        {
+          kind: 'turn',
+          target: TARGET,
+          entries: [{ kind: 'user', text: 'add bananas', transcriptionMs: 1800 }],
+        },
+      ])
+    })
+  })
+
+  describe('when a typed utterance opens a turn', () => {
+    it('leaves the user entry without a transcription time', () => {
+      expect(thinking.entries).toEqual([
+        { kind: 'turn', target: TARGET, entries: [{ kind: 'user', text: 'do it' }] },
+      ])
+    })
+  })
+
+  describe('when a transcription fails', () => {
+    const failed = () =>
+      PanelReducer.reduce(INITIAL_PANEL_STATE, {
+        type: 'failed',
+        step: 'transcription',
+        message: 'API responded 503: upstream timeout',
+        retryable: true,
+        transcriptionMs: 12000,
+      })
+
+    it('puts the transcription time on the error entry, and keeps it retryable', () => {
+      expect(failed().entries).toEqual([
+        {
+          kind: 'error',
+          step: 'transcription',
+          text: 'API responded 503: upstream timeout',
+          retryable: true,
+          transcriptionMs: 12000,
+        },
+      ])
+    })
+  })
 })

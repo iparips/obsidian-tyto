@@ -248,6 +248,40 @@ describe('Transcript', () => {
     })
   })
 
+  describe('the transcription time', () => {
+    it('writes it beneath a spoken utterance', () => {
+      const document = documentOf({
+        entries: [{ kind: 'user', text: 'add bananas', transcriptionMs: 1800 }],
+      })
+
+      expect(document).toContain('Utterance: add bananas\nTranscription: 1.8 s')
+    })
+
+    it('writes the utterance line alone when the utterance was typed', () => {
+      const document = documentOf({ entries: [{ kind: 'user', text: 'add bananas' }] })
+
+      expect(document).not.toContain('Transcription:')
+    })
+
+    it('writes it beneath the error when the transcription failed', () => {
+      const document = documentOf({
+        items: [
+          {
+            kind: 'error',
+            step: 'transcription',
+            text: 'API responded 503: upstream timeout',
+            retryable: true,
+            transcriptionMs: 12000,
+          },
+        ],
+      })
+
+      expect(document).toContain(
+        'Error (transcription): API responded 503: upstream timeout\nTranscription: 12.0 s',
+      )
+    })
+  })
+
   describe('the turn steps a turn spent', () => {
     const twoSteps = () => ({
       entries: [

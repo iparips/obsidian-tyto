@@ -20,6 +20,8 @@ export interface RecordingPorts {
   transcribe: (blob: Blob, mimeType: string) => Promise<Attempt<string>>
   // The plugin owns the listener so Obsidian detaches it on unload.
   onObsidianBackgrounded?(listener: () => void): () => void
+  // Read either side of transcribe. Absent, the hook reads performance.now.
+  nowMsFn?: () => number
 }
 
 export interface Recording {
@@ -36,7 +38,7 @@ export const useRecording = (
   ports: RecordingPorts,
   phase: Phase,
   dispatchFn: (action: PanelAction) => void,
-  runTurnFn: (text: string) => Promise<void>,
+  runTurnFn: (text: string, transcriptionMs?: number) => Promise<void>,
 ): Recording => {
   // The last utterance, so a failed transcription costs a click rather than the
   // recording. One at a time: the retry is for the recording just made.
@@ -64,19 +66,23 @@ export const useRecording = (
   // Held until a transcript comes back, so every failure keeps something to
   // retry and a success is what releases it.
   const transcribe = async (utterance: Utterance) => {
+    const nowMsFn = ports.nowMsFn ?? (() => performance.now())
+    const startedAtMs = nowMsFn()
     const transcript = await ports.transcribe(utterance.blob, utterance.mimeType)
+    const transcriptionMs = nowMsFn() - startedAtMs
     if (transcript.hasFailed())
       return dispatchFn({
         type: 'failed',
         step: transcript.step,
         message: transcript.message,
         retryable: true,
+        transcriptionMs,
       })
     held.current = null
     // A recording that said nothing is the user changing their mind, not an
     // instruction: sending it asks the model to act on silence.
     if (transcript.value.trim() === '') return dispatchFn({ type: 'cancelled' })
-    await runTurnFn(transcript.value)
+    await runTurnFn(transcript.value, transcriptionMs)
   }
 
   // Anything that ends a recording other than the user sends what it captured:

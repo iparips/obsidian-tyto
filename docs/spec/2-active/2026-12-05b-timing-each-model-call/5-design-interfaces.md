@@ -104,6 +104,18 @@ src/session/views/hooks/useRecording.ts: RecordingPorts gains a port, and useRec
   runTurnFn: (text: string, transcriptionMs?: number) => Promise<void>
 ```
 
+## Session Transcript Lines
+
+src/session/transcript/models/transcript-turn.ts and transcript-entry-lines.ts: TranscriptTurn (Session Transcript) gains a method, and TranscriptEntryLines.transcription (Session Transcript, new) is public so TranscriptTurnSection can write the line beneath the utterance.
+
+```typescript
+  // Absent on a typed utterance, and on a turn restored from before calls were timed.
+  transcriptionMs(): number | undefined
+
+  // Only a spoken utterance, or its failed transcription, carries a time.
+  static transcription(transcriptionMs: number | undefined): string[]
+```
+
 ## Test Utilities
 
 src/testUtils/builders.ts: aClock (testUtils, new), and EnginePartsOptions gains nowMsFn, which anEngine passes to TurnRunnerFactory.

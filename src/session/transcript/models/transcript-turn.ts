@@ -16,6 +16,12 @@ export class TranscriptTurn {
     readonly entries: readonly PanelEntry[],
   ) {}
 
+  // Absent on a typed utterance, and on a turn restored from before calls were timed.
+  transcriptionMs(): number | undefined {
+    const first = this.entries[0]
+    return first?.kind === 'user' ? first.transcriptionMs : undefined
+  }
+
   // What the panel showed beside the steps: replies, answers, warnings,
   // choices. The steps themselves belong to the turn steps that produced them,
   // and the utterance is written above as the turn's own line.

@@ -76,8 +76,8 @@ export const SessionPanel = (props: SessionPanelProps) => {
 
   // A cancelled turn tells nobody: the user is the one who stopped it, so they
   // already know (FR28).
-  const runTurn = async (text: string) => {
-    dispatch({ type: 'transcript', text, target: targetNote })
+  const runTurn = async (text: string, transcriptionMs?: number) => {
+    dispatch({ type: 'transcript', text, target: targetNote, transcriptionMs })
     const result = await props.processUtterance(text)
     const outcome = result.outcome
     // Ahead of the shape-first branches, since an answered ending is a success

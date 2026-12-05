@@ -33,7 +33,7 @@ Tests per [unit-tests/3-session-transcript.md](unit-tests/3-session-transcript.m
 - transcriptionMs on the user and error entries and on the transcript and failed actions (Session Models).
 - PanelReducer copies it onto the entry.
 - The nowMsFn port in useRecording, and the transcriptionMs parameter on runTurnFn and SessionPanel.runTurn.
-- The second line in TranscriptEntryLines.
+- The second line: TranscriptTurnSection beneath the utterance, TranscriptEntryLines beneath the error.
 
 Tests per [unit-tests/3-session-transcript.md](unit-tests/3-session-transcript.md) for the entry lines and [unit-tests/4-engine-and-panel.md](unit-tests/4-engine-and-panel.md) for the reducer and the hook. The wiring passes no clock, so session-panel-props-builder.ts does not change.
 
