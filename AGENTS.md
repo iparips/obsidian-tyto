@@ -23,6 +23,7 @@ Never push, force-push, or merge without being asked.
 - [docs/architecture/1-overview.md](docs/architecture/1-overview.md) - the architecture docs, indexed, and the rules that hold across packages
 - [docs/architecture/2-vocabulary.md](docs/architecture/2-vocabulary.md) - read before naming anything a turn, a turn step or a progress line; the three are easily confused
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) - setup and build, for a person rather than an agent
+- [docs/evals/1-index.md](docs/evals/1-index.md) - how the eval suite drives the real model, and how to investigate a failed case
 - [README.md](README.md) - what the plugin does and does not do, and why
 
 ## Skill Inputs

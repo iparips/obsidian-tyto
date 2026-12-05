@@ -106,6 +106,8 @@ MISTRAL_API_KEY= bun run evals                                # skip every case,
 
 A full run is about 240 model calls. Try a single case first. A misspelt case id fails before any call is made.
 
+How a run works, the sample vault and how to investigate a failure are in [docs/evals](evals/1-index.md).
+
 ### Where results go
 
 A run of several cases writes `evals/results/<time>-<commit>[-dirty]-<model>/`, which is gitignored. It holds `results.json` with each case's verdict and issue, and for each failed run a log and the plugin's transcript of it. A single case prints each failed run's log to the console instead, unless `--report` asks for the folder.
