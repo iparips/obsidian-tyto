@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SessionProgress } from '../session-progress'
-import { RetargetReport, SessionListeners, ProgressLineReport } from '../session-listeners'
+import {
+  ModelCallReport,
+  RetargetReport,
+  SessionListeners,
+  ProgressLineReport,
+} from '../session-listeners'
 import { AgentsMdChain } from '../../agents/agents-md-chain'
 import { AgentsMdFile } from '../../agents/agents-md-file'
 import { ProgressLine } from '../../engine/progress-line'
@@ -103,6 +108,27 @@ describe('SessionProgress', () => {
       publisherOf().instructionsResolvedFn(new AgentsMdChain())
 
       expect(steps).toEqual([])
+    })
+  })
+
+  describe('when a provider call runs', () => {
+    let modelCalls: ModelCallReport[]
+
+    beforeEach(() => {
+      modelCalls = []
+      listeners.modelCalls.subscribe((report) => modelCalls.push(report))
+    })
+
+    it('publishes a call in flight when it starts', () => {
+      publisherOf().modelCallStartedFn()
+
+      expect(modelCalls).toEqual([{ inFlight: true }])
+    })
+
+    it('publishes no call in flight when it ends', () => {
+      publisherOf().modelCallEndedFn()
+
+      expect(modelCalls).toEqual([{ inFlight: false }])
     })
   })
 })

@@ -16,6 +16,7 @@ export class SessionListeners {
   readonly warnings = new Listeners<string>()
   readonly steps = new Listeners<ProgressLineReport>()
   readonly spends = new Listeners<TurnSpendReport>()
+  readonly modelCalls = new Listeners<ModelCallReport>()
 }
 
 // The header follows every retarget, where the timeline only wants the ones the
@@ -31,6 +32,12 @@ export interface RetargetReport {
 export interface TurnSpendReport {
   used: number
   budget: number
+}
+
+// Whether a provider call is in flight. The panel counts the wait itself, so
+// the engine says only when one starts and ends.
+export interface ModelCallReport {
+  inFlight: boolean
 }
 
 export interface ProgressLineReport {

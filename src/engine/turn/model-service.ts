@@ -12,6 +12,7 @@ import { TurnRepository } from './turn-repository'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteDetails } from '../note-editing/note-details'
 import { TurnBudget } from '../../model/turn-budget'
+import { TurnProgressPublisher } from '../turn-progress-publisher'
 
 // One of the two outward calls a step makes. The loop that decides when to make
 // it is ConversationTurnRunner; what it calls back is ToolCallExecutor.
@@ -24,6 +25,7 @@ export class ModelService {
     private harnessToolsService: HarnessToolsService,
     private transcriptRepository: TranscriptRepository,
     private targetNoteWriter: TargetNoteWriter,
+    private turnProgressPublisher: TurnProgressPublisher,
     // Milliseconds from an arbitrary origin, read either side of complete.
     private nowMsFn: () => number = () => performance.now(),
   ) {}
@@ -35,6 +37,7 @@ export class ModelService {
     // failed on still says what it was sent.
     this.recordCall(parts, request.chatHistory.length, request.budget)
 
+    this.turnProgressPublisher.modelCallStartedFn()
     const startedAtMs = this.nowMsFn()
     const answer = await this.modelProvider.complete(
       parts.asMessagesAround(request.chatHistory),
@@ -42,6 +45,7 @@ export class ModelService {
       this.turnCancellationController.signal(),
     )
     this.recordCallEnded(this.nowMsFn() - startedAtMs, answer)
+    this.turnProgressPublisher.modelCallEndedFn()
 
     return answer
   }

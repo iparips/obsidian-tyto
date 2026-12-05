@@ -37,6 +37,8 @@ export class SessionProgress {
       (text) => this.session.warnings.publish(text),
       (step) => this.publishStep(step),
       (used, budget) => this.session.spends.publish({ used, budget }),
+      () => this.session.modelCalls.publish({ inFlight: true }),
+      () => this.session.modelCalls.publish({ inFlight: false }),
     )
   }
 

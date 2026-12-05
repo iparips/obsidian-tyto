@@ -22,6 +22,10 @@ export class TurnProgressPublisher {
     // What the turn has spent of its allowance, said each time it is charged so
     // the panel can show the total climbing rather than only where it stopped.
     readonly spentFn: (used: number, budget: number) => void = () => undefined,
+    // Either side of each provider call, so the panel can count the wait on
+    // the provider apart from the harness's own work.
+    readonly modelCallStartedFn: () => void = () => undefined,
+    readonly modelCallEndedFn: () => void = () => undefined,
   ) {}
 
   static silent(): TurnProgressPublisher {

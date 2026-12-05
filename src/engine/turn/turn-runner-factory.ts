@@ -111,6 +111,7 @@ export class TurnRunnerFactory {
         this.harnessToolsService,
         this.transcriptRepository,
         this.targetNoteWriter,
+        this.turnProgressPublisher,
         this.nowMsFn,
       ),
       new ToolCallExecutor(
