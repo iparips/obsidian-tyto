@@ -56,6 +56,8 @@ export class TurnRunnerFactory {
     // Read per turn rather than snapshotted, so an edit in settings reaches the
     // next turn of a session already open.
     private readMaxIterationsFn: () => number | undefined = () => undefined,
+    // Milliseconds from an arbitrary origin, handed to each turn's ModelService.
+    private nowMsFn: () => number = () => performance.now(),
   ) {}
 
   // Session-scoped, so a note found in one turn can still be opened in the
@@ -109,6 +111,7 @@ export class TurnRunnerFactory {
         this.harnessToolsService,
         this.transcriptRepository,
         this.targetNoteWriter,
+        this.nowMsFn,
       ),
       new ToolCallExecutor(
         this.sessionRepository,

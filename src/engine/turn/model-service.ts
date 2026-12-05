@@ -24,6 +24,8 @@ export class ModelService {
     private harnessToolsService: HarnessToolsService,
     private transcriptRepository: TranscriptRepository,
     private targetNoteWriter: TargetNoteWriter,
+    // Milliseconds from an arbitrary origin, read either side of complete.
+    private nowMsFn: () => number = () => performance.now(),
   ) {}
 
   async askModel(budget: TurnBudget): Promise<Outcome<ChatTurn>> {
@@ -33,11 +35,13 @@ export class ModelService {
     // failed on still says what it was sent.
     this.recordCall(parts, request.chatHistory.length, request.budget)
 
+    const startedAtMs = this.nowMsFn()
     const answer = await this.modelProvider.complete(
       parts.asMessagesAround(request.chatHistory),
       this.harnessToolsService.getToolCallSchemas(this.turnRepository.definesSkills()),
       this.turnCancellationController.signal(),
     )
+    this.recordCallEnded(this.nowMsFn() - startedAtMs, answer)
 
     return answer
   }
@@ -79,6 +83,14 @@ export class ModelService {
     return this.targetNoteWriter.getDetails(
       target,
       this.turnRepository.wasWrittenThroughEditor(target.path),
+    )
+  }
+
+  // Usage only on a reply: a failed or cancelled call returns nothing to read it from.
+  private recordCallEnded(durationMs: number, answer: Outcome<ChatTurn>): void {
+    this.transcriptRepository.recordCallEnded(
+      durationMs,
+      answer.succeeded() ? answer.value.usage : null,
     )
   }
 

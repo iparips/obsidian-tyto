@@ -58,6 +58,12 @@ export const aSpokenToolTurn = (content: string, ...calls: ToolCall[]): ChatTurn
 
 export const aTextTurn = (content: string): ChatTurn => ChatTurn.ofText(content)
 
+// Returns each reading in turn, then repeats the last.
+export const aClock = (...readingsMs: number[]): (() => number) => {
+  let next = 0
+  return () => readingsMs[Math.min(next++, readingsMs.length - 1)]
+}
+
 export interface EnginePartsOptions {
   sessions: SessionRepository
   noteLocator: FakeNoteLocator
@@ -81,6 +87,8 @@ export interface EnginePartsOptions {
   // turn's last edit is scrolled into view. Absent, none is, so a test that
   // says nothing about focus gets no scroll.
   workspace?: FakeWorkspace
+  // Read either side of each model call. Absent, the machine's clock is read.
+  nowMsFn?: () => number
 }
 
 // The resolver and dispatcher a test needs beside an engine, wired the way
@@ -117,6 +125,8 @@ export const anEngine = (modelProvider: ChatProvider, options: EnginePartsOption
         NoteChoiceService.unasked(notesChosenByUser)),
     options.userQuestionService ?? (() => UserQuestionService.unanswered()),
     options.transcript ?? new TranscriptRepository(),
+    undefined,
+    options.nowMsFn,
   )
   return new EditEngine(options.sessions, turnFactory, progress, options.toolNoteOpening)
 }

@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
 import { TranscriptRepository } from '../transcript-repository'
 import { RestoredCounts } from '../models/restored-counts'
-import { PartName, StepCharge } from '../models/transcript-record'
+import { PartName, ProviderCall, StepCharge } from '../models/transcript-record'
+import { TokenUsage } from '../../../model/providers/models/token-usage'
 import { aTurnBudget } from '../../../testUtils/builders'
 
 // A recorded step holds only what it did not share with the steps around it, so
@@ -290,6 +291,57 @@ describe('TranscriptRepository', () => {
       recordCall(1)
 
       expect(transcript.recordedSteps()[0].budget).toBeNull()
+    })
+  })
+
+  describe('when a provider call ends', () => {
+    describe('when a step is open', () => {
+      it('puts the duration and usage on the step', () => {
+        recordCall(1)
+
+        transcript.recordCallEnded(3400, new TokenUsage(5200, 140))
+
+        expect(transcript.recordedSteps()[0].providerCall).toEqual(
+          new ProviderCall(3400, new TokenUsage(5200, 140)),
+        )
+      })
+
+      it('keeps the duration once the step is charged', () => {
+        recordCall(1)
+        transcript.recordCallEnded(3400, null)
+
+        transcript.recordCharge(new StepCharge(1, 1, 20))
+
+        expect(transcript.recordedSteps()[0].providerCall).toEqual(new ProviderCall(3400, null))
+      })
+
+      it('keeps the duration once the next step closes its progress lines', () => {
+        recordCall(1)
+        transcript.recordCallEnded(3400, null)
+        publishProgressLines(2)
+
+        recordCall(2)
+
+        expect(transcript.recordedSteps()[0].providerCall).toEqual(new ProviderCall(3400, null))
+      })
+    })
+
+    describe('when the call returned no usage', () => {
+      it('puts the duration on the step with null usage', () => {
+        recordCall(1)
+
+        transcript.recordCallEnded(12000, null)
+
+        expect(transcript.recordedSteps()[0].providerCall).toEqual(new ProviderCall(12000, null))
+      })
+    })
+
+    describe('when no step was recorded', () => {
+      it('records nothing, since a call with no step is a defect', () => {
+        transcript.recordCallEnded(3400, null)
+
+        expect(transcript.recordedSteps()).toEqual([])
+      })
     })
   })
 })

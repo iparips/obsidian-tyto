@@ -1,5 +1,6 @@
 import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
 import { TurnBudget } from '../../../model/turn-budget'
+import { TokenUsage } from '../../../model/providers/models/token-usage'
 
 // One of the four things a model call is made of. The history is not one: it is
 // already in SessionRepository, and a step cites the slice it was sent.
@@ -45,6 +46,14 @@ export class StepCharge {
   ) {}
 }
 
+// How long the step's provider call ran, and what it was charged in tokens.
+export class ProviderCall {
+  constructor(
+    readonly durationMs: number,
+    readonly usage: TokenUsage | null,
+  ) {}
+}
+
 // What one pass of the turn loop sent and owns: the parts it cited by version,
 // the slice of chat history it carried, and the progress lines running its tool
 // calls produced.
@@ -61,6 +70,8 @@ export class RecordedTurnStep {
     // What the step's request told the model of its allowance. A value rather
     // than a versioned part, since the count changes every step.
     readonly budget: TurnBudget | null = null,
+    // Null until the provider call ends, whatever it returned.
+    readonly providerCall: ProviderCall | null = null,
   ) {}
 
   withProgressLines(progressLines: StepRange): RecordedTurnStep {
@@ -72,6 +83,7 @@ export class RecordedTurnStep {
       progressLines,
       this.charge,
       this.budget,
+      this.providerCall,
     )
   }
 
@@ -84,6 +96,20 @@ export class RecordedTurnStep {
       this.progressLines,
       charge,
       this.budget,
+      this.providerCall,
+    )
+  }
+
+  withProviderCall(providerCall: ProviderCall): RecordedTurnStep {
+    return new RecordedTurnStep(
+      this.turn,
+      this.step,
+      this.parts,
+      this.history,
+      this.progressLines,
+      this.charge,
+      this.budget,
+      providerCall,
     )
   }
 
