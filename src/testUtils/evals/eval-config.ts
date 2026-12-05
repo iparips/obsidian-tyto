@@ -1,4 +1,5 @@
 // Pinned apart from DEFAULT_SETTINGS, so moving the settings default does not move the suite (D4).
+// MODEL_VARIABLE overrides it for one run, to compare models without a commit.
 export const EVAL_MODEL = 'zai-glm-5-3-flash'
 // Where the sample vault keeps its skills, fixed for every case like the model.
 export const EVAL_SKILLS_PATH = '0 - Meta/Skills'
@@ -11,6 +12,7 @@ export const EVAL_MAX_TURN_STEPS = 20
 // A trial run before a full one: case ids, comma-separated, and a run count for each.
 export const CASE_FILTER_VARIABLE = 'EVAL_CASE'
 export const RUNS_VARIABLE = 'EVAL_RUNS'
+export const MODEL_VARIABLE = 'EVAL_MODEL'
 // The order the report lists groups in; a group not named here follows, alphabetically.
 export const EVAL_GROUP_ORDER = ['questions-about-my-notes', 'working-with-lists', 'editing-a-note']
 // Set by bun run evals --report: keep the results folder for a single case too, which otherwise prints.

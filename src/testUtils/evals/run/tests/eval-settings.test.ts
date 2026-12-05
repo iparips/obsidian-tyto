@@ -21,11 +21,11 @@ const aCase = (given: Record<string, unknown> = {}): EvalCase => {
 
 describe('EvalSettings', () => {
   describe('build', () => {
-    it('fixes the suite settings, with daily-notes allowed and confirm mode', () => {
-      expect(EvalSettings.build(aCase())).toEqual({
+    it('fixes the suite settings around the given model, with daily-notes allowed and confirm mode', () => {
+      expect(EvalSettings.build(aCase(), 'some-model')).toEqual({
         provider: 'mistral',
         mistralApiKey: '',
-        editModel: 'mistral-medium-latest',
+        editModel: 'some-model',
         skillsPath: '0 - Meta/Skills',
         commandAllowList: ['daily-notes'],
         searchEnabled: true,
@@ -36,13 +36,13 @@ describe('EvalSettings', () => {
     })
 
     it('takes open mode from the case', () => {
-      expect(EvalSettings.build(aCase({ open_mode: 'auto' })).openMode).toBe('auto')
+      expect(EvalSettings.build(aCase({ open_mode: 'auto' }), 'some-model').openMode).toBe('auto')
     })
 
     it('allows each declared command after daily-notes', () => {
       const commands = [{ id: 'app:inbox', name: 'Inbox', opens: 'Inbox.md' }]
 
-      expect(EvalSettings.build(aCase({ commands })).commandAllowList).toEqual([
+      expect(EvalSettings.build(aCase({ commands }), 'some-model').commandAllowList).toEqual([
         'daily-notes',
         'app:inbox',
       ])

@@ -1,0 +1,58 @@
+# The eval suite on demand. Every run is paid for, so nothing starts it but a
+# person: no push, pull request or schedule, and a fork's pull request never
+# sees the key.
+name: Evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Model id on the Mistral API; empty uses the suite's pinned model
+        required: false
+      case:
+        description: Case ids, comma-separated; empty runs every case
+        required: false
+      runs:
+        description: Runs per case; empty uses each case's own count
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # The key is a secret of the CI environment, so no other workflow can read it.
+    environment: CI
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      # The same Bun as build.yml, so the suite runs on what CI builds with.
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # An empty input reaches the suite as an empty string, which it reads as unset.
+      - name: Run the evals
+        run: bun run evals --report
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          EVAL_MODEL: ${{ inputs.model }}
+          EVAL_CASE: ${{ inputs.case }}
+          EVAL_RUNS: ${{ inputs.runs }}
+
+      # Always, since a failed case is the run worth reading.
+      - name: Upload the results folder
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/
+          if-no-files-found: warn

@@ -35,11 +35,9 @@ const runTurn = async (factoryOf: (scope: PluginScope) => EngineFactory) => {
       Outcomes.success(aToolTurn(aToolCall('resolve_date', { phrase: 'yesterday' }))),
     )
     .mockResolvedValue(Outcomes.success(aTextTurn('done')))
-  const engine = factoryOf(new PluginScope(app.asApp(), () => EvalSettings.build(evalCase))).build(
-    { complete },
-    app.vault.getFileByPath(NOTE),
-    TurnProgressPublisher.silent(),
-  )
+  const engine = factoryOf(
+    new PluginScope(app.asApp(), () => EvalSettings.build(evalCase, 'some-model')),
+  ).build({ complete }, app.vault.getFileByPath(NOTE), TurnProgressPublisher.silent())
   await engine.processUtterance('what was yesterday')
   return complete.mock.calls[1][0]
 }

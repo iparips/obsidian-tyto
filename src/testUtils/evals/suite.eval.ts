@@ -7,7 +7,9 @@ import {
   API_KEY_VARIABLE,
   CASE_FILTER_VARIABLE,
   EVAL_MODEL,
+  MODEL_VARIABLE,
   REPORT_VARIABLE,
+  RUN_TIMEOUT_MS,
   RUNS_VARIABLE,
 } from './eval-config'
 import { CaseRunner } from './run/case-runner'
@@ -43,6 +45,9 @@ const cases = loaded(
     process.env[RUNS_VARIABLE],
   ),
 )
+// Empty counts as unset, so a CI input left blank keeps the pinned model.
+const model = process.env[MODEL_VARIABLE]?.trim() || EVAL_MODEL
+
 const groups = [...new Set(cases.map((evalCase) => evalCase.group))]
 
 // A run of several cases keeps its folder to compare against; a single case prints, unless --report asks.
@@ -61,12 +66,18 @@ const describeRun = (suiteRun: SuiteRun, reporter: CaseReporter): string => {
 
 // Shared by every case, so spent credit stops the whole suite calling the provider.
 const breaker = new AccountFailureBreaker(
-  new RetryingChatProvider(new MistralProvider(apiKey, EVAL_MODEL)),
+  new RetryingChatProvider(new MistralProvider(apiKey, model)),
 )
 
 const runnerOf = (suiteRun: SuiteRun, reporter: CaseReporter): CaseRunner => {
   const transcriptVersion = `${suiteRun.pluginVersion}, eval at ${suiteRun.commit}`
-  const driver = new TurnDriver(loaded(SampleVault.load()), breaker, transcriptVersion)
+  const driver = new TurnDriver(
+    loaded(SampleVault.load()),
+    breaker,
+    transcriptVersion,
+    RUN_TIMEOUT_MS,
+    model,
+  )
   return new CaseRunner(driver, reporter)
 }
 
@@ -77,7 +88,7 @@ describe.skipIf(apiKey === '')('eval suite', () => {
   let runner: CaseRunner
 
   beforeAll(() => {
-    suiteRun = SuiteRunReader.read(PROVIDER, EVAL_MODEL)
+    suiteRun = SuiteRunReader.read(PROVIDER, model)
     reporter = reporterOf(suiteRun)
     runner = runnerOf(suiteRun, reporter)
     console.log(describeRun(suiteRun, reporter))

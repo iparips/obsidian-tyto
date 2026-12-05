@@ -16,7 +16,7 @@ import { SampleVault } from '../vault/sample-vault'
 import { ScriptedAnswerer } from './scripted-answerer'
 import { TrajectoryReader } from './trajectory-reader'
 import { RunTimeLimit } from './run-time-limit'
-import { RUN_TIMEOUT_MS } from '../eval-config'
+import { EVAL_MODEL, RUN_TIMEOUT_MS } from '../eval-config'
 
 // One run of a case against a fresh copy of the vault, through the shipped
 // wiring: EngineFactory over a FakeApp, with only the user scripted.
@@ -27,6 +27,7 @@ export class TurnDriver {
     // The transcript's Plugin row: the version, eval and the commit.
     private transcriptVersion: string,
     private runTimeoutMs: number = RUN_TIMEOUT_MS,
+    private model: string = EVAL_MODEL,
   ) {}
 
   async drive(evalCase: EvalCase): Promise<RunRecord> {
@@ -58,7 +59,7 @@ export class TurnDriver {
   }
 
   private buildRun(app: FakeApp, evalCase: EvalCase, nowFn: () => Date) {
-    const settings = EvalSettings.build(evalCase)
+    const settings = EvalSettings.build(evalCase, this.model)
     const target = evalCase.target === null ? null : app.vault.getFileByPath(evalCase.target)
     const sessions = new SessionRepository(target)
     const transcript = new TranscriptRepository()

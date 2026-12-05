@@ -115,7 +115,7 @@ describe('FakeApp', () => {
         const app = appFor(evalCase)
         const catalogue = new ObsidianCommandCatalogue(
           new ObsidianCommandRegistry(app.asApp()),
-          new AllowList(EvalSettings.build(evalCase).commandAllowList),
+          new AllowList(EvalSettings.build(evalCase, 'some-model').commandAllowList),
         )
 
         expect(catalogue.resolve()).toEqual([

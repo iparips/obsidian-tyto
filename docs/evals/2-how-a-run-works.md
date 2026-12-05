@@ -19,7 +19,8 @@ A case runs its runs one after another and passes when its pass rate reaches the
 | Part                          | In a run                                                                |
 | ----------------------------- | ----------------------------------------------------------------------- |
 | Engine, tools, prompt, skills | The shipped code, built through EngineFactory                           |
-| Model                         | Real Mistral, EVAL_MODEL, pinned apart from the settings default        |
+| Model                         | Real Mistral API, EVAL_MODEL, pinned apart from the settings default    |
+| Model override                | The EVAL_MODEL environment variable, for one run                        |
 | Vault, workspace, editors     | FakeVault and FakeWorkspace from src/testUtils, loaded from evals/vault |
 | Tags and frontmatter          | Parsed from note text the way Obsidian's metadata cache reads them      |
 | Daily notes command           | Registered from evals/vault/.obsidian/daily-notes.json                  |
