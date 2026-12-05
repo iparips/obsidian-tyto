@@ -30,15 +30,6 @@ Then  the transcript's last step says the provider call did not return
 And   names how long it waited
 ```
 
-### The summary answers "is Mistral slow?"
-
-```gherkin
-Given a session of at least five turns
-When  the user copies the transcript
-Then  the metadata row names the call count, total, median and slowest duration
-And   the slowest matches the slowest step in the body
-```
-
 ### Tokens grow through a long turn
 
 ```gherkin
