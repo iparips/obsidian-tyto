@@ -16,6 +16,9 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
   constructor(
     private apiKey: string,
     private editModel: string,
+    // Sent as reasoning_effort only when set: its values differ by model, and a
+    // model without the setting rejects any request carrying it.
+    private reasoningEffort: string = '',
   ) {}
 
   async transcribe(audio: Blob, mimeType: string): Promise<Attempt<string>> {
@@ -44,6 +47,7 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
         .map(MistralMapper.toApiMessage),
       tools: tools.map(MistralMapper.toApiTool),
       tool_choice: 'auto',
+      ...(this.reasoningEffort === '' ? {} : { reasoning_effort: this.reasoningEffort }),
     }
     const body = await this.request('chat', '/chat/completions', {
       body: JSON.stringify(payload),

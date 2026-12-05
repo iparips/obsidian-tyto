@@ -6,6 +6,7 @@ import { GroupTitles } from '../report/group-titles'
 import { TextCut } from '../report/text-cut'
 import { RunRecord } from '../run/run-record'
 import { GivenSection } from './given-section'
+import { ModelLabel } from './model-label'
 import { SuiteRun } from './suite-run'
 
 // One run as Markdown: what was checked, what broke, and what it did to the vault.
@@ -51,7 +52,7 @@ export class RunLog {
     const changes = suiteRun.uncommittedChanges
       ? 'with uncommitted changes'
       : 'with no uncommitted changes'
-    return `Commit ${suiteRun.commit}, ${changes}. Model ${suiteRun.model}.`
+    return `Commit ${suiteRun.commit}, ${changes}. Model ${ModelLabel.describe(suiteRun)}.`
   }
 
   private static buildTable(assertions: readonly CheckedAssertion[]): string[] {

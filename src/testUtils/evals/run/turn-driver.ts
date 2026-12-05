@@ -28,6 +28,7 @@ export class TurnDriver {
     private transcriptVersion: string,
     private runTimeoutMs: number = RUN_TIMEOUT_MS,
     private model: string = EVAL_MODEL,
+    private reasoningEffort: string = '',
   ) {}
 
   async drive(evalCase: EvalCase): Promise<RunRecord> {
@@ -60,7 +61,7 @@ export class TurnDriver {
   }
 
   private buildRun(app: FakeApp, evalCase: EvalCase, nowFn: () => Date) {
-    const settings = EvalSettings.build(evalCase, this.model)
+    const settings = EvalSettings.build(evalCase, this.model, this.reasoningEffort)
     const target = evalCase.target === null ? null : app.vault.getFileByPath(evalCase.target)
     const sessions = new SessionRepository(target)
     const transcript = new TranscriptRepository()

@@ -102,12 +102,13 @@ EVAL_CASE=mornington-walk EVAL_RUNS=1 bun run evals           # one case, once: 
 EVAL_CASE=mornington-walk,shopping-oat-milk bun run evals     # several cases, comma-separated
 EVAL_CASE=mornington-walk EVAL_RUNS=1 bun run evals --report  # one case, writing the results folder
 EVAL_MODEL=mistral-medium-latest bun run evals                # another model on the Mistral API, for this run only
+EVAL_REASONING=low bun run evals                              # a reasoning_effort the model offers; unset sends none
 MISTRAL_API_KEY= bun run evals                                # skip every case, even with a key in .env
 ```
 
 A full run is about 240 model calls. Try a single case first. A misspelt case id fails before any call is made.
 
-The Evals workflow runs the same suite in GitHub Actions, started by hand from the Actions tab or with `gh workflow run evals.yml -f model=<id> -f case=<ids> -f runs=<n>`. Every input is optional. It reads the key from the `MISTRAL_API_KEY` secret of the `CI` environment and uploads the results folder as the run's artifact.
+The Evals workflow runs the same suite in GitHub Actions, started by hand from the Actions tab or with `gh workflow run evals.yml -f model=<id> -f reasoning=<effort> -f case=<ids> -f runs=<n>`. Every input is optional. It reads the key from the `MISTRAL_API_KEY` secret of the `CI` environment and uploads the results folder as the run's artifact.
 
 How a run works, the sample vault and how to investigate a failure are in [docs/evals](evals/1-index.md).
 

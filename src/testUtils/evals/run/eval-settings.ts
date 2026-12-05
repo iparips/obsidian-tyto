@@ -7,7 +7,7 @@ const DAILY_NOTES = 'daily-notes'
 // The settings a run's PluginScope holds: fixed for the suite, but for the model
 // the run was started with, and open mode and the commands a case declares.
 export class EvalSettings {
-  static build(evalCase: EvalCase, model: string): TytoSettings {
+  static build(evalCase: EvalCase, model: string, reasoningEffort = ''): TytoSettings {
     return {
       provider: 'mistral',
       // The suite hands EngineFactory its provider, so no setting carries the key.
@@ -19,6 +19,7 @@ export class EvalSettings {
       openMode: evalCase.openMode,
       transcriptCopyEnabled: false,
       maxTurnSteps: EVAL_MAX_TURN_STEPS,
+      reasoningEffort,
     }
   }
 }

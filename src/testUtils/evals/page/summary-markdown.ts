@@ -4,6 +4,7 @@ import { CaseTally } from '../report/case-tally'
 import { GroupTitles } from '../report/group-titles'
 import { TextCut } from '../report/text-cut'
 import { ElapsedTime } from '../results/elapsed-time'
+import { ModelLabel } from '../results/model-label'
 import { SuiteRun } from '../results/suite-run'
 
 // summary.md: the verdicts and every broken assertion as markdown, for a CI job
@@ -30,7 +31,7 @@ export class SummaryMarkdown {
         ? 'Still running'
         : `Finished after ${ElapsedTime.describe(suiteRun.startedAt, finishedAt)}`
     return SummaryMarkdown.escape(
-      `Commit ${suiteRun.commit}${changes}. Model ${suiteRun.model}. Plugin ${suiteRun.pluginVersion}. ${finished}.`,
+      `Commit ${suiteRun.commit}${changes}. Model ${ModelLabel.describe(suiteRun)}. Plugin ${suiteRun.pluginVersion}. ${finished}.`,
     )
   }
 

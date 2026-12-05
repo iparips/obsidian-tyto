@@ -7,6 +7,7 @@ export class SuiteRunReader {
   static read(
     provider: string,
     model: string,
+    reasoningEffort: string,
     env: Record<string, string | undefined> = process.env,
     runGitFn?: RunGitFn,
   ): SuiteRun {
@@ -15,6 +16,7 @@ export class SuiteRunReader {
       ...git,
       provider,
       model,
+      reasoningEffort,
       pluginVersion: PluginManifest.getVersion(),
       startedAt: new Date(),
     }

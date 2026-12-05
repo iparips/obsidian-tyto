@@ -12,6 +12,7 @@ const SUITE_RUN: SuiteRun = {
   uncommittedChanges: false,
   provider: 'mistral',
   model: 'zai-glm-5-3-flash',
+  reasoningEffort: '',
   pluginVersion: '0.5.6',
   startedAt: new Date('2026-12-05T00:23:25Z'),
 }

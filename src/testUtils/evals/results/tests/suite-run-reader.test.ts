@@ -8,7 +8,7 @@ const gitAnswering =
     args[0] === 'rev-parse' ? 'abc1234\n' : status
 
 const readWith = (env: Record<string, string>, status: string) => {
-  const run = SuiteRunReader.read('mistral', 'mistral-medium-latest', env, gitAnswering(status))
+  const run = SuiteRunReader.read('mistral', 'mistral-medium-latest', '', env, gitAnswering(status))
   return { commit: run.commit, uncommittedChanges: run.uncommittedChanges }
 }
 
@@ -32,12 +32,19 @@ describe('SuiteRunReader', () => {
       })
     })
 
-    it('records the provider, model and plugin version', () => {
-      const run = SuiteRunReader.read('mistral', 'mistral-medium-latest', {}, gitAnswering(''))
-
-      expect([run.provider, run.model, run.pluginVersion]).toEqual([
+    it('records the provider, model, reasoning effort and plugin version', () => {
+      const run = SuiteRunReader.read(
         'mistral',
         'mistral-medium-latest',
+        'high',
+        {},
+        gitAnswering(''),
+      )
+
+      expect([run.provider, run.model, run.reasoningEffort, run.pluginVersion]).toEqual([
+        'mistral',
+        'mistral-medium-latest',
+        'high',
         '0.5.6',
       ])
     })

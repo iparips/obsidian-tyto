@@ -8,6 +8,7 @@ import {
   CASE_FILTER_VARIABLE,
   EVAL_MODEL,
   MODEL_VARIABLE,
+  REASONING_VARIABLE,
   REPORT_VARIABLE,
   RUN_TIMEOUT_MS,
   RUNS_VARIABLE,
@@ -25,6 +26,7 @@ import { ConsoleReporter } from './results/console-reporter'
 import { ResultsFolder } from './results/results-folder'
 import { SuiteRun } from './results/suite-run'
 import { SuiteRunReader } from './results/suite-run-reader'
+import { ModelLabel } from './results/model-label'
 
 const PROVIDER = 'mistral'
 
@@ -47,6 +49,7 @@ const cases = loaded(
 )
 // Empty counts as unset, so a CI input left blank keeps the pinned model.
 const model = process.env[MODEL_VARIABLE]?.trim() || EVAL_MODEL
+const reasoningEffort = process.env[REASONING_VARIABLE]?.trim() ?? ''
 
 const groups = [...new Set(cases.map((evalCase) => evalCase.group))]
 
@@ -61,12 +64,12 @@ const describeRun = (suiteRun: SuiteRun, reporter: CaseReporter): string => {
   const path = reporter.getResultsPath()
   const kept =
     path === null ? 'printed above, not kept: add --report to write them' : `${path}/report.html`
-  return `Commit ${suiteRun.commit}${changes}, model ${suiteRun.model}, results ${kept}`
+  return `Commit ${suiteRun.commit}${changes}, model ${ModelLabel.describe(suiteRun)}, results ${kept}`
 }
 
 // Shared by every case, so spent credit stops the whole suite calling the provider.
 const breaker = new AccountFailureBreaker(
-  new RetryingChatProvider(new MistralProvider(apiKey, model)),
+  new RetryingChatProvider(new MistralProvider(apiKey, model, reasoningEffort)),
 )
 
 const runnerOf = (suiteRun: SuiteRun, reporter: CaseReporter): CaseRunner => {
@@ -77,6 +80,7 @@ const runnerOf = (suiteRun: SuiteRun, reporter: CaseReporter): CaseRunner => {
     transcriptVersion,
     RUN_TIMEOUT_MS,
     model,
+    reasoningEffort,
   )
   return new CaseRunner(driver, reporter)
 }
@@ -88,7 +92,7 @@ describe.skipIf(apiKey === '')('eval suite', () => {
   let runner: CaseRunner
 
   beforeAll(() => {
-    suiteRun = SuiteRunReader.read(PROVIDER, model)
+    suiteRun = SuiteRunReader.read(PROVIDER, model, reasoningEffort)
     reporter = reporterOf(suiteRun)
     runner = runnerOf(suiteRun, reporter)
     console.log(describeRun(suiteRun, reporter))

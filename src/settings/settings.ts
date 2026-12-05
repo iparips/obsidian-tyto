@@ -18,6 +18,8 @@ export interface TytoSettings {
   // IterationCounter holds the same number as its fallback, for a counter built
   // without a setting to read.
   maxTurnSteps: number
+  // Empty sends none and leaves the model on its own default.
+  reasoningEffort: string
 }
 
 export const DEFAULT_SETTINGS: TytoSettings = {
@@ -33,4 +35,5 @@ export const DEFAULT_SETTINGS: TytoSettings = {
   openMode: 'confirm',
   transcriptCopyEnabled: false,
   maxTurnSteps: 20,
+  reasoningEffort: '',
 }

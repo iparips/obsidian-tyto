@@ -11,6 +11,7 @@ import { ResultsJson } from './results-json'
 import { ReportPage } from '../page/report-page'
 import { SummaryMarkdown } from '../page/summary-markdown'
 import { RunLog } from './run-log'
+import { ModelLabel } from './model-label'
 import { SuiteRun } from './suite-run'
 
 // One suite run's folder under the gitignored evals/results: a log and a
@@ -30,7 +31,10 @@ export class ResultsFolder implements CaseReporter {
       .replace(/\.\d+Z$/, 'Z')
       .replace(/:/g, '-')
     const dirty = suiteRun.uncommittedChanges ? '-dirty' : ''
-    const path = join(root, `${stamp}-${suiteRun.commit}${dirty}-${suiteRun.model}`)
+    const path = join(
+      root,
+      `${stamp}-${suiteRun.commit}${dirty}-${ModelLabel.describeForPath(suiteRun)}`,
+    )
     mkdirSync(path, { recursive: true })
     return new ResultsFolder(path, suiteRun)
   }

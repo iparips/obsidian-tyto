@@ -104,6 +104,29 @@ describe('MistralProvider', () => {
       expect(outcome).toEqual(Outcomes.failure('chat', 'request failed: Error: network down'))
     })
 
+    describe('reasoning effort', () => {
+      const sentBody = () => JSON.parse(fetchMock.mock.calls[0][1].body)
+
+      beforeEach(() => {
+        fetchMock.mockResolvedValue(jsonResponse({ choices: [{ message: { content: 'ok' } }] }))
+      })
+
+      // A model without the setting refuses a request naming it, so an empty one is left out.
+      it('sends no reasoning_effort when none is set', async () => {
+        await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+
+        expect(Object.keys(sentBody())).not.toContain('reasoning_effort')
+      })
+
+      it('sends the reasoning_effort it was given, as given', async () => {
+        const reasoning = new MistralProvider('test-key', 'zai-glm-5-3-flash', 'none')
+
+        await reasoning.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+
+        expect(sentBody().reasoning_effort).toBe('none')
+      })
+    })
+
     it('passes no signal to fetch when none is given', async () => {
       fetchMock.mockResolvedValue(jsonResponse({ choices: [{ message: { content: 'ok' } }] }))
 

@@ -53,6 +53,7 @@ describe('ResultsFolder', () => {
     uncommittedChanges: false,
     provider: 'mistral',
     model: 'mistral-medium-latest',
+    reasoningEffort: '',
     pluginVersion: '0.5.6',
     startedAt: new Date(Date.UTC(2026, 11, 5, 0, 23, 25)),
   }
@@ -160,6 +161,7 @@ describe('ResultsFolder', () => {
           uncommittedChanges: false,
           provider: 'mistral',
           model: 'mistral-medium-latest',
+          reasoningEffort: '',
           pluginVersion: '0.5.6',
           startedAt: '2026-12-05T00:23:25.000Z',
           finishedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),

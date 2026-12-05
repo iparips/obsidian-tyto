@@ -1,6 +1,7 @@
 import { CaseTally } from '../report/case-tally'
 import { GroupTitles } from '../report/group-titles'
 import { ElapsedTime } from '../results/elapsed-time'
+import { ModelLabel } from '../results/model-label'
 import { SuiteRun } from '../results/suite-run'
 import { CaseSection } from './case-section'
 import { HtmlText } from './html-text'
@@ -32,7 +33,7 @@ export class ReportPage {
         ? 'still running'
         : `finished ${finishedAt.toISOString()}, after ${ElapsedTime.describe(suiteRun.startedAt, finishedAt)}`
     return HtmlText.escape(
-      `Commit ${suiteRun.commit}${changes}. Model ${suiteRun.model}. Plugin ${suiteRun.pluginVersion}. ` +
+      `Commit ${suiteRun.commit}${changes}. Model ${ModelLabel.describe(suiteRun)}. Plugin ${suiteRun.pluginVersion}. ` +
         `Started ${suiteRun.startedAt.toISOString()}, ${finished}.`,
     )
   }

@@ -21,8 +21,8 @@ const aCase = (given: Record<string, unknown> = {}): EvalCase => {
 
 describe('EvalSettings', () => {
   describe('build', () => {
-    it('fixes the suite settings around the given model, with daily-notes allowed and confirm mode', () => {
-      expect(EvalSettings.build(aCase(), 'some-model')).toEqual({
+    it('fixes the suite settings around the given model and effort, with daily-notes allowed and confirm mode', () => {
+      expect(EvalSettings.build(aCase(), 'some-model', 'low')).toEqual({
         provider: 'mistral',
         mistralApiKey: '',
         editModel: 'some-model',
@@ -32,6 +32,7 @@ describe('EvalSettings', () => {
         openMode: 'confirm',
         transcriptCopyEnabled: false,
         maxTurnSteps: 20,
+        reasoningEffort: 'low',
       })
     })
 

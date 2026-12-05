@@ -111,7 +111,11 @@ export class SessionPanelPropsBuilder {
     // user has open, whatever the file a caller held or the record remembered.
     const path = this.activeNote.path()
     sessions.bindTo(path)
-    const modelProvider = new MistralProvider(this.settings.mistralApiKey, this.settings.editModel)
+    const modelProvider = new MistralProvider(
+      this.settings.mistralApiKey,
+      this.settings.editModel,
+      this.settings.reasoningEffort,
+    )
     const channels = this.channelsFor(leaf)
     const engine = this.engineFor(modelProvider, channels, transcript, sessions)
     const recorder = new SessionRecorder(sessions, this.store)

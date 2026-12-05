@@ -10,6 +10,11 @@ export const MODEL_ROWS: SettingDefinition[] = [
     control: { type: 'text', key: 'editModel' },
   },
   {
+    name: 'Reasoning effort',
+    desc: "How long the edit model thinks before it answers, for a model that offers it: low or high, for example. Less is faster. Leave empty to use the model's own default; a model without the setting refuses every request that names one.",
+    control: { type: 'text', key: 'reasoningEffort' },
+  },
+  {
     name: 'Turn step budget',
     desc: 'How much one instruction may spend before Tyto stops and reports. A turn step is one model call and the tool calls it returned, and the panel lists them as they run. Raise it for instructions that read many notes; lower it to cap what a turn costs.',
     control: { type: 'number', key: 'maxTurnSteps', min: 1, max: 100, step: 1 },

@@ -11,6 +11,7 @@ const SUITE_RUN: SuiteRun = {
   uncommittedChanges: true,
   provider: 'mistral',
   model: 'mistral-medium-latest',
+  reasoningEffort: '',
   pluginVersion: '0.5.6',
   startedAt: new Date(2026, 11, 5),
 }

@@ -68,12 +68,13 @@ describe('TytoSettingsTab', () => {
 
     // The budget sits with the model settings because what it caps is spend:
     // a turn step is a model call, so the number is what an instruction costs.
-    it('puts the turn step budget under Model', () => {
+    it('puts the reasoning effort and the turn step budget under Model', () => {
       const model = tab.getSettingDefinitions().filter(isGroup)[0]
 
       expect((model.items ?? []).map((item) => (item as SettingDefinition).name)).toEqual([
         'Mistral API key',
         'Edit model',
+        'Reasoning effort',
         'Turn step budget',
       ])
     })
@@ -88,6 +89,7 @@ describe('TytoSettingsTab', () => {
       expect(keys).toEqual([
         undefined,
         'editModel',
+        'reasoningEffort',
         'maxTurnSteps',
         'skillsPath',
         undefined,

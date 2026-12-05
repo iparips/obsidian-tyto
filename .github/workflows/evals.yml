@@ -3,13 +3,16 @@
 # sees the key.
 name: Evals
 # The list of runs shows this rather than the bare workflow name, so each says what it tested.
-run-name: Evals on ${{ inputs.model || 'the pinned model' }}${{ inputs.case && format(' - {0}', inputs.case) || '' }}${{ inputs.runs && format(' x{0}', inputs.runs) || '' }}
+run-name: Evals on ${{ inputs.model || 'the pinned model' }}${{ inputs.reasoning && format(' at {0} reasoning', inputs.reasoning) || '' }}${{ inputs.case && format(' - {0}', inputs.case) || '' }}${{ inputs.runs && format(' x{0}', inputs.runs) || '' }}
 
 on:
   workflow_dispatch:
     inputs:
       model:
         description: Model id on the Mistral API; empty uses the suite's pinned model
+        required: false
+      reasoning:
+        description: Reasoning effort the model offers, such as low or high; empty sends none
         required: false
       case:
         description: Case ids, comma-separated; empty runs every case
@@ -50,6 +53,7 @@ jobs:
         env:
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           EVAL_MODEL: ${{ inputs.model }}
+          EVAL_REASONING: ${{ inputs.reasoning }}
           EVAL_CASE: ${{ inputs.case }}
           EVAL_RUNS: ${{ inputs.runs }}
 

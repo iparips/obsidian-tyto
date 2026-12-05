@@ -4,6 +4,8 @@ export interface SuiteRun {
   uncommittedChanges: boolean
   provider: string
   model: string
+  // Empty when none was sent.
+  reasoningEffort: string
   pluginVersion: string
   startedAt: Date
 }

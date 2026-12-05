@@ -22,6 +22,7 @@ export class TranscriptMetadata {
       ['Plugin', `Tyto ${session.pluginVersion}`],
       ['Note', session.notePath ?? 'no note open'],
       ['Model', settings.editModel],
+      ['Reasoning', settings.reasoningEffort || 'model default'],
       ['Search', settings.searchEnabled ? 'enabled' : 'disabled'],
       ['Open', settings.openMode],
       ['Skills', settings.skillsPath || 'disabled'],
