@@ -27,11 +27,12 @@ asked to clean the utterance up first.
 ## What it answers
 
 ```text
-"last Friday" is 2026-09-04 (Friday), in week 36, which began Monday 2026-08-31.
+"last Friday" is 2026-09-04 (Friday), in week 36, Monday 2026-08-31 to Sunday 2026-09-06.
 ```
 
-The shape matches the date line DateMessage (Model Prompt) already sends, so
-the model reads one format for both. The week and its Monday come along because
+The shape follows the date line DateMessage (Model Prompt) sends, and adds the
+week's Sunday: chrono reads "last week" as one day, and a model shown only that
+day asked for the week again rather than searching it. The week and its Monday come along because
 the vault's folders are week numbers: without them the model derives a folder
 from a date, which is the second arithmetic step the reported turn also got
 wrong.

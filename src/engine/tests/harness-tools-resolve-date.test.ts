@@ -66,7 +66,7 @@ describe('HarnessToolsService', () => {
       const result = await resolveDate('last Friday')
 
       expect(result.result).toBe(
-        '"last Friday" is 2026-09-04 (Friday), in week 36, which began Monday 2026-08-31.',
+        '"last Friday" is 2026-09-04 (Friday), in week 36, Monday 2026-08-31 to Sunday 2026-09-06.',
       )
     })
 

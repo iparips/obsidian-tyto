@@ -1,4 +1,4 @@
-import { format, getISOWeek, startOfISOWeek } from 'date-fns'
+import { endOfISOWeek, format, getISOWeek, startOfISOWeek } from 'date-fns'
 
 // One date a phrase resolved to, in the shape the model reads it. The phrase
 // travels with the date so the answer says what it resolved, and the week
@@ -17,10 +17,10 @@ export class ResolvedDate {
     return false
   }
 
-  // The same shape DateMessage sends for today, so the model reads one format
-  // for both.
+  // DateMessage's shape for today, with the week's Sunday too: "last week"
+  // resolves to one day, and a model given only that asked for the week again.
   describe(): string {
-    return `"${this.phrase}" is ${this.isoDate()} (${this.weekday()}), in week ${this.isoWeek()}, which began Monday ${this.weekBegan()}.`
+    return `"${this.phrase}" is ${this.isoDate()} (${this.weekday()}), in week ${this.isoWeek()}, Monday ${this.weekBegan()} to Sunday ${this.weekEnded()}.`
   }
 
   isoDate(): string {
@@ -39,5 +39,9 @@ export class ResolvedDate {
 
   private weekBegan(): string {
     return format(startOfISOWeek(this.date), 'yyyy-MM-dd')
+  }
+
+  private weekEnded(): string {
+    return format(endOfISOWeek(this.date), 'yyyy-MM-dd')
   }
 }
