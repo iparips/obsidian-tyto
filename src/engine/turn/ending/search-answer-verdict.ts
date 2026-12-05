@@ -21,10 +21,16 @@ export class SearchAnswerVerdict {
   // A spoken call is checked before the search, because it is a call the model
   // failed to emit rather than an answer: it happens when a search found
   // nothing, which is exactly where the rules below stand aside.
-  static onReply(reply: string, pathsFound: PathsReturnedByVaultRepository): SearchAnswerVerdict {
+  static onReply(
+    reply: string,
+    pathsFound: PathsReturnedByVaultRepository,
+    notesWritten: readonly string[],
+  ): SearchAnswerVerdict {
     const spoken = SpokenToolCall.inReply(reply)
     if (spoken.wasSpoken()) return new SearchAnswerVerdict(spoken.message())
-    if (!pathsFound.foundAnything()) return new SearchAnswerVerdict(null)
+    // A turn that wrote to a note has its result in the note, so its reply is a
+    // receipt rather than an answer and neither search rule applies.
+    if (notesWritten.length > 0 || !pathsFound.foundAnything()) return new SearchAnswerVerdict(null)
     return new SearchAnswerVerdict(SearchAnswerVerdict.corrected(reply, pathsFound))
   }
 

@@ -25,6 +25,8 @@ import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
 
 const FOUND = 'Quotes/roofing.md'
+const SKILLS = 'Meta/Skills'
+const SKILL_REFERENCE = `${SKILLS}/journal/references/format.md`
 
 // A model told to answer through the tool complies when told and reverts a turn
 // later, so the harness checks rather than asking the prompt again. Driven from
@@ -50,6 +52,7 @@ describe('ConversationTurnRunner answer correction', () => {
         new NoteGlob(vault.asVault()),
         new NoteGrep(vault.asVault()),
         new TagReader(vault.asVault(), vault.asMetadataCache()),
+        () => SKILLS,
       ),
       new DateToolService(),
     )
@@ -58,7 +61,9 @@ describe('ConversationTurnRunner answer correction', () => {
     vi.clearAllMocks()
     complete = vi.fn()
     transcript = new TranscriptRepository()
-    const vault = new FakeVault().withNote(FOUND, 'the roofing quote came to 12k')
+    const vault = new FakeVault()
+      .withNote(FOUND, 'the roofing quote came to 12k')
+      .withNote(SKILL_REFERENCE, 'one line per entry')
     sessions = aSession()
     engine = anEngine(
       { complete },
@@ -203,6 +208,53 @@ describe('ConversationTurnRunner answer correction', () => {
       await engine.processUtterance('what did roofing cost')
 
       expect(complete).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  // The edit is the result and the note holds it, so the reply after it is a
+  // receipt rather than an answer from the search.
+  describe('when a search found notes and an edit applied this turn', () => {
+    beforeEach(() => {
+      complete
+        .mockResolvedValueOnce(Outcomes.success(aToolTurn(aGrep())))
+        .mockResolvedValueOnce(
+          Outcomes.success(
+            aToolTurn(
+              aToolCall('replace_text', { anchor_text: '# Budget', replacement: '# Costs' }),
+            ),
+          ),
+        )
+        .mockResolvedValue(Outcomes.success(aTextTurn(`Renamed it, as in ${FOUND}`)))
+    })
+
+    it('ends the turn on the reply', async () => {
+      await engine.processUtterance('rename the heading after the roofing quote')
+
+      expect(complete).toHaveBeenCalledTimes(3)
+    })
+
+    it('leaves the history free of any correction', async () => {
+      await engine.processUtterance('rename the heading after the roofing quote')
+
+      expect(
+        sessions.chatHistory().filter((message) => message.content.includes('answer_from_search')),
+      ).toEqual([])
+    })
+  })
+
+  describe('when a skills-folder glob was the only search and nothing was written', () => {
+    it('ends the turn on the reply', async () => {
+      complete
+        .mockResolvedValueOnce(
+          Outcomes.success(
+            aToolTurn(aToolCall('glob_notes', { pattern: `${SKILLS}/journal/references/*.md` })),
+          ),
+        )
+        .mockResolvedValue(Outcomes.success(aTextTurn('The journal takes one line per entry')))
+
+      await engine.processUtterance('how do journal entries look')
+
+      expect(complete).toHaveBeenCalledTimes(2)
     })
   })
 })
