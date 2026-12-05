@@ -1,5 +1,6 @@
 import { CaseTally } from '../report/case-tally'
 import { GroupTitles } from '../report/group-titles'
+import { ElapsedTime } from '../results/elapsed-time'
 import { SuiteRun } from '../results/suite-run'
 import { CaseSection } from './case-section'
 import { HtmlText } from './html-text'
@@ -26,7 +27,10 @@ export class ReportPage {
 
   private static describeRun(suiteRun: SuiteRun, finishedAt: Date | null): string {
     const changes = suiteRun.uncommittedChanges ? ', with uncommitted changes' : ''
-    const finished = finishedAt === null ? 'still running' : `finished ${finishedAt.toISOString()}`
+    const finished =
+      finishedAt === null
+        ? 'still running'
+        : `finished ${finishedAt.toISOString()}, after ${ElapsedTime.describe(suiteRun.startedAt, finishedAt)}`
     return HtmlText.escape(
       `Commit ${suiteRun.commit}${changes}. Model ${suiteRun.model}. Plugin ${suiteRun.pluginVersion}. ` +
         `Started ${suiteRun.startedAt.toISOString()}, ${finished}.`,

@@ -1,6 +1,7 @@
 import { CaseTally } from '../report/case-tally'
 import { GroupTitles } from '../report/group-titles'
 import { RunLogPaths } from '../report/run-log-paths'
+import { ElapsedTime } from './elapsed-time'
 import { SuiteRun } from './suite-run'
 
 // results.json: the run block, then each group with its cases. Built from
@@ -14,6 +15,7 @@ export class ResultsJson {
         ...suiteRun,
         startedAt: suiteRun.startedAt.toISOString(),
         finishedAt: finishedAt?.toISOString() ?? null,
+        duration: finishedAt === null ? null : ElapsedTime.describe(suiteRun.startedAt, finishedAt),
       },
       groups: groups.map((group) => ResultsJson.buildGroup(group, tallies)),
     }

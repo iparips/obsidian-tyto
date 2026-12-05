@@ -36,10 +36,12 @@ describe('ReportPage', () => {
       ])
     })
 
-    it('stamps the finish once every case has finished', () => {
+    it('stamps the finish and how long the suite took once every case has finished', () => {
       const html = ReportPage.build(SUITE_RUN, [PASSING], new Date('2026-12-05T00:40:00Z'))
 
-      expect(html).toContain('Started 2026-12-05T00:23:25.000Z, finished 2026-12-05T00:40:00.000Z.')
+      expect(html).toContain(
+        'Started 2026-12-05T00:23:25.000Z, finished 2026-12-05T00:40:00.000Z, after 16 minutes 35 seconds.',
+      )
     })
 
     it('totals the cases and links each one needing a look', () => {
