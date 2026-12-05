@@ -24,7 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # The key is a secret of the CI environment, so no other workflow can read it.
-    environment: CI
+    # deployment: false keeps the secret without GitHub recording each run as a deploy.
+    environment:
+      name: CI
+      deployment: false
 
     steps:
       - name: Checkout code
