@@ -26,3 +26,5 @@ Tyto talks only to Mistral, at api.mistral.ai, and only during a turn you start.
 - Matched skills, folder instructions and search results, when a turn uses them.
 
 Your API key is stored in the plugin's folder in your vault and sent only to Mistral.
+
+The default model is DeepSeek's, but Mistral runs it: your notes go to Mistral, never to DeepSeek. Mistral is an EU company, and its [privacy policy](https://legal.mistral.ai/terms/privacy-policy/) covers what happens to them.

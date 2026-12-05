@@ -69,6 +69,8 @@ Tyto talks only to Mistral, at api.mistral.ai. There is no telemetry and no anal
 
 During a turn you start, it sends your audio, your instruction and the open note. Skills, folder instructions and search results go too when a turn uses them. Your key stays in your vault and goes only to Mistral.
 
+The default model is DeepSeek's, but Mistral runs it: your notes go to Mistral, never to DeepSeek. Mistral is an EU company, and its [privacy policy](https://legal.mistral.ai/terms/privacy-policy/) covers what happens to them.
+
 More in [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/4-limits-and-privacy.md#what-leaves-your-vault).
 
 ## User Guide
