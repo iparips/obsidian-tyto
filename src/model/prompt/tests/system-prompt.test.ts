@@ -614,6 +614,39 @@ describe('the prompt messages', () => {
       expect(withSearch()).toContain("List the vault's tags with list_tags before suggesting")
     })
 
+    describe('the grepping rule', () => {
+      it('tells the model to list the tags once before its first topic grep', () => {
+        expect(withSearch()).toContain(
+          "Before the first grep for a topic in a turn, list the vault's tags once with",
+        )
+      })
+
+      it('tells it to add a branch as its prefix, without the #', () => {
+        expect(withSearch()).toContain('each without its #')
+        expect(withSearch()).toContain('health/, rather than each tag under it')
+      })
+
+      it('exempts a grep for a date, a path or a heading from the listing', () => {
+        expect(withSearch()).toContain('A grep for a date, a path or a heading')
+      })
+
+      it('tells it to grep the whole span in one call for the word and its synonyms', () => {
+        expect(withSearch()).toContain('challeng|hard|difficult|struggl|tough')
+      })
+
+      it('tells it to answer from that grep rather than read the span to make sure of it', () => {
+        expect(withSearch()).toContain('the rest of the span to make sure of it')
+      })
+
+      it('still sends a question no word stands for to read the notes', () => {
+        expect(withSearch()).toContain('glob for the notes it covers and read them with read_note')
+      })
+
+      it('sends a judgement question to a reflection tag, kept out of a word alternation', () => {
+        expect(withSearch()).toContain("Never add it to a word's alternation")
+      })
+    })
+
     it('tells the model to suggest only tags the list returned', () => {
       expect(withSearch()).toContain('only tags that call returned')
     })

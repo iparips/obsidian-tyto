@@ -111,8 +111,8 @@ describe('HarnessToolsService', () => {
 
       expect(harnessResult.result).toBe(
         'no notes contain plumbing. Grep matches the words you give it, not what the notes are ' +
-          'about. Where the question asks for a judgement, such as highlights or how something ' +
-          'went, no word stands for the answer: glob for the notes it covers and read them',
+          'about: grep once more for the words a note would use instead, as one alternation, ' +
+          'or glob for the notes the question covers and read them',
       )
     })
 
@@ -123,9 +123,9 @@ describe('HarnessToolsService', () => {
 
       expect(harnessResult.result).toBe(
         'no notes in Quotes/*.md contain plumbing; the search read 1 note there and went no ' +
-          'wider. Grep matches the words you give it, not what the notes are about. Where the ' +
-          'question asks for a judgement, such as highlights or how something went, no word ' +
-          'stands for the answer: read those notes with read_note rather than grepping again',
+          'wider. Grep matches the words you give it, not what the notes are about: grep that ' +
+          'span once more for the words a note would use instead, as one alternation, or read ' +
+          'those notes with read_note',
       )
     })
 

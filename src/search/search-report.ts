@@ -1,10 +1,7 @@
 import { GlobResult } from './models/glob-result'
 import { GrepResult } from './models/grep-result'
 
-const WORDS_NOT_TOPICS =
-  'Grep matches the words you give it, not what the notes are about. Where the ' +
-  'question asks for a judgement, such as highlights or how something went, ' +
-  'no word stands for the answer'
+const WORDS_NOT_TOPICS = 'Grep matches the words you give it, not what the notes are about'
 
 // What the model reads back from a search. Specified here rather than left to
 // each searcher, because the result string is what the model acts on.
@@ -79,11 +76,16 @@ export class SearchReport {
   // is not a miss on what it asked: "highlights" is a judgement, not a word.
   private static foundNothing(pattern: string, notesSearched: number, scope?: string): string {
     if (scope === undefined)
-      return `no notes contain ${pattern}. ${WORDS_NOT_TOPICS}: glob for the notes it covers and read them`
+      return (
+        `no notes contain ${pattern}. ${WORDS_NOT_TOPICS}: grep once more for the words a ` +
+        'note would use instead, as one alternation, or glob for the notes the question ' +
+        'covers and read them'
+      )
     return (
       `no notes in ${scope} contain ${pattern}; the search read ${notesSearched} ` +
       `${notesSearched === 1 ? 'note' : 'notes'} there and went no wider. ` +
-      `${WORDS_NOT_TOPICS}: read those notes with read_note rather than grepping again`
+      `${WORDS_NOT_TOPICS}: grep that span once more for the words a note would use ` +
+      'instead, as one alternation, or read those notes with read_note'
     )
   }
 
