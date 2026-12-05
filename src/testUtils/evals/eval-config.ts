@@ -1,5 +1,5 @@
 // Pinned apart from DEFAULT_SETTINGS, so moving the settings default does not move the suite (D4).
-export const EVAL_MODEL = 'mistral-medium-latest'
+export const EVAL_MODEL = 'zai-glm-5-3-flash'
 // Where the sample vault keeps its skills, fixed for every case like the model.
 export const EVAL_SKILLS_PATH = '0 - Meta/Skills'
 export const API_KEY_VARIABLE = 'MISTRAL_API_KEY'
