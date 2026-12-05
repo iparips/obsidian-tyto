@@ -3,7 +3,7 @@
 # sees the key.
 name: Evals
 # The list of runs shows this rather than the bare workflow name, so each says what it tested.
-run-name: Evals on ${{ inputs.model || 'the pinned model' }}${{ inputs.reasoning && format(' at {0} reasoning', inputs.reasoning) || '' }}${{ inputs.case && format(' - {0}', inputs.case) || '' }}${{ inputs.runs && format(' x{0}', inputs.runs) || '' }} @ ${{ github.sha }}
+run-name: Evals on ${{ inputs.model || 'the pinned model' }}${{ inputs.reasoning && format(' at {0} reasoning', inputs.reasoning) || '' }}${{ inputs.case && format(' - {0}', inputs.case) || '' }}${{ inputs.runs && format(' x{0}', inputs.runs) || '' }}
 
 on:
   workflow_dispatch:
