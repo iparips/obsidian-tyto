@@ -191,7 +191,7 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
           type: 'array',
           items: { type: 'string' },
           description:
-            'Every note path the answer drew on, whether or not it is cited inline. This is the whole accounting, shown to the user as a count they can open.',
+            'Every note path the answer drew on, whether or not it is cited inline, each as the whole path a tool returned with its .md. This is the whole accounting, shown to the user as a count they can open.',
         },
       },
       required: ['answer', 'sources'],

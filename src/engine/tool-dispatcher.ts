@@ -31,6 +31,12 @@ const NAME_ECHO_LIMIT = 40
 const CANCELLED_RESULT = 'the user stopped the turn; this call did not run'
 const SEARCH_OFF_RESULT = 'searching the vault is turned off in settings'
 const NO_ANSWER_RESULT = 'the user did not answer; stop and say what you were waiting on'
+const MALFORMED_SOURCES_RESULT =
+  'sources must be a list of note paths, each its own string: ["a/one.md", "b/two.md"]. ' +
+  'Answer again with it in that shape.'
+const unknownSourcesResult = (unknown: readonly string[]): string =>
+  `no note a search or read returned this session is at ${unknown.join(', ')}. ` +
+  'Give every source as the whole path a tool returned, .md included, and answer again.'
 // The decline names the next move: a model told only "declined" searches again,
 // which is the loop this replaces (FR7).
 const DECLINED_RESULT =
@@ -194,7 +200,21 @@ export class ToolDispatcher {
   private answerFromSearch(call: ToolCall): ToolCallOutcome {
     if (!this.harnessToolsService.hasSearchEnabled())
       return ToolCallOutcome.refused(SEARCH_OFF_RESULT)
-    return this.publishModelAnswer(ModelAnswer.from(call))
+    if (!call.declaresStringsArgument('sources'))
+      return ToolCallOutcome.refused(MALFORMED_SOURCES_RESULT)
+    const returnedPaths = this.getPathsTheModelWasShown()
+    const modelAnswer = ModelAnswer.from(call)
+    const unknown = modelAnswer.findUnknownSources(returnedPaths)
+    if (unknown.length > 0) return ToolCallOutcome.refused(unknownSourcesResult(unknown))
+    return this.publishModelAnswer(modelAnswer.withSourcesAsReturned(returnedPaths))
+  }
+
+  // What a tool returned this session, and the open note, which the model reads
+  // every step without a tool returning it.
+  private getPathsTheModelWasShown(): ReadonlySet<string> {
+    const target = this.sessionRepository.targetNote()
+    const returned = this.turnRepository.pathsReturnedByVault.pathsLongestFirst()
+    return new Set(target === null ? returned : [...returned, target])
   }
 
   // The answer reaches the panel and ends the turn it was made in, so the model

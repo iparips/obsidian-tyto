@@ -139,6 +139,13 @@ export class ToolCall {
     return Array.isArray(this.args[key])
   }
 
+  // A list holding only strings. A nested list or a list written out as one
+  // JSON string otherwise reads as empty through stringsArgument.
+  declaresStringsArgument(key: string): boolean {
+    const value = this.args[key]
+    return Array.isArray(value) && value.every((entry) => typeof entry === 'string')
+  }
+
   argument(key: string): string {
     const value = this.args[key]
     return typeof value === 'string' ? value : String(value)

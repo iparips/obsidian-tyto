@@ -619,6 +619,63 @@ describe('EditEngine', () => {
       ])
     })
 
+    describe('when a source is not a path a tool returned', () => {
+      const answerCiting = (source: string) =>
+        respondsWith(
+          aToolTurn(aToolCall('glob_notes', { pattern: 'Quotes/*.md' })),
+          aToolTurn(aToolCall('answer_from_search', { answer: 'It was 12k.', sources: [source] })),
+        )
+
+      // The wikilink form the answer asks for drops the .md, and models carry it into sources.
+      it('adds the .md to a returned path that lacks only that', async () => {
+        answerCiting('Quotes/roofing')
+
+        await engineOf().processUtterance('what did I write about the roofing quote')
+
+        expect(answers).toEqual([{ text: 'It was 12k.', sources: ['Quotes/roofing.md'] }])
+      })
+
+      // GLM has sent sources as a nested list and as one JSON string; both once read as empty.
+      it('refuses sources that are not a flat list of strings', async () => {
+        respondsWith(
+          aToolTurn(
+            aToolCall('answer_from_search', { answer: 'It was 12k.', sources: [['note.md']] }),
+          ),
+        )
+
+        await engineOf().processUtterance('what did I write about the roofing quote')
+
+        const results = sessions.chatHistory().filter((message) => message.isToolResult())
+        expect([answers, results[0].content]).toEqual([
+          [],
+          'sources must be a list of note paths, each its own string: ["a/one.md", "b/two.md"]. ' +
+            'Answer again with it in that shape.',
+        ])
+      })
+
+      // The open note reaches the model every step without a tool returning it.
+      it('accepts the open note as a source', async () => {
+        answerCiting('note.md')
+
+        await engineOf().processUtterance('what did I write about the roofing quote')
+
+        expect(answers).toEqual([{ text: 'It was 12k.', sources: ['note.md'] }])
+      })
+
+      it('refuses the answer, naming the source no tool returned', async () => {
+        answerCiting('journalskills/Quotes/roofing.md')
+
+        await engineOf().processUtterance('what did I write about the roofing quote')
+
+        const results = sessions.chatHistory().filter((message) => message.isToolResult())
+        expect([answers, results[1].content]).toEqual([
+          [],
+          'no note a search or read returned this session is at journalskills/Quotes/roofing.md. ' +
+            'Give every source as the whole path a tool returned, .md included, and answer again.',
+        ])
+      })
+    })
+
     it('applies no edit when the turn answers from a listing', async () => {
       respondsWith(
         aToolTurn(aToolCall('glob_notes', { pattern: 'Quotes/*.md' })),
@@ -644,7 +701,7 @@ describe('EditEngine', () => {
       expect(results[0]).toMatchObject({ content: 'no notes match Plumbing/*.md' })
     })
 
-    const anAnswer = (answer: string, sources: string[] = ['Quotes/roofing.md']) =>
+    const anAnswer = (answer: string, sources: string[] = []) =>
       aToolCall('answer_from_search', { answer, sources })
 
     const modelMessagesIn = (): string[] =>
