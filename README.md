@@ -59,7 +59,7 @@ More in [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/
 ## What It Does Not Do
 
 - No provider but Mistral, and no local model. You need your own API key.
-- No guarantee for other models. The default, deepseek-v4-1-flash-1017, is the one tested. A smaller model is likelier to misread you.
+- No guarantee for other models. The default, DeepSeek V4.1 Flash at low reasoning effort, passed every case in the eval suite, the best result of the models tried, which is why it is the default. Others run untested, and a smaller model is likelier to misread you.
 - No endless turns. A turn stops after twenty steps by default, and reports what it did.
 - No recordings over 60 minutes. Five minutes of speech is well within the limit.
 
