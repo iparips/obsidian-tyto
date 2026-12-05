@@ -26,7 +26,9 @@ import { AllowedObsidianCommand } from '../../../commands/models/allowed-obsidia
 // not replacing re-records it again: a turn told to add a bullet under a
 // heading replaced the bullet that was there. So does the rule that an edit
 // just made is reported in the past tense: a turn answered its own applied
-// edit with "I've already converted the line".
+// edit with "I've already converted the line". The rule that a call goes through
+// the tool-calling interface re-records it again: a turn wrote grep_notes as text
+// twice, and the second, past its one correction, reached the user as the answer.
 import RELEASE_3_PROMPT from './fixtures/release-3-prompt.txt?raw'
 
 const aNote = (): NoteDetails => new NoteDetails('note.md', '# Budget\n\nbody', { line: 2, ch: 0 })
@@ -580,6 +582,12 @@ describe('the prompt messages', () => {
       expect(prompt).toContain('report it in the past tense')
     })
 
+    it('tells the model a tool call written as text never runs', () => {
+      const prompt = systemPromptText()
+
+      expect(prompt).toContain('Every tool call goes through the tool-calling interface.')
+    })
+
     it('produces the release 3 prompt when commands and search are absent', () => {
       const prompt = systemPromptText()
 
@@ -592,6 +600,10 @@ describe('the prompt messages', () => {
 
     it('states that a search never changes the edited note when search is enabled', () => {
       expect(withSearch()).toContain('Searching never changes')
+    })
+
+    it('tells the model to run several searches as several tool calls in one step', () => {
+      expect(withSearch()).toContain('make them as several tool calls in one step')
     })
 
     it('states that an empty search is reported rather than answered', () => {

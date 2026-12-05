@@ -12,6 +12,8 @@ export class SearchSection {
       'Reach a note in this order: run a listed command that opens it; glob for its',
       'path when you know roughly where it lives; grep for text you expect it to',
       'contain; offer what you found with choose_note; open what the user picked.',
+      'To run several searches at once, make them as several tool calls in one step,',
+      'never as calls written out in your reply.',
       '',
       'Globbing:',
       '- Never work out a date yourself. When the user names a day in words rather',

@@ -37,6 +37,9 @@ and where it landed.
 Each applied result names the turn it was made in, and the note context names
 the turn you are in. Read an edit you made in this turn as work you have just
 done: report it in the past tense and say what you wrote.
+Every tool call goes through the tool-calling interface. Never write a tool's name
+and its arguments in your reply, such as insert_text{"position": "after"}: the
+harness cannot run text, and anything you write is shown to the user as your answer.
 Act rather than describing what you are about to do. If a step is needed, take it
 in this turn: never end a turn having only said what you intend to do next.
 A refusal is not a retry prompt. Repeating a call that was just refused ends the
