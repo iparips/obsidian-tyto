@@ -13,24 +13,25 @@ Every model here is hosted by Mistral, so your notes go to Mistral whichever you
 | Model                    | Id to enter              |
 | ------------------------ | ------------------------ |
 | DeepSeek V4.1 Flash 1017 | deepseek-v4-1-flash-1017 |
-| Mistral Medium 3.5       | mistral-medium-latest    |
 | GLM 5.3 Flash            | zai-glm-5-3-flash        |
 | GLM 5.3                  | zai-glm-5-3              |
 | GLM 5.4                  | zai-glm-5-4              |
+| Mistral Medium 3.5       | mistral-medium-latest    |
 | Mistral Large 4          | mistral-large-4          |
 
 Mistral Small 4 is left out: the suite's failures on Medium 3.5 are ones a smaller model of the same family would only repeat.
 
 ## How They Compare
 
-Figures as of December 2026, fastest first answer first. The effort is the value to enter under Reasoning effort; default means leave it empty.
+Figures as of December 2026, grouped by family, fastest first answer first within each. The effort is the value to enter under Reasoning effort; default means leave it empty. No benchmark figures were gathered for DeepSeek at low, the default, so only its price is given.
 
 | Model                    | Reasoning effort | First answer token | Output tok/s             | AA Index v5 | AutomationBench | Price in / out (USD per M tokens) | Cost per AA task |
 | ------------------------ | ---------------- | ------------------ | ------------------------ | ----------- | --------------- | --------------------------------- | ---------------- |
 | DeepSeek V4.1 Flash 1017 | none             | 0.92 s             | 162                      | 19          | 48.8%           | $0.30 / $1.20                     | $0.43            |
-| GLM 5.3                  | low              | 6.6 s              | 75                       | 23          | 52.0%           | $1.40 / $4.40                     | $1.57            |
+| DeepSeek V4.1 Flash 1017 | low              | n/a                | n/a                      | n/a         | n/a             | $0.30 / $1.20                     | n/a              |
 | DeepSeek V4.1 Flash 1017 | high             | 20 s               | 172                      | 29          | 68.5%           | $0.30 / $1.20                     | $0.46            |
-| Mistral Medium 3.5       | default          | 25 to 28 s         | 125 to 131               | 5           | n/a             | $1.50 / $7.50                     | $1.04            |
-| Mistral Large 4          | medium           | 28 to 31 s         | 80 to 88                 | 23          | 52.8%           | $0.70 / $2.10                     | $1.41            |
+| GLM 5.3                  | low              | 6.6 s              | 75                       | 23          | 52.0%           | $1.40 / $4.40                     | $1.57            |
 | GLM 5.4                  | max              | 30 s               | 83 to 87                 | 42          | n/a             | $1.40 / $4.40                     | $5.08            |
 | GLM 5.3 Flash            | max              | 95 to 99 s         | 53 (about 98 on Mistral) | 28          | 60.4%           | $0.15 / $0.50                     | $0.58            |
+| Mistral Medium 3.5       | default          | 25 to 28 s         | 125 to 131               | 5           | n/a             | $1.50 / $7.50                     | $1.04            |
+| Mistral Large 4          | medium           | 28 to 31 s         | 80 to 88                 | 23          | 52.8%           | $0.70 / $2.10                     | $1.41            |
