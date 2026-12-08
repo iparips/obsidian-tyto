@@ -8,12 +8,21 @@ export interface TranscriptionProvider {
   transcribe(audio: Blob, mimeType: string): Promise<Attempt<string>>
 }
 
+export type StreamChunkKind = 'answer' | 'other'
+
+// Told as a streamed reply arrives, so a caller holding a clock can time it.
+export interface ChatStreamListener {
+  markRequestSent(): void
+  markChunkArrived(kind: StreamChunkKind): void
+}
+
 export interface ChatProvider {
   // The signal is optional so a caller with nothing to cancel stays unchanged.
   complete(
     messages: ChatMessage[],
     tools: ToolSchema[],
     signal?: AbortSignal,
+    listener?: ChatStreamListener,
   ): Promise<Outcome<ChatTurn>>
 }
 

@@ -1,4 +1,10 @@
-import { ChatMessage, ChatProvider, ChatTurn, ToolSchema } from '../../../model/providers/types'
+import {
+  ChatMessage,
+  ChatProvider,
+  ChatStreamListener,
+  ChatTurn,
+  ToolSchema,
+} from '../../../model/providers/types'
 import { Outcome, Outcomes } from '../../../shared/models/outcome'
 import { ACCOUNT_FAILURES_TO_STOP } from '../eval-config'
 import { ProviderStatus } from './provider-status'
@@ -18,10 +24,11 @@ export class AccountFailureBreaker implements ChatProvider {
     messages: ChatMessage[],
     tools: ToolSchema[],
     signal?: AbortSignal,
+    listener?: ChatStreamListener,
   ): Promise<Outcome<ChatTurn>> {
     const stopped = this.getStopReason()
     if (stopped !== null) return Outcomes.failure('chat', stopped)
-    const outcome = await this.provider.complete(messages, tools, signal)
+    const outcome = await this.provider.complete(messages, tools, signal, listener)
     this.record(outcome)
     return outcome
   }

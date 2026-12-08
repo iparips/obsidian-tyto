@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { RetryingChatProvider } from '../retrying-chat-provider'
-import { ChatProvider, ChatTurn } from '../../../../model/providers/types'
+import { ChatProvider, ChatStreamListener, ChatTurn } from '../../../../model/providers/types'
 import { Outcome, Outcomes } from '../../../../shared/models/outcome'
 import { aTextTurn } from '../../../builders'
 
@@ -77,6 +77,36 @@ describe('RetryingChatProvider', () => {
       await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete([], [])
 
       expect(complete).toHaveBeenCalledTimes(1)
+    })
+
+    describe('when a listener is given', () => {
+      const LISTENER: ChatStreamListener = { markRequestSent: vi.fn(), markChunkArrived: vi.fn() }
+
+      it('passes it to the first attempt', async () => {
+        const complete = answering(SUCCESS)
+
+        await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete(
+          [],
+          [],
+          undefined,
+          LISTENER,
+        )
+
+        expect(complete.mock.calls).toEqual([[[], [], undefined, LISTENER]])
+      })
+
+      it('passes it to each retry', async () => {
+        const complete = answering(failed(429), SUCCESS)
+
+        await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete(
+          [],
+          [],
+          undefined,
+          LISTENER,
+        )
+
+        expect(complete.mock.calls[1]).toEqual([[], [], undefined, LISTENER])
+      })
     })
   })
 })

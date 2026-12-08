@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { AccountFailureBreaker } from '../account-failure-breaker'
-import { ChatProvider, ChatTurn } from '../../../../model/providers/types'
+import { ChatProvider, ChatStreamListener, ChatTurn } from '../../../../model/providers/types'
 import { Outcome, Outcomes } from '../../../../shared/models/outcome'
 import { aTextTurn } from '../../../builders'
 
@@ -45,6 +45,30 @@ describe('AccountFailureBreaker', () => {
       const complete = vi.fn<ChatProvider['complete']>().mockResolvedValue(SUCCESS)
 
       expect(await new AccountFailureBreaker({ complete }).complete([], [])).toBe(SUCCESS)
+    })
+
+    describe('when a listener is given', () => {
+      it('passes it to the provider', async () => {
+        const listener: ChatStreamListener = { markRequestSent: vi.fn(), markChunkArrived: vi.fn() }
+        const complete = vi.fn<ChatProvider['complete']>().mockResolvedValue(SUCCESS)
+
+        await new AccountFailureBreaker({ complete }).complete([], [], undefined, listener)
+
+        expect(complete.mock.calls).toEqual([[[], [], undefined, listener]])
+      })
+
+      it('never touches it once the breaker has stopped', async () => {
+        const listener = { markRequestSent: vi.fn(), markChunkArrived: vi.fn() }
+        const complete = vi.fn<ChatProvider['complete']>().mockResolvedValue(PAYMENT_REQUIRED)
+        const breaker = new AccountFailureBreaker({ complete })
+        await callTimes(breaker, 3)
+
+        await breaker.complete([], [], undefined, listener)
+
+        expect([listener.markRequestSent.mock.calls, listener.markChunkArrived.mock.calls]).toEqual(
+          [[], []],
+        )
+      })
     })
   })
 })

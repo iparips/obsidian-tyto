@@ -1,4 +1,10 @@
-import { ChatMessage, ChatProvider, ChatTurn, ToolSchema } from '../../../model/providers/types'
+import {
+  ChatMessage,
+  ChatProvider,
+  ChatStreamListener,
+  ChatTurn,
+  ToolSchema,
+} from '../../../model/providers/types'
 import { Outcome } from '../../../shared/models/outcome'
 import { RETRY_DELAYS_MS } from '../eval-config'
 import { ProviderStatus } from './provider-status'
@@ -20,12 +26,13 @@ export class RetryingChatProvider implements ChatProvider {
     messages: ChatMessage[],
     tools: ToolSchema[],
     signal?: AbortSignal,
+    listener?: ChatStreamListener,
   ): Promise<Outcome<ChatTurn>> {
-    let outcome = await this.provider.complete(messages, tools, signal)
+    let outcome = await this.provider.complete(messages, tools, signal, listener)
     for (const delay of RETRY_DELAYS_MS) {
       if (!RetryingChatProvider.isRetryable(outcome)) return outcome
       await this.waitFn(delay)
-      outcome = await this.provider.complete(messages, tools, signal)
+      outcome = await this.provider.complete(messages, tools, signal, listener)
     }
     return outcome
   }
