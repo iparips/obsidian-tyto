@@ -2,17 +2,17 @@
 
 Out of the box, Tyto edits only the open note and can open your daily note. The settings below widen that.
 
-| Setting                              | Default                  | What it does                                                        |
-| ------------------------------------ | ------------------------ | ------------------------------------------------------------------- |
-| Mistral API key                      | empty                    | Required. Nothing works without it                                  |
-| Edit model                           | deepseek-v4-1-flash-1017 | The model that reads your instruction. Others run untested          |
-| Reasoning effort                     | low                      | How long the model thinks. Empty it for a model without the setting |
-| Turn step budget                     | 20                       | How much one turn may do before it stops and reports                |
-| Allowed commands                     | daily-notes              | The Obsidian commands Tyto may run                                  |
-| Search the vault to answer questions | off                      | Lets Tyto find notes and answer questions from them                 |
-| Ask before opening a note Tyto found | ask                      | Whether a single search match opens without asking                  |
-| Skills folder                        | 0 - Meta/Skills          | Notes that tell Tyto how your vault is written                      |
-| Copy the session transcript          | off                      | Adds a Copy button for reporting a turn that went wrong             |
+| Setting                              | Default                  | What it does                                                                         |
+| ------------------------------------ | ------------------------ | ------------------------------------------------------------------------------------ |
+| Mistral API key                      | empty                    | Required. Nothing works without it                                                   |
+| Edit model                           | deepseek-v4-1-flash-1017 | The model that reads your instruction. See [Choosing a Model](6-choosing-a-model.md) |
+| Reasoning effort                     | low                      | How long the model thinks. Empty it for a model without the setting                  |
+| Turn step budget                     | 20                       | How much one turn may do before it stops and reports                                 |
+| Allowed commands                     | daily-notes              | The Obsidian commands Tyto may run                                                   |
+| Search the vault to answer questions | off                      | Lets Tyto find notes and answer questions from them                                  |
+| Ask before opening a note Tyto found | ask                      | Whether a single search match opens without asking                                   |
+| Skills folder                        | 0 - Meta/Skills          | Notes that tell Tyto how your vault is written                                       |
+| Copy the session transcript          | off                      | Adds a Copy button for reporting a turn that went wrong                              |
 
 ## Allowed commands
 
