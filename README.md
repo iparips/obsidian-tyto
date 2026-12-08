@@ -3,20 +3,39 @@
 # Tyto
 
 > [!WARNING]
-> Tyto is in alpha and not yet reliable. Expect some edits to miss or land in the wrong place, and check what it changed. See [It Can Get It Wrong](#it-can-get-it-wrong).
+> Tyto is in alpha. A model decides each edit, so check what it changed. See [It Can Get It Wrong](#it-can-get-it-wrong).
 
 Talk to your notes and they change. Say "add apples, bananas and pears under Shopping", and the edit lands in the note you are looking at.
 
-Hands-free voice editing and dictation for Obsidian, on desktop and mobile. Tyto sorts out what to write from where to put it, with no fixed phrases to learn.
+Voice editing and dictation for Obsidian, on desktop and mobile. Tyto sorts out what to write from where to put it, with no fixed phrases to learn.
 
 ## Table of Contents
 
-1. [Getting Started](#getting-started)
-2. [It Can Get It Wrong](#it-can-get-it-wrong)
-3. [What It Does Not Do](#what-it-does-not-do)
-4. [What Leaves Your Vault](#what-leaves-your-vault)
-5. [User Guide](#user-guide)
-6. [Contributing and Releasing](#contributing-and-releasing)
+1. [What It Does](#what-it-does)
+2. [Getting Started](#getting-started)
+3. [It Can Get It Wrong](#it-can-get-it-wrong)
+4. [What It Does Not Do](#what-it-does-not-do)
+5. [What Leaves Your Vault](#what-leaves-your-vault)
+6. [User Guide](#user-guide)
+7. [Contributing and Releasing](#contributing-and-releasing)
+
+## What It Does
+
+| You say                                       | Tyto does                                             |
+| --------------------------------------------- | ----------------------------------------------------- |
+| "Add oat milk to my shopping list"            | Finds the list, checks it with you, adds under Dairy  |
+| "Add call grandma to my plan for this week"   | Adds an unchecked item under the plan's To do section |
+| "Which walk did I do in Mornington last week" | Answers in the panel, naming the note it read         |
+| "Summarise my reflections from last week"     | Reads each day's note and names every one             |
+| "actually make that heading level two"        | Follows on from the last turn                         |
+
+- It edits the open note, and can find, open and edit others once you turn search on.
+- It follows how your vault is written: a [skill](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/3-skills-and-instructions.md) tells it where things go.
+- It asks before opening a note it found, and asks which note where several match.
+- An answer names the notes it came from, and is never written into a note.
+- A turn that runs long stops and reports what it did.
+
+More examples in [Using Tyto](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/2-using-tyto.md#what-to-say).
 
 ## Getting Started
 
@@ -48,28 +67,23 @@ To start Tyto in one tap, add "Tyto: Start session" to the toolbar in Settings, 
 
 ## It Can Get It Wrong
 
-A model decides what you meant, so the same words can give a different edit on another day.
+A model decides what you meant, so the same words can give a different edit on another day. It can mishear a name, or pick the wrong heading, list or note.
 
-- It can mishear a name, or pick the wrong heading, list or note.
-- Some edits cannot be undone with Ctrl+Z. The panel marks them "Undo not available".
-- Check the panel after each turn, undo wrong edits straight away, and keep your vault backed up.
+Check the panel after each turn, undo a wrong edit straight away, and keep your vault backed up. Some edits cannot be undone with Ctrl+Z, and the panel marks them "Undo not available".
 
 More in [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/5-limits-and-privacy.md).
 
 ## What It Does Not Do
 
 - No provider but Mistral, and no local model. You need your own API key.
-- No guarantee for other models. DeepSeek V4.1 Flash at low reasoning effort is the default and the recommended model: it passed every case in the eval suite, the best result of the models tried. You can change it under Edit model in settings, and [Choosing a Model](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/7-choosing-a-model.md) compares the others and gives the id to enter for each. They run untested, and a smaller model is likelier to misread you.
-- No endless turns. A turn stops after twenty steps by default, and reports what it did.
-- No recordings over 60 minutes. Five minutes of speech is well within the limit.
+- No guarantee on a model other than the default. See [Choosing a Model](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/7-choosing-a-model.md).
+- No recordings over 60 minutes.
 
 ## What Leaves Your Vault
 
-Tyto talks only to Mistral, at api.mistral.ai. There is no telemetry and no analytics.
+Tyto talks only to Mistral, at api.mistral.ai, and only during a turn you start. There is no telemetry and no analytics.
 
-During a turn you start, it sends your audio, your instruction and the open note. Skills, folder instructions and search results go too when a turn uses them. Your key stays in your vault and goes only to Mistral.
-
-The default model was built by DeepSeek, but Mistral hosts it. Your notes go only to Mistral, an EU company, not to the DeepSeek Platform API, based in China. Mistral's [privacy policy](https://legal.mistral.ai/terms/privacy-policy/) covers what happens to them.
+A turn sends your audio, your instruction and the open note, plus any skills, folder instructions and search results it uses. The default model was built by DeepSeek but is hosted by Mistral, so nothing goes to DeepSeek.
 
 More in [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/5-limits-and-privacy.md#what-leaves-your-vault).
 
