@@ -1,12 +1,12 @@
 # Choosing a Model
 
-Tyto runs any model on the Mistral API. Enter its id under Edit model in [Settings](3-settings.md), and its effort under Reasoning effort.
+Tyto runs any model on the Mistral API. Enter its id under Edit model in [Settings](4-settings.md), and its effort under Reasoning effort.
 
 ## The Default
 
 DeepSeek V4.1 Flash at low reasoning effort is the default and the recommended model. It passed every case in the eval suite, the best result of the models tried. The others below run untested, and a smaller model is likelier to misread you.
 
-Every model here is hosted by Mistral, so your notes go to Mistral whichever you pick. See [Limits and Privacy](4-limits-and-privacy.md#what-leaves-your-vault).
+Every model here is hosted by Mistral, so your notes go to Mistral whichever you pick. See [Limits and Privacy](5-limits-and-privacy.md#what-leaves-your-vault).
 
 ## Models Tried
 

@@ -79,7 +79,7 @@ Then summary.md names a median first answer of 2.0 s
 
 ### Project
 
-- [../../../user/6-choosing-a-model.md](../../../user/6-choosing-a-model.md) - the comparison whose columns these figures mirror
+- [../../../user/7-choosing-a-model.md](../../../user/7-choosing-a-model.md) - the comparison whose columns these figures mirror
 
 ### Architecture
 

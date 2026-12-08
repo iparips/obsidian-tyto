@@ -6,16 +6,39 @@ Start a session from the note you want to change, then type or speak an instruct
 
 Say what you want in your own words. There are no fixed phrases.
 
-| You say                                              | Tyto does                                      |
-| ---------------------------------------------------- | ---------------------------------------------- |
-| "add apples, bananas and pears under Shopping"       | Writes the list under that heading             |
-| "rename heading Budget to Costs"                     | Edits the open note                            |
-| "actually make that heading level two"               | Follows on from the last turn                  |
-| "open my daily note and add a line under Meetings"   | Opens the note, then edits it                  |
-| "what did I write about the roofing quote recently?" | Answers in the panel, naming the notes it read |
-| "suggest tags for this note"                         | Offers tags your vault already uses            |
+The examples below are the ones the eval suite checks on every model change, run against a sample journal vault. They are the instructions Tyto is known to handle well.
 
-A question needs vault search turned on: see [Settings](3-settings.md). Where several notes match, Tyto asks you which one.
+### Editing a note
+
+| You say                                                                                                               | Tyto does                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| "Add a heading Grandma visit to my daily note with a checklist: bring milk, do the conditions report, unpack bedroom" | Adds the heading and an unchecked item for each task       |
+| "Add a Reflection to my daily note saying the walk in the Dandenongs was fabulous today"                              | Writes under the existing Reflection heading, with its tag |
+
+### Working with lists
+
+| You say                                     | Tyto does                                                |
+| ------------------------------------------- | -------------------------------------------------------- |
+| "Add oat milk to my shopping list"          | Finds the list, asks you to confirm it, adds under Dairy |
+| "Add call grandma to my plan for this week" | Adds an unchecked item under the plan's To do section    |
+
+### Questions about my notes
+
+| You say                                                                        | Tyto does                                        |
+| ------------------------------------------------------------------------------ | ------------------------------------------------ |
+| "Which walk did I do in Mornington last week"                                  | Names the walk and the note it came from         |
+| "What was the name of the massage therapist I liked from Fernhollow last week" | Picks last week's visit over earlier ones        |
+| "What did I find challenging in the last month"                                | Searches the archive too, within that month only |
+| "Summarise my reflections from last week"                                      | Reads each day of last week and names every note |
+
+### Corrections and tags
+
+- "actually make that heading level two" follows on from the last turn, so a correction needs no context.
+- "suggest tags for this note" offers tags your vault already uses.
+
+Tyto follows how your notes are already laid out: which heading a list item goes under, which tag ends a reflection. A [skill](3-skills-and-instructions.md) that spells out your conventions makes that more reliable.
+
+A question needs vault search turned on: see [Settings](4-settings.md). Where several notes match, Tyto asks you which one.
 
 ## Reading the panel
 

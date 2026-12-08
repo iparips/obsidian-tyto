@@ -32,7 +32,7 @@ A case runs its runs one after another and passes when its pass rate reaches the
 
 The suite pins deepseek-v4-1-flash-1017 at low effort in eval-config.ts, the same model the plugin's settings default to. Any other id on the Mistral API runs with EVAL_MODEL set to it, and an effort other than low with EVAL_REASONING. Each goes through MistralProvider (Model) unchanged.
 
-The candidates tried, their ids and how they compare are in [Choosing a Model](../../user/6-choosing-a-model.md).
+The candidates tried, their ids and how they compare are in [Choosing a Model](../../user/7-choosing-a-model.md).
 
 ## Around The Model
 

@@ -36,7 +36,7 @@ Use a scratch note, so you can see what an edit looks like before trusting Tyto 
 5. Say "actually make that heading level two".
 6. Press Ctrl+Z, or Cmd+Z on a Mac, to undo the last edit.
 
-If something fails, the panel says what. To have Tyto find other notes or answer questions from your vault, see [Settings](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/3-settings.md).
+If something fails, the panel says what. To have Tyto find other notes or answer questions from your vault, see [Settings](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/4-settings.md).
 
 ### On a phone
 
@@ -54,12 +54,12 @@ A model decides what you meant, so the same words can give a different edit on a
 - Some edits cannot be undone with Ctrl+Z. The panel marks them "Undo not available".
 - Check the panel after each turn, undo wrong edits straight away, and keep your vault backed up.
 
-More in [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/4-limits-and-privacy.md).
+More in [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/5-limits-and-privacy.md).
 
 ## What It Does Not Do
 
 - No provider but Mistral, and no local model. You need your own API key.
-- No guarantee for other models. DeepSeek V4.1 Flash at low reasoning effort is the default and the recommended model: it passed every case in the eval suite, the best result of the models tried. You can change it under Edit model in settings, and [Choosing a Model](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/6-choosing-a-model.md) compares the others and gives the id to enter for each. They run untested, and a smaller model is likelier to misread you.
+- No guarantee for other models. DeepSeek V4.1 Flash at low reasoning effort is the default and the recommended model: it passed every case in the eval suite, the best result of the models tried. You can change it under Edit model in settings, and [Choosing a Model](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/7-choosing-a-model.md) compares the others and gives the id to enter for each. They run untested, and a smaller model is likelier to misread you.
 - No endless turns. A turn stops after twenty steps by default, and reports what it did.
 - No recordings over 60 minutes. Five minutes of speech is well within the limit.
 
@@ -71,15 +71,16 @@ During a turn you start, it sends your audio, your instruction and the open note
 
 The default model was built by DeepSeek, but Mistral hosts it. Your notes go only to Mistral, an EU company, not to the DeepSeek Platform API, based in China. Mistral's [privacy policy](https://legal.mistral.ai/terms/privacy-policy/) covers what happens to them.
 
-More in [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/4-limits-and-privacy.md#what-leaves-your-vault).
+More in [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/5-limits-and-privacy.md#what-leaves-your-vault).
 
 ## User Guide
 
 - [Using Tyto](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/2-using-tyto.md) - what to say, reading the panel, undo, and using it on a phone
-- [Settings](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/3-settings.md) - every setting, and how to let Tyto reach past the open note
-- [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/4-limits-and-privacy.md) - what goes wrong, what it cannot do, and what is sent to Mistral
-- [Troubleshooting](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/5-troubleshooting.md) - common errors, and reporting a turn that went wrong
-- [Choosing a Model](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/6-choosing-a-model.md) - the default, the other models tried, and the id to enter for each
+- [Skills and Instructions](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/3-skills-and-instructions.md) - teaching Tyto how your vault is written, with skills and AGENTS.md files
+- [Settings](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/4-settings.md) - every setting, and how to let Tyto reach past the open note
+- [Limits and Privacy](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/5-limits-and-privacy.md) - what goes wrong, what it cannot do, and what is sent to Mistral
+- [Troubleshooting](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/6-troubleshooting.md) - common errors, and reporting a turn that went wrong
+- [Choosing a Model](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/7-choosing-a-model.md) - the default, the other models tried, and the id to enter for each
 
 ## Contributing and Releasing
 
