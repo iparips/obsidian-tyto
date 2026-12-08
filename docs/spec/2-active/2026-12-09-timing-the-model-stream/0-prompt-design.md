@@ -5,7 +5,7 @@ updated: 2026-12-09
 
 # Timing The Model Stream: Design Prompt
 
-Paste the block into a fresh session to design this spec.
+Spent: the design is written. Kept as the record of what the design session was asked.
 
 ```text
 Design docs/spec/2-active/2026-12-09-timing-the-model-stream. This is design only: write no production code and change nothing under src.

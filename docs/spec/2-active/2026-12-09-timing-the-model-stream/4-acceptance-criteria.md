@@ -22,14 +22,15 @@ And   the turn's summary reads in full
 
 If the summary is cut short, the assembler dropped a chunk.
 
-### The transcript names the new times
+### The real stream carries the usage
 
 ```gherkin
 Given a finished turn of at least two calls
 When  the user copies the transcript
-Then  each Call line names a first answer and an output rate
-And   the Model time row names the median of each
+Then  each Call line names a first answer, an output rate, and its prompt and completion tokens
 ```
+
+A Call line with a first answer but no tokens and no rate means the stream carried no usage on any chunk. The line formats are unit-tested; this check is that Mistral's real stream feeds them.
 
 ### A reasoning model answers later than it starts
 

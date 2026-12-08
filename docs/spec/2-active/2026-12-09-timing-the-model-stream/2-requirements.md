@@ -17,7 +17,7 @@ Streaming the reply gives both. An eval run then measures the recommended model 
 
 ### The chat call streams
 
-MistralProvider (Model) asks for a streamed reply and assembles the chunks into the same ChatTurn (Model) it returns today. Nothing above the ChatProvider (Model) interface changes what it receives (D1).
+MistralProvider (Model) asks for a streamed reply and assembles the chunks into the same ChatTurn (Model) it returns today. Nothing above the ChatProvider (Model) interface changes what it receives (D1). complete gains an optional listener the provider tells as chunks arrive (D5).
 
 ### Each call records three new times
 
@@ -29,7 +29,7 @@ A call that never reached a chunk records none of them. A call cancelled or fail
 
 ### The transcript names them
 
-Each step's Call line names the first answer token and the output rate beside the duration and tokens it carries today. The metadata table's Model time row gains the median of each across the session.
+Each step's Call line names the first answer token and the output rate beside the duration and tokens it carries today. The metadata table's Model time row gains the median of each across the session. A step whose call returned no reply, such as a cancelled one, has no Call line: its no-reply line names the first answer instead.
 
 ### An eval run summarises them
 
@@ -59,7 +59,7 @@ Then its first token is under 1 s and its first answer token is about 6 s
 
 Given a call cancelled after its first answer chunk at 2.0 s
 When the user copies the transcript
-Then the step's Call line names the first answer at 2.0 s and no output rate
+Then the step's no-reply line names the first answer at 2.0 s and no output rate
 
 ### A run summarises its calls
 
