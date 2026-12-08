@@ -6,7 +6,7 @@ Start a session from the note you want to change, then type or speak an instruct
 
 Say what you want in your own words. There are no fixed phrases.
 
-The examples below are the ones the eval suite checks on every model change, run against a sample journal vault. They are the instructions Tyto is known to handle well.
+These are the examples the eval suite tests, against a sample journal vault.
 
 ### Editing a note
 

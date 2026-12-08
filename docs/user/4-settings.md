@@ -10,18 +10,14 @@ Out of the box, Tyto edits only the open note and can open your daily note. The 
 | Turn step budget                     | 20                       | How much one turn may do before it stops and reports                                 |
 | Allowed commands                     | daily-notes              | The Obsidian commands Tyto may run                                                   |
 | Search the vault to answer questions | off                      | Lets Tyto find notes and answer questions from them                                  |
-| Ask before opening a note Tyto found | ask                      | Whether a single search match opens without asking                                   |
+| Ask before opening a note Tyto found | Ask which note           | Ask which note, or Open the only match where a search finds just one                 |
 | Skills folder                        | 0 - Meta/Skills          | Notes that tell Tyto how your vault is written                                       |
 | Copy the session transcript          | off                      | Adds a Copy button for reporting a turn that went wrong                              |
 
 ## Allowed commands
 
-One entry per line. Write a command id, such as daily-notes, or a plugin's id with a trailing wildcard, such as open-or-create-file-command:_, for all its commands. Obsidian's own commands have no prefix, so daily-notes:_ matches nothing.
+One entry per line. Write a command id, such as daily-notes, or a plugin's id with a trailing wildcard, such as `open-or-create-file-command:*`, for all its commands. Obsidian's own commands have no prefix, so `daily-notes:*` matches nothing.
 
 ## Skills and folder instructions
 
-A skill is a note in the skills folder with a name and a description in its frontmatter. Tyto reads it when an instruction matches the description.
-
-An AGENTS.md or CLAUDE.md file applies to every edit in its folder and the folders below it.
-
-Neither lets Tyto do more than it already can. [Skills and Instructions](3-skills-and-instructions.md) covers writing both.
+Skills and AGENTS.md files tell Tyto how your vault is written. Neither lets it do more than it already can. [Skills and Instructions](3-skills-and-instructions.md) covers writing both.

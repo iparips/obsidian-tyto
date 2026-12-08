@@ -1,10 +1,10 @@
 # Choosing a Model
 
-Tyto runs any model on the Mistral API. Enter its id under Edit model in [Settings](4-settings.md), and its effort under Reasoning effort.
+Tyto runs any chat model on the Mistral API that supports tool calling. Enter its id under Edit model in [Settings](4-settings.md), and its effort under Reasoning effort.
 
 ## The Default
 
-DeepSeek V4.1 Flash at low reasoning effort is the default and the recommended model. It passed every case in the eval suite, the best result of the models tried. The others below run untested, and a smaller model is likelier to misread you.
+DeepSeek V4.1 Flash at low reasoning effort is the default and the recommended model. It passed all nine cases in the eval suite, the best result of the models tried. The others below run untested, and a smaller model is likelier to misread you.
 
 Every model here is hosted by Mistral, so your notes go to Mistral whichever you pick. See [Limits and Privacy](5-limits-and-privacy.md#what-leaves-your-vault).
 
@@ -23,12 +23,12 @@ Mistral Small 4 is left out: the suite's failures on Medium 3.5 are ones a small
 
 ## How They Compare
 
-Figures as of December 2026, grouped by family, fastest first answer first within each. The effort is the value to enter under Reasoning effort; default means leave it empty. Artificial Analysis benchmarks DeepSeek at none, high and max but not at low, the default, so only its price is given.
+Figures as of December 2026, grouped by family, fastest first answer first within each. The effort is the value to enter under Reasoning effort; default means leave it empty. Artificial Analysis benchmarks DeepSeek at none, high and max but not at low, the default. Its speed at low is Tyto's own measurement instead: the median of 224 calls in one run of the eval suite on Mistral. Those calls are short tool-calling replies, so its output rate is not directly comparable with the benchmark rows.
 
 | Model                    | Reasoning effort | First answer token | Output tok/s             | AA Index v5 | AutomationBench | Price in / out (USD per M tokens) | Cost per AA task |
 | ------------------------ | ---------------- | ------------------ | ------------------------ | ----------- | --------------- | --------------------------------- | ---------------- |
 | DeepSeek V4.1 Flash 1017 | none             | 0.92 s             | 162                      | 19          | 48.8%           | $0.30 / $1.20                     | $0.43            |
-| DeepSeek V4.1 Flash 1017 | low              | n/a                | n/a                      | n/a         | n/a             | $0.30 / $1.20                     | n/a              |
+| DeepSeek V4.1 Flash 1017 | low              | 1.0 s              | 427                      | n/a         | n/a             | $0.30 / $1.20                     | n/a              |
 | DeepSeek V4.1 Flash 1017 | high             | 20 s               | 172                      | 29          | 68.5%           | $0.30 / $1.20                     | $0.46            |
 | GLM 5.3                  | low              | 6.6 s              | 75                       | 23          | 52.0%           | $1.40 / $4.40                     | $1.57            |
 | GLM 5.4                  | max              | 30 s               | 83 to 87                 | 42          | n/a             | $1.40 / $4.40                     | $5.08            |
@@ -49,7 +49,7 @@ Prices come from Mistral's own docs.
 
 ### Speed, Scores and Cost per Task
 
-First answer token, output rate, AA Index v5, AutomationBench and cost per AA task come from Artificial Analysis.
+First answer token, output rate, AA Index v5, AutomationBench and cost per AA task come from Artificial Analysis, except DeepSeek's speed at low, which the eval suite's summary reports.
 
 - [Mistral Medium 3.5](https://artificialanalysis.ai/models/mistral-medium-3-5)
 - [Mistral Large 4](https://artificialanalysis.ai/models/mistral-large-4)
