@@ -23,12 +23,12 @@ Mistral Small 4 is left out: the suite's failures on Medium 3.5 are ones a small
 
 ## How They Compare
 
-Figures as of December 2026, grouped by family, fastest first answer first within each. The effort is the value to enter under Reasoning effort; default means leave it empty. Artificial Analysis benchmarks DeepSeek at none, high and max but not at low, the default. Its speed at low is Tyto's own measurement instead: the median of 224 calls in one run of the eval suite on Mistral. Those calls are short tool-calling replies, so its output rate is not directly comparable with the benchmark rows.
+Figures as of December 2026, grouped by family, fastest first answer first within each. The effort is the value to enter under Reasoning effort; default means leave it empty. Artificial Analysis benchmarks DeepSeek at none, high and max but not at low, the default. Its speed at low is Tyto's own measurement instead: the median of 230 calls in one run of the eval suite on Mistral. Those calls are short tool-calling replies, so its output rate is not directly comparable with the benchmark rows.
 
 | Model                    | Reasoning effort | First answer token | Output tok/s             | AA Index v5 | AutomationBench | Price in / out (USD per M tokens) | Cost per AA task |
 | ------------------------ | ---------------- | ------------------ | ------------------------ | ----------- | --------------- | --------------------------------- | ---------------- |
+| DeepSeek V4.1 Flash 1017 | low              | 0.8 s              | 391                      | n/a         | n/a             | $0.30 / $1.20                     | n/a              |
 | DeepSeek V4.1 Flash 1017 | none             | 0.92 s             | 162                      | 19          | 48.8%           | $0.30 / $1.20                     | $0.43            |
-| DeepSeek V4.1 Flash 1017 | low              | 1.0 s              | 427                      | n/a         | n/a             | $0.30 / $1.20                     | n/a              |
 | DeepSeek V4.1 Flash 1017 | high             | 20 s               | 172                      | 29          | 68.5%           | $0.30 / $1.20                     | $0.46            |
 | GLM 5.3                  | low              | 6.6 s              | 75                       | 23          | 52.0%           | $1.40 / $4.40                     | $1.57            |
 | GLM 5.4                  | max              | 30 s               | 83 to 87                 | 42          | n/a             | $1.40 / $4.40                     | $5.08            |
