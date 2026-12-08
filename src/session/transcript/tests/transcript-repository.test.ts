@@ -3,6 +3,7 @@ import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
 import { TranscriptRepository } from '../transcript-repository'
 import { RestoredCounts } from '../models/restored-counts'
 import { PartName, ProviderCall, StepCharge } from '../models/transcript-record'
+import { AnswerArrived } from '../../../model/providers/models/stream-timing'
 import { TokenUsage } from '../../../model/providers/models/token-usage'
 import { aTurnBudget } from '../../../testUtils/builders'
 
@@ -303,6 +304,16 @@ describe('TranscriptRepository', () => {
 
         expect(transcript.recordedSteps()[0].providerCall).toEqual(
           new ProviderCall(3400, new TokenUsage(5200, 140)),
+        )
+      })
+
+      it('puts the stream timing on the step beside the duration and usage', () => {
+        recordCall(1)
+
+        transcript.recordCallEnded(3400, null, new AnswerArrived(400, 1200, 3400))
+
+        expect(transcript.recordedSteps()[0].providerCall).toEqual(
+          new ProviderCall(3400, null, new AnswerArrived(400, 1200, 3400)),
         )
       })
 

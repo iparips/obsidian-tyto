@@ -3,7 +3,8 @@ import { Outcome, Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents/agents-md-repository'
 import { FakeVault } from '../../testUtils/fake-vault'
-import { ChatProvider } from '../../model/providers/types'
+import { ChatProvider, ChatStreamListener, StreamChunkKind } from '../../model/providers/types'
+import { AnswerArrived, NoAnswerArrived } from '../../model/providers/models/stream-timing'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
 import { TokenUsage } from '../../model/providers/models/token-usage'
 import {
@@ -46,6 +47,20 @@ describe('EditEngine call timing', () => {
     )
 
   const providerCalls = () => transcript.recordedSteps().map((step) => step.providerCall)
+
+  // A provider that tells the listener it is handed of each chunk, then returns the outcome.
+  const streaming =
+    (kinds: StreamChunkKind[], outcome: Outcome<ChatTurn>) =>
+    (
+      _messages: unknown,
+      _tools: unknown,
+      _signal?: AbortSignal,
+      listener?: ChatStreamListener,
+    ): Promise<Outcome<ChatTurn>> => {
+      listener?.markRequestSent()
+      kinds.forEach((kind) => listener?.markChunkArrived(kind))
+      return Promise.resolve(outcome)
+    }
 
   describe('when the user cancels the call mid-flight', () => {
     let engine: EditEngine
@@ -141,6 +156,79 @@ describe('EditEngine call timing', () => {
 
       expect(clock).toHaveBeenCalledTimes(2)
       expect(providerCalls()).toEqual([new ProviderCall(1000, null)])
+    })
+  })
+
+  describe('when the reply streams', () => {
+    // Clock readings in call order: start, request sent, each chunk, end.
+    it('records when the first token, first answer and last chunk arrived beside the duration and usage', async () => {
+      const reply = aToolTurn(aToolCall('grep_notes', { pattern: 'Jon' })).withUsage(
+        new TokenUsage(5200, 440),
+      )
+      complete
+        .mockImplementationOnce(streaming(['other', 'answer', 'other'], Outcomes.success(reply)))
+        .mockResolvedValue(Outcomes.success(aTextTurn('Done.')))
+
+      await anEngineReading(aClock(0, 0, 400, 1200, 3400, 3400)).processUtterance('find jon')
+
+      expect(providerCalls()[0]).toEqual(
+        new ProviderCall(3400, new TokenUsage(5200, 440), new AnswerArrived(400, 1200, 3400)),
+      )
+    })
+
+    it('records NoAnswerArrived when the provider fails after thinking chunks only', async () => {
+      complete.mockImplementation(
+        streaming(['other', 'other'], Outcomes.failure('chat', 'request failed: reset')),
+      )
+
+      await anEngineReading(aClock(0, 0, 500, 900, 1000)).processUtterance('hello')
+
+      expect(providerCalls()).toEqual([new ProviderCall(1000, null, new NoAnswerArrived(500, 900))])
+    })
+
+    it('records each step its own timing, so the stopwatch is per call', async () => {
+      complete
+        .mockImplementationOnce(
+          streaming(
+            ['answer'],
+            Outcomes.success(
+              aToolTurn(
+                aToolCall('replace_text', { anchor_text: '# Budget', replacement: '# Costs' }),
+              ),
+            ),
+          ),
+        )
+        .mockResolvedValueOnce(Outcomes.success(aTextTurn('Done.')))
+
+      await anEngineReading(aClock(0, 0, 400, 1000, 1500, 3500)).processUtterance('rename it')
+
+      expect(providerCalls()).toEqual([
+        new ProviderCall(1000, null, new AnswerArrived(400, 400, 400)),
+        new ProviderCall(2000, null),
+      ])
+    })
+  })
+
+  describe('when the user cancels after the first answer chunk', () => {
+    it('keeps the first answer it reached, with null usage', async () => {
+      const engine = anEngineReading(aClock(0, 0, 2000, 5000))
+      complete.mockImplementation(
+        (_messages, _tools, signal, listener) =>
+          new Promise<Outcome<ChatTurn>>((resolve) => {
+            listener?.markRequestSent()
+            listener?.markChunkArrived('answer')
+            signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat')))
+          }),
+      )
+      const run = engine.processUtterance('rename it')
+      await vi.waitFor(() => expect(complete).toHaveBeenCalled())
+
+      engine.cancelTurn()
+      await run
+
+      expect(providerCalls()).toEqual([
+        new ProviderCall(5000, null, new AnswerArrived(2000, 2000, 2000)),
+      ])
     })
   })
 })

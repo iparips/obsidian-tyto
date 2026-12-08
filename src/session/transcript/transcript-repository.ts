@@ -11,6 +11,7 @@ import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
 import { RestoredCounts } from './models/restored-counts'
 import { TurnBudget } from '../../model/turn-budget'
 import { TokenUsage } from '../../model/providers/models/token-usage'
+import { NoChunkArrived, StreamTiming } from '../../model/providers/models/stream-timing'
 
 // What a part was last recorded as, so an unchanged text is cited rather than
 // stored again.
@@ -75,10 +76,16 @@ export class TranscriptRepository {
 
   // Called from ModelService once complete returns, whatever it returned. With
   // no open step it records nothing, as recordCharge does.
-  recordCallEnded(durationMs: number, usage: TokenUsage | null): void {
+  recordCallEnded(
+    durationMs: number,
+    usage: TokenUsage | null,
+    streamTiming: StreamTiming = new NoChunkArrived(),
+  ): void {
     const open = this.steps.at(-1)
     if (!open) return
-    this.steps[this.steps.length - 1] = open.withProviderCall(new ProviderCall(durationMs, usage))
+    this.steps[this.steps.length - 1] = open.withProviderCall(
+      new ProviderCall(durationMs, usage, streamTiming),
+    )
   }
 
   // Closes the open step's panel range, so the steps the last tool calls

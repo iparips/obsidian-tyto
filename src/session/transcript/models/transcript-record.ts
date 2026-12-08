@@ -1,6 +1,7 @@
 import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
 import { TurnBudget } from '../../../model/turn-budget'
 import { TokenUsage } from '../../../model/providers/models/token-usage'
+import { NoChunkArrived, StreamTiming } from '../../../model/providers/models/stream-timing'
 
 // One of the four things a model call is made of. The history is not one: it is
 // already in SessionRepository, and a step cites the slice it was sent.
@@ -51,7 +52,22 @@ export class ProviderCall {
   constructor(
     readonly durationMs: number,
     readonly usage: TokenUsage | null,
+    // Defaulted so a call that never streamed reads as one whose chunks never came.
+    readonly streamTiming: StreamTiming = new NoChunkArrived(),
   ) {}
+
+  getFirstAnswerMs(): number | null {
+    return this.streamTiming.kind === 'answer' ? this.streamTiming.firstAnswerMs : null
+  }
+
+  // Over the time from the first token, thinking included, since completion
+  // tokens count the thinking too. Null over a zero interval, which a buffered body gives.
+  getOutputTokensPerSecond(): number | null {
+    if (this.usage === null || this.streamTiming.kind === 'noChunk') return null
+    const intervalMs = this.streamTiming.lastChunkMs - this.streamTiming.firstTokenMs
+    if (intervalMs <= 0) return null
+    return this.usage.completion / (intervalMs / 1000)
+  }
 }
 
 // What one pass of the turn loop sent and owns: the parts it cited by version,

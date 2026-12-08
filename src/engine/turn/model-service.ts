@@ -2,6 +2,7 @@ import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
 import { Outcome } from '../../shared/models/outcome'
 import { ChatProvider } from '../../model/providers/types'
+import { StreamTiming } from '../../model/providers/models/stream-timing'
 import { ModelRequest } from '../../model/model-request'
 import { ModelRequestParts, PromptFactory } from '../../model/prompt'
 import { HarnessToolsService } from '../tools/harness-tools-service'
@@ -9,6 +10,7 @@ import { SessionRepository } from '../../session/session-repository'
 import { TranscriptRepository } from '../../session/transcript/transcript-repository'
 import { TurnCancellationController } from './turn-cancellation-controller'
 import { TurnRepository } from './turn-repository'
+import { ReplyStopwatch } from './reply-stopwatch'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteDetails } from '../note-editing/note-details'
 import { TurnBudget } from '../../model/turn-budget'
@@ -39,13 +41,15 @@ export class ModelService {
 
     this.turnProgressPublisher.modelCallStartedFn()
     const startedAtMs = this.nowMsFn()
+    const stopwatch = new ReplyStopwatch(this.nowMsFn)
     const answer = await this.modelProvider.complete(
       parts.asMessagesAround(request.chatHistory),
       this.harnessToolsService.getToolCallSchemas(this.turnRepository.definesSkills()),
       this.turnCancellationController.signal(),
+      stopwatch,
     )
     const durationMs = this.nowMsFn() - startedAtMs
-    this.recordCallEnded(durationMs, answer)
+    this.recordCallEnded(durationMs, answer, stopwatch.getTiming())
     this.turnProgressPublisher.modelCallEndedFn(durationMs)
 
     return answer
@@ -92,10 +96,15 @@ export class ModelService {
   }
 
   // Usage only on a reply: a failed or cancelled call returns nothing to read it from.
-  private recordCallEnded(durationMs: number, answer: Outcome<ChatTurn>): void {
+  private recordCallEnded(
+    durationMs: number,
+    answer: Outcome<ChatTurn>,
+    streamTiming: StreamTiming,
+  ): void {
     this.transcriptRepository.recordCallEnded(
       durationMs,
       answer.succeeded() ? answer.value.usage : null,
+      streamTiming,
     )
   }
 
