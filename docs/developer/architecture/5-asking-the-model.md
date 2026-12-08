@@ -71,7 +71,8 @@ sequenceDiagram
     Model->>Harness: getToolCallSchemas(definesSkills)
     Note over Model,Harness: Fixed for the turn, so no tool drops out part way through
     Model->>Cancel: signal
-    Model->>Provider: complete(messages, schemas, signal)
+    Model->>Provider: complete(messages, schemas, signal, stopwatch)
+    Note over Model,Provider: A ReplyStopwatch per call, told as each chunk arrives
     Provider-->>Model: Outcome of ChatTurn
     Model-->>Runner: Outcome of ChatTurn
 ```
@@ -82,6 +83,12 @@ ModelService returns the outcome untouched, appending nothing to the history
 and ending no turn. Its one side effect is the debug line, which is the only
 record of why a turn spent its steps: the panel shows commands and answers
 rather than the edits retried.
+
+## Timing A Call
+
+ModelService holds the clock, and the provider sees the chunks. Each call gets a ReplyStopwatch, passed to complete beside the abort signal, which the provider tells as the request goes out and as each chunk arrives, marking whether it carried the answer. Thinking chunks do not count as the answer.
+
+The stopwatch is read whatever complete returned, so a cancelled call keeps the times it reached. A ChatTurn cannot carry them, since a cancel returns none. The step's ProviderCall holds the StreamTiming, and the transcript derives the first answer and the output rate from it.
 
 ## Message Order
 

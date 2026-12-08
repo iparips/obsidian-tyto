@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { RecordedTurnStep, ProviderCall, StepRange } from '../../models/transcript-record'
 import { aStep, documentOf } from '../../../../testUtils/transcript-documents'
+import { TokenUsage } from '../../../../model/providers/models/token-usage'
+import { AnswerArrived } from '../../../../model/providers/models/stream-timing'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -64,6 +66,22 @@ describe('Transcript', () => {
       it('says 1 call when only one was timed', () => {
         expect(modelTimeOf([aTimedStep(0, 6000)])).toBe(
           '| Model time | 1 call: 6.0 s total, 6.0 s median, 6.0 s slowest |',
+        )
+      })
+
+      it('appends the first answer and rate medians after slowest when calls streamed', () => {
+        const streamed = (step: number, firstAnswerMs: number, completion: number) =>
+          aStep(step, new StepRange(step, step), new StepRange(0, -1)).withProviderCall(
+            new ProviderCall(
+              3000,
+              new TokenUsage(5000, completion),
+              new AnswerArrived(0, firstAnswerMs, 2000),
+            ),
+          )
+        const steps = [streamed(0, 1000, 200), streamed(1, 2000, 294), streamed(2, 4000, 400)]
+
+        expect(modelTimeOf(steps)).toBe(
+          '| Model time | 3 calls: 9.0 s total, 3.0 s median, 3.0 s slowest, first answer 2.0 s median, 147 tok/s median |',
         )
       })
 

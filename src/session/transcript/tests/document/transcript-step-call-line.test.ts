@@ -4,6 +4,7 @@ import { ChatMessage } from '../../../../model/providers/types'
 import { PanelEntry } from '../../../models/panel-state'
 import { RecordedEnding, ProviderCall, StepCharge, StepRange } from '../../models/transcript-record'
 import { TokenUsage } from '../../../../model/providers/models/token-usage'
+import { AnswerArrived } from '../../../../model/providers/models/stream-timing'
 import { aGlob, aStep, documentOf } from '../../../../testUtils/transcript-documents'
 
 // The format is what a failed session is filed as, so the cases assert on the
@@ -62,6 +63,49 @@ describe('Transcript', () => {
         const document = documentOf(aGlobStep(new ProviderCall(3400, null)))
 
         expect(responseOf(document)[0]).toBe('- Call: 3.4 s. Spend: 1 charged, 1 of 20 used')
+      })
+
+      describe('when the call streamed an answer', () => {
+        it('names the first answer and the rate between the duration and the tokens', () => {
+          const document = documentOf(
+            aGlobStep(
+              new ProviderCall(3400, new TokenUsage(5200, 440), new AnswerArrived(400, 1200, 3400)),
+            ),
+          )
+
+          expect(responseOf(document)[0]).toBe(
+            '- Call: 3.4 s, first answer 1.2 s, 147 tok/s, 5,200 prompt and 440 completion tokens. Spend: 1 charged, 1 of 20 used',
+          )
+        })
+
+        it('names the first answer alone when the call carried no usage', () => {
+          const document = documentOf(
+            aGlobStep(new ProviderCall(3400, null, new AnswerArrived(400, 1200, 3400))),
+          )
+
+          expect(responseOf(document)[0]).toBe(
+            '- Call: 3.4 s, first answer 1.2 s. Spend: 1 charged, 1 of 20 used',
+          )
+        })
+      })
+
+      describe('when the user cancelled after the first answer arrived', () => {
+        it('names the first answer on the no-reply line, and no rate', () => {
+          const document = documentOf({
+            entries: [{ kind: 'user', text: 'find it' }],
+            history: [ChatMessage.user('find it')],
+            steps: [
+              aStep(0, new StepRange(0, 0), new StepRange(0, -1)).withProviderCall(
+                new ProviderCall(5000, null, new AnswerArrived(2000, 2000, 2000)),
+              ),
+            ],
+            endings: [new RecordedEnding(0, TurnEndingKind.Cancelled, 0)],
+          })
+
+          expect(responseOf(document)[0]).toBe(
+            '- no reply recorded: the provider call did not return after 5.0 s, first answer 2.0 s',
+          )
+        })
       })
 
       describe('when the provider call did not return', () => {

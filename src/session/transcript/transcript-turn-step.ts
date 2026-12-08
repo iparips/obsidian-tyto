@@ -8,7 +8,6 @@ import {
   RecordedTurnStep,
   StepCharge,
 } from './models/transcript-record'
-import { Seconds } from './models/seconds'
 import { RepeatedCalls } from './repeated-calls'
 import { TranscriptCallLine } from './transcript-call-line'
 import { TranscriptEntryLines } from './transcript-entry-lines'
@@ -92,7 +91,7 @@ export class TranscriptTurnStep {
     if (spoke.length === 0 && !charge && providerCall)
       return [
         'Response from model',
-        `- ${NO_REPLY_RECORDED} after ${Seconds.of(providerCall.durationMs)}`,
+        `- ${NO_REPLY_RECORDED} after ${TranscriptCallLine.describeWait(providerCall)}`,
       ]
     const opening = ['Response from model', ...TranscriptCallLine.of(charge, providerCall)]
     if (spoke.length === 0) return [...opening, `- ${chargedNothingRecorded(charge)}`]
