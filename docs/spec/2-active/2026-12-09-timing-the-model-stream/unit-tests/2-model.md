@@ -11,6 +11,8 @@ In src/model/providers/tests/mistral-provider.test.ts. jsonResponse stays for tr
 
 The suite's happy-dom Response supports this, checked on 2026-12-09: a ReadableStream body reads back in the pieces enqueued, and a stream errored after a piece rejects the next read with the error's name intact, for an Error named AbortError and for a DOMException alike. A cancel case can therefore error the stream with the file's existing abortError helper.
 
+The error has to come on a later pull, not in start. Erroring in start discards what was enqueued there, as the streams standard says, so the listener would never hear the chunk before the abort. The broken-stream helper enqueues one piece per pull and errors on the pull after the last.
+
 Every existing chat case moves to the streamed helper with the same expectation. That is the regression check that the assembled ChatTurn equals the one a JSON body produced.
 
 ### complete

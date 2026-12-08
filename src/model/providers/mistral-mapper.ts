@@ -1,7 +1,7 @@
 import { TokenUsage } from './models/token-usage'
-import { ChatMessage, ChatTurn, ToolCall, ToolSchema } from './types'
+import { ChatMessage, ChatTurn, StreamChunkKind, ToolCall, ToolSchema } from './types'
 
-interface ApiToolCall {
+export interface ApiToolCall {
   id: string
   function: { name: string; arguments: string }
 }
@@ -24,6 +24,20 @@ export interface ApiMessage {
 export interface ApiUsage {
   prompt_tokens?: number
   completion_tokens?: number
+}
+
+// A streamed call may arrive whole or in fragments, and only the first fragment
+// is sure to carry the id.
+export interface ApiToolCallDelta {
+  id?: string
+  function?: { name?: string; arguments?: string | Record<string, unknown> }
+}
+
+export interface ApiStreamChunk {
+  choices?: {
+    delta?: { content?: string | ApiContentChunk[] | null; tool_calls?: ApiToolCallDelta[] | null }
+  }[]
+  usage?: ApiUsage
 }
 
 export class MistralMapper {
@@ -62,6 +76,15 @@ export class MistralMapper {
     if (typeof usage?.prompt_tokens !== 'number' || typeof usage.completion_tokens !== 'number')
       return null
     return new TokenUsage(usage.prompt_tokens, usage.completion_tokens)
+  }
+
+  // An answer is text or a tool call. Thinking is not, since the user never sees it.
+  static getChunkKind(chunk: ApiStreamChunk): StreamChunkKind {
+    const delta = chunk.choices?.[0]?.delta
+    const carriesAnswer =
+      Boolean(delta?.tool_calls?.length) ||
+      MistralMapper.contentOf({ content: delta?.content }) !== ''
+    return carriesAnswer ? 'answer' : 'other'
   }
 
   static fileNameFor(mimeType: string): string {

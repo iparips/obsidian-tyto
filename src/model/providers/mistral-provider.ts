@@ -6,8 +6,17 @@ import {
   Outcome,
   Outcomes,
 } from '../../shared/models/outcome'
-import { ApiMessage, ApiUsage, MistralMapper } from './mistral-mapper'
-import { ChatMessage, ChatProvider, ChatTurn, ToolSchema, TranscriptionProvider } from './types'
+import { ApiStreamChunk, MistralMapper } from './mistral-mapper'
+import { MistralReplyAssembler } from './mistral-reply-assembler'
+import { ServerSentEvents } from './server-sent-events'
+import {
+  ChatMessage,
+  ChatProvider,
+  ChatStreamListener,
+  ChatTurn,
+  ToolSchema,
+  TranscriptionProvider,
+} from './types'
 
 const API_BASE = 'https://api.mistral.ai/v1'
 const TRANSCRIBE_MODEL = 'voxtral-mini-latest'
@@ -36,6 +45,7 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
     messages: ChatMessage[],
     tools: ToolSchema[],
     signal?: AbortSignal,
+    listener?: ChatStreamListener,
   ): Promise<Outcome<ChatTurn>> {
     const payload = {
       model: this.editModel,
@@ -48,16 +58,34 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
       tools: tools.map(MistralMapper.toApiTool),
       tool_choice: 'auto',
       ...(this.reasoningEffort === '' ? {} : { reasoning_effort: this.reasoningEffort }),
+      stream: true,
     }
-    const body = await this.request('chat', '/chat/completions', {
-      body: JSON.stringify(payload),
-      headers: { 'Content-Type': 'application/json' },
-      signal,
-    })
-    if (!body.succeeded()) return Outcomes.relay(body)
-    const data = body.value as { choices?: { message?: ApiMessage }[]; usage?: ApiUsage }
-    const turn = MistralMapper.toChatTurn(data.choices?.[0]?.message ?? {})
-    return Outcomes.success(turn.withUsage(MistralMapper.toTokenUsage(data.usage)))
+    const body = JSON.stringify(payload)
+    listener?.markRequestSent()
+    const turn = await this.request(
+      'chat',
+      '/chat/completions',
+      { body, headers: { 'Content-Type': 'application/json' }, signal },
+      (response) => MistralProvider.readStream(response, listener),
+    )
+    if (!turn.succeeded()) return Outcomes.relay(turn)
+    return Outcomes.success(turn.value as ChatTurn)
+  }
+
+  // An abort or a broken body rejects a read here, inside request's try, so
+  // request's catch maps it as it maps a failed fetch.
+  private static async readStream(
+    response: Response,
+    listener?: ChatStreamListener,
+  ): Promise<ChatTurn> {
+    if (response.body === null) throw new Error('the reply had no body')
+    const assembler = new MistralReplyAssembler()
+    for await (const data of ServerSentEvents.readData(response.body)) {
+      const chunk = JSON.parse(data) as ApiStreamChunk
+      listener?.markChunkArrived(MistralMapper.getChunkKind(chunk))
+      assembler.addChunk(chunk)
+    }
+    return assembler.buildChatTurn()
   }
 
   // fetch rather than Obsidian's requestUrl, which the guidelines otherwise
@@ -69,6 +97,7 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
     step: FailureStep,
     path: string,
     init: { body: BodyInit; headers?: Record<string, string>; signal?: AbortSignal },
+    readFn: (response: Response) => Promise<unknown> = (response) => response.json(),
   ): Promise<Outcome<unknown>> {
     try {
       const response = await fetch(`${API_BASE}${path}`, {
@@ -77,7 +106,7 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
         body: init.body,
         signal: init.signal,
       })
-      return await this.parseResponse(step, response)
+      return await this.parseResponse(step, response, readFn)
     } catch (error) {
       // An abort is the user stopping the turn, not the request failing, so it
       // is reported as its own outcome rather than as a chat failure.
@@ -94,11 +123,15 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
     return outcome.hasFailed() ? outcome.message : 'the request was abandoned'
   }
 
-  private async parseResponse(step: FailureStep, response: Response): Promise<Outcome<unknown>> {
+  private async parseResponse(
+    step: FailureStep,
+    response: Response,
+    readFn: (response: Response) => Promise<unknown>,
+  ): Promise<Outcome<unknown>> {
     if (!response.ok) {
       const snippet = (await response.text()).slice(0, 200)
       return Outcomes.failure(step, `API responded ${response.status}: ${snippet}`)
     }
-    return Outcomes.success(await response.json())
+    return Outcomes.success(await readFn(response))
   }
 }
