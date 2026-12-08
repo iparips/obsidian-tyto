@@ -1,4 +1,5 @@
 import { TurnResult } from '../../../engine/turn/ending/turn-result'
+import { ProviderCall } from '../../../session/transcript/models/transcript-record'
 
 export interface RecordedToolCall {
   name: string
@@ -28,4 +29,6 @@ export interface RunRecord {
   transcript: string
   // True when the run passed its time limit and was cancelled.
   timedOut: boolean
+  // Each step's provider call, in step order, for the run summary's medians.
+  providerCalls: readonly ProviderCall[]
 }

@@ -6,6 +6,9 @@ import { TextCut } from '../report/text-cut'
 import { ElapsedTime } from '../results/elapsed-time'
 import { ModelLabel } from '../results/model-label'
 import { SuiteRun } from '../results/suite-run'
+import { Seconds } from '../../../session/transcript/models/seconds'
+import { StreamMedians } from '../../../session/transcript/models/stream-medians'
+import { TokenRate } from '../../../session/transcript/models/token-rate'
 
 // summary.md: the verdicts and every broken assertion as markdown, for a CI job
 // summary, which renders markdown on the run's page where report.html is only a download.
@@ -18,6 +21,7 @@ export class SummaryMarkdown {
         '# Eval results',
         SummaryMarkdown.describeRun(suiteRun, finishedAt),
         SummaryMarkdown.describeTotals(tallies),
+        ...SummaryMarkdown.describeStreamTimes(tallies),
         ...groups.map((group) => SummaryMarkdown.buildGroup(group, tallies)),
         ...SummaryMarkdown.buildFailedRuns(tallies),
       ].join('\n\n') + '\n'
@@ -38,6 +42,26 @@ export class SummaryMarkdown {
   private static describeTotals(tallies: readonly CaseTally[]): string {
     const count = (verdict: string) => tallies.filter((one) => one.getVerdict() === verdict).length
     return `${count('pass')} of ${tallies.length} cases passed, ${count('fail')} failed, ${count('error')} errored.`
+  }
+
+  // Every call of every run, errored ones included, since an errored run's calls
+  // still timed the model. Left out where no call streamed.
+  private static describeStreamTimes(tallies: readonly CaseTally[]): string[] {
+    const calls = tallies.flatMap((tally) =>
+      tally.records.flatMap((record) => record.providerCalls),
+    )
+    const medians = StreamMedians.of(calls)
+    const firstAnswer =
+      medians.firstAnswerMs === null
+        ? []
+        : [`first answer ${Seconds.of(medians.firstAnswerMs)} median`]
+    const rate =
+      medians.outputTokensPerSecond === null
+        ? []
+        : [`${TokenRate.of(medians.outputTokensPerSecond)} median`]
+    const pieces = [...firstAnswer, ...rate]
+    if (pieces.length === 0) return []
+    return [`Over ${calls.length} call${calls.length === 1 ? '' : 's'}: ${pieces.join(', ')}.`]
   }
 
   private static buildGroup(group: string, tallies: readonly CaseTally[]): string {

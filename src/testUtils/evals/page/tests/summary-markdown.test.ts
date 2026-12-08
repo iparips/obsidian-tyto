@@ -6,6 +6,9 @@ import { CaseTally } from '../../report/case-tally'
 import { SuiteRun } from '../../results/suite-run'
 import { anEvalCase } from '../../eval-case-builder'
 import { aRunRecord } from '../../run-record-builder'
+import { ProviderCall } from '../../../../session/transcript/models/transcript-record'
+import { TokenUsage } from '../../../../model/providers/models/token-usage'
+import { AnswerArrived } from '../../../../model/providers/models/stream-timing'
 
 const SUITE_RUN: SuiteRun = {
   commit: 'abc1234',
@@ -83,6 +86,48 @@ describe('SummaryMarkdown', () => {
       expect(SummaryMarkdown.build(SUITE_RUN, [tally], null)).toContain(
         'expected a, got &lt;b> \\| c<br>d |',
       )
+    })
+
+    describe('when the runs streamed', () => {
+      const answeredAt = (firstAnswerMs: number, usage: TokenUsage | null = null) =>
+        new ProviderCall(5000, usage, new AnswerArrived(0, firstAnswerMs, 2000))
+
+      const streamedTally = (id: string, ...runs: ProviderCall[][]) =>
+        CaseTally.of(
+          anEvalCase({ id, group: 'questions-about-my-notes', runs: runs.length }),
+          runs.map(() => new RunPassed([])),
+          runs.map((providerCalls) => aRunRecord({ providerCalls })),
+        )
+
+      const streamLineOf = (tallies: CaseTally[]) =>
+        SummaryMarkdown.build(SUITE_RUN, tallies, null)
+          .split('\n')
+          .find((line) => line.startsWith('Over '))
+
+      it('names the median first answer over every call', () => {
+        const tally = streamedTally('a', [answeredAt(1000), answeredAt(2000), answeredAt(4000)])
+
+        expect(streamLineOf([tally])).toBe('Over 3 calls: first answer 2.0 s median.')
+      })
+
+      it('names the median rate', () => {
+        const tally = streamedTally('a', [answeredAt(1000, new TokenUsage(1000, 294))])
+
+        expect(streamLineOf([tally])).toBe(
+          'Over 1 call: first answer 1.0 s median, 147 tok/s median.',
+        )
+      })
+
+      it('counts every call once across several cases and runs, errored ones included', () => {
+        const errored = CaseTally.of(
+          anEvalCase({ id: 'b', group: 'questions-about-my-notes', runs: 1 }),
+          [new RunErrored('timed out')],
+          [aRunRecord({ providerCalls: [answeredAt(4000)] })],
+        )
+        const tally = streamedTally('a', [answeredAt(1000)], [answeredAt(2000), answeredAt(8000)])
+
+        expect(streamLineOf([tally, errored])).toBe('Over 4 calls: first answer 3.0 s median.')
+      })
     })
   })
 })

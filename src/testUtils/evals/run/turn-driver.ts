@@ -57,6 +57,9 @@ export class TurnDriver {
       answers: run.panel.getAnswers(),
       transcript: Transcript.build(run.sourceBuilder.build(run.panel.getItems())),
       timedOut: limit.hasPassed(),
+      providerCalls: run.transcript
+        .recordedSteps()
+        .flatMap((step) => (step.providerCall ? [step.providerCall] : [])),
     }
   }
 

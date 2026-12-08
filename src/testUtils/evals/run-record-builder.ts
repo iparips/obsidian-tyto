@@ -15,6 +15,7 @@ export const aRunRecord = (fields: Partial<RunRecord> = {}): RunRecord => ({
   answers: [],
   transcript: '',
   timedOut: false,
+  providerCalls: [],
   ...fields,
 })
 
