@@ -1,6 +1,7 @@
 import { PathPattern } from './path-pattern'
 import { DailyNoteSpan } from '../daily-notes/daily-note-span'
 import { AdmittedPaths } from './admitted-paths'
+import { DailyNoteDating } from '../daily-notes/daily-note-dating'
 
 // What HarnessToolsService builds from the tool call: the expression, the two
 // narrowings, and whether paths alone are wanted. A value rather than four
@@ -14,6 +15,7 @@ export class GrepRequest {
     readonly paths: readonly string[],
     readonly pathsOnly: boolean,
     readonly span: DailyNoteSpan | null = null,
+    private readonly dating: DailyNoteDating | null = null,
   ) {
     this.compiled = pathPattern === null ? null : PathPattern.compile(pathPattern)
   }
@@ -28,12 +30,23 @@ export class GrepRequest {
   // The span applies last, over what the two narrowings left, since dating a path costs a parse.
   selectAdmitted(paths: readonly string[]): AdmittedPaths {
     const narrowed = paths.filter((path) => this.admits(path))
-    if (this.span === null) return new AdmittedPaths(narrowed)
+    if (this.span === null) return this.selectDated(narrowed)
     const dated = this.span.findDatedIn(narrowed)
     return new AdmittedPaths(
       dated.map((date) => date.path),
       dated.some((date) => date.yearAssumed),
+      dated,
     )
+  }
+
+  // No span, so every narrowed path is read and the dates only label and order the hits.
+  private selectDated(narrowed: readonly string[]): AdmittedPaths {
+    return new AdmittedPaths(narrowed, false, this.dating?.findDatesIn(narrowed) ?? [])
+  }
+
+  // False where the vault dates no notes, so a date order cannot be honoured.
+  datesNotes(): boolean {
+    return this.dating !== null
   }
 
   narrows(): boolean {

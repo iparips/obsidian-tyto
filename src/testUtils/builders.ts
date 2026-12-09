@@ -46,6 +46,7 @@ import { TurnBudget } from '../model/turn-budget'
 import { DailyNoteFormat } from '../search/daily-notes/daily-note-format'
 import { DailyNoteFormatReader } from '../search/daily-notes/daily-note-format-reader'
 import { DailyNoteSpan } from '../search/daily-notes/daily-note-span'
+import { DailyNoteDating } from '../search/daily-notes/daily-note-dating'
 
 let nextCallId = 0
 
@@ -238,4 +239,13 @@ export const aDailyNoteSpan = (
   if (outcome.hasFailed()) throw new Error(outcome.message)
   if (outcome.value === null) throw new Error('no span: neither from nor to was given')
   return outcome.value
+}
+
+export const aDailyNoteDating = (
+  format = '[Week-]WW/MM-DD-ddd',
+  today = new Date(2026, 10, 19),
+): DailyNoteDating => {
+  const dating = DailyNoteDating.of(new DailyNoteFormat(format), today)
+  if (dating === null) throw new Error('no dating: the format was null')
+  return dating
 }

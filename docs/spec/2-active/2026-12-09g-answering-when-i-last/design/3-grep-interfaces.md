@@ -9,6 +9,8 @@ Continues [2-interfaces.md](2-interfaces.md), in build order.
 
 ## GrepRequest (Search), two parameters and one method added
 
+The dating comes before the exclusion because commit 1 adds it and commit 5 appends the exclusion, so neither reorders the other.
+
 ```ts
 constructor(
   readonly pattern: string,
@@ -16,8 +18,8 @@ constructor(
   readonly paths: readonly string[],
   readonly pathsOnly: boolean,
   readonly span: DailyNoteSpan | null = null,
-  readonly excludePathPattern: string | null = null,
   private readonly dating: DailyNoteDating | null = null,
+  readonly excludePathPattern: string | null = null,
 )
 
 // False where the vault dates no notes, so a date order cannot be honoured.
