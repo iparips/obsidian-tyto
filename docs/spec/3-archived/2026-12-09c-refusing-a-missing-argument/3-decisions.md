@@ -12,7 +12,7 @@ updated: 2026-12-09
 ### D1: Where is the check made? [resolved]
 
 | Option                                        | Cost                                                            |
-|-----------------------------------------------|-----------------------------------------------------------------|
+| --------------------------------------------- | --------------------------------------------------------------- |
 | Once, before dispatch, against TOOL_SCHEMAS   | One place covers every tool, including ones added later         |
 | In each tool, where it reads the argument     | Twelve call sites, and the next tool can forget                 |
 | ToolCall.argument throws or returns a failure | Changes a widely used method's contract; callers must handle it |
@@ -26,7 +26,7 @@ Resolved 2026-12-09: once, before dispatch, as recommended.
 A required string sent as a number or a list would read as its String() today, as "3" or "a,b".
 
 | Option                         | Cost                                                       |
-|--------------------------------|------------------------------------------------------------|
+| ------------------------------ | ---------------------------------------------------------- |
 | Refuse a wrong type as well    | Slightly more checking; stricter than today for every tool |
 | Refuse only a missing argument | Leaves the same class of bug for a wrong type              |
 
@@ -43,7 +43,7 @@ Three existing refusals already cover part of the same ground, each with wording
 - A tool defined but not offered, such as grep_notes with search off, is refused as turned off.
 
 | Option                                                                                                            | Cost                                                               |
-|-------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | TOOL_SCHEMAS, offered tools only; applicable_skills left to the skill gate; arrays checked for presence, not type | Every tailored refusal keeps its wording; arrays get less checking |
 | The schema as offered, applicable_skills and array types included                                                 | One check covers all; the three tailored messages never fire       |
 

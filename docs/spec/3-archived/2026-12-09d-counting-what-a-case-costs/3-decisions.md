@@ -12,7 +12,7 @@ updated: 2026-12-09
 ### D1: Median and highest, or the mean? [resolved]
 
 | Option             | Cost                                                              |
-|--------------------|-------------------------------------------------------------------|
+| ------------------ | ----------------------------------------------------------------- |
 | Median and highest | Two columns; the highest shows a wandering run the median hides   |
 | Mean               | One column; a single wandering run pulls it without showing which |
 
@@ -23,7 +23,7 @@ Resolved 2026-12-09: median and highest, as recommended.
 ### D2: How is a refusal's kind recognised? [resolved]
 
 | Option                                          | Cost                                                        |
-|-------------------------------------------------|-------------------------------------------------------------|
+| ----------------------------------------------- | ----------------------------------------------------------- |
 | Match the reason text the harness sends         | No engine change; breaks silently when a reason is reworded |
 | Record a kind beside each refusal in the engine | Engine change; the count no longer depends on wording       |
 
@@ -34,7 +34,7 @@ Resolved 2026-12-09: refusals stay counted by kind, since the kind says which fi
 ### D3: Where does a model's price come from? [resolved]
 
 | Option                          | Cost                                                        |
-|---------------------------------|-------------------------------------------------------------|
+| ------------------------------- | ----------------------------------------------------------- |
 | A price table in eval-config.ts | One place to update; goes stale when Mistral changes prices |
 | An environment variable per run | Nothing to keep current; easy to forget                     |
 | No money at all, tokens only    | Nothing goes stale; a reader converts by hand               |
@@ -48,7 +48,7 @@ Resolved 2026-12-09: a table in eval-config.ts, as recommended.
 A failed or cancelled call is recorded with no usage, so every errored or timed-out run has at least one call without tokens.
 
 | Option                                                                        | Cost                                                         |
-|-------------------------------------------------------------------------------|--------------------------------------------------------------|
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Sum the tokens that are known; mark the run partial where any call lacks them | Every run counts; a partial run's tokens undercount, visibly |
 | A run with any call lacking tokens reads unknown                              | Honest; every errored run drops out of the token figures     |
 | Leave errored runs out of a case's spend entirely                             | Clean medians; hides what a failing case cost                |

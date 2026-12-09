@@ -21,7 +21,7 @@ Terms used below:
 A case today is one YAML file with a single `when.utterance`, run in a fresh session. A follow-up such as "tell me more about the swim" only means something after an earlier turn, so a case needs a way to say "run these in order in one session".
 
 | Option                                                                     | Cost                                                                        |
-|----------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `when.utterances`: a list, run live in order; then checks can name a turn  | Each turn costs real model calls; the follow-up reads what this model wrote |
 | `given.history`: earlier turns written out in the case, one live utterance | Cheaper; the earlier turns are invented, not what any model produced        |
 
@@ -44,7 +44,7 @@ Resolved 2026-12-09: when.utterances run live, as recommended.
 Every turn the user has finished is resent on each new request today. The levels cut that down, but the most recent turns have to stay complete, because a follow-up leans on their detail: "make that heading level two" needs the edit's exact result, "tell me more" needs the grep excerpts.
 
 | Option                                                  | Cost                                                                  |
-|---------------------------------------------------------|-----------------------------------------------------------------------|
+| ------------------------------------------------------- | --------------------------------------------------------------------- |
 | The last finished turn whole, the one before it clipped | Covers a follow-up straight after; a follow-up two turns on sees less |
 | The last two finished turns whole                       | Safer two turns on; resends roughly twice as much                     |
 
@@ -59,7 +59,7 @@ When a question is answered from the vault, answer_from_search carries the answe
 They matter for two follow-ups. "Which notes was that from" needs the list to answer at all. "Tell me more about that", a few turns later, needs it to reopen the right note rather than search again.
 
 | Option                                              | Cost                                                            |
-|-----------------------------------------------------|-----------------------------------------------------------------|
+| --------------------------------------------------- | --------------------------------------------------------------- |
 | Keep the answer_from_search call with its arguments | Keeps the sources; the answer text is then sent twice           |
 | Append the sources to the kept answer as one line   | One copy; adds a line the model never wrote                     |
 | Rely on any wikilinks the model wrote in the answer | Nothing added; an answer with no inline links loses its sources |
@@ -83,7 +83,7 @@ Resolved 2026-12-09: 20,000 stored characters, as recommended.
 When a user reports that Tyto forgot something, the copied transcript is the evidence. Today it shows the whole stored history, which no longer equals what the model saw.
 
 | Option                                              | Cost                                                   |
-|-----------------------------------------------------|--------------------------------------------------------|
+| --------------------------------------------------- | ------------------------------------------------------ |
 | One line per request saying how each turn was sent  | Short; shows whether the detail was sent, not its text |
 | The history as sent, in full, beside the stored one | Exact; roughly doubles a transcript already long       |
 
@@ -96,7 +96,7 @@ Recommend the line.
 Two things in the stored history look like something else. A refusal is stored as an ordinary tool result. When the harness corrects an answer mid-turn, the correction is stored as a user message, which looks like the start of a new turn.
 
 | Option                                     | Cost                                                             |
-|--------------------------------------------|------------------------------------------------------------------|
+| ------------------------------------------ | ---------------------------------------------------------------- |
 | Mark them when stored: refused, turn start | Two fields in the store and session.json; old sessions lack them |
 | Recognise them by their wording            | Nothing stored changes; breaks silently when wording changes     |
 
@@ -109,7 +109,7 @@ Resolved 2026-12-09: mark both, as recommended, without breaking existing sessio
 A turn that ran out of steps, got stuck, failed or came back empty stores no reply. Reduced to the user's words and a reply, it has nothing in the second half.
 
 | Option                                        | Cost                                                 |
-|-----------------------------------------------|------------------------------------------------------|
+| --------------------------------------------- | ---------------------------------------------------- |
 | The user's words and a line naming the ending | The model knows the request was not done             |
 | Nothing: the turn is dropped                  | Cheapest; the model may think the request never came |
 

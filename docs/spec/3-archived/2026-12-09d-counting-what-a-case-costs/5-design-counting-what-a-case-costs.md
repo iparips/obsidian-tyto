@@ -11,17 +11,17 @@ Each case in summary.md and results.json names what its runs spent: tokens, mode
 
 ## Behaviour Change
 
-| Concern                       | Today                                | New                                                                         |
-|-------------------------------|--------------------------------------|-----------------------------------------------------------------------------|
-| Refused tool result           | Stored like any result               | Built by ChatMessage.toolCallRefusal (Model), isRefusal() true              |
-| RecordedToolCall (Evals)      | name, args, result                   | Adds refused, read off the paired message                                   |
-| summary.md group              | One verdict table                    | Verdict table, then a spend table: median / highest per figure, refusals    |
-| summary.md total              | Pass counts and stream medians       | Adds a line of sums over every run, and a cost where priced                 |
-| summary.md failed runs        | Built in SummaryMarkdown             | Built in FailedRunsMarkdown (Evals), output unchanged                       |
-| results.json                  | Verdicts and failed runs             | Each case gains spend with its per-run figures; the run block gains a total |
-| run-N.md                      | Then, vault diff, transcript         | Adds a Spend section after Then                                             |
-| session.json                  | Tool results stored without the mark | Unchanged: a restored refusal reads as a plain result until 2026-12-09f     |
-| Panel, transcript, prompt     | Unchanged                            | Unchanged                                                                   |
+| Concern                   | Today                                | New                                                                         |
+| ------------------------- | ------------------------------------ | --------------------------------------------------------------------------- |
+| Refused tool result       | Stored like any result               | Built by ChatMessage.toolCallRefusal (Model), isRefusal() true              |
+| RecordedToolCall (Evals)  | name, args, result                   | Adds refused, read off the paired message                                   |
+| summary.md group          | One verdict table                    | Verdict table, then a spend table: median / highest per figure, refusals    |
+| summary.md total          | Pass counts and stream medians       | Adds a line of sums over every run, and a cost where priced                 |
+| summary.md failed runs    | Built in SummaryMarkdown             | Built in FailedRunsMarkdown (Evals), output unchanged                       |
+| results.json              | Verdicts and failed runs             | Each case gains spend with its per-run figures; the run block gains a total |
+| run-N.md                  | Then, vault diff, transcript         | Adds a Spend section after Then                                             |
+| session.json              | Tool results stored without the mark | Unchanged: a restored refusal reads as a plain result until 2026-12-09f     |
+| Panel, transcript, prompt | Unchanged                            | Unchanged                                                                   |
 
 ## Behaviour Sequence
 

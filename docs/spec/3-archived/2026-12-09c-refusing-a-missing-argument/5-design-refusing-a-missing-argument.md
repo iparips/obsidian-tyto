@@ -11,18 +11,18 @@ ToolDispatcher (Engine) checks each offered call against its TOOL_SCHEMAS entry 
 
 ## Behaviour Change
 
-| Concern                                     | Today                                           | New                                                         |
-|---------------------------------------------|-------------------------------------------------|-------------------------------------------------------------|
-| grep_notes with no pattern                  | Greps for "undefined", reports nothing matched  | Refused: "grep_notes was not run: pattern is missing. ..."  |
-| Required string sent as a number            | Runs on its String(), such as "3"               | Refused, naming the argument and both types                 |
-| Required list missing (sources, paths)      | Read as [] by stringsArgument                   | Refused as missing                                          |
-| Required list sent as one string            | Malformed sources refusal, or empty paths       | Unchanged: lists are checked for presence only              |
-| applicable_skills missing                   | Skill gate refusal                              | Unchanged: TOOL_SCHEMAS does not list it                    |
-| Tool defined but not offered                | Refused as turned off by its own branch         | Unchanged: the check skips it                               |
-| Arguments "null"                            | ToolCall holds null and throws on first read    | ToolCall holds {}, and the check refuses                    |
-| Arguments "[1]" or "3"                      | Every argument reads as "undefined"             | ToolCall holds {}, and the check refuses                    |
-| Panel                                       | A run line, or nothing                          | One "Refused grep_notes" line                               |
-| RepeatedRefusalCounter                      | Never sees the call as refused                  | Counts it, so a second identical call ends the turn stuck   |
+| Concern                                | Today                                          | New                                                        |
+| -------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| grep_notes with no pattern             | Greps for "undefined", reports nothing matched | Refused: "grep_notes was not run: pattern is missing. ..." |
+| Required string sent as a number       | Runs on its String(), such as "3"              | Refused, naming the argument and both types                |
+| Required list missing (sources, paths) | Read as [] by stringsArgument                  | Refused as missing                                         |
+| Required list sent as one string       | Malformed sources refusal, or empty paths      | Unchanged: lists are checked for presence only             |
+| applicable_skills missing              | Skill gate refusal                             | Unchanged: TOOL_SCHEMAS does not list it                   |
+| Tool defined but not offered           | Refused as turned off by its own branch        | Unchanged: the check skips it                              |
+| Arguments "null"                       | ToolCall holds null and throws on first read   | ToolCall holds {}, and the check refuses                   |
+| Arguments "[1]" or "3"                 | Every argument reads as "undefined"            | ToolCall holds {}, and the check refuses                   |
+| Panel                                  | A run line, or nothing                         | One "Refused grep_notes" line                              |
+| RepeatedRefusalCounter                 | Never sees the call as refused                 | Counts it, so a second identical call ends the turn stuck  |
 
 ## Behaviour Sequence
 

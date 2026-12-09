@@ -27,14 +27,14 @@ Verdict: ready to push; all three findings are fixed.
 
 ## Checks
 
-| Check             | Result                                                                                                                                                       |
-|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Design delta      | Matches, with three recorded deviations: SpendText (Evals) added, the partial count on the prompt cell only, and "unknown" readings. All in 5-design-reports.md |
-| Unrequested edits | Finding 2, fixed. Everything else is required by the design                                                                                                  |
-| New branch tests  | Every new branch has a test; gaps are in 7-test-coverage.md                                                                                                   |
-| Leftovers         | None: no TODOs, debug logging, local paths or story numbers                                                                                                   |
-| Size limits       | All new files under 120 lines; SpendMarkdown 104, the largest. page/ holds 10 files, spend/ 8                                                                 |
-| Read-before claims | All four held. The dispatcher has eight refused calls plus one asRefusal, nine sites, where the prompt said eight                                            |
+| Check              | Result                                                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design delta       | Matches, with three recorded deviations: SpendText (Evals) added, the partial count on the prompt cell only, and "unknown" readings. All in 5-design-reports.md |
+| Unrequested edits  | Finding 2, fixed. Everything else is required by the design                                                                                                     |
+| New branch tests   | Every new branch has a test; gaps are in 7-test-coverage.md                                                                                                     |
+| Leftovers          | None: no TODOs, debug logging, local paths or story numbers                                                                                                     |
+| Size limits        | All new files under 120 lines; SpendMarkdown 104, the largest. page/ holds 10 files, spend/ 8                                                                   |
+| Read-before claims | All four held. The dispatcher has eight refused calls plus one asRefusal, nine sites, where the prompt said eight                                               |
 
 ## Decisions
 

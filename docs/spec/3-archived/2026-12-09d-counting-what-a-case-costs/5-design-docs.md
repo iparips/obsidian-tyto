@@ -12,7 +12,7 @@ The developer docs this change makes stale, and the text each takes. Build step 
 The Where It Lives table gains a row after report, with the column padding redone:
 
 ```markdown
-| spend                         | Each run's and case's tokens, calls, model time, refusals and cost     |
+| spend | Each run's and case's tokens, calls, model time, refusals and cost |
 ```
 
 Step 6 of One Run, Start To End becomes:

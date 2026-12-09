@@ -13,7 +13,10 @@ src/testUtils/evals/spend/median-and-highest.ts (new). Of an even count the medi
 
 ```typescript
 export class MedianAndHighest {
-  private constructor(readonly median: number, readonly highest: number) {}
+  private constructor(
+    readonly median: number,
+    readonly highest: number,
+  ) {}
   // Null figures are left out; null when none is left.
   static of(figures: readonly (number | null)[]): MedianAndHighest | null
 }

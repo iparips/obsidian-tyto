@@ -44,7 +44,13 @@ src/testUtils/evals/spend/refusal-kinds.ts (new), sorting a marked result's text
 ```typescript
 export type RefusalKind = 'skills' | 'noteNotChosen' | 'repeatedLookup' | 'anchor' | 'other'
 // The order every page lists them in.
-export const REFUSAL_KINDS: readonly RefusalKind[] = ['skills', 'noteNotChosen', 'repeatedLookup', 'anchor', 'other']
+export const REFUSAL_KINDS: readonly RefusalKind[] = [
+  'skills',
+  'noteNotChosen',
+  'repeatedLookup',
+  'anchor',
+  'other',
+]
 
 export class RefusalKinds {
   static getKindOf(reason: string): RefusalKind
@@ -54,7 +60,7 @@ export class RefusalKinds {
 ```
 
 | Kind           | Matches                                                                                                     | Produced by (Engine)          |
-|----------------|-------------------------------------------------------------------------------------------------------------|-------------------------------|
+| -------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | skills         | starts "this vault defines skills, so every call", "no skill in this vault is named", "call load_skill for" | SkillDeclarationNotSatisfied  |
 | noteNotChosen  | contains " was not chosen by the user this turn"                                                            | ToolDispatcher.refuseUnchosen |
 | repeatedLookup | starts "You sent this call already this turn"                                                               | ToolCallExecutor              |

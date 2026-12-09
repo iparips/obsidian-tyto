@@ -18,12 +18,12 @@ Verdict: ready to push. Two minor findings, neither changes behaviour.
 
 ## Checks
 
-| Check             | Result                                                                                                                                                            |
-|-------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Check             | Result                                                                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Design delta      | Matches 5-design and 5-design-interfaces: placement after the name check, TOOL_SCHEMAS read by name, offered names only, reason wording, parseArgs, folder row |
-| Unrequested edits | Finding 2. The endings test's "Search on" comment moved to the call site with the lifted builder. Everything else is required                                    |
-| New branch tests  | Every new branch has a test. See 9-test-coverage.md                                                                                                               |
-| Leftovers         | None: no TODOs, logging, local paths or story numbers                                                                                                             |
+| Unrequested edits | Finding 2. The endings test's "Search on" comment moved to the call site with the lifted builder. Everything else is required                                  |
+| New branch tests  | Every new branch has a test. See 9-test-coverage.md                                                                                                            |
+| Leftovers         | None: no TODOs, logging, local paths or story numbers                                                                                                          |
 
 ## Spec Changes Made During The Build
 
