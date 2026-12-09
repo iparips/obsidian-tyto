@@ -18,7 +18,9 @@ export class DailyNoteFormat {
   dateOf(path: string, today: Date): NoteDate | null {
     const tail = this.getTail(path)
     if (tail !== null) {
-      const dated = this.hasYearToken() ? this.dateWithYear(path, tail) : this.dateByYearRule(path, tail, today)
+      const dated = this.hasYearToken()
+        ? this.dateWithYear(path, tail)
+        : this.dateByYearRule(path, tail, today)
       if (dated !== null) return dated
     }
     return DailyNoteFormat.dateByIsoInName(path)
@@ -46,7 +48,9 @@ export class DailyNoteFormat {
     const candidates = NoteYearRule.findCandidates(path, this.format, today)
     const parsed = candidates.years
       .map((year) => ObsidianMoment.parseStrict(`${tail} ${year}`, `${this.format} YYYY`))
-      .find((date) => this.isExact(date, tail) && DailyNoteFormat.isNotAfter(date, candidates.latest))
+      .find(
+        (date) => this.isExact(date, tail) && DailyNoteFormat.isNotAfter(date, candidates.latest),
+      )
     return parsed === undefined ? null : new NoteDate(path, parsed.format(ISO), candidates.assumed)
   }
 

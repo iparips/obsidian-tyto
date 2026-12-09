@@ -1,4 +1,12 @@
-import { CachedMetadata, DataAdapter, MetadataCache, TagCache, TFile, TFolder, Vault } from 'obsidian'
+import {
+  CachedMetadata,
+  DataAdapter,
+  MetadataCache,
+  TagCache,
+  TFile,
+  TFolder,
+  Vault,
+} from 'obsidian'
 import { FakeAdapter } from './fake-adapter'
 import { FakeNoteLocator } from './fake-note-locator'
 import { FakeWorkspace } from './fake-workspace'
@@ -57,8 +65,10 @@ export class FakeVault {
 
   // core-plugins.json with daily-notes on, and daily-notes.json holding the format.
   withDailyNotesFormat(format: string): this {
-    return this.withConfigFile('core-plugins.json', JSON.stringify({ 'daily-notes': true }))
-      .withConfigFile('daily-notes.json', JSON.stringify({ format }))
+    return this.withConfigFile(
+      'core-plugins.json',
+      JSON.stringify({ 'daily-notes': true }),
+    ).withConfigFile('daily-notes.json', JSON.stringify({ format }))
   }
 
   withNote(path: string, content: string, mtime = Date.now()): this {

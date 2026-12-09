@@ -68,7 +68,8 @@ export class SearchReport {
   // Leads with the span, so the model knows how many days it searched. A span is
   // not a glob, so a span that admitted nothing skips the pattern diagnosis.
   static ofSpanGrep(pattern: string, result: GrepResult, scope: string): string {
-    if (result.readNothing) return `no daily notes are dated ${scope}, so nothing was read for the pattern`
+    if (result.readNothing)
+      return `no daily notes are dated ${scope}, so nothing was read for the pattern`
     if (result.total === 0) return SearchReport.ofGrep(pattern, result, scope)
     return [
       SearchReport.spanLine(result.notesSearched, scope),

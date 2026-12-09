@@ -31,7 +31,7 @@ src/testUtils/builders.ts: EnginePartsOptions gains an optional dailyNoteFormatR
   dailyNoteFormat: DailyNoteFormat | null = null,
 ```
 
-src/testUtils/__mocks__/obsidian.ts exports moment.
+src/testUtils/**mocks**/obsidian.ts exports moment.
 
 src/testUtils/evals/vault/sample-vault.ts appends a constructor parameter, filled by fromFiles, and a getter:
 

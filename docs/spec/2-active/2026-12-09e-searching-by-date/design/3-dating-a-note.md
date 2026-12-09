@@ -72,11 +72,11 @@ Today is the turn's instant from nowFn, never the system clock, so a pinned eval
 
 DailyNoteSpan.of (Search, new) checks the arguments in the walkthrough's order and refuses with these reasons:
 
-| Case                         | Reason                                                                                                                                        |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| A value not a real date      | from "last month" is not a date written YYYY-MM-DD, such as 2026-10-19. Send the dates resolve_date gave, not the user's words.                |
-| from later than to           | from 2026-11-19 is later than to 2026-10-19; send the earlier day as from.                                                                    |
-| No format                    | This vault dates no notes, because the Daily notes core plugin is off, so from and to cannot be applied. Search with path_pattern instead.     |
+| Case                    | Reason                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| A value not a real date | from "last month" is not a date written YYYY-MM-DD, such as 2026-10-19. Send the dates resolve_date gave, not the user's words.            |
+| from later than to      | from 2026-11-19 is later than to 2026-10-19; send the earlier day as from.                                                                 |
+| No format               | This vault dates no notes, because the Daily notes core plugin is off, so from and to cannot be applied. Search with path_pattern instead. |
 
 Neither value answers null without looking at the format, so an ordinary grep is never refused. from alone runs to today; to alone runs from no lower bound, which is the earliest dated note. Comparison is on the YYYY-MM-DD strings, so there are no times or time zones.
 

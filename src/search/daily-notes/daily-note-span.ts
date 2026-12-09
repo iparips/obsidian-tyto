@@ -28,13 +28,17 @@ export class DailyNoteSpan {
     if (malformed !== null) return Outcomes.failure('apply', malformed)
     const last = to ?? ObsidianMoment.formatIso(today)
     if (from !== undefined && from > last)
-      return Outcomes.failure('apply', `from ${from} is later than to ${last}; send the earlier day as from.`)
+      return Outcomes.failure(
+        'apply',
+        `from ${from} is later than to ${last}; send the earlier day as from.`,
+      )
     if (format === null) return Outcomes.failure('apply', NO_DATED_NOTES)
     return Outcomes.success(new DailyNoteSpan(from ?? null, last, format, today))
   }
 
   private static findMalformed(from: string | undefined, to: string | undefined): string | null {
-    if (from !== undefined && !DailyNoteSpan.isRealDate(from)) return DailyNoteSpan.notADate('from', from)
+    if (from !== undefined && !DailyNoteSpan.isRealDate(from))
+      return DailyNoteSpan.notADate('from', from)
     if (to !== undefined && !DailyNoteSpan.isRealDate(to)) return DailyNoteSpan.notADate('to', to)
     return null
   }

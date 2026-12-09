@@ -112,7 +112,13 @@ describe('GrepRequest', () => {
     })
 
     it('describes a span with only to as any day up to it', () => {
-      const request = new GrepRequest('roofing', null, [], false, aDailyNoteSpan(undefined, '2026-11-19'))
+      const request = new GrepRequest(
+        'roofing',
+        null,
+        [],
+        false,
+        aDailyNoteSpan(undefined, '2026-11-19'),
+      )
 
       expect(request.scopeDescription()).toBe('any day up to 2026-11-19')
     })
@@ -124,7 +130,13 @@ describe('GrepRequest', () => {
     })
 
     it('answers true when a span was given', () => {
-      const request = new GrepRequest('roofing', null, [], false, aDailyNoteSpan('2026-11-01', undefined))
+      const request = new GrepRequest(
+        'roofing',
+        null,
+        [],
+        false,
+        aDailyNoteSpan('2026-11-01', undefined),
+      )
 
       expect(request.searchesASpan()).toBe(true)
     })

@@ -15,7 +15,11 @@ export class NoteYearRule {
     if (folderYear !== null) return new CandidateYears([folderYear], false, null)
     if (WEEKDAY_TOKEN.test(NoteYearRule.stripLiterals(format)))
       return new CandidateYears(NoteYearRule.buildNearestYears(today), false, null)
-    return new CandidateYears(NoteYearRule.buildYearsDownward(today), true, NoteYearRule.buildLatest(today))
+    return new CandidateYears(
+      NoteYearRule.buildYearsDownward(today),
+      true,
+      NoteYearRule.buildLatest(today),
+    )
   }
 
   static stripLiterals(format: string): string {

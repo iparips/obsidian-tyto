@@ -11,13 +11,13 @@ What resolve_date reads, what it answers, and the text the model is given. Signa
 
 RelativeDateResolver.resolve (Model) asks SpanPhraseReader.findSpan (Model, new) first, and only a phrase it does not recognise reaches chrono. Chrono cannot be steered here: on 2026-11-19 it reads "the past 30 days" as the one day 2026-10-20, "the last 2 weeks" as 2026-11-05, and "October last year" as 2026-10-01 and 2025-11-19.
 
-| Phrase, anywhere in the text                             | Span on 2026-11-19         | Built by                      |
-| -------------------------------------------------------- | -------------------------- | ----------------------------- |
-| the last month, last month, the past month, past month   | 2026-10-19 to 2026-11-19   | CalendarSpan.ofRolling, new   |
-| the past 30 days, the last 30 days, past 30 days         | 2026-10-20 to 2026-11-19   | CalendarSpan.ofRolling, new   |
-| the past two weeks, the last 2 weeks                     | 2026-11-05 to 2026-11-19   | CalendarSpan.ofRolling, new   |
-| October this year, October of this year                  | 2026-10-01 to 2026-10-31   | CalendarSpan.ofMonth          |
-| October last year, October of last year                  | 2025-10-01 to 2025-10-31   | CalendarSpan.ofMonth          |
+| Phrase, anywhere in the text                           | Span on 2026-11-19       | Built by                    |
+| ------------------------------------------------------ | ------------------------ | --------------------------- |
+| the last month, last month, the past month, past month | 2026-10-19 to 2026-11-19 | CalendarSpan.ofRolling, new |
+| the past 30 days, the last 30 days, past 30 days       | 2026-10-20 to 2026-11-19 | CalendarSpan.ofRolling, new |
+| the past two weeks, the last 2 weeks                   | 2026-11-05 to 2026-11-19 | CalendarSpan.ofRolling, new |
+| October this year, October of this year                | 2026-10-01 to 2026-10-31 | CalendarSpan.ofMonth        |
+| October last year, October of last year                | 2025-10-01 to 2025-10-31 | CalendarSpan.ofMonth        |
 
 - Matching ignores case. N is digits, or a number word from one to twelve.
 - A rolling span starts N days, 7N days or one calendar month before today, and ends today. The first day is today minus the length, so "the past 30 days" holds 31 dates, as "the last month" does from the 19th to the 19th.
@@ -57,12 +57,12 @@ no date in "three weeks": name a day, as "three weeks ago" does, or a span back 
 
 DateToolService.resolve (Engine) takes TurnState, and stays synchronous, since the finder lists paths and reads no file. For a resolved day it passes turn.dailyNoteFormat to DailyNoteFinder.findNotesDated (Search, new) and appends one sentence to ResolvedDate.describe:
 
-| The vault                         | Appended                                                                     |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| No finder, or no format this turn | Nothing: the answer is today's                                                |
-| No note dated that day            | No daily note is dated 2026-11-18.                                           |
-| One note                          | Its daily note is 1 - Journal/Weekly/Week-47/11-18-Wed.md.                   |
-| Several                           | Its daily notes are a.md, b.md. In path order, joined by commas.             |
+| The vault                         | Appended                                                         |
+| --------------------------------- | ---------------------------------------------------------------- |
+| No finder, or no format this turn | Nothing: the answer is today's                                   |
+| No note dated that day            | No daily note is dated 2026-11-18.                               |
+| One note                          | Its daily note is 1 - Journal/Weekly/Week-47/11-18-Wed.md.       |
+| Several                           | Its daily notes are a.md, b.md. In path order, joined by commas. |
 
 Where any named note's year was assumed, a last sentence follows: "Its year was assumed, since the note's name carries none: say so to the user." The paths go into turn.pathsReturnedByVault, which is what choose_note and open_note check, and not into pathsFoundBySearch, which says the turn answered from a search. The step line is unchanged.
 

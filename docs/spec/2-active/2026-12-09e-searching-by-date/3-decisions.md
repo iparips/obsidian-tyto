@@ -123,11 +123,11 @@ Recommend the nearest year, as D2's weekday rule already does when it has a choi
 
 Resolved 2026-12-09 by Ilya: read once per turn. Fewer reads and nothing lost, at the cost of slightly more code. TurnRunnerFactory reads it as the turn opens, with search on, and TurnRepository holds it for every call in the turn.
 
-| Option                                                     | Cost                                                                                                |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Read per call, held by both tool services                  | Two small file reads per span grep or resolved day; no state, no TurnState change                   |
-| Read once per turn in TurnRunnerFactory, held on TurnState | One read per turn with search on; TurnRepository, TurnState and aTurnState change                    |
-| Read once per session, cached until either file changes    | Fewest reads; a vault event subscription and invalidation to test                                    |
+| Option                                                     | Cost                                                                              |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Read per call, held by both tool services                  | Two small file reads per span grep or resolved day; no state, no TurnState change |
+| Read once per turn in TurnRunnerFactory, held on TurnState | One read per turn with search on; TurnRepository, TurnState and aTurnState change |
+| Read once per session, cached until either file changes    | Fewest reads; a vault event subscription and invalidation to test                 |
 
 ### D10: Should resolve_date report a span as an answer rather than as a failure? [resolved 2026-12-09]
 
@@ -135,10 +135,10 @@ Resolved 2026-12-09 by Ilya: report it as an answer. Once a span is something gr
 
 Asked "the last month", resolve_date cannot return a single date. Today it replies through the path it uses for a phrase it cannot read, carrying the span in the text, so the panel shows "Refused resolve_date" and the turn counts a failed call.
 
-| Option                           | What the panel shows                                 | Cost                                                                      |
-| -------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------- |
-| Keep the failure path, as today  | "Refused resolve_date" for every span                | Nothing new; a correct answer looks like a failure                        |
-| Report a span as an answer       | "Resolved the last month - 2026-10-19 to 2026-11-19" | A third kind of result in the resolver; tests re-pinned                   |
+| Option                          | What the panel shows                                 | Cost                                                    |
+| ------------------------------- | ---------------------------------------------------- | ------------------------------------------------------- |
+| Keep the failure path, as today | "Refused resolve_date" for every span                | Nothing new; a correct answer looks like a failure      |
+| Report a span as an answer      | "Resolved the last month - 2026-10-19 to 2026-11-19" | A third kind of result in the resolver; tests re-pinned |
 
 ### Assumptions
 

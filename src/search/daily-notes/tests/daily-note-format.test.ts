@@ -9,7 +9,11 @@ const JOURNAL = '1 - Journal/Weekly'
 const ARCHIVE = '5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec'
 const THURSDAY = new Date(2026, 10, 19)
 
-const parse = obsidianMoment as unknown as (input: string, format: string, strict: boolean) => Moment
+const parse = obsidianMoment as unknown as (
+  input: string,
+  format: string,
+  strict: boolean,
+) => Moment
 
 const dateOf = (format: string, path: string, today = THURSDAY) =>
   new DailyNoteFormat(format).dateOf(path, today)
@@ -105,15 +109,11 @@ describe('DailyNoteFormat', () => {
       })
 
       it('dates a December note read in January as last December', () => {
-        expect(dateOf('MM-DD', 'Daily/12-04.md', new Date(2027, 0, 10))?.isoDate).toBe(
-          '2026-12-04',
-        )
+        expect(dateOf('MM-DD', 'Daily/12-04.md', new Date(2027, 0, 10))?.isoDate).toBe('2026-12-04')
       })
 
       it('dates a January note read in February as this January', () => {
-        expect(dateOf('MM-DD', 'Daily/01-02.md', new Date(2027, 1, 10))?.isoDate).toBe(
-          '2027-01-02',
-        )
+        expect(dateOf('MM-DD', 'Daily/01-02.md', new Date(2027, 1, 10))?.isoDate).toBe('2027-01-02')
       })
 
       it('dates a 29 February as the last leap year', () => {
