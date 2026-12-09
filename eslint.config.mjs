@@ -82,6 +82,14 @@ export default [
     },
   },
   {
+    // moment is a dev dependency only: the obsidian mock re-exports it in
+    // place of the copy Obsidian bundles, and the plugin never ships it.
+    files: ['package.json'],
+    rules: {
+      'depend/ban-dependencies': ['error', { allowed: ['moment'] }],
+    },
+  },
+  {
     // A test naming the config folder it writes its fixture into is stating
     // the path under test, not reading the user's configured one.
     files: ['**/tests/**/*.{ts,tsx}'],
