@@ -51,7 +51,7 @@ This is the order the harness review settled on: cut what one question costs bef
 - resolve_date's phrase description and its refusal for a phrase it cannot read stop saying a length of time resolves to nothing, since "the past 30 days" now names a span.
 - A named month qualified by "this year" or "last year" names that month of the current or the previous year: on 2026-11-19, "October this year" is 2026-10-01 to 2026-10-31 and "October last year" is 2025-10-01 to 2025-10-31. Today each reads as two dates, such as 2026-10-01 and 2025-11-19, and resolve_date asks the user which they meant.
 - "The past N days" and "the last N weeks" name the N days or weeks back to today. Today "the past 30 days" resolves to the single day 2026-10-20.
-- For a span, such as "the last month", resolve_date's answer names the span, as it does today, and says that grep_notes with from and to covers it in one call.
+- For a span, such as "the last month", resolve_date's answer names the span and says that grep_notes with from and to covers it in one call. A span is an answer, not a failed call: the model reads it as resolved and the panel shows it as resolved (D10). Today it comes back as a refusal.
 - For a single day, its answer names every dated note for that day, wherever it is filed, by its full path (D5). A path named this way counts as one the vault returned, so choose_note may offer it.
 
 ### The prompt follows the tools
@@ -81,7 +81,7 @@ In [2-requirements-scenarios.md](2-requirements-scenarios.md).
 - src/engine/tools/search-tools-service.ts - builds the GrepRequest, the step line and the recorded paths that every grep change passes through
 - src/model/prompt/system-prompt-sections/search-section.ts - the glob and grep rules the span replaces in part
 - src/engine/tools/tool-schemas.ts - grep_notes and resolve_date schemas
-- src/testUtils/evals/vault/daily-notes-settings.ts and evals/vault/.obsidian/daily-notes.json - the sample vault's settings: SampleVault reads them and hands them to FakeApp.forCase for the daily-notes command
+- src/testUtils/evals/vault/daily-notes-settings.ts and evals/vault/.obsidian/daily-notes.json - the sample vault's settings: SampleVault reads them, and TurnDriver (Evals) hands them to FakeApp.forCase for the daily-notes command
 - evals/cases/questions-about-my-notes/challenges-last-month.yaml - the case the work is measured on
 
 ### Project

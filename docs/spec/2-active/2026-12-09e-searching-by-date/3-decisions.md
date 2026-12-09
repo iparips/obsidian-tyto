@@ -111,9 +111,38 @@ Recommend the nearest year, as D2's weekday rule already does when it has a choi
 ### Assumptions
 
 - The format string is a moment format, and the obsidian package's moment parses it on desktop and mobile. If a format uses tokens moment cannot parse back, those vaults get no dates rather than wrong ones.
-- Moment checks neither the weekday nor the week number, and fills a missing year from the system clock. The weekday check and D2's year rule are the harness's, and take the turn's today, so a pinned eval date holds after the real year turns.
 - Obsidian sets moment's locale to the app language, so a non-English vault names weekdays in that language. The harness parses with the obsidian package's moment, so the weekday check reads them in the same locale.
-- The vitest obsidian mock has no moment. Tests need one added to it.
 - Obsidian may write daily-notes.json only once the settings are changed, leaving the defaults to apply until then. Not yet checked in a live vault.
-- resolve_date and grep_notes are offered only where search is on. If resolve_date is offered with search off, its new answer reaches the release-3 prompt's vaults and the fixture needs checking.
 - Archived notes keep their daily-note filename and their week folder, as the sample vault's do. A vault that renames notes on archiving gets no dates for them, and they fall back to path patterns.
+
+## Design
+
+### Decisions
+
+### D9: How long does the daily-notes format live once read? [resolved 2026-12-09]
+
+Resolved 2026-12-09 by Ilya: read once per turn. Fewer reads and nothing lost, at the cost of slightly more code. TurnRunnerFactory reads it as the turn opens, with search on, and TurnRepository holds it for every call in the turn.
+
+| Option                                                     | Cost                                                                                                |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Read per call, held by both tool services                  | Two small file reads per span grep or resolved day; no state, no TurnState change                   |
+| Read once per turn in TurnRunnerFactory, held on TurnState | One read per turn with search on; TurnRepository, TurnState and aTurnState change                    |
+| Read once per session, cached until either file changes    | Fewest reads; a vault event subscription and invalidation to test                                    |
+
+### D10: Should resolve_date report a span as an answer rather than as a failure? [resolved 2026-12-09]
+
+Resolved 2026-12-09 by Ilya: report it as an answer. Once a span is something grep_notes searches in one call, resolving one is not a failed call, so the model and the panel should see it as resolved. CalendarSpan joins the resolution union as its own state, and the step line reads "Resolved the last month - 2026-10-19 to 2026-11-19".
+
+Asked "the last month", resolve_date cannot return a single date. Today it replies through the path it uses for a phrase it cannot read, carrying the span in the text, so the panel shows "Refused resolve_date" and the turn counts a failed call.
+
+| Option                           | What the panel shows                                 | Cost                                                                      |
+| -------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| Keep the failure path, as today  | "Refused resolve_date" for every span                | Nothing new; a correct answer looks like a failure                        |
+| Report a span as an answer       | "Resolved the last month - 2026-10-19 to 2026-11-19" | A third kind of result in the resolver; tests re-pinned                   |
+
+### Assumptions
+
+- core-plugins.json is either an object of plugin ids to booleans or a list of enabled ids, and a vault with no core-plugins.json has the plugin off. If Obsidian treats a missing file as its defaults, which include daily notes, such a vault cannot search by date until a core plugin is toggled.
+- A daily-notes.json that is not JSON dates no notes, rather than taking the defaults. If Obsidian falls back to defaults instead, the harness is stricter than the app, which costs date search on that vault and never a wrong date.
+- A YYYY-MM-DD anywhere in a filename dates the note, so a meeting note named for its day joins a span. The requirements say a filename that holds an ISO date; if this widens spans with notes the user did not mean, the fallback narrows to a name that is the date alone.
+- Dating every markdown path per span grep is cheap enough. Each daily-note-shaped tail costs a strict moment parse and a format per candidate year. If a large vault makes a span grep slow on a phone, caching each path's date for the session is the answer.
