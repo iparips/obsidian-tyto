@@ -1,6 +1,6 @@
 # Test Coverage: Counting What A Case Costs
 
-Every new branch is covered directly; three plan scenarios are reached only indirectly. Markers: [y] covered directly, [n] not covered, [i] indirect.
+Every new branch is covered directly; two plan scenarios are reached only indirectly. Markers: [y] covered directly, [n] not covered, [i] indirect.
 
 ## Affected Classes And Changed Members
 
@@ -104,7 +104,7 @@ buildTable
 describeTotal
   [y] sums with partial runs, cost when priced, nothing recorded
   [i] errored runs included                   CaseTally getSpend test
-  [n] unknown run beside known ones           self-review finding 1
+  [y] unknown run beside known ones counts as partial
 describeRun
   [y] whole, partial, unknown, unpriced
 SpendJson
@@ -113,4 +113,4 @@ SummaryMarkdown, ResultsJson, RunLog
   [y] whole-output tests, total placement, unpriced model, errored run log
 ```
 
-Gaps: describeTotal has no case for a run with unknown tokens, which is where finding 1 lives.
+Gaps: none beyond the indirect errored-run case.

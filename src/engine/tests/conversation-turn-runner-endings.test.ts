@@ -144,10 +144,11 @@ describe('ConversationTurnRunner endings', () => {
   describe('when the model sends a lookup it already sent this turn', () => {
     const aGrep = () => aToolCall('grep_notes', { pattern: 'highlight' })
 
+    const resultOf = (callId: string) =>
+      sessions.chatHistory().find((message) => message.toolCallId === callId)?.content
+
     const messageAnswering = (callId: string) =>
       sessions.chatHistory().find((message) => message.toolCallId === callId)
-
-    const resultOf = (callId: string) => messageAnswering(callId)?.content
 
     it('refuses the repeat, telling the model to read the result it has', async () => {
       const repeat = aGrep()

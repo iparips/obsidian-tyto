@@ -103,6 +103,14 @@ describe('SpendMarkdown', () => {
       ])
     })
 
+    it('counts a run with unknown tokens as partial in the total', () => {
+      const unknown = tallyOf('walk', { providerCalls: [aCall(1000, null)] })
+
+      expect(SpendMarkdown.describeTotal([CHALLENGES, unknown], null)[0]).toContain(
+        '199,524 prompt and 4,190 completion tokens (1 run partial)',
+      )
+    })
+
     it('adds the cost for a priced model', () => {
       expect(SpendMarkdown.describeTotal([CHALLENGES], PRICE)[0]).toMatch(
         /0 refusals, \$0\.0\d\d\.$/,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { RefusalKinds } from '../refusal-kinds'
 import { SkillDeclarationNotSatisfied } from '../../../../engine/skill-gating/skill-declaration-outcome'
+import { NoteOpenedByObsidianCommand } from '../../../../commands/models/note-opened-by-obsidian-command'
 
 const reasonOf = (refusal: SkillDeclarationNotSatisfied) => refusal.refusalOrNull() ?? ''
 
@@ -66,7 +67,7 @@ describe('RefusalKinds', () => {
       it('sorts it as other', () => {
         const reasons = [
           'no tool named "x"; the tools you may call are read_note',
-          'the command ran but opened no note',
+          NoteOpenedByObsidianCommand.openedNothing('daily-notes').descriptionForModel(true),
           'invalid arguments: anchor_text is required',
         ]
 

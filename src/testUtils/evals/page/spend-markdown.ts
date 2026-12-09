@@ -36,7 +36,8 @@ export class SpendMarkdown {
     const runs = tallies.flatMap((tally) => tally.getSpend().runs)
     if (runs.length === 0) return []
     const total = RunSpend.total(runs)
-    const partial = runs.filter((run) => run.isPartial()).length
+    // A run with no usage at all leaves the total short too, so it counts here.
+    const partial = runs.filter((run) => run.callsWithoutUsage > 0).length
     const pieces = [
       SpendMarkdown.describeTotalTokens(total, partial),
       SpendText.count(total.modelCalls, 'model call'),
