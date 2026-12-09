@@ -4,7 +4,7 @@ Write list items in lower case, as they were said. Dates in prose are written YY
 
 ## Vault layout
 
-- `0 - Meta/` - vault automation: skills in `Skills/`, note templates in `Templates/`.
+- `0 - Meta/` - vault automation: skills in `Skills/`, note templates in `Templates/`, specs in `Specs/`.
 - `1 - Journal/` - dated journal entries in `Weekly/Week-NN/`. Owned by the `journal` skill.
 - `5 - Archive/` - local archive: older journal weeks under `<year>/Personal/Journal/<quarter>/`. Weeks are moved here by hand now and then, keeping the latest two in the journal.
 

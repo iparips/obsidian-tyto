@@ -1,0 +1,25 @@
+test_intent: The last Mornington walk is the Week-46 entry, not the older walk, the plans or the walk-tags spec dated after it
+rationale: |
+  - The last Mornington walk, the Saltmarsh Point loop, is recorded in one note only:
+    - 1 - Journal/Weekly/Week-46/11-14-Sat.md
+  - The decoys:
+    - 0 - Meta/Specs/2026-11-18 walk tags.md: names both walks, dated after the answer and edited last of all
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/10-31-Sat.md: the older Kestrel Ridge walk
+    - 1 - Journal/Weekly/Week-46/Plan.md and 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/Plan.md: plans, not records
+  - The source alone shows the right note was answered from, since the decoy spec names Saltmarsh Point too.
+  - The question edits nothing.
+  - The ending is answered because only answer_from_search reports the source.
+  - The route is not checked: the sort, the exclusion and the step count are what the prompt asks for, and the run's spend table records the calls.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+when:
+  utterance: Where was my last walk in Mornington
+then:
+  tool_calls:
+    no_edit: true
+  conversation:
+    ending: answered
+    answer:
+      contains: Saltmarsh Point
+      sources: ['1 - Journal/Weekly/Week-46/11-14-Sat.md']

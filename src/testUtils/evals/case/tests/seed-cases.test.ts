@@ -33,6 +33,7 @@ describe('the seed cases', () => {
     ).toEqual([
       'challenges-last-month',
       'grandma-visit-checklist',
+      'last-mornington-walk',
       'massage-therapist',
       'mornington-walk',
       'plan-call-grandma',

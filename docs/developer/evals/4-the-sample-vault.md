@@ -9,6 +9,7 @@ evals/vault is a small invented vault, about fifty notes, shaped like the develo
 | AGENTS.md                                   | Conventions, the vault layout, and the Skills Variables the journal skill reads |
 | Shopping list.md, Inbox.md                  | A list in aisle sections, and a note of tag edge cases                          |
 | 0 - Meta/Skills                             | The journal and lists skills                                                    |
+| 0 - Meta/Specs                              | A spec dated in its name, the decoy for questions about the user                |
 | 0 - Meta/Templates                          | The daily note template                                                         |
 | 1 - Journal/Weekly                          | The recent weeks, Week-46 and Week-47, one daily note per day and a Plan        |
 | 5 - Archive/2026/Personal/Journal/<quarter> | Older weeks, filed as the developer's archiver files them                       |
