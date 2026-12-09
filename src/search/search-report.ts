@@ -1,6 +1,9 @@
 import { GlobResult } from './models/glob-result'
 import { GrepResult } from './models/grep-result'
 
+const ASSUMED_YEAR =
+  "These daily notes' names carry no year, so each was given the latest such day up to a " +
+  'week from today. Tell the user the years were assumed.'
 const WORDS_NOT_TOPICS = 'Grep matches the words you give it, not what the notes are about'
 
 // What the model reads back from a search. Specified here rather than left to
@@ -60,6 +63,23 @@ export class SearchReport {
       ...SearchReport.rows(result),
       ...SearchReport.trimmedLine(result.hits.length, result),
     ].join('\n')
+  }
+
+  // Leads with the span, so the model knows how many days it searched. A span is
+  // not a glob, so a span that admitted nothing skips the pattern diagnosis.
+  static ofSpanGrep(pattern: string, result: GrepResult, scope: string): string {
+    if (result.readNothing) return `no daily notes are dated ${scope}, so nothing was read for the pattern`
+    if (result.total === 0) return SearchReport.ofGrep(pattern, result, scope)
+    return [
+      SearchReport.spanLine(result.notesSearched, scope),
+      ...(result.yearAssumed ? [ASSUMED_YEAR] : []),
+      SearchReport.ofGrep(pattern, result, scope),
+    ].join('\n')
+  }
+
+  private static spanLine(notesSearched: number, scope: string): string {
+    const notes = notesSearched === 1 ? 'daily note' : 'daily notes'
+    return `searched the ${notesSearched} ${notes} dated ${scope}`
   }
 
   // The narrowing admitted no note, so nothing was read and the text was never

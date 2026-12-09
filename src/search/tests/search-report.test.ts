@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { SearchReport } from '../search-report'
 import { GlobResult } from '../models/glob-result'
+import { GrepResult } from '../models/grep-result'
+import { SearchHit } from '../models/search-hit'
 
 const NOTHING = new GlobResult([], 0)
 
@@ -65,6 +67,41 @@ describe('SearchReport', () => {
       const report = SearchReport.ofGlob('Journal/*.md', new GlobResult(['Journal/a.md'], 1))
 
       expect(report).toBe('Journal/a.md')
+    })
+  })
+
+  describe('ofSpanGrep', () => {
+    const SPAN = '2026-10-19 to 2026-11-19'
+    const HIT = new SearchHit('1 - Journal/Weekly/Week-47/11-18-Wed.md', 1, 'a hard week')
+    const found = (yearAssumed = false) => new GrepResult([HIT], 1, false, false, 31, yearAssumed)
+
+    it('leads with the span and the dated notes searched, then the hits', () => {
+      expect(SearchReport.ofSpanGrep('hard', found(), SPAN)).toBe(
+        `searched the 31 daily notes dated ${SPAN}\n${HIT.describe()}`,
+      )
+    })
+
+    it('adds the assumed-year line where the result says the year was assumed', () => {
+      expect(SearchReport.ofSpanGrep('hard', found(true), SPAN).split('\n')[1]).toBe(
+        "These daily notes' names carry no year, so each was given the latest such day up to a " +
+          'week from today. Tell the user the years were assumed.',
+      )
+    })
+
+    it('says no daily notes are dated in the span when nothing was read', () => {
+      const nothing = new GrepResult([], 0, false, true)
+
+      expect(SearchReport.ofSpanGrep('hard', nothing, SPAN)).toBe(
+        `no daily notes are dated ${SPAN}, so nothing was read for the pattern`,
+      )
+    })
+
+    it('keeps the grep miss line, with its count of notes read, when nothing matched', () => {
+      const missed = new GrepResult([], 0, false, false, 31)
+
+      expect(SearchReport.ofSpanGrep('hard', missed, SPAN)).toBe(
+        SearchReport.ofGrep('hard', missed, SPAN),
+      )
     })
   })
 })

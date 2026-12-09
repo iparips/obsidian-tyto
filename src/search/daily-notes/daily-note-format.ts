@@ -1,12 +1,9 @@
 import type { Moment } from 'moment'
-import { moment as obsidianMoment } from 'obsidian'
 import { NoteDate } from './note-date'
 import { NoteYearRule } from './note-year-rule'
+import { ObsidianMoment } from './obsidian-moment'
 
-// Obsidian types moment as a namespace import, which esModuleInterop leaves uncallable.
-const moment = obsidianMoment as unknown as (input: string, format: string, strict: boolean) => Moment
-
-const ISO = 'YYYY-MM-DD'
+const ISO = ObsidianMoment.ISO
 const YEAR_TOKEN = /Y|G|g/
 const ISO_IN_NAME = /\d{4}-\d{2}-\d{2}/
 
@@ -39,7 +36,7 @@ export class DailyNoteFormat {
   }
 
   private dateWithYear(path: string, tail: string): NoteDate | null {
-    const parsed = moment(tail, this.format, true)
+    const parsed = ObsidianMoment.parseStrict(tail, this.format)
     if (!this.isExact(parsed, tail)) return null
     return new NoteDate(path, parsed.format(ISO), false)
   }
@@ -48,7 +45,7 @@ export class DailyNoteFormat {
   private dateByYearRule(path: string, tail: string, today: Date): NoteDate | null {
     const candidates = NoteYearRule.findCandidates(path, this.format, today)
     const parsed = candidates.years
-      .map((year) => moment(`${tail} ${year}`, `${this.format} YYYY`, true))
+      .map((year) => ObsidianMoment.parseStrict(`${tail} ${year}`, `${this.format} YYYY`))
       .find((date) => this.isExact(date, tail) && DailyNoteFormat.isNotAfter(date, candidates.latest))
     return parsed === undefined ? null : new NoteDate(path, parsed.format(ISO), candidates.assumed)
   }
@@ -66,7 +63,7 @@ export class DailyNoteFormat {
   private static dateByIsoInName(path: string): NoteDate | null {
     const name = path.slice(path.lastIndexOf('/') + 1)
     const found = ISO_IN_NAME.exec(name)
-    if (found === null || !moment(found[0], ISO, true).isValid()) return null
+    if (found === null || !ObsidianMoment.parseStrict(found[0], ISO).isValid()) return null
     return new NoteDate(path, found[0], false)
   }
 }

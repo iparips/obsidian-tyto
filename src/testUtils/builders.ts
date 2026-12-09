@@ -45,6 +45,7 @@ import { UserQuestionService } from '../engine/waiting/user-question-service'
 import { TurnBudget } from '../model/turn-budget'
 import { DailyNoteFormat } from '../search/daily-notes/daily-note-format'
 import { DailyNoteFormatReader } from '../search/daily-notes/daily-note-format-reader'
+import { DailyNoteSpan } from '../search/daily-notes/daily-note-span'
 
 let nextCallId = 0
 
@@ -224,3 +225,17 @@ export const aTurnBudget = (overrides: Partial<TurnBudget> = {}): TurnBudget => 
   runningLow: false,
   ...overrides,
 })
+
+// A span over the sample vault's weekly format, read on Thursday 2026-11-19
+// unless a test says otherwise. Throws on a refusal, which no caller expects.
+export const aDailyNoteSpan = (
+  from: string | undefined,
+  to: string | undefined,
+  format = '[Week-]WW/MM-DD-ddd',
+  today = new Date(2026, 10, 19),
+): DailyNoteSpan => {
+  const outcome = DailyNoteSpan.of(from, to, new DailyNoteFormat(format), today)
+  if (outcome.hasFailed()) throw new Error(outcome.message)
+  if (outcome.value === null) throw new Error('no span: neither from nor to was given')
+  return outcome.value
+}

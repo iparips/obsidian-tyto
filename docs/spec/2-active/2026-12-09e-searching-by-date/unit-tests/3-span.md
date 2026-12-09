@@ -29,7 +29,7 @@ when a span and a path pattern are both given
   refuses a note the pattern matches outside the span
   describes its scope as the span under the pattern
 when only to is given
-  describes its scope as every dated note up to 2026-11-19
+  describes its scope as any day up to 2026-11-19, which reads whole in "searched the N daily notes dated <scope>"
 ```
 
 ### searchesASpan, isYearAssumedFor
@@ -101,7 +101,7 @@ false for a format with a weekday
 ### describe
 
 ```text
-from null ? "every dated note up to <to>" : "<from> to <to>"
+from null ? "any day up to <to>" : "<from> to <to>"
 ```
 
 ```text

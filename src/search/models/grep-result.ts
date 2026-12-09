@@ -14,6 +14,8 @@ export class GrepResult {
     readonly readNothing: boolean = false,
     // How many notes the pattern ran against, so a miss can say what it read.
     readonly notesSearched: number = 0,
+    // Where any note searched was given a year by D8's rule, which the model is told to say.
+    readonly yearAssumed: boolean = false,
   ) {}
 
   wasTrimmed(): boolean {

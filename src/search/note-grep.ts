@@ -10,6 +10,8 @@ import { NoteExcerpt } from './note-excerpt'
 // because the rows are paths again.
 const MAX_HITS = 10
 const MAX_PATHS = 50
+// A month of daily notes, since a span grep is usually a question about one.
+const MAX_SPAN_HITS = 30
 
 // The hit beside the note it came from, so the modification time is sortable
 // without SearchHit growing a field only the ordering reads.
@@ -63,7 +65,9 @@ export class NoteGrep {
   ): Promise<GrepResult> {
     const scanned = await Promise.all(files.map((file) => this.scan(file, expression, request)))
     const found = scanned.filter((dated): dated is DatedHit => dated !== null)
-    return NoteGrep.capped(order.sorted(found, SORT_KEYS), found.length, request, files.length)
+    const yearAssumed = request.isYearAssumedFor(files.map((file) => file.path))
+    const sorted = order.sorted(found, SORT_KEYS)
+    return NoteGrep.capped(sorted, found.length, request, files.length, yearAssumed)
   }
 
   // The expression runs against the note's full text rather than line by line:
@@ -97,14 +101,20 @@ export class NoteGrep {
     total: number,
     request: GrepRequest,
     notesSearched: number,
+    yearAssumed: boolean,
   ): GrepResult {
-    const cap = request.pathsOnly ? MAX_PATHS : MAX_HITS
     return new GrepResult(
-      found.slice(0, cap).map((dated) => dated.hit),
+      found.slice(0, NoteGrep.capOf(request)).map((dated) => dated.hit),
       total,
       request.pathsOnly,
       false,
       notesSearched,
+      yearAssumed,
     )
+  }
+
+  private static capOf(request: GrepRequest): number {
+    if (request.pathsOnly) return MAX_PATHS
+    return request.searchesASpan() ? MAX_SPAN_HITS : MAX_HITS
   }
 }

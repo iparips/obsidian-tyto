@@ -5,6 +5,7 @@ import { GrepResult } from '../models/grep-result'
 import { ResultOrder } from '../models/result-order'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { Attempt } from '../../shared/models/outcome'
+import { aDailyNoteSpan } from '../../testUtils/builders'
 
 const QUOTE = 'Quotes/roofing.md'
 const JOURNAL = '1 - Journal/Weekly/Week-35/04-09-Fri.md'
@@ -223,6 +224,87 @@ describe('NoteGrep', () => {
       const result = valueOf(await find(aRequest('roofing', 'Many/*.md', [], true)))
 
       expect(result.hits).toHaveLength(15)
+    })
+  })
+
+  describe('when a span is given', () => {
+    const CURRENT = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
+    const ARCHIVED = '5 - Archive/2026/Journal/Q4-oct-nov-dec/Week-44/10-27-Tue.md'
+    const SEPTEMBER = '5 - Archive/2026/Journal/Q3/Week-38/09-15-Tue.md'
+    const PLAN = '1 - Journal/Weekly/Week-47/Plan.md'
+    const span = aDailyNoteSpan('2026-10-19', '2026-11-19')
+
+    beforeEach(() => {
+      vault
+        .withNote(CURRENT, 'a hard week')
+        .withNote(ARCHIVED, 'hard going')
+        .withNote(SEPTEMBER, 'hard')
+        .withNote(PLAN, 'hard plan')
+    })
+
+    it('reads only the notes dated in the span, from the journal and the archive', async () => {
+      await find(new GrepRequest('hard', null, [], false, span))
+
+      expect(vault.reads.sort()).toEqual([CURRENT, ARCHIVED].sort())
+    })
+
+    it('says it read nothing when no note is dated in the span', async () => {
+      const empty = aDailyNoteSpan('2026-01-01', '2026-01-31')
+
+      const result = valueOf(await find(new GrepRequest('hard', null, [], false, empty)))
+
+      expect(result.readNothing).toBe(true)
+    })
+  })
+
+  describe('when more notes match than the cap, with a span', () => {
+    beforeEach(() => {
+      Array.from({ length: 31 }).forEach((_, index) =>
+        vault.withNote(`Daily/2026-10-${String(index + 1).padStart(2, '0')}.md`, 'roofing'),
+      )
+    })
+
+    const spanRequest = (pathsOnly = false) =>
+      new GrepRequest('roofing', null, [], pathsOnly, aDailyNoteSpan('2026-09-01', '2026-11-19'))
+
+    it('caps the results at thirty', async () => {
+      const result = valueOf(await find(spanRequest()))
+
+      expect(result.hits).toHaveLength(30)
+    })
+
+    it('says the cap trimmed them past thirty', async () => {
+      const result = valueOf(await find(spanRequest()))
+
+      expect([result.total, result.wasTrimmed()]).toEqual([31, true])
+    })
+
+    it('caps paths alone at fifty', async () => {
+      const result = valueOf(await find(spanRequest(true)))
+
+      expect(result.hits).toHaveLength(31)
+    })
+  })
+
+  describe('when the format names neither year nor weekday', () => {
+    it('marks the result year as assumed', async () => {
+      vault.withNote('Daily/11-02.md', 'roofing')
+      const span = aDailyNoteSpan('2026-11-01', undefined, 'MM-DD')
+
+      const result = valueOf(await find(new GrepRequest('roofing', null, [], false, span)))
+
+      expect(result.yearAssumed).toBe(true)
+    })
+  })
+
+  describe('when the format names a weekday', () => {
+    it('leaves the result year unmarked', async () => {
+      vault.withNote('1 - Journal/Weekly/Week-47/11-18-Wed.md', 'roofing')
+      const span = aDailyNoteSpan('2026-11-01', undefined)
+
+      const result = valueOf(await find(new GrepRequest('roofing', null, [], false, span)))
+
+      expect(result.yearAssumed).toBe(false)
     })
   })
 })
