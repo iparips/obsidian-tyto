@@ -164,7 +164,8 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
         },
         to: {
           type: 'string',
-          description: 'The last day of the span, YYYY-MM-DD, included. Omit it to search up to today.',
+          description:
+            'The last day of the span, YYYY-MM-DD, included. Omit it to search up to today.',
         },
         sort: { type: 'string', enum: ['path', 'modified', 'matches'] },
         order: { type: 'string', enum: ['ascending', 'descending'] },
@@ -243,14 +244,14 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
   {
     name: RESOLVE_DATE,
     description:
-      'Turn a date the user said in words into a calendar date. Call this before globbing for any note whose date the user gave relatively, and glob on the date it returns. Never work the date out yourself.',
+      'Turn a date the user said in words into a calendar date or a span of dates. Call this before searching for any note whose date the user gave relatively. A day comes back with its daily notes by path; search a span with grep_notes from and to. Never work the date out yourself.',
     parameters: {
       type: 'object',
       properties: {
         phrase: {
           type: 'string',
           description:
-            'The date phrase in the user\'s own words, such as "last Friday" or "3 days ago". Send what they said, not a date you worked out from it. Surrounding words are fine. The phrase has to name a point in time rather than a length of one: "three weeks" is a duration and resolves to nothing, where "three weeks ago" is the Friday three weeks back. Where the user gave a span, send the end of it they mean.',
+            'The date phrase in the user\'s own words, such as "last Friday", "3 days ago" or "the past two weeks". Send what they said, not a date you worked out from it. Surrounding words are fine. A length with no direction, such as "three weeks", resolves to nothing: "three weeks ago" is a day, and "the past three weeks" is the span back to today.',
         },
       },
       required: ['phrase'],

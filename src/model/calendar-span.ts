@@ -1,9 +1,11 @@
 import { endOfMonth, endOfYear, format, getISOWeek, startOfMonth, startOfYear } from 'date-fns'
 
-// A month or a year a phrase named, read as every day in it. The month carries
-// its weeks because the vault's folders are week numbers; a year's would only
-// say 1 to 52.
+// A month, a year or a stretch back to today that a phrase named, read as every
+// day in it. The month carries its weeks because the vault's folders are week
+// numbers; a year's would only say 1 to 52.
 export class CalendarSpan {
+  readonly kind = 'span' as const
+
   private constructor(
     readonly phrase: string,
     private readonly name: string,
@@ -25,6 +27,11 @@ export class CalendarSpan {
     )
   }
 
+  static ofRolling(phrase: string, first: Date, today: Date): CalendarSpan {
+    const weeks = `, weeks ${getISOWeek(first)} to ${getISOWeek(today)}`
+    return new CalendarSpan(phrase, 'a span back to today, not a day', first, today, weeks)
+  }
+
   static ofYear(phrase: string, date: Date): CalendarSpan {
     const first = startOfYear(date)
     return new CalendarSpan(
@@ -36,10 +43,30 @@ export class CalendarSpan {
     )
   }
 
+  // Typed as the other side of the union rather than boolean, as ResolvedDate's is.
+  hasFailed(): this is never {
+    return false
+  }
+
+  // An answer rather than a refusal (D10), so it says what to do with the span.
   describe(): string {
     return (
-      `"${this.phrase}" names ${this.name}, ${format(this.first, 'yyyy-MM-dd')} to ${format(this.last, 'yyyy-MM-dd')}${this.weeks}. ` +
-      `Treat it as that span and search every day in it, rather than asking the user which day they mean.`
+      `"${this.phrase}" names ${this.name}, ${this.isoRange()}${this.weeks}. ` +
+      `Search it with one grep_notes call from ${this.isoFirst()} to ${this.isoLast()}, which covers ` +
+      `every daily note in it, rather than asking the user which day they mean.`
     )
+  }
+
+  // "2026-10-19 to 2026-11-19", the step line's detail.
+  isoRange(): string {
+    return `${this.isoFirst()} to ${this.isoLast()}`
+  }
+
+  private isoFirst(): string {
+    return format(this.first, 'yyyy-MM-dd')
+  }
+
+  private isoLast(): string {
+    return format(this.last, 'yyyy-MM-dd')
   }
 }

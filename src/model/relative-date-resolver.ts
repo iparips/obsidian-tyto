@@ -2,11 +2,14 @@ import * as chrono from 'chrono-node'
 import { ParsedResult } from 'chrono-node'
 import { CalendarSpan } from './calendar-span'
 import { ResolvedDate } from './resolved-date'
+import { SpanPhraseReader } from './span-phrase-reader'
 
 // What a phrase could not be read as, in the model's terms. It says what to do
 // next rather than only that it failed, because a model told only "no date"
 // tries a variant of the same phrase.
 export class UnresolvedDate {
+  readonly kind = 'unresolved' as const
+
   constructor(readonly reason: string) {}
 
   hasFailed(): this is UnresolvedDate {
@@ -14,9 +17,9 @@ export class UnresolvedDate {
   }
 }
 
-// A union of two classes rather than a nullable: hasFailed narrows, so a
-// refusal has no date to read by mistake and a resolve has no reason.
-export type DateResolution = ResolvedDate | UnresolvedDate
+// A union of classes rather than a nullable: hasFailed narrows, so a refusal has
+// no date to read by mistake and a resolve has no reason. A span is an answer (D10).
+export type DateResolution = ResolvedDate | CalendarSpan | UnresolvedDate
 
 // A phrase in the user's own words, read as a date. chrono does the
 // interpretation, so a phrase it does not know refuses rather than resolving to
@@ -28,6 +31,8 @@ export class RelativeDateResolver {
   constructor(private now: Date) {}
 
   resolve(phrase: string): DateResolution {
+    const span = SpanPhraseReader.findSpan(phrase, this.now)
+    if (span !== null) return span
     const results = chrono.parse(phrase, this.now)
     if (results.length === 0) return RelativeDateResolver.nothingParsed(phrase)
     if (results.length > 1) return RelativeDateResolver.tooManyParsed(phrase, results)
@@ -39,13 +44,13 @@ export class RelativeDateResolver {
   // tell an underspecified phrase from a precise one.
   private static oneParsed(phrase: string, result: ParsedResult): DateResolution {
     const span = RelativeDateResolver.findSpanNamed(phrase, result)
-    if (span) return new UnresolvedDate(span.describe())
+    if (span) return span
     if (!RelativeDateResolver.namesADay(result)) return RelativeDateResolver.noSingleDay(phrase)
     return new ResolvedDate(phrase, result.start.date())
   }
 
-  // Still a refusal, since no one day is the answer, but asking the user which
-  // day sent a turn to ask_user over a question that wanted the whole span read.
+  // An answer, since grep_notes searches a span in one call, where asking the
+  // user which day sent a turn to ask_user over a question that wanted it read.
   // Null when the phrase knows a day, or knows nothing a span can be built on.
   private static findSpanNamed(phrase: string, result: ParsedResult): CalendarSpan | null {
     if (RelativeDateResolver.namesADay(result)) return null
@@ -60,13 +65,13 @@ export class RelativeDateResolver {
 
   // A duration is the common miss and the one worth naming: "three weeks" is a
   // length of time and could be counted in either direction, where "three weeks
-  // ago" is a day. Sending that once is reading the refusal rather than cycling
-  // through synonyms, which is what the last sentence rules out.
+  // ago" is a day and "the past three weeks" a span. Sending that once is reading
+  // the refusal rather than cycling through synonyms, which the last sentence rules out.
   private static nothingParsed(phrase: string): UnresolvedDate {
     return new UnresolvedDate(
-      `no date in "${phrase}": a phrase has to name a point in time rather than a length of one. ` +
-        `Where the user gave a span, send the end of it you mean, as "three weeks ago" does for "three weeks". ` +
-        `Where they named no direction at all, ask which date they mean rather than trying more wordings.`,
+      `no date in "${phrase}": name a day, as "three weeks ago" does, or a span back to today, ` +
+        `as "the past three weeks" does. Where the user named no direction at all, ask which ` +
+        `dates they mean rather than trying more wordings.`,
     )
   }
 

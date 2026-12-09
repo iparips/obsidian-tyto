@@ -6,6 +6,8 @@ import { endOfISOWeek, format, getISOWeek, startOfISOWeek } from 'date-fns'
 // model derives a folder from a date, which is the second arithmetic step this
 // tool exists to remove.
 export class ResolvedDate {
+  readonly kind = 'day' as const
+
   constructor(
     readonly phrase: string,
     readonly date: Date,

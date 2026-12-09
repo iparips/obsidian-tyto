@@ -84,6 +84,30 @@ describe('HarnessToolsService', () => {
     })
   })
 
+  describe('when the phrase names a span', () => {
+    it('answers with the span description', async () => {
+      const result = await resolveDate('the last month')
+
+      expect(result.result).toBe(
+        '"the last month" names a span back to today, not a day, 2026-08-11 to 2026-09-11, ' +
+          'weeks 33 to 37. Search it with one grep_notes call from 2026-08-11 to 2026-09-11, ' +
+          'which covers every daily note in it, rather than asking the user which day they mean.',
+      )
+    })
+
+    it('records a step that is not refused, naming the phrase and the range', async () => {
+      const result = await resolveDate('the last month')
+
+      expect(result.publishStepSummary).toEqual({
+        label: 'Resolved',
+        detail: 'the last month — 2026-08-11 to 2026-09-11',
+        refused: false,
+        note: null,
+        wroteDirect: false,
+      })
+    })
+  })
+
   describe('when a date phrase names no single day', () => {
     it('refuses with the reason the resolver gave, unchanged', async () => {
       const result = await resolveDate('my todo list')

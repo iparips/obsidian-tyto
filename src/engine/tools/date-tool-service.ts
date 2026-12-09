@@ -20,10 +20,19 @@ export class DateToolService {
   resolve(call: ToolCall): HarnessResult {
     const phrase = call.argument('phrase')
     const resolution = new RelativeDateResolver(this.nowFn()).resolve(phrase)
-    if (resolution.hasFailed()) return Refusal.of(resolution.reason)
-    return new TextResult(
-      resolution.describe(),
-      ProgressLine.resolved(phrase, resolution.isoDate()),
-    )
+    switch (resolution.kind) {
+      case 'day':
+        return new TextResult(
+          resolution.describe(),
+          ProgressLine.resolved(phrase, resolution.isoDate()),
+        )
+      case 'span':
+        return new TextResult(
+          resolution.describe(),
+          ProgressLine.resolved(phrase, resolution.isoRange()),
+        )
+      case 'unresolved':
+        return Refusal.of(resolution.reason)
+    }
   }
 }
