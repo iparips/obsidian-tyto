@@ -1,3 +1,6 @@
+// Obsidian bundles moment and exports it; the app supplies it at runtime.
+export { default as moment } from 'moment'
+
 export interface EditorPosition {
   line: number
   ch: number

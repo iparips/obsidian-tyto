@@ -1,4 +1,5 @@
-import { CachedMetadata, MetadataCache, TagCache, TFile, TFolder, Vault } from 'obsidian'
+import { CachedMetadata, DataAdapter, MetadataCache, TagCache, TFile, TFolder, Vault } from 'obsidian'
+import { FakeAdapter } from './fake-adapter'
 import { FakeNoteLocator } from './fake-note-locator'
 import { FakeWorkspace } from './fake-workspace'
 import { NoteMetadataParser } from './metadata/note-metadata-parser'
@@ -18,6 +19,9 @@ export class FakeVault {
   private readonly vanishing = new Set<string>()
   private readonly unindexed = new Set<string>()
   private backingWorkspace: FakeWorkspace | null = null
+  private readonly configFiles = new FakeAdapter()
+  // Mutable through withConfigDir alone, so one test can read a vault whose config folder is not .obsidian.
+  configDir = '.obsidian'
 
   // The clock a write stamps its mtime with, so a run can pin it.
   constructor(private nowFn: () => number = () => Date.now()) {}
@@ -30,6 +34,26 @@ export class FakeVault {
   // getFileCache alone, where the real interface declares ten more.
   asMetadataCache(): MetadataCache {
     return { getFileCache: (file: TFile) => this.cacheOf(file.path) } as unknown as MetadataCache
+  }
+
+  get adapter(): DataAdapter {
+    return this.configFiles.asAdapter()
+  }
+
+  withConfigDir(dir: string): this {
+    this.configDir = dir
+    return this
+  }
+
+  withConfigFile(name: string, source: string): this {
+    this.configFiles.withFile(`${this.configDir}/${name}`, source)
+    return this
+  }
+
+  // core-plugins.json with daily-notes on, and daily-notes.json holding the format.
+  withDailyNotesFormat(format: string): this {
+    return this.withConfigFile('core-plugins.json', JSON.stringify({ 'daily-notes': true }))
+      .withConfigFile('daily-notes.json', JSON.stringify({ format }))
   }
 
   withNote(path: string, content: string, mtime = Date.now()): this {
