@@ -44,14 +44,32 @@ export class DailyNoteFormat {
   }
 
   // Moment checks a weekday only when the input carries a year, so each candidate is spliced on.
+  // The shape is checked once first, since most of a vault is not daily notes.
   private dateByYearRule(path: string, tail: string, today: Date): NoteDate | null {
+    if (!this.hasShape(tail)) return null
     const candidates = NoteYearRule.findCandidates(path, this.format, today)
-    const parsed = candidates.years
-      .map((year) => ObsidianMoment.parseStrict(`${tail} ${year}`, `${this.format} YYYY`))
-      .find(
-        (date) => this.isExact(date, tail) && DailyNoteFormat.isNotAfter(date, candidates.latest),
-      )
-    return parsed === undefined ? null : new NoteDate(path, parsed.format(ISO), candidates.assumed)
+    const year = candidates.years.find((candidate) =>
+      this.fitsYear(tail, candidate, candidates.latest),
+    )
+    if (year === undefined) return null
+    return new NoteDate(path, this.parseInYear(tail, year).format(ISO), candidates.assumed)
+  }
+
+  // Every token and character consumed; a date that only overflows, such as 02-29, still fits.
+  private hasShape(tail: string): boolean {
+    const flags = ObsidianMoment.parseStrict(tail, this.format).parsingFlags()
+    return (
+      flags.unusedTokens.length === 0 && flags.unusedInput.length === 0 && flags.charsLeftOver === 0
+    )
+  }
+
+  private fitsYear(tail: string, year: number, latest: Date | null): boolean {
+    const date = this.parseInYear(tail, year)
+    return this.isExact(date, tail) && DailyNoteFormat.isNotAfter(date, latest)
+  }
+
+  private parseInYear(tail: string, year: number): Moment {
+    return ObsidianMoment.parseStrict(`${tail} ${year}`, `${this.format} YYYY`)
   }
 
   // Moment never checks a week token, so the date must also format back to the tail.
