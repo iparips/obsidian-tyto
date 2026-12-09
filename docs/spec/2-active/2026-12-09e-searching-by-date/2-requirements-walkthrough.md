@@ -12,13 +12,13 @@ The challenges question on the sample vault, run end to end once grep_notes take
 The user asks "What did I find challenging in the last month?" on 2026-11-19.
 
 1. Loads the journal skill, `load_skill("journal")`, as the vault's skill rules require before any search of dated notes.
-2. Resolves the phrase, `resolve_date("the last month")`, which answers that it names 2026-10-20 to 2026-11-19, and that grep_notes with from and to searches every day in it.
+2. Resolves the phrase, `resolve_date("the last month")`, which answers that it names 2026-10-19 to 2026-11-19, and that grep_notes with from and to searches every day in it.
 3. Sends one grep for the whole span, with no path pattern, no brace list of weeks, and no second grep for the archive:
 
    ```json
    {
      "pattern": "challeng|hard|difficult|struggl|tough",
-     "from": "2026-10-20",
+     "from": "2026-10-19",
      "to": "2026-11-19",
      "applicable_skills": ["journal"]
    }
@@ -40,13 +40,13 @@ The user asks "What did I find challenging in the last month?" on 2026-11-19.
 5. Greps the kept notes as NoteGrep (Search) does today, case-insensitive, but with up to 30 excerpts rather than 10, since a span was sent.
 6. Reports:
    - The result names the span, how many dated notes it held, how many matched, the excerpts, and "showing the first N" past the cap.
-   - The step line names the span, such as "Grepped challeng|hard|... in 2026-10-20 to 2026-11-19", followed by the note count as the line gives it today.
+   - The step line names the span, such as "Grepped challeng|hard|... in 2026-10-19 to 2026-11-19", followed by the note count as the line gives it today.
    - The paths it returns count as found by search, so answer_from_search may cite them and choose_note may offer them.
 
 ## Where today's calls go
 
 | Today                                               | With a span                      |
-|-----------------------------------------------------|----------------------------------|
+| --------------------------------------------------- | -------------------------------- |
 | Glob both folders to learn where the weeks are      | Not needed                       |
 | Build a brace pattern of week folders per folder    | from and to                      |
 | One grep per folder, repeated for each new word     | One grep with every word at once |

@@ -8,9 +8,22 @@ updated: 2026-12-09
 ## A month is one grep
 
 - Given the sample vault, today 2026-11-19
-- When the model greps "challeng|hard|difficult" from 2026-10-20 to 2026-11-19
+- When the model greps "challeng|hard|difficult" from 2026-10-19 to 2026-11-19
 - Then the notes searched are the daily notes in that span, from both the journal root and the archive
 - And no note outside the span is searched
+
+## A named month is one grep
+
+- Given the sample vault, today 2026-11-19
+- When the user asks for a summary of the reflections they noted in October this year
+- Then resolve_date names 2026-10-01 to 2026-10-31 rather than asking which date was meant
+- And the model greps that span once, from 2026-10-01 to 2026-10-31, across the journal root and the archive
+
+## A named month last year is one grep
+
+- Given the sample vault, today 2026-11-19
+- When the user asks for a summary of the reflections they noted in October last year
+- Then resolve_date names 2025-10-01 to 2025-10-31 rather than asking which date was meant
 
 ## An archived note keeps its date
 
@@ -30,9 +43,9 @@ updated: 2026-12-09
 - When the model greps any span
 - Then Plan.md is not searched
 
-## A vault without settings cannot search by date
+## A vault without daily notes cannot search by date
 
-- Given a vault with no daily-notes settings
+- Given a vault with the daily-notes plugin off
 - When the model sends a grep with from and to
 - Then it is refused with a reason saying this vault has no daily-notes format to date notes by
 
