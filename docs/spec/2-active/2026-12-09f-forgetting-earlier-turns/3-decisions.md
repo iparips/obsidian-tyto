@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Forgetting Earlier Turns: Decisions
@@ -78,7 +78,7 @@ Recommend 20,000 stored characters, about 5,000 tokens: above a typical question
 
 Resolved 2026-12-09: 20,000 stored characters, as recommended.
 
-### D5: How does the transcript record what each request left out? [open]
+### D5: How does the transcript record what each request left out? [resolved]
 
 When a user reports that Tyto forgot something, the copied transcript is the evidence. Today it shows the whole stored history, which no longer equals what the model saw.
 
@@ -90,6 +90,8 @@ When a user reports that Tyto forgot something, the copied transcript is the evi
 The line would read, under each call: "History sent: turn 4 whole, turn 3 clipped, turns 1 and 2 reduced".
 
 Recommend the line.
+
+Resolved 2026-12-10: the history as sent, in full, beside the stored one. The transcript is for debugging, and the exact text the model saw each request is the best evidence of what it forgot.
 
 ### D6: How does the harness tell a refusal or a correction from ordinary messages? [resolved]
 
@@ -106,7 +108,7 @@ Resolved 2026-12-09: mark both, as recommended, without breaking existing sessio
 
 ### D7: What does an older turn that ended without a reply keep? [resolved]
 
-A turn that ran out of steps, got stuck, failed or came back empty stores no reply. Reduced to the user's words and a reply, it has nothing in the second half.
+A turn that ran out of steps, got stuck or failed stores no reply. An empty reply ends as failed. Reduced to the user's words and a reply, it has nothing in the second half.
 
 | Option                                        | Cost                                                 |
 | --------------------------------------------- | ---------------------------------------------------- |
@@ -116,6 +118,32 @@ A turn that ran out of steps, got stuck, failed or came back empty stores no rep
 Recommend the line, such as "Not done: the turn ran out of steps".
 
 Resolved 2026-12-09: the line naming the ending, as recommended.
+
+### D8: How does a reduced turn know how it ended? [resolved]
+
+D7 keeps a line naming the ending, such as "Not done: the turn ran out of steps". The stored history does not record the ending. TurnEndingService (Engine) stores a message only for replied, answered and cancelled. Exhausted, stuck and failed, which includes an empty reply, store nothing. The kind lives only in TranscriptRepository (Session), which is not saved, so a restored session loses it.
+
+| Option                                                 | Cost                                                                    |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| A third optional mark: the ending, on the turn's start | One more field in session.json; the line names the ending, as D7 chose  |
+| A generic line, "Not done", for any turn with no reply | Nothing stored; the model cannot tell a failed call from running out    |
+
+Recommend the mark, stored as D6's are: optional, so SESSION_SNAPSHOT_VERSION stays at 4 and a turn without it gets the generic line.
+
+Resolved 2026-12-10: the mark, as recommended. It is an optional field in session.json, beside D6's marks, stored once the ending is known; the design picks which message carries it, so SESSION_SNAPSHOT_VERSION stays at 4. A turn restored without it gets the generic line.
+
+### D9: Is the model told that earlier turns are abridged? [resolved]
+
+A reduced turn has no tool calls. The model may search again for something it found two turns ago, or assume it never looked. The note context message already tells it to ignore earlier copies of the note.
+
+| Option                                                  | Cost                                                                    |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Prompt unchanged                                        | The release 3 fixture holds; the model infers from what it sees         |
+| A line in the system prompt saying older turns are cut  | A behaviour change, judged by the eval run; re-records the fixture      |
+
+Recommend the prompt unchanged. Add the line only if a follow-up case fails because the model trusts a gap, and then as its own landing step.
+
+Resolved 2026-12-10: tell the model, in a brief statement of how earlier turns are abridged: the last turn goes whole, the one before is clipped, and older turns keep only the user's words and the reply, so a detail it no longer sees may need looking up again. The statement is a fixed line in every prompt, not added once abridging starts: the clearest for the model, no condition to maintain, and a prompt that never changes mid-session. The release 3 fixture is re-recorded for it. It lands first, on its own, judged by its own eval run, so its tokens are not charged to a level.
 
 ### Assumptions
 

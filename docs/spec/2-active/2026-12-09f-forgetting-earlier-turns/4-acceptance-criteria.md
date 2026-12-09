@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Forgetting Earlier Turns: Acceptance Criteria
@@ -25,10 +25,10 @@ Then  every one passes
 Given one more level landed
 When  the eval suite runs every case on the default model
 Then  every case that passed before still passes
-And   the follow-up cases' prompt tokens are no higher than before the level
+And   the follow-up cases' median prompt tokens over five runs are no higher than before the level
 ```
 
-A follow-up case that newly fails names the level that took what it needed. Read its transcript's per-request line before changing the level.
+A follow-up case that newly fails names the level that took what it needed. Read what its transcript records per request (D5) before changing the level.
 
 ### A long session on a phone sends less
 
