@@ -162,6 +162,7 @@ export class EngineFactory {
         new NoteGrep(this.scope.app.vault),
         new TagReader(this.scope.app.vault, this.scope.app.metadataCache),
         () => this.scope.settings.skillsPath,
+        this.nowFn,
       ),
       new DateToolService(this.nowFn),
       this.buildTargetNoteWriter(),

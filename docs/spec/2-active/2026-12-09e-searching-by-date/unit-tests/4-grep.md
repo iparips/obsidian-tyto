@@ -58,7 +58,7 @@ keeps ofGrep's miss line, with its count of notes read, when nothing matched
 
 ### grep
 
-In src/engine/tests/harness-tools-grep.test.ts. toolsOf gains a clock fixed at 2026-11-19, and the turn is aTurnState with the vault's DailyNoteFormat.
+In src/engine/tests/harness-tools-grep-span.test.ts, a new file beside harness-tools-grep.test.ts, which keeps its cases unchanged. toolsOf takes a clock fixed at 2026-11-19, and the turn is aTurnState with the vault's DailyNoteFormat.
 
 ```text
 span = DailyNoteSpan.of(from, to, turn.dailyNoteFormat, now)

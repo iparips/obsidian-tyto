@@ -1,4 +1,5 @@
 import { ToolCall } from '../../model/providers/types'
+import { Attempt } from '../../shared/models/outcome'
 import { NoteGlob } from '../../search/note-glob'
 import { NoteGrep } from '../../search/note-grep'
 import { SearchReport } from '../../search/search-report'
@@ -11,6 +12,7 @@ import { HarnessResult, Refusal, TurnState } from './harness-result'
 import { TextResult } from './harness-results'
 import { ProgressLine } from '../progress-line'
 import { SkillsFolder } from '../../skills/skills-folder'
+import { DailyNoteSpan } from '../../search/daily-notes/daily-note-span'
 
 // The two ways the model reaches a note it cannot name: a glob over paths and a
 // grep over content. Both record what they found, or open_note refuses
@@ -22,6 +24,8 @@ export class SearchToolsService {
     private tagReader: TagReader,
     // Read per call, since the user edits the setting live. Defaults to skills off.
     private skillsPathFn: () => string = () => '',
+    // The turn's today, which a span without to runs up to and the year rules read.
+    private nowFn: () => Date = () => new Date(),
   ) {}
 
   glob(call: ToolCall, turn: TurnState): HarnessResult {
@@ -38,7 +42,9 @@ export class SearchToolsService {
   }
 
   async grep(call: ToolCall, turn: TurnState): Promise<HarnessResult> {
-    const request = SearchToolsService.requestOf(call)
+    const span = this.spanOf(call, turn)
+    if (span.hasFailed()) return Refusal.of(span.message)
+    const request = SearchToolsService.requestOf(call, span.value)
     const outcome = await this.noteGrep.find(request, SearchToolsService.orderOf(call))
     if (outcome.hasFailed()) return Refusal.of(outcome.message)
     return SearchToolsService.reported(
@@ -47,6 +53,12 @@ export class SearchToolsService {
       turn,
       SkillsFolder.at(this.skillsPathFn()),
     )
+  }
+
+  private spanOf(call: ToolCall, turn: TurnState): Attempt<DailyNoteSpan | null> {
+    const from = call.optionalArgument('from')
+    const to = call.optionalArgument('to')
+    return DailyNoteSpan.of(from, to, turn.dailyNoteFormat, this.nowFn())
   }
 
   // No TurnState, unlike glob and grep: nothing it returns is a path, so
@@ -71,9 +83,14 @@ export class SearchToolsService {
     turn.pathsFoundBySearch.recordPaths(SearchToolsService.getPathsOutside(skillsFolder, paths))
     const scope = request.scopeDescription()
     return new TextResult(
-      SearchReport.ofGrep(request.pattern, result, request.narrows() ? scope : undefined),
+      SearchToolsService.reportOf(request, result, scope),
       ProgressLine.grepped(request.pattern, scope, result.total),
     )
+  }
+
+  private static reportOf(request: GrepRequest, result: GrepResult, scope: string): string {
+    if (request.searchesASpan()) return SearchReport.ofSpanGrep(request.pattern, result, scope)
+    return SearchReport.ofGrep(request.pattern, result, request.narrows() ? scope : undefined)
   }
 
   // A skill reading its own references is following instructions, not finding
@@ -82,12 +99,13 @@ export class SearchToolsService {
     return paths.filter((path) => !skillsFolder.contains(path))
   }
 
-  private static requestOf(call: ToolCall): GrepRequest {
+  private static requestOf(call: ToolCall, span: DailyNoteSpan | null): GrepRequest {
     return new GrepRequest(
       call.argument('pattern'),
       call.optionalArgument('path_pattern') ?? null,
       call.stringsArgument('paths'),
       call.booleanArgument('paths_only'),
+      span,
     )
   }
 

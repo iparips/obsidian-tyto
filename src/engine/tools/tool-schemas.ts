@@ -133,7 +133,7 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
   {
     name: GREP_NOTES,
     description:
-      'Find notes whose contents match a regular expression, with an excerpt around each match. Narrow it with path_pattern when you know roughly where to look, or with paths when a listing already showed you which notes matter.',
+      'Find notes whose contents match a regular expression, with an excerpt around each match. To search the daily notes for a span of days, send from and to: one call covers every daily note dated in the span, wherever it is filed. Narrow it with path_pattern when you know roughly where to look, or with paths when a listing already showed you which notes matter.',
     parameters: {
       type: 'object',
       properties: {
@@ -156,6 +156,15 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
           type: 'boolean',
           description:
             'Return paths without excerpts, when the answer is which note rather than what it says.',
+        },
+        from: {
+          type: 'string',
+          description:
+            'The first day of the span, YYYY-MM-DD, as resolve_date gives it. Omit it to search every dated note up to to.',
+        },
+        to: {
+          type: 'string',
+          description: 'The last day of the span, YYYY-MM-DD, included. Omit it to search up to today.',
         },
         sort: { type: 'string', enum: ['path', 'modified', 'matches'] },
         order: { type: 'string', enum: ['ascending', 'descending'] },
