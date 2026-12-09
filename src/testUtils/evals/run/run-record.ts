@@ -5,6 +5,7 @@ export interface RecordedToolCall {
   name: string
   args: Record<string, unknown>
   result: string
+  refused: boolean
 }
 
 // An answer as it reached the panel, after the harness checked its sources.

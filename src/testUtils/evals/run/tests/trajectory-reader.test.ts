@@ -18,8 +18,18 @@ describe('TrajectoryReader', () => {
       ]
 
       expect(TrajectoryReader.read(history)).toEqual([
-        { name: 'resolve_date', args: { phrase: 'last week' }, result: '2026-11-09 to 2026-11-15' },
-        { name: 'glob_notes', args: { pattern: 'x/*' }, result: 'Refused: nothing matched' },
+        {
+          name: 'resolve_date',
+          args: { phrase: 'last week' },
+          result: '2026-11-09 to 2026-11-15',
+          refused: false,
+        },
+        {
+          name: 'glob_notes',
+          args: { pattern: 'x/*' },
+          result: 'Refused: nothing matched',
+          refused: false,
+        },
       ])
     })
 
@@ -39,6 +49,30 @@ describe('TrajectoryReader', () => {
         'one',
         'two',
         'three',
+      ])
+    })
+
+    it('records a call answered by a refusal as refused, with the reason as its result', () => {
+      const history = [
+        ChatMessage.modelToolCalls([call('a', 'grep_notes')]),
+        ChatMessage.toolCallRefusal('a', 'no skill in this vault is named x'),
+      ]
+
+      expect(TrajectoryReader.read(history)).toEqual([
+        {
+          name: 'grep_notes',
+          args: {},
+          result: 'no skill in this vault is named x',
+          refused: true,
+        },
+      ])
+    })
+
+    it('records a call with no result in the history as not refused, with an empty result', () => {
+      const history = [ChatMessage.modelToolCalls([call('a', 'grep_notes')])]
+
+      expect(TrajectoryReader.read(history)).toEqual([
+        { name: 'grep_notes', args: {}, result: '', refused: false },
       ])
     })
 

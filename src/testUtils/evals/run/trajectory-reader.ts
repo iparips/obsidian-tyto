@@ -8,10 +8,15 @@ export class TrajectoryReader {
     const results = new Map(
       history
         .filter((message) => message.isToolResult())
-        .map((message) => [message.toolCallId, message.content]),
+        .map((message) => [message.toolCallId, message]),
     )
     return history
       .flatMap((message) => message.toolCalls)
-      .map((call) => ({ name: call.name, args: call.args, result: results.get(call.id) ?? '' }))
+      .map((call) => ({
+        name: call.name,
+        args: call.args,
+        result: results.get(call.id)?.content ?? '',
+        refused: results.get(call.id)?.isRefusal() ?? false,
+      }))
   }
 }

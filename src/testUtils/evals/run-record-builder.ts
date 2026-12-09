@@ -23,4 +23,5 @@ export const aRecordedCall = (
   name: string,
   args: Record<string, unknown> = {},
   result = '',
-): RecordedToolCall => ({ name, args, result })
+  refused = false,
+): RecordedToolCall => ({ name, args, result, refused })
