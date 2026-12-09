@@ -117,6 +117,29 @@ describe('HarnessToolsService', () => {
     })
   })
 
+  describe('when exclude_path_pattern is sent', () => {
+    beforeEach(() => {
+      vault.withNote('0 - Meta/Specs/roofing.md', 'a roofing spec')
+    })
+
+    it('leaves the excluded notes out of the result', async () => {
+      const harnessResult = await grep('roofing', {
+        exclude_path_pattern: '0 - Meta/**',
+        paths_only: true,
+      })
+
+      expect(harnessResult.result).toBe(QUOTE)
+    })
+
+    it('names the exclusion in the step line', async () => {
+      const harnessResult = await grep('roofing', { exclude_path_pattern: '0 - Meta/**' })
+
+      expect(harnessResult.publishStepSummary?.detail).toBe(
+        'roofing in the whole vault excluding 0 - Meta/** — 1 note',
+      )
+    })
+  })
+
   describe('when a grep matches nothing', () => {
     it('says no note contains the pattern when every note was read', async () => {
       const harnessResult = await grep('plumbing')

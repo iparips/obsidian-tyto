@@ -388,4 +388,27 @@ describe('NoteGrep', () => {
       expect(result.dateOrderUnavailable).toBe(false)
     })
   })
+
+  describe('when an exclusion is given', () => {
+    const excluding = (glob: string) =>
+      new GrepRequest('roofing', null, [], false, null, null, glob)
+
+    it('leaves excluded notes out of the total', async () => {
+      const result = valueOf(await find(excluding('Quotes/**')))
+
+      expect(result.total).toBe(1)
+    })
+
+    it('leaves excluded notes out of the notes searched', async () => {
+      const result = valueOf(await find(excluding('Quotes/**')))
+
+      expect(result.notesSearched).toBe(2)
+    })
+
+    it('returns readNothing when it excludes every admitted note', async () => {
+      const result = valueOf(await find(excluding('**')))
+
+      expect(result.readNothing).toBe(true)
+    })
+  })
 })

@@ -10,6 +10,9 @@ const schemaFor = (name: string, skillsExist: boolean): ToolSchema =>
 const declaresSkills = (name: string, skillsExist: boolean) =>
   schemaFor(name, skillsExist).parameters.required.includes('applicable_skills')
 
+const sortFieldsOf = (name: string): unknown =>
+  (schemaFor(name, false).parameters.properties.sort as { enum: string[] }).enum
+
 const namesOffered = (searchEnabled: boolean) =>
   ToolCatalogue.forCapabilities(true, searchEnabled, true, false).map((schema) => schema.name)
 
@@ -17,6 +20,25 @@ describe('ToolCatalogue', () => {
   describe('when searching is on', () => {
     it('offers list_tags', () => {
       expect(namesOffered(true)).toContain('list_tags')
+    })
+
+    it('offers note_name_date among the grep_notes sort fields', () => {
+      expect(sortFieldsOf('grep_notes')).toEqual(['path', 'modified', 'matches', 'note_name_date'])
+    })
+
+    it('offers exclude_path_pattern on grep_notes', () => {
+      expect(Object.keys(schemaFor('grep_notes', false).parameters.properties)).toContain(
+        'exclude_path_pattern',
+      )
+    })
+
+    it('offers glob_notes neither the date sort nor the exclusion', () => {
+      const glob = schemaFor('glob_notes', false).parameters.properties
+
+      expect([sortFieldsOf('glob_notes'), 'exclude_path_pattern' in glob]).toEqual([
+        ['path', 'modified'],
+        false,
+      ])
     })
   })
 

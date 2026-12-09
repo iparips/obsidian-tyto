@@ -146,6 +146,11 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
           type: 'string',
           description: 'Only read notes whose path matches this glob. Same syntax as glob_notes.',
         },
+        exclude_path_pattern: {
+          type: 'string',
+          description:
+            "Leave out notes whose path matches this glob, in path_pattern's syntax. To leave out a folder, end it with /**, such as Meta/**.",
+        },
         paths: {
           type: 'array',
           items: { type: 'string' },

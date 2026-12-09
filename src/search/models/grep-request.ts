@@ -8,6 +8,7 @@ import { DailyNoteDating } from '../daily-notes/daily-note-dating'
 // arguments, because nothing else constructs one.
 export class GrepRequest {
   private readonly compiled: PathPattern | null
+  private readonly excluded: PathPattern | null
 
   constructor(
     readonly pattern: string,
@@ -16,15 +17,17 @@ export class GrepRequest {
     readonly pathsOnly: boolean,
     readonly span: DailyNoteSpan | null = null,
     private readonly dating: DailyNoteDating | null = null,
+    readonly excludePathPattern: string | null = null,
   ) {
     this.compiled = pathPattern === null ? null : PathPattern.compile(pathPattern)
+    this.excluded = excludePathPattern === null ? null : PathPattern.compile(excludePathPattern)
   }
 
   // Both narrowings apply where both are given, so a model that passes each
   // gets the intersection. One silently overriding the other is how a search
   // returns a confident answer to a question it did not ask.
   admits(path: string): boolean {
-    return this.admitsByPattern(path) && this.admitsByList(path)
+    return this.admitsByPattern(path) && this.admitsByList(path) && !this.isExcluded(path)
   }
 
   // The span applies last, over what the two narrowings left, since dating a path costs a parse.
@@ -50,7 +53,9 @@ export class GrepRequest {
   }
 
   narrows(): boolean {
-    return this.compiled !== null || this.paths.length > 0 || this.span !== null
+    return (
+      this.compiled !== null || this.paths.length > 0 || this.span !== null || this.excluded !== null
+    )
   }
 
   searchesASpan(): boolean {
@@ -61,6 +66,11 @@ export class GrepRequest {
   // folder reads as a vault with nothing in it unless the line says which folder
   // was asked, so this names the narrowing rather than leaving it implied.
   scopeDescription(): string {
+    if (this.excludePathPattern === null) return this.describeNarrowing()
+    return `${this.describeNarrowing()} excluding ${this.excludePathPattern}`
+  }
+
+  private describeNarrowing(): string {
     if (this.span !== null) return this.span.describe() + this.describeNarrowingWithinSpan()
     if (this.compiled !== null) return this.pathPattern as string
     if (this.paths.length > 0) return `${this.paths.length} named notes`
@@ -71,6 +81,11 @@ export class GrepRequest {
     if (this.compiled !== null) return ` under ${this.pathPattern as string}`
     if (this.paths.length > 0) return ` among ${this.paths.length} named notes`
     return ''
+  }
+
+  // A pattern that will not compile matches nothing, so it excludes nothing.
+  private isExcluded(path: string): boolean {
+    return this.excluded !== null && this.excluded.matches(path)
   }
 
   private admitsByPattern(path: string): boolean {

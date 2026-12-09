@@ -118,6 +118,7 @@ export class SearchToolsService {
       call.booleanArgument('paths_only'),
       span,
       dating,
+      call.optionalArgument('exclude_path_pattern') ?? null,
     )
   }
 

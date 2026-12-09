@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { GrepRequest } from '../models/grep-request'
 import { aDailyNoteDating, aDailyNoteSpan } from '../../testUtils/builders'
 import { NoteDate } from '../daily-notes/note-date'
+import { DailyNoteSpan } from '../daily-notes/daily-note-span'
 
 const WEEK = '1 - Journal/Weekly/Week-35'
 const FRIDAY = `${WEEK}/04-09-Fri.md`
@@ -119,6 +120,62 @@ describe('GrepRequest', () => {
       )
 
       expect(request.scopeDescription()).toBe('any day up to 2026-11-19')
+    })
+  })
+
+  describe('when an exclusion is given', () => {
+    const META = '0 - Meta/Specs/2026-11-18 walk tags.md'
+    const excluding = (pathPattern: string | null = null, span: DailyNoteSpan | null = null) =>
+      new GrepRequest('roofing', pathPattern, [], false, span, null, '0 - Meta/**')
+
+    it('refuses a path under the excluded folder', () => {
+      expect(excluding().admits(META)).toBe(false)
+    })
+
+    it('admits a path outside the excluded folder', () => {
+      expect(excluding().admits(FRIDAY)).toBe(true)
+    })
+
+    it('admits only what the pattern admits and the exclusion does not, with a path pattern as well', () => {
+      const request = excluding('**/*.md')
+
+      expect([request.admits(FRIDAY), request.admits(META), request.admits('Quotes/a.txt')]).toEqual([
+        true,
+        false,
+        false,
+      ])
+    })
+
+    it('excludes nothing when the exclusion will not compile', () => {
+      const request = new GrepRequest('roofing', null, [], false, null, null, 'x'.repeat(70000))
+
+      expect(request.admits(META)).toBe(true)
+    })
+
+    it('narrows when the exclusion is the only narrowing', () => {
+      expect(excluding().narrows()).toBe(true)
+    })
+
+    it('names the whole vault excluding the glob when nothing else narrows', () => {
+      expect(excluding().scopeDescription()).toBe('the whole vault excluding 0 - Meta/**')
+    })
+
+    it('names the pattern, then excluding the glob, with a path pattern', () => {
+      expect(excluding('1 - Journal/**').scopeDescription()).toBe(
+        '1 - Journal/** excluding 0 - Meta/**',
+      )
+    })
+
+    it('names the span, then excluding the glob, within a span', () => {
+      expect(excluding(null, aDailyNoteSpan('2026-10-19', '2026-11-19')).scopeDescription()).toBe(
+        '2026-10-19 to 2026-11-19 excluding 0 - Meta/**',
+      )
+    })
+
+    it('leaves an excluded daily note out of the span', () => {
+      const request = excluding(null, aDailyNoteSpan('2026-11-01', '2026-11-19'))
+
+      expect(request.selectAdmitted([META]).includes(META)).toBe(false)
     })
   })
 
