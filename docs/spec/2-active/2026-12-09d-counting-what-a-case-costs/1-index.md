@@ -18,3 +18,5 @@ Each case in an eval run reports what it spent: tokens sent and received, calls 
 - [5-design-reports.md](5-design-reports.md) - the page and JSON builders, and what each file now says
 - [5-design-docs.md](5-design-docs.md) - the developer docs the change makes stale, with their new text
 - [unit-tests/1-index.md](unit-tests/1-index.md) - the unit-test plan
+- [6-self-review.md](6-self-review.md) - findings from the self-review of the build
+- [7-test-coverage.md](7-test-coverage.md) - what the tests reach, by method, and the gaps
