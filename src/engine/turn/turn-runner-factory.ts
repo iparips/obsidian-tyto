@@ -22,6 +22,8 @@ import { ChatProvider } from '../../model/providers/types'
 import { TurnEndingService } from '../turn-ending-service'
 import { ModelService } from './model-service'
 import { ToolCallExecutor } from './tool-call-executor'
+import { DailyNoteFormatReader } from '../../search/daily-notes/daily-note-format-reader'
+import { DailyNoteFormat } from '../../search/daily-notes/daily-note-format'
 
 // Holds what outlives a turn and builds what does not, so the turn-scoped
 // boundary is one class rather than a convention spread across the loop.
@@ -58,6 +60,8 @@ export class TurnRunnerFactory {
     private readMaxIterationsFn: () => number | undefined = () => undefined,
     // Milliseconds from an arbitrary origin, handed to each turn's ModelService.
     private nowMsFn: () => number = () => performance.now(),
+    // Read once per turn, and only with search on. Null dates no note.
+    private dailyNoteFormatReader: DailyNoteFormatReader | null = null,
   ) {}
 
   // Session-scoped, so a note found in one turn can still be opened in the
@@ -80,6 +84,7 @@ export class TurnRunnerFactory {
     // note with no editor is neither: it resolves and writes through the vault.
     if (resolution.hasFailed()) return Outcomes.failure('apply', resolution.reason)
     const skills = await this.skillRepository.listSkills()
+    const dailyNoteFormat = await this.readDailyNoteFormat()
     const turnRepository = new TurnRepository(
       resolution.noteOrNull(),
       skills,
@@ -88,11 +93,19 @@ export class TurnRunnerFactory {
       this.skillsRead,
       this.sessionRepository.currentTurnNumber(),
       resolution.instructions(),
+      dailyNoteFormat,
     )
     const cancellationController = new TurnCancellationController()
     const askers = this.askersFor(cancellationController, turnRepository.notesChosenByUser)
     const toolDispatcher = this.dispatcherFor(turnRepository, cancellationController, askers)
     return Outcomes.success(this.buildTurn(turnRepository, toolDispatcher, cancellationController))
+  }
+
+  // A vault with search off is offered neither tool that dates a note, so it reads no file.
+  private async readDailyNoteFormat(): Promise<DailyNoteFormat | null> {
+    if (this.dailyNoteFormatReader === null || !this.harnessToolsService.hasSearchEnabled())
+      return null
+    return this.dailyNoteFormatReader.read()
   }
 
   private buildTurn(

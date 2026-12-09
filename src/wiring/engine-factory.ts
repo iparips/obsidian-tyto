@@ -8,6 +8,7 @@ import { HarnessToolsService } from '../engine/tools/harness-tools-service'
 import { TargetNoteResolver } from '../engine/note-binding/target-note-resolver'
 import { TurnProgressPublisher } from '../engine/turn-progress-publisher'
 import { TurnRunnerFactory } from '../engine/turn/turn-runner-factory'
+import { DailyNoteFormatReader } from '../search/daily-notes/daily-note-format-reader'
 import { WorkspaceNoteLocator } from '../engine/note-binding/workspace-note-locator'
 import { SessionRepository } from '../session/session-repository'
 import { TranscriptRepository } from '../session/transcript/transcript-repository'
@@ -135,6 +136,8 @@ export class EngineFactory {
       askers.userQuestionService ?? (() => UserQuestionService.unanswered()),
       transcript,
       () => this.scope.settings.maxTurnSteps,
+      undefined,
+      new DailyNoteFormatReader(this.scope.app.vault),
     )
   }
 

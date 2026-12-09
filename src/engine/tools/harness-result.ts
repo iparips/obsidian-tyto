@@ -2,6 +2,7 @@ import { OpenNote } from '../note-editing/open-note'
 import { PathsReturnedByVaultRepository } from '../turn/paths-returned-by-vault-repository'
 import { NotesOpenedCounter } from '../turn/notes-opened-counter'
 import { NotesReadRepository } from '../turn/notes-read-repository'
+import { DailyNoteFormat } from '../../search/daily-notes/daily-note-format'
 import {
   ChoiceResult,
   ObsidianCommandRanResult,
@@ -22,6 +23,8 @@ export interface TurnState {
   readonly pathsReturnedByVault: PathsReturnedByVaultRepository
   readonly notesRead: NotesReadRepository
   readonly pathsFoundBySearch: PathsReturnedByVaultRepository
+  // Read once as the turn opened, so every call in it dates notes alike. Null dates no note.
+  readonly dailyNoteFormat: DailyNoteFormat | null
   // Null while the session is unbound. A read of this note comes from the
   // editor it holds, which is where the turn's writes go.
   targetNote(): OpenNote | null

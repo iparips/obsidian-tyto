@@ -9,6 +9,7 @@ import { LookupsAnsweredRepository } from './lookups-answered-repository'
 import { PathsReturnedByVaultRepository } from './paths-returned-by-vault-repository'
 import { Skill } from '../../skills/skill'
 import { SkillsReadRepository } from '../../skills/skills-read-repository'
+import { DailyNoteFormat } from '../../search/daily-notes/daily-note-format'
 
 // What one turn holds, built at its start and discarded with it. Separate from
 // SessionRepository because an editor handle cannot outlive the turn: kept
@@ -43,6 +44,8 @@ export class TurnRepository {
     // vault root when none is. Defaulted empty so a vault with no instruction
     // file behaves as one built before them.
     private readonly instructions: AgentsMdChain = new AgentsMdChain(),
+    // The vault's daily-note format as the turn opened. Null dates no note.
+    readonly dailyNoteFormat: DailyNoteFormat | null = null,
   ) {}
 
   // Built here rather than passed in, which is the whole of its turn scope: a

@@ -43,6 +43,8 @@ import { TurnState } from '../engine/tools/harness-result'
 import { TurnCancellationController } from '../engine/turn/turn-cancellation-controller'
 import { UserQuestionService } from '../engine/waiting/user-question-service'
 import { TurnBudget } from '../model/turn-budget'
+import { DailyNoteFormat } from '../search/daily-notes/daily-note-format'
+import { DailyNoteFormatReader } from '../search/daily-notes/daily-note-format-reader'
 
 let nextCallId = 0
 
@@ -89,6 +91,8 @@ export interface EnginePartsOptions {
   workspace?: FakeWorkspace
   // Read either side of each model call. Absent, the machine's clock is read.
   nowMsFn?: () => number
+  // Absent, no turn dates a note.
+  dailyNoteFormatReader?: DailyNoteFormatReader
 }
 
 // The resolver and dispatcher a test needs beside an engine, wired the way
@@ -127,6 +131,7 @@ export const anEngine = (modelProvider: ChatProvider, options: EnginePartsOption
     options.transcript ?? new TranscriptRepository(),
     undefined,
     options.nowMsFn,
+    options.dailyNoteFormatReader ?? null,
   )
   return new EditEngine(options.sessions, turnFactory, progress, options.toolNoteOpening)
 }
@@ -136,11 +141,13 @@ export const anEngine = (modelProvider: ChatProvider, options: EnginePartsOption
 export const aTurnState = (
   targetNote: OpenNote | null = null,
   wroteThroughEditor = false,
+  dailyNoteFormat: DailyNoteFormat | null = null,
 ): TurnState => ({
   notesOpenedCounter: new NotesOpenedCounter(),
   pathsReturnedByVault: new PathsReturnedByVaultRepository(),
   pathsFoundBySearch: new PathsReturnedByVaultRepository(),
   notesRead: new NotesReadRepository(),
+  dailyNoteFormat,
   targetNote: () => targetNote,
   wasWrittenThroughEditor: () => wroteThroughEditor,
 })

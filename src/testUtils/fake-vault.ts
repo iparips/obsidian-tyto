@@ -40,6 +40,11 @@ export class FakeVault {
     return this.configFiles.asAdapter()
   }
 
+  // Each config file read, in order, so a test can count the settings reads.
+  get configReads(): readonly string[] {
+    return this.configFiles.reads
+  }
+
   withConfigDir(dir: string): this {
     this.configDir = dir
     return this
