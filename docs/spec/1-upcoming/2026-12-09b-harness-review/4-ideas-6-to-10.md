@@ -2,55 +2,7 @@
 
 Continues the ranking from [3-ideas-1-to-5.md](3-ideas-1-to-5.md).
 
-## 6. Let the model write the summary when the budget runs out
-
-What and where
-- OpenCode's last step sets tool choice to none and asks for what was done, what remains and what to do next: opencode/packages/core/src/session/runner/max-steps.ts and runner/llm.ts.
-- Tyto today: TurnOutcomes.exhausted (Engine) at src/engine/turn/ending/turn-outcomes.ts returns a fixed message pointing at the steps list.
-
-Why it fits
-- A voice user wants to hear what landed and what did not. The steps list is a desktop affordance.
-- Tyto already warns the model at three calls left, so this is the same idea made certain.
-
-How it fits
-- ChatProvider.complete (Model) gains a tool choice argument; MistralProvider already sends tool_choice.
-- ConversationTurnRunner.run (Engine) makes one extra request on exhaustion with tools off, and the exhausted ending carries the model's words above the harness line.
-
-Effort: M. It touches the provider interface, the runner and the ending.
-
-## 7. Repair or explain malformed tool arguments
-
-What and where
-- OpenCode repairs arguments against the schema before running a tool: opencode/packages/core/src/plugin/tool-input-repair.ts. Pi does it for its edit tool: pi-mono/packages/coding-agent/src/core/tools/edit.ts, prepareEditArguments.
-- Tyto today: MistralMapper.parseArgs (Model) at src/model/providers/mistral-mapper.ts turns unparseable JSON into an empty object. The model is then told "anchor_text and replacement must be strings", which hides that its output was cut off or misquoted.
-
-Why it fits
-- Cheaper models stringify arrays and truncate long arguments more often. Each one costs a step today.
-
-How it fits
-- parseArgs reports a parse failure instead of an empty object, and the refusal says the arguments were not valid JSON.
-- Add ToolArgumentRepair (Engine, new) in src/engine/tools, run by ToolDispatcher (Engine) against TOOL_SCHEMAS: a stringified array where an array is declared, and a string where an enum differs only in case.
-
-Effort: S.
-
-## 8. Measure cost, refusals and reliability in the evals
-
-What and where
-- Aider records cost, seconds per case and a well-formed rate beside the pass rate: aider/benchmark/benchmark.py. Cline reports pass^k: cline/evals/analysis/src/metrics.ts. Pi pairs runs with and without a change and reports lift: pi-mono/packages/evals/README.md.
-- Tyto today: summary.md has pass rate, first-answer latency and tokens per second.
-
-Why it fits
-- Tyto's model choice is a cost decision, and nothing prices a run.
-- A case can pass 5 of 5 while spending half its budget on refusals. That count is the early signal when trying a cheaper model, and the measure ideas 2, 3 and 7 should move.
-
-How it fits
-- All inside src/testUtils/evals. TokenUsage (Model) is already recorded per step; a price per model in eval-config.ts gives dollars.
-- The trajectory reader counts refusals, anchor misses and stuck endings per run. The tally adds pass^5.
-- Paired runs come later: one suite invocation over two prompt variants, reported side by side.
-
-Effort: S for the counters and cost, M with paired runs.
-
-## 9. Undo a turn's vault writes
+## 6. Undo a turn's vault writes
 
 What and where
 - Vault Operator snapshots before a task's first write and restores on undo: vault-operator/src/core/checkpoints/GitCheckpointService.ts. Cline does the same per turn with git stash: cline/sdk/packages/core/src/hooks/checkpoint-hooks.ts. Both need Node.
@@ -65,7 +17,7 @@ How it fits
 
 Effort: M. Engine, session and a view all change.
 
-## 10. Re-resolve AGENTS.md when the target note changes mid-turn
+## 7. Re-resolve AGENTS.md when the target note changes mid-turn
 
 What and where
 - OpenCode discovers instruction files from every file the agent reads: opencode/packages/core/src/tool/plugin/read.ts.
@@ -77,5 +29,67 @@ Why it fits
 How it fits
 - Where the target is rebound mid-turn, TurnRepository refreshes the chain through AgentsMdRepository (Agents). The next request's system prompt carries it, with the existing cap and fencing.
 - Scope it to the target note. Loading instructions for every note merely read would let a search pull in unrelated folders' rules.
+
+Effort: S.
+
+## 8. Say more when an anchor fails
+
+What and where
+- Aider's failure message quotes the closest real lines, says when the replacement text is already in the file, and names which other edits applied: aider/aider/coders/editblock_coder.py, apply_edits and find_similar_lines.
+- Vault Operator adds a hint to use another tool when the payload is large: vault-operator/src/core/tools/vault/EditFileTool.ts.
+- Tyto today: NoteEditTool.applyOperation (Engine) at src/engine/tools/note-edit-tool.ts returns the anchor's first line and the note path.
+
+Why it fits
+- A weaker model told only "not found" lengthens the anchor and misses again. Shown the line it probably meant, it copies it.
+- "The text is already there" answers the confusion Tyto's base prompt spends two paragraphs on, at the moment it occurs.
+
+How it fits
+- On noMatch, NoteEditTool asks a ClosestLines (Engine, new) helper for the one or two most similar lines of the note and appends them. A bigram overlap score is enough; no diff library.
+- Before reporting noMatch for an insert or replace, check whether the content already sits in the note and say so.
+
+Evidence so far
+- Across the eval runs to 2026-12-08, 18 anchor misses: 16 had the right text in the wrong note, and 2 had the wrong text. Closest-line hints only help the second kind.
+- The default model, deepseek flash at low reasoning, missed no anchor in five suite runs. The misses came from mistral-medium and glm-5-3-flash. Ranked ninth for that reason.
+- A variant aimed at the commoner miss: when the anchor occurs in another note the turn has read (NotesReadRepository (Engine)), name that note and say to open it first. Revisit both if the default model changes or harder editing cases are added.
+
+Effort: S.
+
+## 9. Tolerate typographic drift in anchors
+
+What and where
+- Pi retries a failed match after normalising curly quotes, Unicode dashes, odd spaces and trailing whitespace: pi-mono/packages/coding-agent/src/core/tools/edit-diff.ts, normalizeForFuzzyMatch and fuzzyFindText. OpenCode and Vault Operator do the same in their edit tools.
+- Tyto today: NoteEditor.findAnchor (Engine) at src/engine/note-editing/note-editor.ts is a bare indexOf.
+
+Why it fits
+- Obsidian itself does not substitute smart punctuation. Curly quotes, dashes and non-breaking spaces still reach a note three ways: iOS Smart Punctuation, on by default, while typing in Obsidian mobile; text pasted from the web, email or Word; and Tyto's own writes, where the transcription or the model emits a curly apostrophe.
+- A cheaper model copying such a line as an anchor tends to straighten it, and the exact match is refused.
+- Each miss costs a step from a 20-call budget and counts towards the repeated-refusal stop.
+
+How it fits
+- Add AnchorNormaliser (Engine, new) in src/engine/note-editing. Use one-for-one character swaps only (quotes, dashes, spaces), so an offset in the normalised text is the same offset in the original and no mapping is needed.
+- findAnchor tries exact first, then normalised, and accepts the fallback only when it matches once. The replacement is written as the model sent it. The applied result says a near match was used.
+- Skip Aider's edit-distance matching: Aider itself disabled it behind an early return in aider/aider/coders/editblock_coder.py.
+
+Evidence so far
+- None. The anchor misses in the eval run logs are all a wrong line or a wrong note, and the sample vault holds no curly punctuation at all. Ranked last for that reason.
+- Before building it, add one eval case: a note typed with smart punctuation, and an edit to one of its lines. If that case passes as it stands, drop the idea.
+
+Effort: S.
+
+## 10. Repair or explain malformed tool arguments
+
+What and where
+- OpenCode repairs arguments against the schema before running a tool: opencode/packages/core/src/plugin/tool-input-repair.ts. Pi does it for its edit tool: pi-mono/packages/coding-agent/src/core/tools/edit.ts, prepareEditArguments.
+- Tyto today: MistralMapper.parseArgs (Model) at src/model/providers/mistral-mapper.ts turns unparseable JSON into an empty object. The model is then told "anchor_text and replacement must be strings", which hides that its output was cut off or misquoted.
+
+Why it fits
+- Cheaper models stringify arrays and truncate long arguments more often. Each one costs a step today.
+
+How it fits
+- parseArgs reports a parse failure instead of an empty object, and the refusal says the arguments were not valid JSON.
+- Add ToolArgumentRepair (Engine, new) in src/engine/tools, run by ToolDispatcher (Engine) against TOOL_SCHEMAS: a stringified array where an array is declared, and a string where an enum differs only in case.
+
+Evidence so far
+- None. Across the eval runs to 2026-12-08, no call was refused for malformed arguments. Ranked last for that reason.
 
 Effort: S.

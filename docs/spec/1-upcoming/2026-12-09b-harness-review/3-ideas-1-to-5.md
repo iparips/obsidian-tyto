@@ -20,56 +20,7 @@ How it fits
 
 Effort: M. The projection is small; the eval run covering follow-on turns ("actually make that level two") is the work.
 
-## 2. Tolerate typographic drift in anchors
-
-What and where
-- Pi retries a failed match after normalising curly quotes, Unicode dashes, odd spaces and trailing whitespace: pi-mono/packages/coding-agent/src/core/tools/edit-diff.ts, normalizeForFuzzyMatch and fuzzyFindText. OpenCode and Vault Operator do the same in their edit tools.
-- Tyto today: NoteEditor.findAnchor (Engine) at src/engine/note-editing/note-editor.ts is a bare indexOf.
-
-Why it fits
-- Obsidian's smart punctuation and pasted text put curly quotes and en dashes in notes. A cheaper model echoing a line back tends to straighten them, and the edit is refused.
-- Each miss costs a step from a 20-call budget and counts towards the repeated-refusal stop.
-
-How it fits
-- Add AnchorNormaliser (Engine, new) in src/engine/note-editing. Use one-for-one character swaps only (quotes, dashes, spaces), so an offset in the normalised text is the same offset in the original and no mapping is needed.
-- findAnchor tries exact first, then normalised, and accepts the fallback only when it matches once. The replacement is written as the model sent it. The applied result says a near match was used.
-- Skip Aider's edit-distance matching: Aider itself disabled it behind an early return in aider/aider/coders/editblock_coder.py.
-
-Effort: S.
-
-## 3. Say more when an anchor fails
-
-What and where
-- Aider's failure message quotes the closest real lines, says when the replacement text is already in the file, and names which other edits applied: aider/aider/coders/editblock_coder.py, apply_edits and find_similar_lines.
-- Vault Operator adds a hint to use another tool when the payload is large: vault-operator/src/core/tools/vault/EditFileTool.ts.
-- Tyto today: NoteEditTool.applyOperation (Engine) at src/engine/tools/note-edit-tool.ts returns the anchor's first line and the note path.
-
-Why it fits
-- A weaker model told only "not found" lengthens the anchor and misses again. Shown the line it probably meant, it copies it.
-- "The text is already there" answers the confusion Tyto's base prompt spends two paragraphs on, at the moment it occurs.
-
-How it fits
-- On noMatch, NoteEditTool asks a ClosestLines (Engine, new) helper for the one or two most similar lines of the note and appends them. A bigram overlap score is enough; no diff library.
-- Before reporting noMatch for an insert or replace, check whether the content already sits in the note and say so.
-
-Effort: S.
-
-## 4. Retry a throttled or failed request in the plugin
-
-What and where
-- Pi retries at the agent level, three attempts from 2 seconds: pi-mono/packages/coding-agent/docs/settings.md. OpenCode classifies the failure first, so an account cap is not retried as a throttle: opencode/packages/ai/src/provider-error.ts.
-- Tyto today: RetryingChatProvider and AccountFailureBreaker (Evals) exist at src/testUtils/evals/provider/, but the shipped MistralProvider (Model) fails the turn on the first 429 or 5xx.
-
-Why it fits
-- Mobile networks and a shared rate limit make transient failures routine, and a failed voice turn means saying it again.
-
-How it fits
-- Move the retry wrapper from testUtils into src/model/providers and compose it in src/wiring, which is where cross-package construction belongs. Retry only before the first chunk arrives, and honour the AbortSignal between attempts.
-- Keep 401, 402 and 403 as immediate failures with the existing message.
-
-Effort: S.
-
-## 5. Have resolve_date name the daily note
+## 2. Have resolve_date name the daily note
 
 What and where
 - Vault Operator reads the core daily-notes plugin's folder and format to compute a note path: vault-operator/src/core/tools/vault/GetDailyNoteTool.ts. Its hand-rolled formatter has token bugs and no week tokens, so take the idea, not the code.
@@ -87,3 +38,59 @@ How it fits
 Caveat: the settings are read through app.internalPlugins, which is not public API. Fall back to today's behaviour when it is absent.
 
 Effort: M. A prompt change, so it needs an eval run.
+
+## 3. Let the model write the summary when the budget runs out
+
+What and where
+- OpenCode's last step sets tool choice to none and asks for what was done, what remains and what to do next: opencode/packages/core/src/session/runner/max-steps.ts and runner/llm.ts.
+- Tyto today: TurnOutcomes.exhausted (Engine) at src/engine/turn/ending/turn-outcomes.ts returns a fixed message pointing at the steps list.
+
+Why it fits
+- A voice user wants to hear what landed and what did not. The steps list is a desktop affordance.
+- Tyto already warns the model at three calls left, so this is the same idea made certain.
+
+How it fits
+- ChatProvider.complete (Model) gains a tool choice argument; MistralProvider already sends tool_choice.
+- ConversationTurnRunner.run (Engine) makes one extra request on exhaustion with tools off, and the exhausted ending carries the model's words above the harness line.
+
+Effort: M. It touches the provider interface, the runner and the ending.
+
+## 4. Measure cost, refusals and reliability in the evals
+
+What and where
+- Aider records cost, seconds per case and a well-formed rate beside the pass rate: aider/benchmark/benchmark.py. Cline reports pass^k: cline/evals/analysis/src/metrics.ts. Pi pairs runs with and without a change and reports lift: pi-mono/packages/evals/README.md.
+- Tyto today: summary.md has pass rate, first-answer latency and tokens per second.
+
+Why it fits
+- Tyto's model choice is a cost decision, and nothing prices a run.
+- A case can pass 5 of 5 while spending half its budget on refusals. That count is the early signal when trying a cheaper model, and the measure ideas 8, 9 and 10 should move.
+
+How it fits
+- All inside src/testUtils/evals. TokenUsage (Model) is already recorded per step; a price per model in eval-config.ts gives dollars.
+- The trajectory reader counts refusals, anchor misses and stuck endings per run. The tally adds pass^5.
+- Paired runs come later: one suite invocation over two prompt variants, reported side by side.
+
+Evidence so far
+- Counting refusals by hand across the eval runs to 2026-12-08 found 89 for a missing applicable_skills, 32 for opening a note the user had not chosen, 31 for a repeated lookup, 18 anchor misses and none for malformed arguments.
+- The counts vary by model far more than the pass rates do: 5 to 34 skill-declaration refusals per suite on glm-5-3-flash, 0 to 1 on deepseek flash at low reasoning. Most of those suites still passed.
+
+Effort: S for the counters and cost, M with paired runs.
+
+## 5. Retry a throttled or failed request in the plugin
+
+What and where
+- Pi retries at the agent level, three attempts from 2 seconds: pi-mono/packages/coding-agent/docs/settings.md. OpenCode classifies the failure first, so an account cap is not retried as a throttle: opencode/packages/ai/src/provider-error.ts.
+- Tyto today: RetryingChatProvider and AccountFailureBreaker (Evals) exist at src/testUtils/evals/provider/, but the shipped MistralProvider (Model) fails the turn on the first 429 or 5xx.
+
+Why it fits
+- Mobile networks and a shared rate limit make transient failures routine, and a failed voice turn means saying it again.
+
+How it fits
+- Move the retry wrapper from testUtils into src/model/providers and compose it in src/wiring, which is where cross-package construction belongs. Retry only before the first chunk arrives, and honour the AbortSignal between attempts.
+- Keep 401, 402 and 403 as immediate failures with the existing message.
+
+Evidence so far
+- None. No eval run errored and no run log shows an API failure, though the eval wrapper does not record the retries it makes. The wrapper exists because four cases run at once; a plugin user sends one request at a time.
+- Backing off 2, 4 and 8 seconds turns a fast failure into a 14-second wait, which a voice user may like less than repeating the instruction. Ranked fifth for that reason; idea 4's metrics would show whether it is needed.
+
+Effort: S.

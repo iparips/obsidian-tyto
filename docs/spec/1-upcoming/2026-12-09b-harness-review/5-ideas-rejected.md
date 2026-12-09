@@ -1,7 +1,7 @@
 # Ideas Rejected
 
 Poor fit for mobile
-- Shadow git checkpoints (Vault Operator, Cline). Need Node fs or a git binary. Idea 9 gets the same result in memory.
+- Shadow git checkpoints (Vault Operator, Cline). Need Node fs or a git binary. Idea 6 gets the same result in memory.
 - Semantic search and embeddings (Vault Operator). A local model and index, desktop only.
 - Persistent memory with a fact store (Vault Operator). Node database, and a large privacy surface for a plugin whose pitch is that nothing leaves but the turn.
 
