@@ -54,7 +54,10 @@ export class GrepRequest {
 
   narrows(): boolean {
     return (
-      this.compiled !== null || this.paths.length > 0 || this.span !== null || this.excluded !== null
+      this.compiled !== null ||
+      this.paths.length > 0 ||
+      this.span !== null ||
+      this.excluded !== null
     )
   }
 

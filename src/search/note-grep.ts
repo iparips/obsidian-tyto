@@ -119,7 +119,15 @@ export class NoteGrep {
     const shown = found.slice(0, NoteGrep.capOf(request)).map((dated) => dated.hit)
     const yearAssumed = spanAssumedAYear || shown.some((hit) => hit.date?.yearAssumed === true)
     const { pathsOnly } = request
-    return new GrepResult(shown, total, pathsOnly, false, notesSearched, yearAssumed, dateOrderUnavailable)
+    return new GrepResult(
+      shown,
+      total,
+      pathsOnly,
+      false,
+      notesSearched,
+      yearAssumed,
+      dateOrderUnavailable,
+    )
   }
 
   private static capOf(request: GrepRequest): number {

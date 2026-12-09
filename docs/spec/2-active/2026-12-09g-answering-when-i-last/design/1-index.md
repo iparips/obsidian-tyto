@@ -16,20 +16,20 @@ A grep result carries each hit's NoteDate on its SearchHit (Search), so the rows
 
 ## Behaviour Change
 
-| Concern                        | Today                                                   | New                                                                                       |
-|--------------------------------|---------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| grep_notes sort fields         | path, modified, matches                                 | adds note_name_date, descending by default, undated after every dated hit in path order   |
-| grep with no sort              | path, ascending                                         | modified, newest first, span greps included (D1)                                          |
-| glob with no sort              | path, ascending                                         | unchanged                                                                                 |
-| Dating a path                  | only in a span grep, by DailyNoteSpan.findDatedIn       | every admitted path, once per grep, where the vault dates notes                           |
-| A hit's row                    | path (N matches): excerpt, or the bare path             | a dated hit adds its YYYY-MM-DD in both forms                                             |
-| Assumed-year line              | span grep only, where any admitted note was assumed     | also a plain grep, where any hit shown carries an assumed year                            |
-| note_name_date, plugin off     | not a field                                             | path order, under a line saying the vault dates no notes                                  |
-| Folder exclusion               | none                                                    | exclude_path_pattern, applied before the read, so out of the total and the cap            |
-| Step line                      | Grepped X in scope - N notes                            | the scope ends with excluding the glob, where one was sent                                |
-| Tag lines                      | none; list_tags is a separate call                      | every grep result ends with a matching tags: block, at most 10 rows                       |
-| Search section                 | list_tags before the first topic grep                   | date sort on a last question, exclusion on a question about the user, tag lines read      |
-| Return types                   | GrepResult, SearchHit, AdmittedPaths                    | each gains one defaulted field; NoteGrep.find and SearchReport.ofGrep keep their signatures |
+| Concern                    | Today                                               | New                                                                                         |
+| -------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| grep_notes sort fields     | path, modified, matches                             | adds note_name_date, descending by default, undated after every dated hit in path order     |
+| grep with no sort          | path, ascending                                     | modified, newest first, span greps included (D1)                                            |
+| glob with no sort          | path, ascending                                     | unchanged                                                                                   |
+| Dating a path              | only in a span grep, by DailyNoteSpan.findDatedIn   | every admitted path, once per grep, where the vault dates notes                             |
+| A hit's row                | path (N matches): excerpt, or the bare path         | a dated hit adds its YYYY-MM-DD in both forms                                               |
+| Assumed-year line          | span grep only, where any admitted note was assumed | also a plain grep, where any hit shown carries an assumed year                              |
+| note_name_date, plugin off | not a field                                         | path order, under a line saying the vault dates no notes                                    |
+| Folder exclusion           | none                                                | exclude_path_pattern, applied before the read, so out of the total and the cap              |
+| Step line                  | Grepped X in scope - N notes                        | the scope ends with excluding the glob, where one was sent                                  |
+| Tag lines                  | none; list_tags is a separate call                  | every grep result ends with a matching tags: block, at most 10 rows                         |
+| Search section             | list_tags before the first topic grep               | date sort on a last question, exclusion on a question about the user, tag lines read        |
+| Return types               | GrepResult, SearchHit, AdmittedPaths                | each gains one defaulted field; NoteGrep.find and SearchReport.ofGrep keep their signatures |
 
 ## Where The Date Lives
 

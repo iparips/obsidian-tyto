@@ -108,7 +108,12 @@ describe('SearchReport', () => {
 
   describe('ofGrep', () => {
     const ENTRY = '1 - Journal/Weekly/Week-46/11-14-Sat.md'
-    const DATED = new SearchHit(ENTRY, 2, 'walked Saltmarsh Point', new NoteDate(ENTRY, '2026-11-14', false))
+    const DATED = new SearchHit(
+      ENTRY,
+      2,
+      'walked Saltmarsh Point',
+      new NoteDate(ENTRY, '2026-11-14', false),
+    )
     const ASSUMED_YEAR =
       "These daily notes' names carry no year, so each was given the latest such day up to a " +
       'week from today. Tell the user the years were assumed.'

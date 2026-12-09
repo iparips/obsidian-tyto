@@ -192,7 +192,10 @@ describe('TagReader', () => {
     })
 
     describe('when more than ten tags match', () => {
-      const tags = Array.from({ length: MAX_GREP_TAGS + 2 }, (_unused, index) => `#walk/${index + 10}`)
+      const tags = Array.from(
+        { length: MAX_GREP_TAGS + 2 },
+        (_unused, index) => `#walk/${index + 10}`,
+      )
 
       beforeEach(() => {
         vault.withTags(JOURNAL, [...tags, '#walk/99']).withTags(QUOTE, ['#walk/99'])

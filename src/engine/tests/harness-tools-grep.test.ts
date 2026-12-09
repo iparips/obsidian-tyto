@@ -125,9 +125,7 @@ describe('HarnessToolsService', () => {
 
       const harnessResult = await grep('roofing', { paths_only: true })
 
-      expect(harnessResult.result).toBe(
-        `${QUOTE}\nmatching tags:\n#roofing/quotes - 1 note`,
-      )
+      expect(harnessResult.result).toBe(`${QUOTE}\nmatching tags:\n#roofing/quotes - 1 note`)
     })
   })
 

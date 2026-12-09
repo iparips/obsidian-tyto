@@ -664,7 +664,9 @@ describe('the prompt messages', () => {
     })
 
     it("tells the model to suggest only tags the list or a grep's matching tags returned", () => {
-      expect(withSearch()).toContain("only tags that call or a grep's matching tags returned this turn")
+      expect(withSearch()).toContain(
+        "only tags that call or a grep's matching tags returned this turn",
+      )
     })
 
     it('states the order to try when search is enabled', () => {

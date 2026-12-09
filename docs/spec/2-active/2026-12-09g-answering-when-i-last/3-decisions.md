@@ -16,7 +16,7 @@ The model decides from the vault instructions and the loaded skills, with no Tyt
 The exclusion is only as good as the model's choice of what to leave out. Leaving out the journal by mistake reports a real entry as absent.
 
 | Option                                           | Cost                                                                                       |
-|--------------------------------------------------|--------------------------------------------------------------------------------------------|
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | Prompt rule from the vault instructions          | Works where the vault instructions describe a folder as about the vault; guesses elsewhere |
 | Grep result counts hits per top folder           | The model sees which folder is noise, but excludes it only on the next call                |
 | A setting naming the folders, plus a prompt rule | The user states the folders once; the model still decides per question                     |
@@ -28,7 +28,7 @@ The recommendation was the setting. Where a vault's instructions describe no fol
 After every dated note, in both directions. The user chose it.
 
 | Option                                  | Cost                                                                     |
-|-----------------------------------------|--------------------------------------------------------------------------|
+| --------------------------------------- | ------------------------------------------------------------------------ |
 | After every dated note, both directions | Undated notes never crowd out entries; a reference answer sits lower     |
 | Treated as oldest                       | Ascending order puts them first, where they crowd out the oldest entries |
 
@@ -41,7 +41,7 @@ Yes, as a grep_notes argument the model sends, exclude_path_pattern, to cut fals
 A note_name_date sort puts undated notes, the meta folder among them, below the journal. A default grep orders by modified (D1), where a recently edited spec ranks first. An exclusion would take meta hits out of every order, and out of the total and the cap.
 
 | Option                                             | Cost                                                                         |
-|----------------------------------------------------|------------------------------------------------------------------------------|
+| -------------------------------------------------- | ---------------------------------------------------------------------------- |
 | None; rely on the prompt asking for note_name_date | Meta hits still count in "showing the first N of M", and lead a default grep |
 | A setting listing folders to skip                  | A new setting, and a question about notes in a skipped folder finds nothing  |
 
@@ -52,7 +52,7 @@ The recommendation was none.
 Tags with every grep, and the list_tags-first rule dropped. Taken by default.
 
 | Option                                     | Cost                                                                               |
-|--------------------------------------------|------------------------------------------------------------------------------------|
+| ------------------------------------------ | ---------------------------------------------------------------------------------- |
 | Tags with every grep; drop the rule        | 1 to 11 more lines per result; the model may not grep again for a tag it was shown |
 | Tags with every grep; keep the rule        | A step per topic question stays spent on a listing the grep now repeats            |
 | No tags in grep; filter list_tags by topic | The model must guess the filter word, as it did with hikes in the motivating run   |
@@ -66,7 +66,7 @@ Modified, newest first. The user chose it.
 The sort field exists today and the model rarely sends it. In the run that motivated this spec it sent none in six greps.
 
 | Option                                  | Cost                                                                                          |
-|-----------------------------------------|-----------------------------------------------------------------------------------------------|
+| --------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Default to modified, newest first       | Every grep's order changes; recently edited meta and reference notes rank above older entries |
 | Default to note_name_date, newest first | Every grep's order changes; no reliance on the model asking for the date order                |
 | Keep path as the default; prompt for it | Nothing else changes; a "last" answer still depends on a cheap model remembering to send sort |
@@ -96,7 +96,7 @@ Scenario: the user asks "how did last week go", and reads the answer.
 - No listing: the model's word greps never show #reflection, so it reads every note in the week and answers from those.
 
 | Option                                      | Cost                                                                          |
-|---------------------------------------------|-------------------------------------------------------------------------------|
+| ------------------------------------------- | ----------------------------------------------------------------------------- |
 | Keep one list_tags call for such a question | One step on a judgement question, as today; topic questions still save theirs |
 | No listing at all                           | More steps on a long span, and reflections buried among the log lines         |
 
@@ -114,7 +114,7 @@ Scenario: the model greps for mornington sorted by note_name_date, without exclu
 - Undated: the spec sorts below every journal entry, so the case passes on the date sort alone and checks nothing about the exclusion.
 
 | Option            | Cost                                                         |
-|-------------------|--------------------------------------------------------------|
+| ----------------- | ------------------------------------------------------------ |
 | Dated in its name | Harder to pass the acceptance bar of 5 runs out of 5         |
 | Undated           | Easier to pass; the exclusion ships with no eval covering it |
 

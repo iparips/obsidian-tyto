@@ -139,11 +139,11 @@ describe('GrepRequest', () => {
     it('admits only what the pattern admits and the exclusion does not, with a path pattern as well', () => {
       const request = excluding('**/*.md')
 
-      expect([request.admits(FRIDAY), request.admits(META), request.admits('Quotes/a.txt')]).toEqual([
-        true,
-        false,
-        false,
-      ])
+      expect([
+        request.admits(FRIDAY),
+        request.admits(META),
+        request.admits('Quotes/a.txt'),
+      ]).toEqual([true, false, false])
     })
 
     it('excludes nothing when the exclusion will not compile', () => {
@@ -244,7 +244,9 @@ describe('GrepRequest', () => {
     })
 
     it('holds no dates when neither a dating nor a span is given', () => {
-      expect(aRequest(null).selectAdmitted(['Daily/2026-11-02.md']).getDateOf('Daily/2026-11-02.md')).toBeNull()
+      expect(
+        aRequest(null).selectAdmitted(['Daily/2026-11-02.md']).getDateOf('Daily/2026-11-02.md'),
+      ).toBeNull()
     })
   })
 

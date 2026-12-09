@@ -17,10 +17,12 @@ evals/vault/0 - Meta/Specs/2026-11-18 walk tags.md, invented:
 Proposal: tag each walk by region and route, so a question about one walk finds every outing.
 
 ## Routes so far
+
 - Mornington: the Saltmarsh Point loop and the Kestrel Ridge trail
 - tag shape: walk/mornington/saltmarsh-point, walk/mornington/kestrel-ridge
 
 ## Open
+
 - retag the October and November entries once the shape is agreed
 ```
 
