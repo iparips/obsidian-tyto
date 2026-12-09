@@ -143,6 +143,9 @@ describe('ResultsFolder', () => {
   })
 
   describe('reportSuite', () => {
+    const ZERO = { median: 0, highest: 0 }
+    const NO_REFUSALS = { skills: 0, noteNotChosen: 0, repeatedLookup: 0, anchor: 0, other: 0 }
+
     it('stamps the finish, after the run block and each group with its cases and failed runs', () => {
       const folder = create()
       const tally = CaseTally.of(
@@ -166,6 +169,16 @@ describe('ResultsFolder', () => {
           startedAt: '2026-12-05T00:23:25.000Z',
           finishedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
           duration: expect.any(String),
+          spend: {
+            promptTokens: 0,
+            completionTokens: 0,
+            callsWithoutUsage: 0,
+            modelCalls: 0,
+            toolCalls: 0,
+            modelTimeMs: 0,
+            costUsd: 0,
+            refusals: NO_REFUSALS,
+          },
         },
         groups: [
           {
@@ -200,6 +213,27 @@ describe('ResultsFolder', () => {
                     transcript: 'questions-about-my-notes/mornington-walk/run-2-transcript.md',
                   },
                 ],
+                spend: {
+                  promptTokens: ZERO,
+                  completionTokens: ZERO,
+                  modelCalls: ZERO,
+                  toolCalls: ZERO,
+                  modelTimeMs: ZERO,
+                  costUsd: ZERO,
+                  partialRuns: 0,
+                  refusals: NO_REFUSALS,
+                  runs: [1, 2].map((run) => ({
+                    run,
+                    promptTokens: 0,
+                    completionTokens: 0,
+                    callsWithoutUsage: 0,
+                    modelCalls: 0,
+                    toolCalls: 0,
+                    modelTimeMs: 0,
+                    costUsd: 0,
+                    refusals: NO_REFUSALS,
+                  })),
+                },
               },
             ],
           },

@@ -55,6 +55,7 @@ describe('SummaryMarkdown', () => {
           '# Eval results',
           'Commit abc1234. Model zai-glm-5-3-flash. Plugin 0.5.6. Still running.',
           '1 of 2 cases passed, 1 failed, 0 errored.',
+          'Spent over 4 runs: 0 prompt and 0 completion tokens, 0 model calls, 0 tool calls, 0.0 s of model time, 0 refusals, $0.000.',
           [
             '## Questions about my notes',
             '',
@@ -62,6 +63,11 @@ describe('SummaryMarkdown', () => {
             '| ------- | ---- | ------ | ------- | ----- |',
             '| pass | massage-therapist | 1/1 | 0 |  |',
             '| fail | mornington-walk | 1/2 | 1 | conversation.answer.contains broke in 1 of 3 runs: expected Saltmarsh, got Kestrel |',
+            '',
+            '| Case | Prompt tokens | Completion tokens | Model calls | Tool calls | Model time | Refusals | Cost |',
+            '| ---- | ------------- | ----------------- | ----------- | ---------- | ---------- | -------- | ---- |',
+            '| massage-therapist | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 s / 0.0 s | none | $0.000 / $0.000 |',
+            '| mornington-walk | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 s / 0.0 s | none | $0.000 / $0.000 |',
           ].join('\n'),
           '## Failed runs',
           [
@@ -127,6 +133,29 @@ describe('SummaryMarkdown', () => {
         const tally = streamedTally('a', [answeredAt(1000)], [answeredAt(2000), answeredAt(8000)])
 
         expect(streamLineOf([tally, errored])).toBe('Over 4 calls: first answer 3.0 s median.')
+      })
+
+      it('puts the spend total after the stream medians', () => {
+        const lines = SummaryMarkdown.build(
+          SUITE_RUN,
+          [streamedTally('a', [answeredAt(1000)])],
+          null,
+        )
+          .split('\n')
+          .filter((line) => line !== '')
+
+        expect(lines.slice(3, 5)).toEqual([
+          'Over 1 call: first answer 1.0 s median.',
+          'Spent over 1 run: tokens unknown, 1 model call, 0 tool calls, 5.0 s of model time, 0 refusals.',
+        ])
+      })
+    })
+
+    describe('when the suite model has no price', () => {
+      it('names no cost anywhere', () => {
+        const unpriced = { ...SUITE_RUN, model: 'mistral-small-4' }
+
+        expect(SummaryMarkdown.build(unpriced, [PASSING, FAILING], null)).not.toMatch(/Cost|\$/)
       })
     })
   })

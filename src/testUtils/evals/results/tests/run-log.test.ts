@@ -67,6 +67,10 @@ describe('RunLog', () => {
         '| ---- | ------- | --------- | -------- | ------ |',
         '| no | conversation | answer.contains | Saltmarsh | Kestrel \\| Ridge |',
         '',
+        '## Spend',
+        '',
+        '0 model calls, 0 tool calls, 0.0 s of model time. 0 prompt and 0 completion tokens. Refusals: none. Cost $0.000.',
+        '',
         '## Vault diff',
         '',
         'The run changed nothing.',
@@ -97,6 +101,12 @@ describe('RunLog', () => {
     it('names the provider failure of an errored run in place of the table', () => {
       expect(logOf(new RunErrored('API responded 429: slow down'))).toContain(
         'Not checked: the run errored: API responded 429: slow down',
+      )
+    })
+
+    it('adds the Spend section to an errored run too', () => {
+      expect(logOf(new RunErrored('API responded 429: slow down'))).toContain(
+        '## Spend\n\n0 model calls, 0 tool calls, 0.0 s of model time.',
       )
     })
 

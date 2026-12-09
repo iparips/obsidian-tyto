@@ -9,6 +9,9 @@ import { StreamMedians } from '../../../session/transcript/models/stream-medians
 import { TokenRate } from '../../../session/transcript/models/token-rate'
 import { FailedRunsMarkdown } from './failed-runs-markdown'
 import { MarkdownText } from './markdown-text'
+import { SpendMarkdown } from './spend-markdown'
+import { ModelPrices } from '../spend/model-prices'
+import { ModelPrice } from '../eval-config'
 
 // summary.md: the verdicts and every broken assertion as markdown, for a CI job
 // summary, which renders markdown on the run's page where report.html is only a download.
@@ -16,13 +19,15 @@ export class SummaryMarkdown {
   // finishedAt is null while cases are still running.
   static build(suiteRun: SuiteRun, tallies: readonly CaseTally[], finishedAt: Date | null): string {
     const groups = GroupTitles.sort([...new Set(tallies.map((tally) => tally.evalCase.group))])
+    const price = ModelPrices.findFor(suiteRun.model)
     return (
       [
         '# Eval results',
         SummaryMarkdown.describeRun(suiteRun, finishedAt),
         SummaryMarkdown.describeTotals(tallies),
         ...SummaryMarkdown.describeStreamTimes(tallies),
-        ...groups.map((group) => SummaryMarkdown.buildGroup(group, tallies)),
+        ...SpendMarkdown.describeTotal(tallies, price),
+        ...groups.map((group) => SummaryMarkdown.buildGroup(group, tallies, price)),
         ...FailedRunsMarkdown.build(tallies),
       ].join('\n\n') + '\n'
     )
@@ -64,16 +69,21 @@ export class SummaryMarkdown {
     return [`Over ${calls.length} call${calls.length === 1 ? '' : 's'}: ${pieces.join(', ')}.`]
   }
 
-  private static buildGroup(group: string, tallies: readonly CaseTally[]): string {
-    const rows = tallies
-      .filter((tally) => tally.evalCase.group === group)
-      .map((tally) => SummaryMarkdown.buildRow(tally))
+  private static buildGroup(
+    group: string,
+    tallies: readonly CaseTally[],
+    price: ModelPrice | null,
+  ): string {
+    const inGroup = tallies.filter((tally) => tally.evalCase.group === group)
+    const rows = inGroup.map((tally) => SummaryMarkdown.buildRow(tally))
     return [
       `## ${GroupTitles.titleOf(group)}`,
       '',
       '| Verdict | Case | Passed | Errored | Issue |',
       '| ------- | ---- | ------ | ------- | ----- |',
       ...rows,
+      '',
+      SpendMarkdown.buildTable(inGroup, price),
     ].join('\n')
   }
 

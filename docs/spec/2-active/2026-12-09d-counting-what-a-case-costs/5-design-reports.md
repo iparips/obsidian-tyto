@@ -39,6 +39,18 @@ export class SpendMarkdown {
 }
 ```
 
+src/testUtils/evals/spend/spend-text.ts (new), added in the build: SpendMarkdown passed 120 lines with its formatting inline, and page/ would hold eleven files with it there:
+
+```typescript
+// How a spend figure reads on a page: a thousands separator, and dollars to three places.
+export class SpendText {
+  static number(figure: number): string
+  static count(figure: number, noun: string): string
+  static dollars(usd: number): string
+  static describeTokens(tokens: TokenUsage): string
+}
+```
+
 src/testUtils/evals/spend/spend-json.ts (new):
 
 ```typescript
@@ -56,7 +68,7 @@ Existing callers, public signatures unchanged. The private SummaryMarkdown.build
 
 ## summary.md
 
-Counts carry a thousands separator, times go through Seconds (Session), and dollars take three decimals. A cell reads median / highest. Tokens add ", N partial" where runs were partial and read "unknown" where no run had any. Refusals are summed over the runs, by kind in REFUSAL_KINDS order, or "none". The Cost column is left out for an unpriced model.
+Counts carry a thousands separator, times go through Seconds (Session), and dollars take three decimals. A cell reads median / highest. Tokens add ", N partial" where runs were partial and read "unknown" where no run had any. Refusals are summed over the runs, by kind in REFUSAL_KINDS order, or "none". The Cost column is left out for an unpriced model, and reads "unknown" where no run had tokens. Only the prompt cell carries the partial count, as below. A median of an even count can read as a half, "1.5 / 2".
 
 ```markdown
 | Case                  | Prompt tokens              | Completion tokens | Model calls | Tool calls | Model time     | Refusals           | Cost            |
@@ -70,6 +82,8 @@ The total, after the stream medians line:
 ```markdown
 Spent over 25 runs: 1,234,567 prompt and 45,210 completion tokens (2 runs partial), 150 model calls, 200 tool calls, 312.4 s of model time, 37 refusals, $0.425.
 ```
+
+Where no run had tokens the line reads "tokens unknown" in their place, and names no cost.
 
 ## run-N.md
 

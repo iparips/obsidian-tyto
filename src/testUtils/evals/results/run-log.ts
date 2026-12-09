@@ -8,6 +8,9 @@ import { RunRecord } from '../run/run-record'
 import { GivenSection } from './given-section'
 import { ModelLabel } from './model-label'
 import { SuiteRun } from './suite-run'
+import { SpendMarkdown } from '../page/spend-markdown'
+import { ModelPrices } from '../spend/model-prices'
+import { RunSpend } from '../spend/run-spend'
 
 // One run as Markdown: what was checked, what broke, and what it did to the vault.
 export class RunLog {
@@ -29,9 +32,14 @@ export class RunLog {
       ...RunLog.section('Given', GivenSection.build(evalCase)),
       ...RunLog.section('When', [`> ${evalCase.utterance}`]),
       ...RunLog.section('Then', RunLog.buildThen(outcome)),
+      ...RunLog.section('Spend', [RunLog.describeSpend(suiteRun, record)]),
       ...RunLog.section('Vault diff', RunLog.buildDiff(record)),
       ...RunLog.section('Transcript', [RunLog.describeTranscript(runNumber, transcriptKept)]),
     ].join('\n')
+  }
+
+  private static describeSpend(suiteRun: SuiteRun, record: RunRecord): string {
+    return SpendMarkdown.describeRun(RunSpend.of(record), ModelPrices.findFor(suiteRun.model))
   }
 
   private static describeTranscript(runNumber: number, transcriptKept: boolean): string {
