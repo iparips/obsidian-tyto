@@ -9,7 +9,7 @@ A run is one utterance, sent through the shipped engine to the real model, over 
 3. It builds the engine through EngineFactory (Wiring), the same wiring the plugin uses, with the clock pinned to the case's today.
 4. It sends the utterance to EditEngine.processUtterance (Engine). Every model call goes to Mistral through the provider wrappers below.
 5. A question the model asks the user, through choose_note or ask_user, is answered from the case's given.answers by ScriptedAnswerer (Evals). An ask with no scripted answer left fails the run.
-6. When the turn ends, the driver records the tool calls, the notes before and after, and the plugin's transcript, built as the panel's copy button builds it.
+6. When the turn ends, the driver records the tool calls, each marked where the harness refused it, every provider call with its time and usage, the notes before and after, and the plugin's transcript, built as the panel's copy button builds it.
 7. CaseChecker (Evals) checks the record against the case's then and returns passed, failed or errored.
 
 A case runs its runs one after another and passes when its pass rate reaches the threshold, 0.8 by default over 5 runs. Up to four cases run at once.
@@ -53,6 +53,7 @@ A run past five minutes is cancelled through EditEngine.cancelTurn (Engine) and 
 | provider                      | The retry and account-failure wrappers                                 |
 | check                         | One check per then section, and the vault diff                         |
 | report                        | The tally, the issue line, the console summary                         |
+| spend                         | Each run's and case's tokens, calls, model time, refusals and cost     |
 | results                       | The results folder, the run log and results.json                       |
 | page                          | report.html, the page to browse a suite run by                         |
 
