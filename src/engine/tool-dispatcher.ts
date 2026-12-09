@@ -23,6 +23,7 @@ import { ModelAnswer } from './tools/model-answer'
 import { ChoiceRequest } from './waiting/choice-request'
 import { ProgressLine } from './progress-line'
 import { TOOL_SCHEMAS } from './tools/tool-schemas'
+import { RequiredArgumentsChecker } from './argument-checking/required-arguments-checker'
 
 // Long enough to carry any real tool name, short enough that a reasoning
 // paragraph sent as one is cut rather than repeated into the history.
@@ -70,6 +71,8 @@ export class ToolDispatcher {
     // for the model to misread as an earlier edit.
     const unknownNameRefusal = this.refuseWhenNameIsNotOffered(call)
     if (unknownNameRefusal) return unknownNameRefusal
+    const argumentRefusal = this.refuseWhenRequiredArgumentIsMissingOrMistyped(call)
+    if (argumentRefusal) return argumentRefusal
     if (call.isLoadSkill()) return ToolCallOutcome.of(await this.loadSkill(call))
     // Neither reaches the vault: both only read the call and act, so they are
     // handled here rather than round-tripping through the harness tools.
@@ -112,6 +115,15 @@ export class ToolDispatcher {
     return this.harnessToolsService
       .getToolCallSchemas(this.turnRepository.definesSkills())
       .map((schema) => schema.name)
+  }
+
+  // A tool run on a missing argument reads it as "undefined" and reports on
+  // that, which the model takes as an answer rather than a mistake in its call.
+  private refuseWhenRequiredArgumentIsMissingOrMistyped(call: ToolCall): ToolCallOutcome | null {
+    const reason = new RequiredArgumentsChecker(this.offeredToolNames()).findRefusalReason(call)
+    if (!reason) return null
+    this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refused(call.name, reason))
+    return ToolCallOutcome.refused(reason)
   }
 
   private refuseWhenDeclaredSkillsAreNotInSession(call: ToolCall): ToolCallOutcome | null {

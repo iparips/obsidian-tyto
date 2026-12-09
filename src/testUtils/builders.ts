@@ -174,6 +174,27 @@ export const noHarness = (): HarnessToolsService =>
     new DateToolService(),
   )
 
+// Search on, over the given vault, for a test that drives a lookup tool
+// through a whole turn rather than only the edit tools.
+export const aSearchingHarness = (vault: FakeVault): HarnessToolsService =>
+  new HarnessToolsService(
+    new ObsidianCommandRunner(
+      {} as App,
+      new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
+      new OpenedNoteWait({} as App),
+      new ObsidianCommandRegistry({} as App),
+    ),
+    new NoteReader(vault.asVault()),
+    new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
+    true,
+    new SearchToolsService(
+      new NoteGlob(vault.asVault()),
+      new NoteGrep(vault.asVault()),
+      new TagReader(vault.asVault(), vault.asMetadataCache()),
+    ),
+    new DateToolService(),
+  )
+
 // A published line flattened to one string, so a test asserts what the turn
 // said in one value. The note is a field rather than part of the detail, so it
 // is joined back on here rather than dropped.

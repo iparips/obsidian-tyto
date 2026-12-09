@@ -6,24 +6,18 @@ import { AgentsMdRepository } from '../../agents/agents-md-repository'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { ChatProvider } from '../../model/providers/types'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
-import { aSession, aTextTurn, aToolCall, aToolTurn, anEngine } from '../../testUtils/builders'
+import {
+  aSearchingHarness,
+  aSession,
+  aTextTurn,
+  aToolCall,
+  aToolTurn,
+  anEngine,
+} from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { TranscriptRepository } from '../../session/transcript/transcript-repository'
 import { TurnEndingKind } from '../turn/ending/turn-ending-kind'
-import { HarnessToolsService } from '../tools/harness-tools-service'
-import { ObsidianCommandRunner } from '../../commands/obsidian-command-runner'
-import { ObsidianCommandCatalogue } from '../../commands/obsidian-command-catalogue'
-import { ObsidianCommandRegistry } from '../../commands/obsidian-command-registry'
-import { OpenedNoteWait } from '../../commands/opened-note-wait'
-import { AllowList } from '../../commands/allow-list'
-import { NoteReader } from '../../search/note-reader'
-import { NoteGlob } from '../../search/note-glob'
-import { NoteGrep } from '../../search/note-grep'
-import { TagReader } from '../../search/tag-reader'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
-import { App } from 'obsidian'
 
 // TurnOutcomes builds exhausted and stuck as the same chat failure, so the panel
 // shows one message for both. Only the runner knows which it was, and a
@@ -33,27 +27,6 @@ describe('ConversationTurnRunner endings', () => {
   let transcript: TranscriptRepository
   let engine: EditEngine
   let sessions: ReturnType<typeof aSession>
-
-  // Search on, since answer_from_search is refused without it and the ending it
-  // now records is what these read.
-  const aSearchingHarness = (vault: FakeVault): HarnessToolsService =>
-    new HarnessToolsService(
-      new ObsidianCommandRunner(
-        {} as App,
-        new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-        new OpenedNoteWait({} as App),
-        new ObsidianCommandRegistry({} as App),
-      ),
-      new NoteReader(vault.asVault()),
-      new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-      true,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-      ),
-      new DateToolService(),
-    )
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -67,6 +40,8 @@ describe('ConversationTurnRunner endings', () => {
         sessions,
         noteLocator: new FakeNoteLocator().withOpenNote('note.md', new FakeEditor('# Budget')),
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
+        // Search on, since answer_from_search is refused without it and the ending it
+        // now records is what these read.
         harnessToolsService: aSearchingHarness(vault),
         vault,
         progress: TurnProgressPublisher.silent(),

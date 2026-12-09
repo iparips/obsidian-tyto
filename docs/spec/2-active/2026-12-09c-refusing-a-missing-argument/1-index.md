@@ -16,3 +16,5 @@ A tool call missing a required argument is refused and told which one, rather th
 - [5-design-interfaces.md](5-design-interfaces.md) - the reason text and the signatures the change adds
 - [6-unit-tests.md](6-unit-tests.md) - the checker, the dispatcher through a whole turn, and parseArgs
 - [7-tasks.md](7-tasks.md) - the three commits in build order
+- [8-self-review.md](8-self-review.md) - findings from the build's self-review, and the changes the build made to the test plan
+- [9-test-coverage.md](9-test-coverage.md) - each new branch and the test that reaches it

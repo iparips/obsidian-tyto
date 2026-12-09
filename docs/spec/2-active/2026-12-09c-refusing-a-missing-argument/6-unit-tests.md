@@ -41,14 +41,15 @@ the tool is offered
   a required argument has the wrong type
     names pattern, string and number for a pattern sent as 3
     names a list sent where a string is required
+    names an object sent where a string is required
     reports a missing and a mistyped argument in one reason
   the tool requires nothing
     returns null for a list_tags with no arguments
-  the offered schema would require applicable_skills
-    does not name applicable_skills for a grep_notes with a pattern and none
   the same incomplete call is sent with different optional arguments
     returns the same reason both times
 ```
+
+The checker never reads applicable_skills, since TOOL_SCHEMAS does not list it. A checker case for it would send the same call as "returns null for a grep_notes with a pattern", so the skill gate case under ToolDispatcher covers it instead.
 
 ## ToolDispatcher
 
@@ -68,13 +69,12 @@ the existing branches, unchanged
 search on, and a vault defining no skills
   grep_notes with paths and no pattern
     returns the reason naming grep_notes and pattern as the tool result
-    publishes a Refused grep_notes step
-    publishes no Grepped step, so no note was read
+    publishes a Refused grep_notes step and no Grepped step, so no note was read
   grep_notes with a pattern and no paths
     greps the whole vault and refuses nothing
   grep_notes with no arguments, as an unparseable call reads
     returns the reason naming grep_notes and pattern
-  the same incomplete grep on two steps in a row
+  the same incomplete grep on two steps in a row, then a reply
     ends the turn stuck
   the same incomplete grep on the next step
     returns the checker's reason again, not the repeated lookup refusal, since a refused lookup is never recorded as answered

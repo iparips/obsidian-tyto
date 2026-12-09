@@ -341,7 +341,7 @@ describe('EditEngine', () => {
       })
     })
 
-    it('sends invalid-arguments as tool result when args fail validation', async () => {
+    it('sends the missing-argument refusal as tool result when args fail the schema', async () => {
       complete
         .mockResolvedValueOnce(
           Outcomes.success(aToolTurn(aToolCall('replace_text', { anchor_text: 42 }))),
@@ -351,7 +351,8 @@ describe('EditEngine', () => {
       await engine.processUtterance('edit')
 
       expect(toolResults()[0]).toMatchObject({
-        content: 'invalid arguments: anchor_text and replacement must be strings',
+        content:
+          'replace_text was not run: anchor_text must be a string, not a number; replacement is missing. Send it again with every required argument.',
       })
     })
 
