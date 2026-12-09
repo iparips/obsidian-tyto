@@ -12,6 +12,7 @@ evals/vault is a small invented vault, about fifty notes, shaped like the develo
 | 0 - Meta/Templates                          | The daily note template                                                         |
 | 1 - Journal/Weekly                          | The recent weeks, Week-46 and Week-47, one daily note per day and a Plan        |
 | 5 - Archive/2026/Personal/Journal/<quarter> | Older weeks, filed as the developer's archiver files them                       |
+| .obsidian                                   | daily-notes.json and core-plugins.json, which the harness reads to date notes   |
 
 Today in every seed case is Thursday 2026-11-19, so Week-47 is this week and Week-46 last week.
 
@@ -28,3 +29,4 @@ Each question case has one note holding the answer and at least one decoy a care
 - evals/modified.yaml gives each note its modification time, since git keeps none. A note moved or added needs a line there.
 - Prettier skips evals/vault, because a reflow changes what the model reads.
 - A fact a case depends on is moved together with its rationale: change the note, then the paths the case lists.
+- The daily notes format names month, day and weekday but no year, so an archived note's year comes from its year folder. A note moved out of the archive keeps its date only if its weekday still fits a year near today.

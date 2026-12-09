@@ -13,7 +13,7 @@ shapes.
 flowchart LR
     Utterance["The Utterance [Engine Turn]<br/>Responsibility: names a destination, or does not"]
     Command["ObsidianCommandRunner [Commands]<br/>Responsibility: opens a note Obsidian itself resolved"]
-    Search["NoteGlob and NoteGrep [Search]<br/>Responsibility: return paths the vault holds"]
+    Search["NoteGlob, NoteGrep and DailyNoteFinder [Search]<br/>Responsibility: return paths the vault holds"]
     Shortlist["NotePathsShortlistTool [Engine Tools]<br/>Responsibility: offers seen paths for the user to pick"]
     Session["SessionRepository [Session]<br/>Responsibility: holds the target as a path"]
     Resolver["TargetNoteResolver [Engine Note-Binding]<br/>Responsibility: turns the path into a writable note and a chain"]
@@ -38,7 +38,8 @@ path it thought of.
 - A command. The destination is whatever Obsidian's own command opened, which
   the user configured. The allow-list is the user's, and nothing in a prompt, a
   skill or an AGENTS.md file can widen it.
-- A shortlist the user picks from, offering only paths a search returned. The
+- A shortlist the user picks from, offering only paths a search or resolve_date
+  returned. The
   pick is both which note and permission to write to it, which is why the
   choice is a parked turn rather than a tool result.
 - The note already open, when the session bound to it.
@@ -47,6 +48,10 @@ The shortlist has a guard worth knowing: a path only reaches the user if the
 vault returned it earlier in the session. Otherwise the model could invent a
 path, shortlist it, and let the user's pick stand in as permission for a
 destination nothing ever found.
+
+A daily note resolve_date names for a day counts as returned. The vault's own
+daily-notes settings dated it, so the model did not invent the path, and the
+user still picks it before anything is written to it.
 
 The shortlist also refuses rather than truncating when there are too many
 candidates. Silently dropping the note the user wanted is the failure it was

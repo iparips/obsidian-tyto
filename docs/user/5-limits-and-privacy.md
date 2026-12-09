@@ -5,6 +5,7 @@
 A model decides what you meant, and the same words can give a different edit on another day.
 
 - It can mishear a name, then search for a word you never said.
+- It dates your daily notes by the format in Obsidian's Daily notes settings. A note named in another format is dated only if its name holds a date written 2026-11-19, and with the Daily notes core plugin off it cannot search by date.
 - It can pick the wrong heading, list or note where several fit.
 - It can answer from the notes it happened to read, not the best ones.
 - A long instruction can run out of steps with some edits made and others not.
