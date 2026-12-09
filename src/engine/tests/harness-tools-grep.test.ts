@@ -104,6 +104,17 @@ describe('HarnessToolsService', () => {
 
       expect(harnessResult.result).toBe(QUOTE)
     })
+
+    it('orders hits by modified, newest first, when no sort is sent', async () => {
+      vault.withNote('A/older.md', 'roofing', 1).withNote('Z/newer.md', 'roofing', 3)
+
+      const harnessResult = await grep('roofing', {
+        paths: ['A/older.md', 'Z/newer.md'],
+        paths_only: true,
+      })
+
+      expect(harnessResult.result).toBe('Z/newer.md\nA/older.md')
+    })
   })
 
   describe('when a grep matches nothing', () => {

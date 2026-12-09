@@ -92,6 +92,14 @@ describe('HarnessToolsService', () => {
 
       expect(harnessResult.result).toBe(`${FRIDAY}\n${THURSDAY}`)
     })
+
+    it('still orders by path when no sort is sent', async () => {
+      vault.withNote(THURSDAY, 'thursday', 1).withNote(FRIDAY, 'friday', 2)
+
+      const harnessResult = await glob(`${WEEK}/*.md`)
+
+      expect(harnessResult.result).toBe(`${THURSDAY}\n${FRIDAY}`)
+    })
   })
 
   describe('when a glob matches nothing', () => {

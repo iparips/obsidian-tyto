@@ -48,7 +48,7 @@ export class SearchToolsService {
     if (span.hasFailed()) return Refusal.of(span.message)
     const dating = DailyNoteDating.of(turn.dailyNoteFormat, today)
     const request = SearchToolsService.requestOf(call, span.value, dating)
-    const outcome = await this.noteGrep.find(request, SearchToolsService.orderOf(call))
+    const outcome = await this.noteGrep.find(request, SearchToolsService.grepOrderOf(call))
     if (outcome.hasFailed()) return Refusal.of(outcome.message)
     return SearchToolsService.reported(
       request,
@@ -123,5 +123,10 @@ export class SearchToolsService {
 
   private static orderOf(call: ToolCall): ResultOrder {
     return ResultOrder.of(call.optionalArgument('sort'), call.optionalArgument('order'))
+  }
+
+  // Modified when no sort is sent, since a grep is usually after what the user wrote lately.
+  private static grepOrderOf(call: ToolCall): ResultOrder {
+    return ResultOrder.of(call.optionalArgument('sort'), call.optionalArgument('order'), 'modified')
   }
 }
