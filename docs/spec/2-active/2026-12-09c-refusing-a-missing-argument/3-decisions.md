@@ -53,5 +53,10 @@ Resolved 2026-12-09: TOOL_SCHEMAS for offered tools only, applicable_skills left
 
 ### Assumptions
 
-- Every argument a tool reads with ToolCall.argument is listed as required in its schema. If one is read that way but is optional in the schema, the check will not catch it, and that call site should move to optionalArgument.
 - No eval case depends on a model sending an incomplete call that happens to work. If one does, it fails after this change and shows a case that was passing by accident.
+
+## Design
+
+### Assumptions
+
+- The offered set can change mid-turn only for run_command, whose allow-list HarnessToolsService resolves on each read (harness-tools-service.ts:36-38). A run_command that dropped out is skipped by the check and refused by its own branch, so nothing runs unchecked. If another tool becomes live this way, the same holds.
