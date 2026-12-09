@@ -1,4 +1,4 @@
-// Obsidian bundles moment and exports it; the app supplies it at runtime.
+// Obsidian bundles moment and exports it; this mock stands in for that export.
 export { default as moment } from 'moment'
 
 export interface EditorPosition {
