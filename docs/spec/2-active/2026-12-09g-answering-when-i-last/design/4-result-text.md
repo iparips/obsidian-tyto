@@ -76,13 +76,17 @@ New bullets, after the alternation bullet:
 
 ```text
 - A question about the last, latest or most recent time the user did something
-  is one grep with sort note_name_date. Each dated row names its day, newest
-  first: read down from the top and answer from the first that records it
-  happening. Nothing newer mentions it, so never search the days after it.
-- A question about the user's own life leaves out, with exclude_path_pattern,
-  the folders the vault instructions or a loaded skill describe as about the
-  vault itself, such as specs, skills, scripts or templates, each as folder/**.
-  A question about how the vault or a skill works leaves them in.
+  is one grep with sort note_name_date and the exclusion below. Each dated row
+  names its day, newest first: read down from the top and answer from the first
+  that records it happening. Nothing newer mentions it, so never search the
+  days after it.
+- Every grep for a question about the user's own life, the first included, sends
+  exclude_path_pattern. Before that first grep, find the folders the vault
+  instructions or a loaded skill describe as about the vault itself, such as
+  specs, skills, scripts, templates or automation, and exclude each as
+  folder/**, several as one brace list: {0 - Meta,Templates}/**. A dated note
+  in such a folder is a spec, not an entry, and leads a date-sorted grep that
+  keeps it. Only a question about how the vault or a skill works leaves them in.
 - Where a grep with an exclusion finds nothing, grep once more without it before
   saying the vault has nothing on the topic.
 ```

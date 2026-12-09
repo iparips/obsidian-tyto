@@ -629,9 +629,9 @@ describe('the prompt messages', () => {
         expect(withSearch()).toContain('is one grep with sort note_name_date')
       })
 
-      it("names exclude_path_pattern for a question about the user's own life", () => {
+      it("requires exclude_path_pattern on every grep for a question about the user's own life", () => {
         expect(withSearch()).toContain(
-          "A question about the user's own life leaves out, with exclude_path_pattern,",
+          "Every grep for a question about the user's own life, the first included, sends\n  exclude_path_pattern.",
         )
       })
 
