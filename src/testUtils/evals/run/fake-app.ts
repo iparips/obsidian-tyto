@@ -28,9 +28,11 @@ export class FakeApp {
     evalCase: EvalCase,
     nowFn: () => Date,
     dailyNotes: DailyNotesSettings,
+    configFiles: ReadonlyMap<string, string> = new Map(),
   ): FakeApp {
     const vault = new FakeVault(() => nowFn().getTime())
     notes.forEach((note, path) => vault.withNote(path, note.content, note.mtime))
+    configFiles.forEach((source, name) => vault.withConfigFile(name, source))
     const app = new FakeApp(vault, new FakeWorkspace(), nowFn)
     vault.backing(app.workspace)
     app.openTarget(evalCase)

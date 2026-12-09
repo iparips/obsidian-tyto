@@ -38,6 +38,7 @@ export class TurnDriver {
       evalCase,
       nowFn,
       this.sampleVault.getDailyNotesSettings(),
+      this.sampleVault.getConfigFiles(),
     )
     const notesBefore = TurnDriver.getNotesAsShown(app, evalCase)
     const run = this.buildRun(app, evalCase, nowFn)

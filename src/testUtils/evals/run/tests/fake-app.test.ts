@@ -68,6 +68,21 @@ describe('FakeApp', () => {
       ])
     })
 
+    it('serves each config file through vault.adapter under vault.configDir', async () => {
+      const app = FakeApp.forCase(
+        SNAPSHOT,
+        anEvalCase(),
+        () => TODAY,
+        dailyNotes(),
+        new Map([['core-plugins.json', '{"daily-notes":true}']]),
+      )
+      const vault = app.asApp().vault
+
+      expect(await vault.adapter.read(`${vault.configDir}/core-plugins.json`)).toBe(
+        '{"daily-notes":true}',
+      )
+    })
+
     it('opens no note for an unbound case', () => {
       expect(appFor(anEvalCase()).workspace.getLeavesOfType('markdown')).toEqual([])
     })

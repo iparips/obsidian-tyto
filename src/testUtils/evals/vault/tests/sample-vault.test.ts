@@ -6,6 +6,7 @@ const FILES = {
   '/evals/vault/Inbox.md': 'inbox',
   '/evals/vault/Projects/garden.md': 'garden',
   '/evals/vault/.obsidian/daily-notes.json': JSON.stringify({ folder: 'Journal' }),
+  '/evals/vault/.obsidian/core-plugins.json': JSON.stringify({ 'daily-notes': true }),
 }
 const MODIFIED = "Inbox.md: '2026-11-18T10:00'\nProjects/garden.md: '2026-11-17T08:30'\n"
 
@@ -40,6 +41,15 @@ describe('SampleVault', () => {
           .getDailyNotesSettings()
           .getNotePathFor(new Date(2026, 10, 19)),
       ).toBe('Journal/2026-11-19.md')
+    })
+
+    it('keeps the settings files as config files by name, out of the notes and mtime check', () => {
+      expect(vaultOf().getConfigFiles()).toEqual(
+        new Map([
+          ['daily-notes.json', JSON.stringify({ folder: 'Journal' })],
+          ['core-plugins.json', JSON.stringify({ 'daily-notes': true })],
+        ]),
+      )
     })
 
     it('fails naming a note with no listed mtime', () => {

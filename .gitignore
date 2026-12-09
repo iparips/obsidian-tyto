@@ -36,9 +36,10 @@ coverage
 .claude/
 
 # The sample vault's Obsidian folder, which opening it in Obsidian fills; only
-# the daily notes settings are fixture.
+# the daily notes settings and the core plugins that turn them on are fixture.
 evals/vault/.obsidian/*
 !evals/vault/.obsidian/daily-notes.json
+!evals/vault/.obsidian/core-plugins.json
 
 # Eval suite results: transcripts of invented notes, never committed.
 evals/results/

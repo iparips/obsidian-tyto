@@ -5,7 +5,8 @@ import { EvalCase } from '../case/eval-case'
 import { DailyNotesSettings } from './daily-notes-settings'
 
 const VAULT_PREFIX = /^.*evals\/vault\//
-const DAILY_NOTES_FILE = '.obsidian/daily-notes.json'
+const CONFIG_DIR = '.obsidian/'
+const DAILY_NOTES_FILE = `${CONFIG_DIR}daily-notes.json`
 const MODIFIED_FILE = '/evals/modified.yaml'
 
 export interface SampleNote {
@@ -19,12 +20,14 @@ export class SampleVault {
   private constructor(
     private readonly notes: ReadonlyMap<string, SampleNote>,
     private readonly dailyNotes: DailyNotesSettings,
+    // .obsidian files by name, such as daily-notes.json, kept apart from the notes.
+    private readonly configFiles: ReadonlyMap<string, string>,
   ) {}
 
-  // evals/vault, .obsidian/daily-notes.json included, and evals/modified.yaml.
+  // evals/vault, its .obsidian settings included, and evals/modified.yaml.
   static load(): Attempt<SampleVault> {
     const files = import.meta.glob<string>(
-      ['/evals/vault/**/*.md', '/evals/vault/.obsidian/daily-notes.json', '/evals/modified.yaml'],
+      ['/evals/vault/**/*.md', '/evals/vault/.obsidian/*.json', '/evals/modified.yaml'],
       { query: '?raw', import: 'default', eager: true },
     )
     const { [MODIFIED_FILE]: modified, ...vault } = files
@@ -37,7 +40,7 @@ export class SampleVault {
     )
     const settings = DailyNotesSettings.parse(byPath.get(DAILY_NOTES_FILE) ?? '')
     if (settings.hasFailed()) return Outcomes.failure('apply', settings.message)
-    byPath.delete(DAILY_NOTES_FILE)
+    const configFiles = SampleVault.takeConfigFiles(byPath)
     const modified = SampleVault.parseModified(modifiedSource)
     const mismatch = SampleVault.findMismatches([...byPath.keys()], modified)
     if (mismatch) return Outcomes.failure('apply', mismatch)
@@ -47,7 +50,17 @@ export class SampleVault {
         { content, mtime: modified.get(path) as number },
       ]),
     )
-    return Outcomes.success(new SampleVault(notes, settings.value))
+    return Outcomes.success(new SampleVault(notes, settings.value, configFiles))
+  }
+
+  // Removed from the paths, so they are neither notes nor checked against modified.yaml.
+  private static takeConfigFiles(byPath: Map<string, string>): Map<string, string> {
+    const configPaths = [...byPath.keys()].filter((path) => path.startsWith(CONFIG_DIR))
+    const configFiles = new Map(
+      configPaths.map((path) => [path.slice(CONFIG_DIR.length), byPath.get(path) as string]),
+    )
+    configPaths.forEach((path) => byPath.delete(path))
+    return configFiles
   }
 
   // Each note's modification time, since git keeps none.
@@ -80,5 +93,9 @@ export class SampleVault {
 
   getDailyNotesSettings(): DailyNotesSettings {
     return this.dailyNotes
+  }
+
+  getConfigFiles(): ReadonlyMap<string, string> {
+    return this.configFiles
   }
 }
