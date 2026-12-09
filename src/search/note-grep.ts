@@ -76,8 +76,14 @@ export class NoteGrep {
     const found = scanned.filter((dated): dated is DatedHit => dated !== null)
     const sorted = order.sorted(found, SORT_KEYS)
     const unavailable = order.ordersByNoteNameDate() && !request.datesNotes()
-    const total = found.length
-    return NoteGrep.capped(sorted, total, request, files.length, selection.yearAssumed, unavailable)
+    return NoteGrep.capped(
+      sorted,
+      found.length,
+      request,
+      files.length,
+      selection.yearAssumed,
+      unavailable,
+    )
   }
 
   // The expression runs against the note's full text rather than line by line:
@@ -118,11 +124,10 @@ export class NoteGrep {
   ): GrepResult {
     const shown = found.slice(0, NoteGrep.capOf(request)).map((dated) => dated.hit)
     const yearAssumed = spanAssumedAYear || shown.some((hit) => hit.date?.yearAssumed === true)
-    const { pathsOnly } = request
     return new GrepResult(
       shown,
       total,
-      pathsOnly,
+      request.pathsOnly,
       false,
       notesSearched,
       yearAssumed,
