@@ -54,6 +54,30 @@ describe('MistralMapper', () => {
     })
   })
 
+  describe("when a tool call's arguments are not an object", () => {
+    const readArguments = (raw: string): ToolCall[] =>
+      MistralMapper.toChatTurn({
+        content: null,
+        tool_calls: [{ id: 'call-1', function: { name: 'grep_notes', arguments: raw } }],
+      }).calls
+
+    it('holds empty arguments when they are not valid JSON', () => {
+      expect(readArguments('{"pattern":')).toEqual([new ToolCall('call-1', 'grep_notes', {})])
+    })
+
+    it('holds empty arguments when they are the JSON null', () => {
+      expect(readArguments('null')).toEqual([new ToolCall('call-1', 'grep_notes', {})])
+    })
+
+    it('holds empty arguments when they are a JSON list', () => {
+      expect(readArguments('[1]')).toEqual([new ToolCall('call-1', 'grep_notes', {})])
+    })
+
+    it('holds empty arguments when they are a JSON number', () => {
+      expect(readArguments('3')).toEqual([new ToolCall('call-1', 'grep_notes', {})])
+    })
+  })
+
   describe('when a reply carrying no tool calls is read', () => {
     it('holds the text and no calls', () => {
       const turn = MistralMapper.toChatTurn({ content: 'Added the heading.' })

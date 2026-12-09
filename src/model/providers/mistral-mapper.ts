@@ -116,11 +116,18 @@ export class MistralMapper {
     )
   }
 
+  // Anything but an object reads as no arguments, so the dispatcher refuses the
+  // call by name rather than a tool throwing on null or reading a list's indices.
   private static parseArgs(raw: string): Record<string, unknown> {
     try {
-      return JSON.parse(raw) as Record<string, unknown>
+      const parsed: unknown = JSON.parse(raw)
+      return MistralMapper.isArgumentsObject(parsed) ? parsed : {}
     } catch {
       return {}
     }
+  }
+
+  private static isArgumentsObject(parsed: unknown): parsed is Record<string, unknown> {
+    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
   }
 }
