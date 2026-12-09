@@ -25,3 +25,17 @@ export const REPORT_VARIABLE = 'EVAL_REPORT'
 export const RUN_TIMEOUT_MS = 5 * 60 * 1000
 // Account failures in a row before the suite stops calling the provider: credit spent or a key revoked.
 export const ACCOUNT_FAILURES_TO_STOP = 3
+
+export interface ModelPrice {
+  promptUsdPerMillion: number
+  completionUsdPerMillion: number
+}
+// USD per million tokens on Mistral, as docs/user/7-choosing-a-model.md lists them.
+export const MODEL_PRICES: Readonly<Record<string, ModelPrice>> = {
+  'deepseek-v4-1-flash-1017': { promptUsdPerMillion: 0.3, completionUsdPerMillion: 1.2 },
+  'zai-glm-5-3-flash': { promptUsdPerMillion: 0.15, completionUsdPerMillion: 0.5 },
+  'zai-glm-5-3': { promptUsdPerMillion: 1.4, completionUsdPerMillion: 4.4 },
+  'zai-glm-5-4': { promptUsdPerMillion: 1.4, completionUsdPerMillion: 4.4 },
+  'mistral-medium-latest': { promptUsdPerMillion: 1.5, completionUsdPerMillion: 7.5 },
+  'mistral-large-4': { promptUsdPerMillion: 0.7, completionUsdPerMillion: 2.1 },
+}

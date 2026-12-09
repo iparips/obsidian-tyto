@@ -3,6 +3,7 @@ import { CaseTally } from '../case-tally'
 import { CheckedAssertion } from '../../check/checked-assertion'
 import { RunErrored, RunFailed, RunOutcome, RunPassed } from '../../check/run-outcome'
 import { anEvalCase } from '../../eval-case-builder'
+import { aRecordedCall, aRunRecord } from '../../run-record-builder'
 
 const PASSED = new RunPassed([])
 const ERRORED = new RunErrored('API responded 429: slow down')
@@ -61,6 +62,19 @@ describe('CaseTally', () => {
 
     it('errors when under half the runs completed, whatever the passes', () => {
       expect(tallyOf([PASSED, ERRORED, ERRORED]).getVerdict()).toBe('error')
+    })
+  })
+
+  describe('getSpend', () => {
+    it('builds the spend from its records, errored ones included', () => {
+      const records = [
+        aRunRecord({ calls: [aRecordedCall('grep_notes')] }),
+        aRunRecord({ calls: [aRecordedCall('grep_notes'), aRecordedCall('read_note')] }),
+        aRunRecord({ calls: [] }),
+      ]
+      const tally = CaseTally.of(anEvalCase({ runs: 3 }), [PASSED, PASSED, ERRORED], records)
+
+      expect(tally.getSpend().runs.map((run) => run.toolCalls)).toEqual([1, 2, 0])
     })
   })
 })

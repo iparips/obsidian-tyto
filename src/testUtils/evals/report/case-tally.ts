@@ -2,6 +2,7 @@ import { EvalCase } from '../case/eval-case'
 import { CheckedAssertion } from '../check/checked-assertion'
 import { RunErrored, RunFailed, RunOutcome } from '../check/run-outcome'
 import { RunRecord } from '../run/run-record'
+import { CaseSpend } from '../spend/case-spend'
 
 export type CaseVerdict = 'pass' | 'fail' | 'error'
 
@@ -38,6 +39,10 @@ export class CaseTally {
 
   countCompleted(): number {
     return this.outcomes.filter((outcome) => outcome.kind !== 'errored').length
+  }
+
+  getSpend(): CaseSpend {
+    return CaseSpend.of(this.records)
   }
 
   // The assertion most failed runs broke, or the errored count; null for a passing case.
