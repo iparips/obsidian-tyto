@@ -7,7 +7,7 @@ updated: 2026-12-09
 
 ## The Prompt
 
-In src/model/prompt/tests/system-prompt.test.ts, and the schema cases in harness-tools-grep.test.ts.
+In src/model/prompt/tests/system-prompt.test.ts, and the schema case in harness-tools-grep-span.test.ts.
 
 ```text
 search on

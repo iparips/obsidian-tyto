@@ -638,8 +638,10 @@ describe('the prompt messages', () => {
         expect(withSearch()).toContain('the rest of the span to make sure of it')
       })
 
-      it('still sends a question no word stands for to read the notes', () => {
-        expect(withSearch()).toContain('glob for the notes it covers and read them with read_note')
+      it('still sends a question no word stands for to read the notes, listed by a span grep', () => {
+        expect(withSearch()).toContain(
+          "list the span's notes with a paths_only grep for . with from and\n  to, and read them with read_note",
+        )
       })
 
       it('sends a judgement question to a reflection tag, kept out of a word alternation', () => {
@@ -655,15 +657,18 @@ describe('the prompt messages', () => {
       expect(withSearch()).toContain('Reach a note in this order:')
     })
 
-    it('tells the model to glob before guessing a filename', () => {
-      expect(withSearch()).toContain('Never spell out a date or title you have not seen')
+    it('tells the model to glob before guessing a title, with no date in the rule', () => {
+      expect(withSearch()).toContain(
+        'Never spell out a title you have not seen. Once a glob has returned notes,\n' +
+          '  their names are the vault format',
+      )
     })
 
     // Two rounds of prompt failed on this arithmetic, so the rule names the
     // tool rather than telling the model how to do the sum.
     it('sends a date the user spoke to resolve_date rather than working it out', () => {
       expect(withSearch()).toContain(
-        'Never work out a date yourself. When the user names a day in words rather',
+        'Never work out a date yourself. When the user names a day or a span in words',
       )
     })
 
@@ -775,9 +780,22 @@ describe('the prompt messages', () => {
 
     // resolve_date returns the week the note sits in, so the folder is listable
     // without spelling a date order the vault may not use.
-    it('sends a resolved date to its week folder rather than into a pattern', () => {
+    it('tells the model to search a span with one grep_notes call with from and to', () => {
       expect(systemPromptText(new AgentsMdChain(), [], [], true)).toContain(
-        'A resolved date is not a filename.',
+        'A span is one grep_notes call with from and to',
+      )
+    })
+
+    it('tells the model to send no path_pattern for the folders of a span', () => {
+      expect(systemPromptText(new AgentsMdChain(), [], [], true)).toContain(
+        'send no path_pattern for the folders and no second grep per folder',
+      )
+    })
+
+    it('keeps the week-folder listing only for a vault that dates no notes', () => {
+      expect(systemPromptText(new AgentsMdChain(), [], [], true)).toContain(
+        'Where grep_notes refuses from and to because the vault dates no notes, list\n' +
+          '  the folder of the week resolve_date named',
       )
     })
 

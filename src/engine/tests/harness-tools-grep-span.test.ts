@@ -39,9 +39,17 @@ describe('HarnessToolsService span grep', () => {
 
   const toolsOf = (): HarnessToolsService => {
     const app = {} as App
-    const catalogue = new ObsidianCommandCatalogue(new ObsidianCommandRegistry(app), new AllowList([]))
+    const catalogue = new ObsidianCommandCatalogue(
+      new ObsidianCommandRegistry(app),
+      new AllowList([]),
+    )
     return new HarnessToolsService(
-      new ObsidianCommandRunner(app, catalogue, new OpenedNoteWait(app), new ObsidianCommandRegistry(app)),
+      new ObsidianCommandRunner(
+        app,
+        catalogue,
+        new OpenedNoteWait(app),
+        new ObsidianCommandRegistry(app),
+      ),
       new NoteReader(vault.asVault()),
       catalogue,
       true,
@@ -142,6 +150,22 @@ describe('HarnessToolsService span grep', () => {
       const harnessResult = await grep({})
 
       expect(harnessResult.result.split('\n')).toHaveLength(4)
+    })
+  })
+
+  describe('when the grep_notes schema is offered', () => {
+    it('declares from and to as strings, neither required', () => {
+      const schema = toolsOf()
+        .getToolCallSchemas()
+        .find((offered) => offered.name === 'grep_notes')
+
+      const { from, to } = schema?.parameters.properties ?? {}
+
+      expect([from, to, schema?.parameters.required]).toEqual([
+        expect.objectContaining({ type: 'string' }),
+        expect.objectContaining({ type: 'string' }),
+        ['pattern'],
+      ])
     })
   })
 })
