@@ -615,19 +615,33 @@ describe('the prompt messages', () => {
     })
 
     describe('the grepping rule', () => {
-      it('tells the model to list the tags once before its first topic grep', () => {
+      it("tells the model to read the tags a grep's result ends with", () => {
         expect(withSearch()).toContain(
-          "Before the first grep for a topic in a turn, list the vault's tags once with",
+          "A grep result ends with the vault's tags its pattern matched, under matching",
         )
+      })
+
+      it('no longer asks for list_tags before the first topic grep', () => {
+        expect(withSearch()).not.toContain('Before the first grep for a topic in a turn')
+      })
+
+      it('asks for sort note_name_date on a question about the last time', () => {
+        expect(withSearch()).toContain('is one grep with sort note_name_date')
+      })
+
+      it("names exclude_path_pattern for a question about the user's own life", () => {
+        expect(withSearch()).toContain(
+          "A question about the user's own life leaves out, with exclude_path_pattern,",
+        )
+      })
+
+      it('tells it to grep again without the exclusion before reporting a topic absent', () => {
+        expect(withSearch()).toContain('grep once more without it before')
       })
 
       it('tells it to add a branch as its prefix, without the #', () => {
         expect(withSearch()).toContain('each without its #')
         expect(withSearch()).toContain('health/, rather than each tag under it')
-      })
-
-      it('exempts a grep for a date, a path or a heading from the listing', () => {
-        expect(withSearch()).toContain('A grep for a date, a path or a heading')
       })
 
       it('tells it to grep the whole span in one call for the word and its synonyms', () => {
@@ -649,8 +663,8 @@ describe('the prompt messages', () => {
       })
     })
 
-    it('tells the model to suggest only tags the list returned', () => {
-      expect(withSearch()).toContain('only tags that call returned')
+    it("tells the model to suggest only tags the list or a grep's matching tags returned", () => {
+      expect(withSearch()).toContain("only tags that call or a grep's matching tags returned this turn")
     })
 
     it('states the order to try when search is enabled', () => {

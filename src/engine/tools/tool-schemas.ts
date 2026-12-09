@@ -133,7 +133,7 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
   {
     name: GREP_NOTES,
     description:
-      'Find notes whose contents match a regular expression, with an excerpt around each match. To search the daily notes for a span of days, send from and to: one call covers every daily note dated in the span, wherever it is filed. Narrow it with path_pattern when you know roughly where to look, or with paths when a listing already showed you which notes matter.',
+      'Find notes whose contents match a regular expression, with an excerpt around each match. To search the daily notes for a span of days, send from and to: one call covers every daily note dated in the span, wherever it is filed. Narrow it with path_pattern when you know roughly where to look, or with paths when a listing already showed you which notes matter. Every result ends with the vault tags whose names the pattern matches.',
     parameters: {
       type: 'object',
       properties: {
