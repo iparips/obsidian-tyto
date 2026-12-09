@@ -34,9 +34,12 @@ export class NoteGrep {
   async find(request: GrepRequest, order: ResultOrder): Promise<Attempt<GrepResult>> {
     const expression = NoteGrep.compiled(request.pattern)
     if (expression === null) return NoteGrep.invalid(request.pattern)
-    const admitted = this.vault.getMarkdownFiles().filter((file) => request.admits(file.path))
+    const files = this.vault.getMarkdownFiles()
+    const selection = request.selectAdmitted(files.map((file) => file.path))
+    const admitted = files.filter((file) => selection.includes(file.path))
     if (admitted.length === 0) return Outcomes.success(NoteGrep.readNothing(request))
-    return Outcomes.success(await this.searched(admitted, expression, request, order))
+    const result = await this.searched(admitted, expression, request, order, selection.yearAssumed)
+    return Outcomes.success(result)
   }
 
   // The model's expression, compiled once per call. Case-insensitive because
@@ -62,10 +65,10 @@ export class NoteGrep {
     expression: RegExp,
     request: GrepRequest,
     order: ResultOrder,
+    yearAssumed: boolean,
   ): Promise<GrepResult> {
     const scanned = await Promise.all(files.map((file) => this.scan(file, expression, request)))
     const found = scanned.filter((dated): dated is DatedHit => dated !== null)
-    const yearAssumed = request.isYearAssumedFor(files.map((file) => file.path))
     const sorted = order.sorted(found, SORT_KEYS)
     return NoteGrep.capped(sorted, found.length, request, files.length, yearAssumed)
   }

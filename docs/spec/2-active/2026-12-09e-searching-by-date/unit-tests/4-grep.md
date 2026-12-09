@@ -12,9 +12,10 @@ updated: 2026-12-09
 In src/search/tests/note-grep.test.ts.
 
 ```text
-admitted = files where request.admits(path)          // dating happens here, before any read
+selection = request.selectAdmitted(file paths)       // each path dated once, before any read
+admitted = files where selection.includes(path)
 cap = pathsOnly ? 50 : request.searchesASpan() ? 30 : 10
-yearAssumed = request.isYearAssumedFor(admitted paths)
+yearAssumed = selection.yearAssumed
 ```
 
 ```text

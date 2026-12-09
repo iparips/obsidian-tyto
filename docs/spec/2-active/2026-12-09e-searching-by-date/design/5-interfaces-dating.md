@@ -73,8 +73,8 @@ export class DailyNoteSpan {
     today: Date,
   ): Attempt<DailyNoteSpan | null>
 
-  admits(path: string): boolean
-  isYearAssumedForAny(paths: readonly string[]): boolean
+  // The paths dated within the span, each dated once; undated paths are left out.
+  findDatedIn(paths: readonly string[]): NoteDate[]
   describe(): string
 }
 ```

@@ -17,3 +17,5 @@ The harness learns each daily note's date from the vault's daily-notes settings.
 - [design/1-index.md](design/1-index.md) - the design: dating a note, the span grep, resolve_date's spans, interfaces and docs
 - [unit-tests/1-index.md](unit-tests/1-index.md) - the unit test plan
 - [7-tasks.md](7-tasks.md) - build order
+- [8-self-review.md](8-self-review.md) - findings from the self-review once the build was green
+- [test-coverage/1-index.md](test-coverage/1-index.md) - what the tests reach, by production method

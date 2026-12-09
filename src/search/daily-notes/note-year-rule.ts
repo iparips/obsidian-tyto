@@ -34,11 +34,12 @@ export class NoteYearRule {
     return years.length === 0 ? null : Number(years[years.length - 1])
   }
 
-  // Today's year, then minus one, plus one, minus two, and so on.
+  // Today's year, then minus one, plus one, minus two, and so on, to minus 28.
   private static buildNearestYears(today: Date): number[] {
     const year = today.getFullYear()
     const offsets = Array.from({ length: WEEKDAY_REACH }, (_unused, index) => index + 1)
-    return [year, ...offsets.flatMap((offset) => [year - offset, year + offset])]
+    const years = offsets.flatMap((offset) => [year - offset, year + offset])
+    return [year, ...years.slice(0, -1)]
   }
 
   private static buildYearsDownward(today: Date): number[] {

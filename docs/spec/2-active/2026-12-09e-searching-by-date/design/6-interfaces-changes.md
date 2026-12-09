@@ -15,10 +15,21 @@ src/search/models/grep-request.ts gains a fifth constructor parameter and two me
     readonly span: DailyNoteSpan | null = null,
 
   searchesASpan(): boolean
-  isYearAssumedFor(paths: readonly string[]): boolean
+  // The two narrowings, then the span over what they left, dating each path once.
+  selectAdmitted(paths: readonly string[]): AdmittedPaths
 ```
 
-admits, narrows and scopeDescription keep their signatures and take the span into account.
+admits is unchanged and still applies the two narrowings alone. narrows and scopeDescription keep their signatures and take the span into account.
+
+src/search/models/admitted-paths.ts (new), what selectAdmitted answers:
+
+```typescript
+export class AdmittedPaths {
+  constructor(paths: readonly string[], readonly yearAssumed: boolean = false)
+
+  includes(path: string): boolean
+}
+```
 
 src/search/models/grep-result.ts gains a sixth constructor parameter:
 

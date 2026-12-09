@@ -7,21 +7,19 @@ updated: 2026-12-09
 
 ## GrepRequest
 
-### admits, narrows, scopeDescription
+### selectAdmitted, narrows, scopeDescription
 
-In src/search/tests/grep-request.test.ts, a new describe beside the narrowings.
+In src/search/tests/grep-request.test.ts, a new describe beside the narrowings, which keep their admits tests unchanged.
 
 ```text
-admits = pattern admits and list admits and (span == null or span.admits(path))
+selectAdmitted = paths where admits, then span.findDatedIn over them; yearAssumed if any date's was
 narrows = pattern or list or span
 scopeDescription = span.describe(), then " under <pattern>" or " among N named notes"
 ```
 
 ```text
 when a span narrows it
-  admits a note dated in the span
-  refuses a note dated outside it
-  refuses an undated note
+  admits only the notes dated in the span, leaving out one outside it and one undated
   narrows
   describes its scope as 2026-10-19 to 2026-11-19
 when a span and a path pattern are both given
@@ -30,19 +28,16 @@ when a span and a path pattern are both given
   describes its scope as the span under the pattern
 when only to is given
   describes its scope as any day up to 2026-11-19, which reads whole in "searched the N daily notes dated <scope>"
+without a span
+  admits what the narrowings admit, with no year assumed
+with a yearless format
+  says a year was assumed when an admitted note had one
 ```
 
-### searchesASpan, isYearAssumedFor
-
-```text
-searchesASpan = span != null
-isYearAssumedFor(paths) = span != null and span.isYearAssumedForAny(paths)
-```
+### searchesASpan
 
 ```text
 searches a span only when one was given
-says no year was assumed when there is no span
-passes the span's answer through when there is one
 ```
 
 ## DailyNoteSpan
@@ -68,6 +63,8 @@ from or to malformed
   refuses 2026-1-5, which is not zero-padded
 from later than to
   refuses, naming both dates
+from alone, later than today
+  refuses, naming today rather than a to
 the vault dates no notes
   refuses, saying the Daily notes core plugin is off
 from alone
@@ -76,26 +73,19 @@ to alone
   has no first day
 ```
 
-### admits
+### findDatedIn
 
 ```text
-date = format.dateOf(path, today)
-return date != null and (from == null or date.iso >= from) and date.iso <= to
+dates = paths.map(format.dateOf(path, today))
+keep date != null and (from == null or date.iso >= from) and date.iso <= to
 ```
 
 ```text
-admits a note dated on from, and one dated on to, since both days are included
-admits a note in the middle of the span
-refuses a note dated the day before from, and the day after to
-refuses an undated note, such as Plan.md
-admits every dated note up to to when from is null
-```
-
-### isYearAssumedForAny
-
-```text
-true when any admitted path's NoteDate has yearAssumed
-false for a format with a weekday
+keeps a note dated on from, and one dated on to, since both days are included
+leaves out a note dated the day before from, and the day after to
+leaves out an undated note, such as Plan.md
+keeps every dated note up to to when from is null
+carries whether each kept note had its year assumed, in a list mixing both
 ```
 
 ### describe

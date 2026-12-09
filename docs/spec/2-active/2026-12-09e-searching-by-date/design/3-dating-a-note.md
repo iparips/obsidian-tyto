@@ -76,11 +76,12 @@ DailyNoteSpan.of (Search, new) checks the arguments in the walkthrough's order a
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | A value not a real date | from "last month" is not a date written YYYY-MM-DD, such as 2026-10-19. Send the dates resolve_date gave, not the user's words.            |
 | from later than to      | from 2026-11-19 is later than to 2026-10-19; send the earlier day as from.                                                                 |
+| from alone, after today | from 2026-12-01 is later than today, 2026-11-19, which a span with no to runs up to; send a from on or before today.                       |
 | No format               | This vault dates no notes, because the Daily notes core plugin is off, so from and to cannot be applied. Search with path_pattern instead. |
 
 Neither value answers null without looking at the format, so an ordinary grep is never refused. from alone runs to today; to alone runs from no lower bound, which is the earliest dated note. Comparison is on the YYYY-MM-DD strings, so there are no times or time zones.
 
-GrepRequest.admits (Search) adds the span to the two narrowings it already intersects. NoteGrep.find (Search) filters paths before reading, as it does now, so a span costs a pass over paths and reads only the notes in it.
+GrepRequest.selectAdmitted (Search) applies the two narrowings it already intersects, then asks DailyNoteSpan.findDatedIn for the dates of what they left. Each path is dated once, and the dates say whether any year was assumed. NoteGrep.find (Search) filters paths before reading, as it does now, so a span costs a pass over paths and reads only the notes in it.
 
 ### What The Result Says
 

@@ -1,5 +1,6 @@
 import { PathPattern } from './path-pattern'
 import { DailyNoteSpan } from '../daily-notes/daily-note-span'
+import { AdmittedPaths } from './admitted-paths'
 
 // What HarnessToolsService builds from the tool call: the expression, the two
 // narrowings, and whether paths alone are wanted. A value rather than four
@@ -21,7 +22,18 @@ export class GrepRequest {
   // gets the intersection. One silently overriding the other is how a search
   // returns a confident answer to a question it did not ask.
   admits(path: string): boolean {
-    return this.admitsByPattern(path) && this.admitsByList(path) && this.admitsBySpan(path)
+    return this.admitsByPattern(path) && this.admitsByList(path)
+  }
+
+  // The span applies last, over what the two narrowings left, since dating a path costs a parse.
+  selectAdmitted(paths: readonly string[]): AdmittedPaths {
+    const narrowed = paths.filter((path) => this.admits(path))
+    if (this.span === null) return new AdmittedPaths(narrowed)
+    const dated = this.span.findDatedIn(narrowed)
+    return new AdmittedPaths(
+      dated.map((date) => date.path),
+      dated.some((date) => date.yearAssumed),
+    )
   }
 
   narrows(): boolean {
@@ -30,10 +42,6 @@ export class GrepRequest {
 
   searchesASpan(): boolean {
     return this.span !== null
-  }
-
-  isYearAssumedFor(paths: readonly string[]): boolean {
-    return this.span !== null && this.span.isYearAssumedForAny(paths)
   }
 
   // Where the search looked, for the panel. A grep that found nothing under one
@@ -50,10 +58,6 @@ export class GrepRequest {
     if (this.compiled !== null) return ` under ${this.pathPattern as string}`
     if (this.paths.length > 0) return ` among ${this.paths.length} named notes`
     return ''
-  }
-
-  private admitsBySpan(path: string): boolean {
-    return this.span === null || this.span.admits(path)
   }
 
   private admitsByPattern(path: string): boolean {

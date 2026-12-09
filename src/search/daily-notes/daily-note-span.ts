@@ -1,5 +1,6 @@
 import { Attempt, Outcomes } from '../../shared/models/outcome'
 import { DailyNoteFormat } from './daily-note-format'
+import { NoteDate } from './note-date'
 import { ObsidianMoment } from './obsidian-moment'
 
 const ISO_SHAPE = /^\d{4}-\d{2}-\d{2}$/
@@ -28,10 +29,7 @@ export class DailyNoteSpan {
     if (malformed !== null) return Outcomes.failure('apply', malformed)
     const last = to ?? ObsidianMoment.formatIso(today)
     if (from !== undefined && from > last)
-      return Outcomes.failure(
-        'apply',
-        `from ${from} is later than to ${last}; send the earlier day as from.`,
-      )
+      return Outcomes.failure('apply', DailyNoteSpan.fromIsLater(from, last, to === undefined))
     if (format === null) return Outcomes.failure('apply', NO_DATED_NOTES)
     return Outcomes.success(new DailyNoteSpan(from ?? null, last, format, today))
   }
@@ -41,6 +39,13 @@ export class DailyNoteSpan {
       return DailyNoteSpan.notADate('from', from)
     if (to !== undefined && !DailyNoteSpan.isRealDate(to)) return DailyNoteSpan.notADate('to', to)
     return null
+  }
+
+  // With no to sent, the bound is today, so the reason names today rather than a to.
+  private static fromIsLater(from: string, last: string, toIsToday: boolean): string {
+    if (toIsToday)
+      return `from ${from} is later than today, ${last}, which a span with no to runs up to; send a from on or before today.`
+    return `from ${from} is later than to ${last}; send the earlier day as from.`
   }
 
   private static isRealDate(value: string): boolean {
@@ -54,15 +59,16 @@ export class DailyNoteSpan {
     )
   }
 
-  // Strings compare as dates because both are YYYY-MM-DD.
-  admits(path: string): boolean {
-    const date = this.format.dateOf(path, this.today)
-    if (date === null) return false
-    return (this.from === null || date.isoDate >= this.from) && date.isoDate <= this.to
+  // Each path dated once; an undated one is left out.
+  findDatedIn(paths: readonly string[]): NoteDate[] {
+    return paths
+      .map((path) => this.format.dateOf(path, this.today))
+      .filter((date): date is NoteDate => date !== null && this.includes(date))
   }
 
-  isYearAssumedForAny(paths: readonly string[]): boolean {
-    return paths.some((path) => this.format.dateOf(path, this.today)?.yearAssumed === true)
+  // Strings compare as dates because both are YYYY-MM-DD.
+  private includes(date: NoteDate): boolean {
+    return (this.from === null || date.isoDate >= this.from) && date.isoDate <= this.to
   }
 
   describe(): string {

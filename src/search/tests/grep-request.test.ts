@@ -67,20 +67,17 @@ describe('GrepRequest', () => {
 
   describe('when a span narrows it', () => {
     const IN_SPAN = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
+    const UNDATED = '1 - Journal/Weekly/Week-47/Plan.md'
     const span = aDailyNoteSpan('2026-10-19', '2026-11-19')
     const spanRequest = (pathPattern: string | null = null) =>
       new GrepRequest('roofing', pathPattern, [], false, span)
+    const admittedOf = (request: GrepRequest, paths: string[]) => {
+      const selection = request.selectAdmitted(paths)
+      return paths.filter((path) => selection.includes(path))
+    }
 
-    it('admits a note dated in the span', () => {
-      expect(spanRequest().admits(IN_SPAN)).toBe(true)
-    })
-
-    it('refuses a note dated outside it', () => {
-      expect(spanRequest().admits(FRIDAY)).toBe(false)
-    })
-
-    it('refuses an undated note', () => {
-      expect(spanRequest().admits('1 - Journal/Weekly/Week-47/Plan.md')).toBe(false)
+    it('admits only the notes dated in the span, leaving out one outside it and one undated', () => {
+      expect(admittedOf(spanRequest(), [IN_SPAN, FRIDAY, UNDATED])).toEqual([IN_SPAN])
     })
 
     it('narrows', () => {
@@ -92,11 +89,11 @@ describe('GrepRequest', () => {
     })
 
     it('refuses a note in the span that the pattern misses', () => {
-      expect(spanRequest('5 - Archive/**').admits(IN_SPAN)).toBe(false)
+      expect(admittedOf(spanRequest('5 - Archive/**'), [IN_SPAN])).toEqual([])
     })
 
     it('refuses a note the pattern matches outside the span', () => {
-      expect(spanRequest('1 - Journal/**').admits(FRIDAY)).toBe(false)
+      expect(admittedOf(spanRequest('1 - Journal/**'), [FRIDAY])).toEqual([])
     })
 
     it('describes its scope as the span under the pattern', () => {
@@ -142,16 +139,18 @@ describe('GrepRequest', () => {
     })
   })
 
-  describe('isYearAssumedFor', () => {
-    it('says no year was assumed when there is no span', () => {
-      expect(aRequest(null).isYearAssumedFor(['Daily/11-02.md'])).toBe(false)
+  describe('selectAdmitted', () => {
+    it('admits what the narrowings admit, with no year assumed, when there is no span', () => {
+      const selection = aRequest(null).selectAdmitted(['Daily/11-02.md'])
+
+      expect([selection.includes('Daily/11-02.md'), selection.yearAssumed]).toEqual([true, false])
     })
 
-    it('passes the span answer through when there is one', () => {
+    it('says a year was assumed when an admitted note had one', () => {
       const span = aDailyNoteSpan('2026-11-01', undefined, 'MM-DD')
       const request = new GrepRequest('roofing', null, [], false, span)
 
-      expect(request.isYearAssumedFor(['Daily/11-02.md'])).toBe(true)
+      expect(request.selectAdmitted(['Daily/11-02.md']).yearAssumed).toBe(true)
     })
   })
 })

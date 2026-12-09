@@ -70,7 +70,7 @@ sequenceDiagram
         else "A span, or none"
             Span-->>Search: DailyNoteSpan or null
             Search->>Grep: find
-            Note over Grep: GrepRequest.admits dates each path before any read
+            Note over Grep: GrepRequest.selectAdmitted dates each path once, before any read
             Grep-->>Search: GrepResult, up to 30 excerpts with a span
         end
     end
