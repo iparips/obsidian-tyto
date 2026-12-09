@@ -309,6 +309,7 @@ describe('EditEngine', () => {
             'was read against was note.md, so this call would act on a note you ' +
             `have not been shown. Send it on the next step, which reads ${DAILY} first.`,
         )
+        expect(results[1].isRefusal()).toBe(true)
       })
 
       it('publishes a refused line for the second command', async () => {
@@ -651,6 +652,7 @@ describe('EditEngine', () => {
           'sources must be a list of note paths, each its own string: ["a/one.md", "b/two.md"]. ' +
             'Answer again with it in that shape.',
         ])
+        expect(results[0].isRefusal()).toBe(true)
       })
 
       // The open note reaches the model every step without a tool returning it.
@@ -858,6 +860,7 @@ describe('EditEngine', () => {
       expect(results[0]).toMatchObject({
         content: 'Quotes/roofing.md (1 match): the roofing quote came to 12k',
       })
+      expect(results[0].isRefusal()).toBe(false)
     })
 
     it('answers a question about the vault from what a grep returned', async () => {

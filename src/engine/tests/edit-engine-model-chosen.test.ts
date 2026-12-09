@@ -410,6 +410,7 @@ describe('EditEngine', () => {
       expect(toolResultsOf(3).at(-1)).toMatchObject({
         content: `${TODO} was not chosen by the user this turn; call choose_note with it now, then open it. Do not ask the user in prose`,
       })
+      expect(toolResultsOf(3).at(-1)?.isRefusal()).toBe(true)
     })
 
     it('ends the turn with a summary when the user declines', async () => {

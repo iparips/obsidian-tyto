@@ -1,5 +1,6 @@
 import { EditorPosition } from 'obsidian'
 import { WritePath } from './note-editing/target-note-writer'
+import { ChatMessage } from '../model/providers/types'
 
 // What one tool call did, as the loop needs to see it: the text the model
 // reads, plus the two facts the loop acts on. Built through the factories, so
@@ -27,6 +28,11 @@ export class ToolCallOutcome {
 
   descriptionForUser(): string {
     return this.panelSummary ?? this.result
+  }
+
+  buildChatMessage(toolCallId: string): ChatMessage {
+    if (this.refusal !== undefined) return ChatMessage.toolCallRefusal(toolCallId, this.result)
+    return ChatMessage.toolCallResult(toolCallId, this.result)
   }
 
   // The ordinary case: the model reads the text and the loop does nothing else.

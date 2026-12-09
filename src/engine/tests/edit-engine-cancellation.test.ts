@@ -185,6 +185,7 @@ describe('EditEngine cancellation', () => {
       expect(toolResults()[0]).toMatchObject({
         content: 'the user stopped the turn; this call did not run',
       })
+      expect(toolResults()[0].isRefusal()).toBe(false)
     })
 
     it('runs no further model call once the user has cancelled', async () => {

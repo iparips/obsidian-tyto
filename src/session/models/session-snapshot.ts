@@ -27,8 +27,8 @@ export interface SessionSnapshot {
   writtenAt?: number
 }
 
-// ChatMessage is a class with a private constructor and five factories, so the
-// record holds its four fields and a factory rebuilds it from them.
+// ChatMessage has six factories and five fields, the record holds four of them,
+// and a stored refusal is rebuilt as a plain result.
 export interface StoredMessage {
   role: ChatRole
   content: string

@@ -168,6 +168,12 @@ describe('MistralMapper', () => {
         content: 'the note',
       })
     })
+
+    it('sends a refusal as it sends a plain result with that content', () => {
+      expect(MistralMapper.toApiMessage(ChatMessage.toolCallRefusal('call-1', 'no'))).toEqual(
+        MistralMapper.toApiMessage(ChatMessage.toolCallResult('call-1', 'no')),
+      )
+    })
   })
 
   describe('when an ordinary message is sent', () => {

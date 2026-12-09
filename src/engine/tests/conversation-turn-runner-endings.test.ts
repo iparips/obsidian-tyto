@@ -169,8 +169,10 @@ describe('ConversationTurnRunner endings', () => {
   describe('when the model sends a lookup it already sent this turn', () => {
     const aGrep = () => aToolCall('grep_notes', { pattern: 'highlight' })
 
-    const resultOf = (callId: string) =>
-      sessions.chatHistory().find((message) => message.toolCallId === callId)?.content
+    const messageAnswering = (callId: string) =>
+      sessions.chatHistory().find((message) => message.toolCallId === callId)
+
+    const resultOf = (callId: string) => messageAnswering(callId)?.content
 
     it('refuses the repeat, telling the model to read the result it has', async () => {
       const repeat = aGrep()
@@ -182,6 +184,22 @@ describe('ConversationTurnRunner endings', () => {
       await engine.processUtterance('what were my highlights')
 
       expect(resultOf(repeat.id)).toContain('You sent this call already this turn')
+    })
+
+    it('marks the repeat a refusal and leaves the first lookup unmarked', async () => {
+      const first = aGrep()
+      const repeat = aGrep()
+      complete
+        .mockResolvedValueOnce(Outcomes.success(aToolTurn(first)))
+        .mockResolvedValueOnce(Outcomes.success(aToolTurn(repeat)))
+        .mockResolvedValue(Outcomes.success(aTextTurn('Nothing found')))
+
+      await engine.processUtterance('what were my highlights')
+
+      expect([first, repeat].map((call) => messageAnswering(call.id)?.isRefusal())).toEqual([
+        false,
+        true,
+      ])
     })
 
     it('ends the turn stuck when the model repeats it twice in a row', async () => {

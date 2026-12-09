@@ -11,6 +11,7 @@ export class ChatMessage {
     readonly content: string,
     readonly toolCalls: ToolCall[],
     readonly toolCallId: string,
+    private readonly refused = false,
   ) {}
 
   static system(content: string): ChatMessage {
@@ -33,6 +34,11 @@ export class ChatMessage {
     return new ChatMessage('tool', content, [], toolCallId)
   }
 
+  // A tool result the harness refused, so the eval suite counts it without reading the text.
+  static toolCallRefusal(toolCallId: string, reason: string): ChatMessage {
+    return new ChatMessage('tool', reason, [], toolCallId, true)
+  }
+
   isSystem(): boolean {
     return this.role === 'system'
   }
@@ -43,6 +49,10 @@ export class ChatMessage {
 
   isToolResult(): boolean {
     return this.role === 'tool'
+  }
+
+  isRefusal(): boolean {
+    return this.refused
   }
 
   hasToolCalls(): boolean {

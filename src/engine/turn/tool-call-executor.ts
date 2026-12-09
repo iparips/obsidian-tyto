@@ -96,7 +96,7 @@ export class ToolCallExecutor {
 
   private refuse(call: ToolCall, reason: string): void {
     this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refused(call.name, reason))
-    this.sessionRepository.appendChatMessage(ChatMessage.toolCallResult(call.id, reason))
+    this.sessionRepository.appendChatMessage(ChatMessage.toolCallRefusal(call.id, reason))
   }
 
   private async executeToolCall(
@@ -104,9 +104,7 @@ export class ToolCallExecutor {
     refusals: RepeatedRefusalCounter,
   ): Promise<string | null> {
     const toolCallOutcome = await this.toolDispatcher.execute(call)
-    this.sessionRepository.appendChatMessage(
-      ChatMessage.toolCallResult(call.id, toolCallOutcome.result),
-    )
+    this.sessionRepository.appendChatMessage(toolCallOutcome.buildChatMessage(call.id))
     this.turnRepository.storeCursorPositionAndWrittenNote(toolCallOutcome.editEndPosition)
     this.recordLookups(call, toolCallOutcome)
     refusals.record(toolCallOutcome.refusal ?? null)

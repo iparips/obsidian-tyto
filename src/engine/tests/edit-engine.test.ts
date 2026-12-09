@@ -158,6 +158,7 @@ describe('EditEngine', () => {
       await engine.processUtterance('rename and add')
 
       expect(toolResults()[1].content).toContain('One edit per step')
+      expect(toolResults().map((result) => result.isRefusal())).toEqual([false, true])
     })
 
     // The failure this numbering exists for: a turn made an edit, read its own
@@ -294,6 +295,7 @@ describe('EditEngine', () => {
       expect(toolResults()[0]).toMatchObject({
         content: 'anchor "missing" not found in note.md, the note this edit reached',
       })
+      expect(toolResults()[0].isRefusal()).toBe(true)
     })
 
     // The anchor that failed in practice ran to three lines. Quoting all of it
@@ -755,6 +757,7 @@ describe('EditEngine', () => {
           content:
             'this vault defines skills, so every call that reaches it must send applicable_skills: the names covering this utterance, or [] when none does',
         })
+        expect(resultOf(1)?.isRefusal()).toBe(true)
       })
     })
 
