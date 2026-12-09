@@ -78,6 +78,7 @@ describe('HarnessToolsService span grep', () => {
           'searched the 2 daily notes dated 2026-10-19 to 2026-11-19',
           `${CURRENT} (2026-11-18, 1 match): a hard week at work`,
           `${ARCHIVED} (2026-10-27, 1 match): hard going on the roof`,
+          'matching tags: none',
         ].join('\n'),
       )
     })
@@ -108,6 +109,7 @@ describe('HarnessToolsService span grep', () => {
         [
           'searched the 1 daily note dated 2026-11-01 to 2026-11-19',
           `${CURRENT} (2026-11-18, 1 match): a hard week at work`,
+          'matching tags: none',
         ].join('\n'),
       )
     })
@@ -135,6 +137,22 @@ describe('HarnessToolsService span grep', () => {
     })
   })
 
+  describe('when sort note_name_date is sent with no span', () => {
+    it("names each dated hit's date in its row, newest first", async () => {
+      const harnessResult = await grep({ sort: 'note_name_date', paths_only: true })
+
+      expect(harnessResult.result).toBe(
+        [
+          `${NOVEMBER_20} (2026-11-20)`,
+          `${CURRENT} (2026-11-18)`,
+          `${ARCHIVED} (2026-10-27)`,
+          `${SEPTEMBER} (2026-09-15)`,
+          'matching tags: none',
+        ].join('\n'),
+      )
+    })
+  })
+
   describe('when the turn holds no format', () => {
     beforeEach(() => {
       turn = aTurnState()
@@ -149,7 +167,7 @@ describe('HarnessToolsService span grep', () => {
     it('runs a grep without them, as today', async () => {
       const harnessResult = await grep({})
 
-      expect(harnessResult.result.split('\n')).toHaveLength(4)
+      expect(harnessResult.result.split('\n')).toHaveLength(5)
     })
   })
 

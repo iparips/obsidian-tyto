@@ -858,7 +858,7 @@ describe('EditEngine', () => {
 
       const results = complete.mock.calls[1][0].filter((m: ChatMessage) => m.isToolResult())
       expect(results[0]).toMatchObject({
-        content: 'Quotes/roofing.md (1 match): the roofing quote came to 12k',
+        content: 'Quotes/roofing.md (1 match): the roofing quote came to 12k\nmatching tags: none',
       })
       expect(results[0].isRefusal()).toBe(false)
     })

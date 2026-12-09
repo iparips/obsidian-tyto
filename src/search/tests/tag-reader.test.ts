@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { MAX_TAG_RESULTS, TagReader } from '../tag-reader'
+import { MAX_GREP_TAGS, MAX_TAG_RESULTS, TagReader } from '../tag-reader'
 import { TagCount } from '../models/tag-count'
+import { TagListResult } from '../models/tag-list-result'
 import { FakeVault } from '../../testUtils/fake-vault'
 
 const JOURNAL = '1 - Journal/Weekly/Week-35/04-09-Fri.md'
@@ -149,6 +150,76 @@ describe('TagReader', () => {
 
     it('keeps the most-used tags, since the cap follows the sort', () => {
       expect(findTags().tags[0]).toEqual(new TagCount('#health', 2))
+    })
+  })
+
+  describe('findTagsMatching', () => {
+    const findTagsMatching = (pattern: string) =>
+      new TagReader(vault.asVault(), vault.asMetadataCache()).findTagsMatching(pattern)
+
+    describe('when tags match the pattern', () => {
+      it('returns each with its whole-vault note count', () => {
+        vault.withTags(JOURNAL, ['#hikes/otway']).withTags(QUOTE, ['#hikes/otway', '#roofing'])
+
+        expect(findTagsMatching('otway').tags).toEqual([new TagCount('#hikes/otway', 2)])
+      })
+
+      it('matches case-insensitively', () => {
+        vault.withTags(JOURNAL, ['#roofing'])
+
+        expect(findTagsMatching('ROOF').tags).toEqual([new TagCount('#roofing', 1)])
+      })
+
+      it('matches an alternation against either branch', () => {
+        vault.withTags(JOURNAL, ['#hikes/otway/cape-loop'])
+
+        expect(findTagsMatching('hiking|otway').tags).toEqual([
+          new TagCount('#hikes/otway/cape-loop', 1),
+        ])
+      })
+
+      it('matches against the name without its #', () => {
+        vault.withTags(JOURNAL, ['#walk'])
+
+        expect(findTagsMatching('^walk').tags).toEqual([new TagCount('#walk', 1)])
+      })
+
+      it('matches every tag in a row, not every other one', () => {
+        vault.withTags(JOURNAL, ['#walk/a', '#walk/b', '#walk/c'])
+
+        expect(findTagsMatching('walk').total).toBe(3)
+      })
+    })
+
+    describe('when more than ten tags match', () => {
+      const tags = Array.from({ length: MAX_GREP_TAGS + 2 }, (_unused, index) => `#walk/${index + 10}`)
+
+      beforeEach(() => {
+        vault.withTags(JOURNAL, [...tags, '#walk/99']).withTags(QUOTE, ['#walk/99'])
+      })
+
+      it('returns the ten most-used', () => {
+        expect(findTagsMatching('walk').tags.map((row) => row.tag)).toEqual([
+          '#walk/99',
+          ...tags.slice(0, MAX_GREP_TAGS - 1),
+        ])
+      })
+
+      it('reports the full count as the total', () => {
+        expect(findTagsMatching('walk').total).toBe(MAX_GREP_TAGS + 3)
+      })
+    })
+
+    it('returns an empty result when no tag matches', () => {
+      vault.withTags(JOURNAL, ['#roofing'])
+
+      expect(findTagsMatching('walk')).toEqual(new TagListResult([], 0))
+    })
+
+    it('returns an empty result when the expression will not compile', () => {
+      vault.withTags(JOURNAL, ['#roofing'])
+
+      expect(findTagsMatching('roof(')).toEqual(new TagListResult([], 0))
     })
   })
 })

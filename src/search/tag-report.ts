@@ -12,6 +12,16 @@ export class TagReport {
     return [...rows, ...TagReport.buildTrimmedLine(rows.length, result)].join('\n')
   }
 
+  // The block every grep result ends with. A fixed header, even with nothing under it, so the
+  // model knows the tags were checked rather than wondering whether they were.
+  static buildMatchingBlock(result: TagListResult): string {
+    if (result.total === 0) return 'matching tags: none'
+    const rows = result.tags.map(TagReport.buildRow)
+    const more = result.total - rows.length
+    const trimmed = result.wasTrimmed() ? [`and ${more} more matching tags`] : []
+    return ['matching tags:', ...rows, ...trimmed].join('\n')
+  }
+
   // Told only that nothing matched, the model retries narrower filters, which
   // is the failure SearchReport.noGlobMatch exists to prevent for globs.
   private static buildEmptyMessage(filter: string | null): string {

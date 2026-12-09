@@ -6,6 +6,9 @@ import { TagListResult } from './models/tag-list-result'
 // stops being the vault's conventions and starts being a sample.
 export const MAX_TAG_RESULTS = 50
 
+// Ten, the cap on a grep's excerpt rows: the tag lines trail a result, they are not a listing.
+export const MAX_GREP_TAGS = 10
+
 // The vault lists the markdown files and the cache answers each file's tags, so
 // this takes both where every other search class takes the vault alone.
 //
@@ -23,6 +26,25 @@ export class TagReader {
     const tallied = this.tallyNotesPerTag()
     const matching = TagReader.sorted(tallied).filter((row) => TagReader.matches(row, filter))
     return new TagListResult(matching.slice(0, MAX_TAG_RESULTS), matching.length)
+  }
+
+  // Tags whose name, without its #, the grep's pattern matches case-insensitively. Compiled
+  // without g, so test() carries no lastIndex from one tag to the next.
+  findTagsMatching(pattern: string): TagListResult {
+    const expression = TagReader.compiled(pattern)
+    if (expression === null) return new TagListResult([], 0)
+    const sorted = TagReader.sorted(this.tallyNotesPerTag())
+    const matching = sorted.filter((row) => expression.test(row.tag.replace(/^#/, '')))
+    return new TagListResult(matching.slice(0, MAX_GREP_TAGS), matching.length)
+  }
+
+  // The grep has already refused a pattern that will not compile, so null only guards the call.
+  private static compiled(pattern: string): RegExp | null {
+    try {
+      return new RegExp(pattern, 'i')
+    } catch {
+      return null
+    }
   }
 
   private tallyNotesPerTag(): Map<string, number> {

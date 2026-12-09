@@ -61,4 +61,29 @@ describe('TagReport', () => {
       )
     })
   })
+
+  describe('buildMatchingBlock', () => {
+    it('opens with the header, then one list_tags row per tag, when tags matched', () => {
+      const result = new TagListResult(
+        [new TagCount('#hikes/otway', 4), new TagCount('#hikes/otway/cape-loop', 1)],
+        2,
+      )
+
+      expect(TagReport.buildMatchingBlock(result)).toBe(
+        'matching tags:\n#hikes/otway - 4 notes\n#hikes/otway/cape-loop - 1 note',
+      )
+    })
+
+    it('ends with how many more matched when trimmed', () => {
+      const result = new TagListResult([new TagCount('#hikes/otway', 4)], 4)
+
+      expect(TagReport.buildMatchingBlock(result)).toBe(
+        'matching tags:\n#hikes/otway - 4 notes\nand 3 more matching tags',
+      )
+    })
+
+    it('writes the header with none when no tag matched', () => {
+      expect(TagReport.buildMatchingBlock(new TagListResult([], 0))).toBe('matching tags: none')
+    })
+  })
 })

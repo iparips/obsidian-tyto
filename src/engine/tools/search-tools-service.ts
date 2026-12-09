@@ -8,6 +8,7 @@ import { TagReport } from '../../search/tag-report'
 import { GrepRequest } from '../../search/models/grep-request'
 import { GrepResult } from '../../search/models/grep-result'
 import { ResultOrder } from '../../search/models/result-order'
+import { TagListResult } from '../../search/models/tag-list-result'
 import { HarnessResult, Refusal, TurnState } from './harness-result'
 import { TextResult } from './harness-results'
 import { ProgressLine } from '../progress-line'
@@ -50,12 +51,9 @@ export class SearchToolsService {
     const request = SearchToolsService.requestOf(call, span.value, dating)
     const outcome = await this.noteGrep.find(request, SearchToolsService.grepOrderOf(call))
     if (outcome.hasFailed()) return Refusal.of(outcome.message)
-    return SearchToolsService.reported(
-      request,
-      outcome.value,
-      turn,
-      SkillsFolder.at(this.skillsPathFn()),
-    )
+    const tags = this.tagReader.findTagsMatching(request.pattern)
+    const skillsFolder = SkillsFolder.at(this.skillsPathFn())
+    return SearchToolsService.reported(request, outcome.value, tags, turn, skillsFolder)
   }
 
   private static spanOf(
@@ -82,6 +80,7 @@ export class SearchToolsService {
   private static reported(
     request: GrepRequest,
     result: GrepResult,
+    tags: TagListResult,
     turn: TurnState,
     skillsFolder: SkillsFolder,
   ): HarnessResult {
@@ -90,7 +89,7 @@ export class SearchToolsService {
     turn.pathsFoundBySearch.recordPaths(SearchToolsService.getPathsOutside(skillsFolder, paths))
     const scope = request.scopeDescription()
     return new TextResult(
-      SearchToolsService.reportOf(request, result, scope),
+      `${SearchToolsService.reportOf(request, result, scope)}\n${TagReport.buildMatchingBlock(tags)}`,
       ProgressLine.grepped(request.pattern, scope, result.total),
     )
   }
