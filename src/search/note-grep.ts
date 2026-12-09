@@ -1,10 +1,12 @@
 import { TFile, Vault } from 'obsidian'
 import { Attempt, Outcomes } from '../shared/models/outcome'
+import { AdmittedPaths } from './models/admitted-paths'
 import { GrepRequest } from './models/grep-request'
 import { GrepResult } from './models/grep-result'
 import { ResultOrder, SortKeys } from './models/result-order'
 import { SearchHit } from './models/search-hit'
 import { NoteExcerpt } from './note-excerpt'
+import { NoteDate } from './daily-notes/note-date'
 
 // Ten with excerpts, because a row carries a 200-character one; fifty without,
 // because the rows are paths again.
@@ -38,7 +40,7 @@ export class NoteGrep {
     const selection = request.selectAdmitted(files.map((file) => file.path))
     const admitted = files.filter((file) => selection.includes(file.path))
     if (admitted.length === 0) return Outcomes.success(NoteGrep.readNothing(request))
-    const result = await this.searched(admitted, expression, request, order, selection.yearAssumed)
+    const result = await this.searched(admitted, expression, request, order, selection)
     return Outcomes.success(result)
   }
 
@@ -65,12 +67,14 @@ export class NoteGrep {
     expression: RegExp,
     request: GrepRequest,
     order: ResultOrder,
-    yearAssumed: boolean,
+    selection: AdmittedPaths,
   ): Promise<GrepResult> {
-    const scanned = await Promise.all(files.map((file) => this.scan(file, expression, request)))
+    const scanned = await Promise.all(
+      files.map((file) => this.scan(file, expression, request, selection.getDateOf(file.path))),
+    )
     const found = scanned.filter((dated): dated is DatedHit => dated !== null)
     const sorted = order.sorted(found, SORT_KEYS)
-    return NoteGrep.capped(sorted, found.length, request, files.length, yearAssumed)
+    return NoteGrep.capped(sorted, found.length, request, files.length, selection.yearAssumed)
   }
 
   // The expression runs against the note's full text rather than line by line:
@@ -80,12 +84,14 @@ export class NoteGrep {
     file: TFile,
     expression: RegExp,
     request: GrepRequest,
+    date: NoteDate | null,
   ): Promise<DatedHit | null> {
     const content = await this.vault.cachedRead(file)
     const matches = [...content.matchAll(expression)]
     if (matches.length === 0) return null
     const excerpt = NoteGrep.excerpt(content, matches, request)
-    return { hit: new SearchHit(file.path, matches.length, excerpt), modified: file.stat.mtime }
+    const hit = new SearchHit(file.path, matches.length, excerpt, date)
+    return { hit, modified: file.stat.mtime }
   }
 
   // One excerpt per note rather than per match: the count is what sorting
@@ -104,16 +110,11 @@ export class NoteGrep {
     total: number,
     request: GrepRequest,
     notesSearched: number,
-    yearAssumed: boolean,
+    spanAssumedAYear: boolean,
   ): GrepResult {
-    return new GrepResult(
-      found.slice(0, NoteGrep.capOf(request)).map((dated) => dated.hit),
-      total,
-      request.pathsOnly,
-      false,
-      notesSearched,
-      yearAssumed,
-    )
+    const shown = found.slice(0, NoteGrep.capOf(request)).map((dated) => dated.hit)
+    const yearAssumed = spanAssumedAYear || shown.some((hit) => hit.date?.yearAssumed === true)
+    return new GrepResult(shown, total, request.pathsOnly, false, notesSearched, yearAssumed)
   }
 
   private static capOf(request: GrepRequest): number {

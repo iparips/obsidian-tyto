@@ -76,8 +76,8 @@ describe('HarnessToolsService span grep', () => {
       expect(harnessResult.result).toBe(
         [
           'searched the 2 daily notes dated 2026-10-19 to 2026-11-19',
-          `${CURRENT} (1 match): a hard week at work`,
-          `${ARCHIVED} (1 match): hard going on the roof`,
+          `${CURRENT} (2026-11-18, 1 match): a hard week at work`,
+          `${ARCHIVED} (2026-10-27, 1 match): hard going on the roof`,
         ].join('\n'),
       )
     })
@@ -107,7 +107,7 @@ describe('HarnessToolsService span grep', () => {
       expect(harnessResult.result).toBe(
         [
           'searched the 1 daily note dated 2026-11-01 to 2026-11-19',
-          `${CURRENT} (1 match): a hard week at work`,
+          `${CURRENT} (2026-11-18, 1 match): a hard week at work`,
         ].join('\n'),
       )
     })

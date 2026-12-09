@@ -5,7 +5,8 @@ import { GrepResult } from '../models/grep-result'
 import { ResultOrder } from '../models/result-order'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { Attempt } from '../../shared/models/outcome'
-import { aDailyNoteSpan } from '../../testUtils/builders'
+import { aDailyNoteDating, aDailyNoteSpan } from '../../testUtils/builders'
+import { NoteDate } from '../daily-notes/note-date'
 
 const QUOTE = 'Quotes/roofing.md'
 const JOURNAL = '1 - Journal/Weekly/Week-35/04-09-Fri.md'
@@ -305,6 +306,46 @@ describe('NoteGrep', () => {
       const result = valueOf(await find(new GrepRequest('roofing', null, [], false, span)))
 
       expect(result.yearAssumed).toBe(false)
+    })
+  })
+
+  describe('when the request carries a dating', () => {
+    const WEDNESDAY = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
+    const datedRequest = (format?: string) =>
+      new GrepRequest('roofing', null, [], false, null, aDailyNoteDating(format))
+
+    it('gives each dated hit its date', async () => {
+      vault.withNote(WEDNESDAY, 'roofing')
+
+      const result = valueOf(await find(datedRequest()))
+
+      expect(result.hits.find((hit) => hit.path === WEDNESDAY)?.date).toEqual(
+        new NoteDate(WEDNESDAY, '2026-11-18', false),
+      )
+    })
+
+    it('gives an undated hit no date', async () => {
+      const result = valueOf(await find(datedRequest()))
+
+      expect(result.hits.find((hit) => hit.path === QUOTE)?.date).toBeNull()
+    })
+
+    describe('when the format names neither year nor weekday', () => {
+      it('marks the year assumed where a hit shown carries an assumed year', async () => {
+        vault.withNote('Daily/11-02.md', 'roofing')
+
+        const result = valueOf(await find(datedRequest('MM-DD')))
+
+        expect(result.yearAssumed).toBe(true)
+      })
+
+      it('leaves the year unmarked where no hit is dated', async () => {
+        vault.withNote('Daily/11-02.md', 'milk')
+
+        const result = valueOf(await find(datedRequest('MM-DD')))
+
+        expect(result.yearAssumed).toBe(false)
+      })
     })
   })
 })

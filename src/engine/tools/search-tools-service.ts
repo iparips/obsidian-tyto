@@ -13,6 +13,7 @@ import { TextResult } from './harness-results'
 import { ProgressLine } from '../progress-line'
 import { SkillsFolder } from '../../skills/skills-folder'
 import { DailyNoteSpan } from '../../search/daily-notes/daily-note-span'
+import { DailyNoteDating } from '../../search/daily-notes/daily-note-dating'
 
 // The two ways the model reaches a note it cannot name: a glob over paths and a
 // grep over content. Both record what they found, or open_note refuses
@@ -42,9 +43,11 @@ export class SearchToolsService {
   }
 
   async grep(call: ToolCall, turn: TurnState): Promise<HarnessResult> {
-    const span = this.spanOf(call, turn)
+    const today = this.nowFn()
+    const span = SearchToolsService.spanOf(call, turn, today)
     if (span.hasFailed()) return Refusal.of(span.message)
-    const request = SearchToolsService.requestOf(call, span.value)
+    const dating = DailyNoteDating.of(turn.dailyNoteFormat, today)
+    const request = SearchToolsService.requestOf(call, span.value, dating)
     const outcome = await this.noteGrep.find(request, SearchToolsService.orderOf(call))
     if (outcome.hasFailed()) return Refusal.of(outcome.message)
     return SearchToolsService.reported(
@@ -55,10 +58,14 @@ export class SearchToolsService {
     )
   }
 
-  private spanOf(call: ToolCall, turn: TurnState): Attempt<DailyNoteSpan | null> {
+  private static spanOf(
+    call: ToolCall,
+    turn: TurnState,
+    today: Date,
+  ): Attempt<DailyNoteSpan | null> {
     const from = call.optionalArgument('from')
     const to = call.optionalArgument('to')
-    return DailyNoteSpan.of(from, to, turn.dailyNoteFormat, this.nowFn())
+    return DailyNoteSpan.of(from, to, turn.dailyNoteFormat, today)
   }
 
   // No TurnState, unlike glob and grep: nothing it returns is a path, so
@@ -99,13 +106,18 @@ export class SearchToolsService {
     return paths.filter((path) => !skillsFolder.contains(path))
   }
 
-  private static requestOf(call: ToolCall, span: DailyNoteSpan | null): GrepRequest {
+  private static requestOf(
+    call: ToolCall,
+    span: DailyNoteSpan | null,
+    dating: DailyNoteDating | null,
+  ): GrepRequest {
     return new GrepRequest(
       call.argument('pattern'),
       call.optionalArgument('path_pattern') ?? null,
       call.stringsArgument('paths'),
       call.booleanArgument('paths_only'),
       span,
+      dating,
     )
   }
 

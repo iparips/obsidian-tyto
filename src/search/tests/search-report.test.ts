@@ -3,6 +3,7 @@ import { SearchReport } from '../search-report'
 import { GlobResult } from '../models/glob-result'
 import { GrepResult } from '../models/grep-result'
 import { SearchHit } from '../models/search-hit'
+import { NoteDate } from '../daily-notes/note-date'
 
 const NOTHING = new GlobResult([], 0)
 
@@ -101,6 +102,62 @@ describe('SearchReport', () => {
 
       expect(SearchReport.ofSpanGrep('hard', missed, SPAN)).toBe(
         SearchReport.ofGrep('hard', missed, SPAN),
+      )
+    })
+  })
+
+  describe('ofGrep', () => {
+    const ENTRY = '1 - Journal/Weekly/Week-46/11-14-Sat.md'
+    const DATED = new SearchHit(ENTRY, 2, 'walked Saltmarsh Point', new NoteDate(ENTRY, '2026-11-14', false))
+    const ASSUMED_YEAR =
+      "These daily notes' names carry no year, so each was given the latest such day up to a " +
+      'week from today. Tell the user the years were assumed.'
+
+    describe('when hits are found', () => {
+      it("writes a dated hit's date before the match count when excerpts are wanted", () => {
+        const result = new GrepResult([DATED], 1, false)
+
+        expect(SearchReport.ofGrep('walk', result)).toBe(
+          `${ENTRY} (2026-11-14, 2 matches): walked Saltmarsh Point`,
+        )
+      })
+
+      it('writes the path, then its date in parentheses, when paths alone are wanted', () => {
+        const result = new GrepResult([DATED], 1, true)
+
+        expect(SearchReport.ofGrep('walk', result)).toBe(`${ENTRY} (2026-11-14)`)
+      })
+
+      it("writes an undated hit's row as today", () => {
+        const result = new GrepResult([new SearchHit('Reference/Walks.md', 1, 'a walk')], 1, false)
+
+        expect(SearchReport.ofGrep('walk', result)).toBe('Reference/Walks.md (1 match): a walk')
+      })
+
+      it('leads with the assumed-year line when a year was assumed with no span', () => {
+        const result = new GrepResult([DATED], 1, false, false, 5, true)
+
+        expect(SearchReport.ofGrep('walk', result)).toBe(
+          `${ASSUMED_YEAR}\n${ENTRY} (2026-11-14, 2 matches): walked Saltmarsh Point`,
+        )
+      })
+    })
+
+    it('writes no date lines when nothing was found', () => {
+      const result = new GrepResult([], 0, false, false, 5, true)
+
+      expect(SearchReport.ofGrep('walk', result)).not.toContain(ASSUMED_YEAR)
+    })
+
+    it('writes the span line, then the assumed-year line once, then the rows, in a span', () => {
+      const result = new GrepResult([DATED], 1, false, false, 31, true)
+
+      expect(SearchReport.ofSpanGrep('walk', result, '2026-11-01 to 2026-11-19')).toBe(
+        [
+          'searched the 31 daily notes dated 2026-11-01 to 2026-11-19',
+          ASSUMED_YEAR,
+          `${ENTRY} (2026-11-14, 2 matches): walked Saltmarsh Point`,
+        ].join('\n'),
       )
     })
   })

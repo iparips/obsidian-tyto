@@ -166,7 +166,7 @@ describe('GrepRequest', () => {
         expect([selection.includes(IN_WEEK), selection.includes(PLAN)]).toEqual([true, true])
       })
 
-      it('holds each dated path's date', () => {
+      it("holds each dated path's date", () => {
         expect(datedRequest().selectAdmitted([IN_WEEK]).getDateOf(IN_WEEK)).toEqual(
           new NoteDate(IN_WEEK, '2026-11-18', false),
         )

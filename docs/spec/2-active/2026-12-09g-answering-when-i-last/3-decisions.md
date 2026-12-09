@@ -88,62 +88,37 @@ The recommendation was note_name_date. With modified as the default, the prompt 
 
 Keep one list_tags call for such a question. The user chose it.
 
-This change drops the rule that the model lists the vault's tags before its first topic grep. One prompt rule still relies on that listing.
+The list_tags-first rule is dropped, since every grep_notes result now ends with the tags its pattern matches. A judgement question has no word to grep for, so the model only learns the vault's reflection tag from list_tags, the call that returns every tag.
 
-- list_tags returns every tag the vault uses. Today the prompt asks for it before the first grep on a topic.
-- After this change, every grep_notes result ends with a matching tags block: the tags whose names its search pattern matches.
-- A judgement question, such as how a week went, has no word to grep for. The prompt has the model grep the week for the tag the vault puts on reflections instead.
-- The model learns that tag's name only from a listing, since no word in the question matches it.
+Scenario: the user asks "how did last week go", and reads the answer.
 
-Scenario: the user asks "how did last week go". The model is the client, and the vault's tags come from list_tags or a grep's matching tags block.
-
-- Keep one listing for such a question: the model calls list_tags, sees #reflection, then greps last week for reflection. Each hit is a line where the user said how something went.
-- No listing: the model greps for words such as good or tired, whose matching tags block never shows #reflection. It falls back to listing last week's notes and reading each one.
-
-Impact on the consumer: the user gets an answer either way.
-
-- With the listing, it costs one extra step and draws on the lines they wrote as reflections.
-- Without it, the model reads every note in the week. That costs more steps on a long span, and may bury the reflections among the log lines.
-- The eval case reflections-summary leaves the route free, so it passes either way. A slower route shows in its step count.
+- Keep one listing: the model sees #reflection, greps last week for it, and answers from the lines the user wrote as reflections.
+- No listing: the model's word greps never show #reflection, so it reads every note in the week and answers from those.
 
 | Option                                      | Cost                                                                          |
 |---------------------------------------------|-------------------------------------------------------------------------------|
 | Keep one list_tags call for such a question | One step on a judgement question, as today; topic questions still save theirs |
-| No listing at all                           | The model rarely finds the reflection tag, and reads the whole span instead   |
+| No listing at all                           | More steps on a long span, and reflections buried among the log lines         |
 
 The wording is in [design/4-result-text.md](design/4-result-text.md).
-
-Recommend keeping the listing for a judgement question only.
 
 ### D7: Is the eval case's decoy note dated in its file name? [resolved 2026-12-09]
 
 Dated in its name, 0 - Meta/Specs/2026-11-18 walk tags.md. The user chose it.
 
-The new eval case asks the sample vault "Where was my last walk in Mornington". The right answer is the Saltmarsh Point walk on 2026-11-14.
+The new eval case asks "Where was my last walk in Mornington", and plants a decoy: a spec under the vault's automation folder, 0 - Meta, naming both walks. A note_name_date sort, newest daily note first, also dates any note with a YYYY-MM-DD date in its file name.
 
-- A decoy is a note planted to catch a careless search. This one is a spec under 0 - Meta, which the vault's AGENTS.md describes as vault automation.
-- The decoy names both Mornington walks, and was edited after every journal entry.
-- A note_name_date sort puts the newest daily note first. It also dates any note whose file name holds a YYYY-MM-DD date.
-- An exclusion is the new exclude_path_pattern argument, which leaves a folder out of the grep.
+Scenario: the model greps for mornington sorted by note_name_date, without exclude_path_pattern, the new argument that leaves a folder out. The developer reads the eval run.
 
-Scenario: the model sends grep_notes for mornington, sorted by note_name_date, and leaves out the exclusion.
+- Dated: the spec tops the result above the real walk, as in the run that motivated this spec. A pass shows the exclusion, or the rule to read past notes about the vault, took.
+- Undated: the spec sorts below every journal entry, so the case passes on the date sort alone and checks nothing about the exclusion.
 
-- Named 0 - Meta/Specs/2026-11-18 walk tags.md: the spec is dated 2026-11-18 and tops the result, as in the run that motivated this spec. The model passes only by excluding 0 - Meta, or by reading past a note about the vault.
-- Named 0 - Meta/Specs/walk tags.md: the spec is undated, so a date-sorted grep puts it below every journal entry and passes without the exclusion. It still leads a grep with no sort, which orders by last edit.
-
-Impact on the consumer: the developer reading the eval run.
-
-- Dated: a failure says the exclusion, or the rule to read past notes about the vault, did not take. A pass shows both work.
-- Undated: the case checks only that the model asked for the date sort. Nothing else in the suite checks the exclusion.
-
-| Option            | Cost                                                                                    |
-|-------------------|-----------------------------------------------------------------------------------------|
-| Dated in its name | Harder to pass the acceptance bar of 5 runs out of 5; a failure points at the exclusion |
-| Undated           | Easier to pass; the exclusion ships with no eval covering it                            |
+| Option            | Cost                                                         |
+|-------------------|--------------------------------------------------------------|
+| Dated in its name | Harder to pass the acceptance bar of 5 runs out of 5         |
+| Undated           | Easier to pass; the exclusion ships with no eval covering it |
 
 The decoy is in [design/5-eval-case.md](design/5-eval-case.md).
-
-Recommend dated: the exclusion is half of this change.
 
 ### Assumptions
 

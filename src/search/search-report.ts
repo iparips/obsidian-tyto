@@ -60,6 +60,7 @@ export class SearchReport {
     if (result.readNothing) return SearchReport.readNothing(scope)
     if (result.total === 0) return SearchReport.foundNothing(pattern, result.notesSearched, scope)
     return [
+      ...(result.yearAssumed ? [ASSUMED_YEAR] : []),
       ...SearchReport.rows(result),
       ...SearchReport.trimmedLine(result.hits.length, result),
     ].join('\n')
@@ -73,7 +74,6 @@ export class SearchReport {
     if (result.total === 0) return SearchReport.ofGrep(pattern, result, scope)
     return [
       SearchReport.spanLine(result.notesSearched, scope),
-      ...(result.yearAssumed ? [ASSUMED_YEAR] : []),
       SearchReport.ofGrep(pattern, result, scope),
     ].join('\n')
   }
@@ -111,7 +111,7 @@ export class SearchReport {
   }
 
   private static rows(result: GrepResult): string[] {
-    if (result.pathsOnly) return result.hits.map((hit) => hit.path)
+    if (result.pathsOnly) return result.hits.map((hit) => hit.describePath())
     return result.hits.map((hit) => hit.describe())
   }
 
