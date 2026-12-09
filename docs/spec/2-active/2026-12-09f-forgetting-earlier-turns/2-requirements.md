@@ -20,7 +20,7 @@ The cost of one question is a different problem, inside one turn, and 2026-12-09
 ### An eval case can span several turns
 
 - A case can give a list of utterances, run in order in one session, with scripted answers available to any of them (D1).
-- Its checks can name a turn: what that turn's answer contains, how it ended, and which tools it called or did not call. Vault checks hold after the last turn.
+- Its checks can name a turn: what that turn's answer or reply contains, how it ended, and which tools it called or did not call. Vault checks hold after the last turn. A reply needs its own check, since the existing answer check reads only an answer_from_search.
 - The YAML in D1 is illustrative. The design picks the syntax, fitting the conversation parser's existing shape.
 - The single-utterance form keeps working unchanged, so no existing case is edited.
 
@@ -30,7 +30,7 @@ At least these, added before any history changes and passing on the default mode
 
 - After "What did I find challenging in the last month", "Tell me more about the swim" answers from the same notes.
 - Three turns after that question, so that it is reduced, "Which notes was that from" names a note the first answer cited.
-- After a question answered from search, "Add a reminder about that to today's plan" writes to the plan and names the subject the answer was about.
+- After a question answered from search, "Add a reminder about that to this week's plan" writes to the plan and names the subject the answer was about.
 - After an edit adding a heading, "actually make that heading level two" changes that heading.
 
 ### What each request sends, by level
@@ -55,12 +55,16 @@ At least these, added before any history changes and passing on the default mode
 - The transcript's step ranges keep indexing the stored history, not the projection, since ModelService passes the history's length to TranscriptRepository.recordCall (Session).
 - The transcript records, per request, the history as sent in full, beside the stored one, so a report of a forgotten detail can be traced (D5).
 
+### Turn numbering and the current turn's state
+
+- SessionRepository.currentTurnNumber (Session) counts turns, not user messages, so a correction ModelService (Engine) appends mid-turn no longer counts as one. The note context's "This is turn N" and each applied result's "turn N, edit M" follow it (D12).
+- TurnRepository (Engine) is renamed CurrentTurnRepository, so it reads apart from the stored turns SessionRepository now holds. The rename lands first, on its own (D13).
+
 ## Out Of Scope
 
 - Summarising earlier turns with a model call. If the levels leave a cost worth cutting, that is its own spec.
 - Clipping within a turn. The model needs its own results to answer.
 - Dropping or rewriting anything stored. The store gains the markers D6 and D8 settle, and keeps every message. The design picks where the ending mark sits, since a turn's ending is known only after its messages are stored.
-- Turn numbering. SessionRepository.currentTurnNumber (Session) still counts a correction as a turn; fixing it with the turn-start mark is its own change.
 
 ## Scenarios
 

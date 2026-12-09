@@ -28,7 +28,7 @@ Then  every case that passed before still passes
 And   the follow-up cases' median prompt tokens over five runs are no higher than before the level
 ```
 
-A follow-up case that newly fails names the level that took what it needed. Read what its transcript records per request (D5) before changing the level.
+A follow-up case that newly fails names the level that took what it needed. Read the earlier turns as sent in its transcript (D5) before changing the level.
 
 ### A long session on a phone sends less
 
@@ -46,3 +46,14 @@ Given a session in which a question was answered three turns ago
 When  the user asks "which notes was that from"
 Then  the panel names at least one note the earlier answer cited
 ```
+
+### An older plugin still opens a marked session
+
+```gherkin
+Given a session several turns long, saved by this version
+When  the user installs the 0.8.0 release and opens the panel
+Then  the session restores with its history
+And   the next utterance runs and replies
+```
+
+The older plugin drops the marks when it next saves, so this version then sends that history whole. That is expected, not a failure.
