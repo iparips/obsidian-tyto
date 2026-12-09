@@ -25,7 +25,7 @@ grep_notes already takes sort and order, but its fields are path, modified and m
 - A note is dated as a span grep dates it, by DailyNoteFormat (Search). A note with no date sorts after every dated one, in path order among themselves, whichever direction was asked for (D2).
 - A grep with no sort sent orders by modified, newest first, rather than by path (D1).
 - With the daily-notes plugin off, no note is dated, so a note_name_date sort orders by path. The result says the notes could not be dated, rather than presenting path order as date order.
-- Where any hit's year was assumed, by the rule a span grep uses, the result says the years were assumed, as a span grep does today.
+- Where any hit shown carries a year assumed by the rule a span grep uses, the result says the years were assumed. A span grep keeps today's test, any note the span admitted by an assumed year, and its text is unchanged.
 - A note whose file name holds an ISO date, such as a spec named 2026-12-01 tag scheme, is dated by it, as a span grep dates it, and sorts among the entries.
 - A dated hit's row names its date, YYYY-MM-DD, in both the excerpt and the paths_only form. The model reads the date off the row rather than parsing it out of a path.
 - The caps stay as they are: 10 with excerpts, 30 for a span, 50 paths only.
@@ -60,7 +60,7 @@ grep_notes already takes sort and order, but its fields are path, modified and m
 
 - A case in evals/cases/questions-about-my-notes asks for the last walk in Mornington with no span, against the sample vault's existing Saltmarsh Point and Kestrel Ridge entries.
 - The sample vault gains a decoy under 0 - Meta, which its AGENTS.md already describes as vault automation: a note naming Mornington and both walks, edited recently enough to lead a default grep.
-- It passes when the answer cites the Week-46 note alone. It records the model-call count, one per turn step, so a regression in steps shows in the run's cost report.
+- It passes when the answer cites the Week-46 note alone. Its model-call count, one per turn step, is already recorded in the run's spend table, so a regression in steps shows there with no new case field.
 
 ## Out of Scope
 

@@ -48,3 +48,30 @@ When  the new last-walk case runs five times
 Then  it passes five of five
 And   its median model-call count, one per turn step, is at most four
 ```
+
+### A question about the user leaves the meta folder out
+
+```gherkin
+Given the vault instructions describe a folder as holding specs or skills
+When  the user asks when they last did something
+Then  the first grep sends exclude_path_pattern naming that folder
+And   no grep result shows a note from it
+```
+
+### A question about the vault keeps the meta folder in
+
+```gherkin
+Given the same vault
+When  the user asks how their tag scheme for that topic works
+Then  no grep sends an exclusion naming that folder
+And   the answer cites a note from it
+```
+
+### An exclusion is dropped before a topic is reported absent
+
+```gherkin
+Given a topic mentioned only in a note under the excluded folder
+When  the user asks when they last did it
+Then  a grep without the exclusion follows the one that found nothing
+And   the answer does not say the vault has nothing on it before that grep
+```
