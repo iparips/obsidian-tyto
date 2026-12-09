@@ -56,8 +56,3 @@ A failed or cancelled call is recorded with no usage, so every errored or timed-
 Recommend summing the known tokens and marking the run partial, so medians and highest still include errored runs.
 
 Resolved 2026-12-09: sum the known tokens and mark the run partial, as recommended.
-
-### Assumptions
-
-- Every provider call a run makes is in RunRecord.providerCalls, including those of a run that errored. describeStreamTimes already reads them that way. If an errored run drops some, its totals undercount and the summary should mark it.
-- The refusal reason reaches the run record in RecordedToolCall.result, since a refusal is sent to the model as the call's result. If some refusals are recorded elsewhere, D2's text matching misses them.
