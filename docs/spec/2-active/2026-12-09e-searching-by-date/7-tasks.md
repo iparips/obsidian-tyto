@@ -13,7 +13,7 @@ Each commit leaves bun run test and bun run typecheck green on its own. Run bun 
 4. The span filter. DailyNoteSpan; GrepRequest's span, GrepResult's yearAssumed, NoteGrep's MAX_SPAN_HITS, SearchReport.ofSpanGrep. Unit tests per [unit-tests/4-grep.md](unit-tests/4-grep.md), less SearchToolsService.
 5. grep_notes takes from and to. SearchToolsService's nowFn, reading turn.dailyNoteFormat, the grep_notes schema, EngineFactory wiring, harness-tools-grep.test.ts.
 6. The resolver's spans. SpanPhraseReader, CalendarSpan.ofRolling and the new describe, the three-way DateResolution with DateToolService switching on kind, the nothingParsed text, the resolve_date schema text, relative-date-resolver.test.ts.
-7. resolve_date names a day's notes. DateToolService's DailyNoteFinder and async resolve with TurnState, HarnessToolsService.execute, EngineFactory, harness-tools-resolve-date.test.ts, including the existing case at :126 that calls resolve synchronously.
+7. resolve_date names a day's notes. DateToolService's DailyNoteFinder and resolve taking TurnState, still synchronous since the finder reads no file, HarnessToolsService.execute, EngineFactory, harness-tools-resolve-date.test.ts, including the existing case at :126 that calls resolve synchronously.
 8. The search section, per [design/4-resolver-and-prompt.md](design/4-resolver-and-prompt.md), with system-prompt.test.ts. Confirm release-3-prompt.txt is untouched.
 9. The eval vault. core-plugins.json, SampleVault's config files, FakeApp.forCase and turn-driver.ts, with their tests.
 10. Docs, per [design/8-docs.md](design/8-docs.md).

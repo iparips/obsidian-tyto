@@ -9,6 +9,7 @@ import { TargetNoteResolver } from '../engine/note-binding/target-note-resolver'
 import { TurnProgressPublisher } from '../engine/turn-progress-publisher'
 import { TurnRunnerFactory } from '../engine/turn/turn-runner-factory'
 import { DailyNoteFormatReader } from '../search/daily-notes/daily-note-format-reader'
+import { DailyNoteFinder } from '../search/daily-notes/daily-note-finder'
 import { WorkspaceNoteLocator } from '../engine/note-binding/workspace-note-locator'
 import { SessionRepository } from '../session/session-repository'
 import { TranscriptRepository } from '../session/transcript/transcript-repository'
@@ -164,7 +165,7 @@ export class EngineFactory {
         () => this.scope.settings.skillsPath,
         this.nowFn,
       ),
-      new DateToolService(this.nowFn),
+      new DateToolService(this.nowFn, new DailyNoteFinder(this.scope.app.vault)),
       this.buildTargetNoteWriter(),
       // Both modes ask about several candidates now, so both need the tool that
       // asks. The parameter stays because ToolCatalogue carries the search gate

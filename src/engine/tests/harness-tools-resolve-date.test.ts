@@ -17,9 +17,18 @@ import { NoteReader } from '../../search/note-reader'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { ToolCall } from '../../model/providers/types'
+import { DailyNoteFinder } from '../../search/daily-notes/daily-note-finder'
+import { DailyNoteFormat } from '../../search/daily-notes/daily-note-format'
 
 // Friday 2026-09-11, the day of the reported turn.
 const FRIDAY = new Date(2026, 8, 11)
+// Thursday 2026-11-19, the day the challenges question was asked.
+const THURSDAY = new Date(2026, 10, 19)
+const WEEKLY = new DailyNoteFormat('[Week-]WW/MM-DD-ddd')
+const JOURNAL = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
+const ARCHIVED = '5 - Archive/2026/Journal/Week-47/11-18-Wed.md'
+const DAY_ANSWER =
+  '"yesterday" is 2026-11-18 (Wednesday), in week 47, Monday 2026-11-16 to Sunday 2026-11-22.'
 
 describe('HarnessToolsService', () => {
   let vault: FakeVault
@@ -30,7 +39,7 @@ describe('HarnessToolsService', () => {
     turn = aTurnState()
   })
 
-  const toolsOf = (searchEnabled = true): HarnessToolsService => {
+  const toolsOf = (searchEnabled = true, now = FRIDAY): HarnessToolsService => {
     const app = {} as App
     const catalogue = new ObsidianCommandCatalogue(
       new ObsidianCommandRegistry(app),
@@ -51,7 +60,7 @@ describe('HarnessToolsService', () => {
         new NoteGrep(vault.asVault()),
         new TagReader(vault.asVault(), vault.asMetadataCache()),
       ),
-      new DateToolService(() => FRIDAY),
+      new DateToolService(() => now, new DailyNoteFinder(vault.asVault())),
     )
   }
 
@@ -84,6 +93,73 @@ describe('HarnessToolsService', () => {
     })
   })
 
+  describe('when a resolved day has daily notes', () => {
+    const resolveYesterday = () =>
+      toolsOf(true, THURSDAY).execute(aToolCall('resolve_date', { phrase: 'yesterday' }), turn)
+
+    beforeEach(() => {
+      turn = aTurnState(null, false, WEEKLY)
+    })
+
+    it('names the note after the date', async () => {
+      vault.withNote(JOURNAL, '')
+
+      const result = await resolveYesterday()
+
+      expect(result.result).toBe(`${DAY_ANSWER} Its daily note is ${JOURNAL}.`)
+    })
+
+    it('records the path as returned by the vault, so choose_note may offer it', async () => {
+      vault.withNote(JOURNAL, '')
+
+      await resolveYesterday()
+
+      expect(turn.pathsReturnedByVault.includes(JOURNAL)).toBe(true)
+    })
+
+    it('leaves the path out of the turn search results', async () => {
+      vault.withNote(JOURNAL, '')
+
+      await resolveYesterday()
+
+      expect(turn.pathsFoundBySearch.includes(JOURNAL)).toBe(false)
+    })
+
+    it('keeps the step line as the phrase and the date', async () => {
+      vault.withNote(JOURNAL, '')
+
+      const result = await resolveYesterday()
+
+      expect(result.publishStepSummary?.detail).toBe('yesterday — 2026-11-18')
+    })
+
+    it('names notes in two folders, in path order', async () => {
+      vault.withNote(ARCHIVED, '').withNote(JOURNAL, '')
+
+      const result = await resolveYesterday()
+
+      expect(result.result).toBe(`${DAY_ANSWER} Its daily notes are ${JOURNAL}, ${ARCHIVED}.`)
+    })
+
+    it('says no daily note is dated that day when none is', async () => {
+      const result = await resolveYesterday()
+
+      expect(result.result).toBe(`${DAY_ANSWER} No daily note is dated 2026-11-18.`)
+    })
+
+    it('says the year was assumed when the format names neither year nor weekday', async () => {
+      turn = aTurnState(null, false, new DailyNoteFormat('MM-DD'))
+      vault.withNote('Daily/11-18.md', '')
+
+      const result = await resolveYesterday()
+
+      expect(result.result).toBe(
+        `${DAY_ANSWER} Its daily note is Daily/11-18.md. Its year was assumed, since the ` +
+          "note's name carries none: say so to the user.",
+      )
+    })
+  })
+
   describe('when the phrase names a span', () => {
     it('answers with the span description', async () => {
       const result = await resolveDate('the last month')
@@ -105,6 +181,17 @@ describe('HarnessToolsService', () => {
         note: null,
         wroteDirect: false,
       })
+    })
+
+    it('records no path', async () => {
+      turn = aTurnState(null, false, WEEKLY)
+      vault.withNote('1 - Journal/Weekly/Week-36/09-01-Tue.md', '')
+
+      await resolveDate('the last month')
+
+      expect(turn.pathsReturnedByVault.includes('1 - Journal/Weekly/Week-36/09-01-Tue.md')).toBe(
+        false,
+      )
     })
   })
 
@@ -147,7 +234,8 @@ describe('HarnessToolsService', () => {
   describe('when the service is built with no clock', () => {
     it('resolves against the current date', () => {
       expect(
-        new DateToolService().resolve(aToolCall('resolve_date', { phrase: 'today' })).result,
+        new DateToolService().resolve(aToolCall('resolve_date', { phrase: 'today' }), aTurnState())
+          .result,
       ).toContain(new Date().getFullYear().toString())
     })
   })

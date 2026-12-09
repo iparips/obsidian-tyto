@@ -21,7 +21,12 @@ const dailyNotes = (): DailyNotesSettings => {
   return attempt.value
 }
 
-const runTurn = async (factoryOf: (scope: PluginScope) => EngineFactory) => {
+const YESTERDAY_NOTE = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
+
+const runTurn = async (
+  factoryOf: (scope: PluginScope) => EngineFactory,
+  withDailyNotes = false,
+) => {
   const evalCase = anEvalCase({ target: NOTE })
   const app = FakeApp.forCase(
     new Map([[NOTE, { content: '# Note\n', mtime: 0 }]]),
@@ -29,6 +34,8 @@ const runTurn = async (factoryOf: (scope: PluginScope) => EngineFactory) => {
     () => PINNED,
     dailyNotes(),
   )
+  if (withDailyNotes)
+    app.vault.withDailyNotesFormat('[Week-]WW/MM-DD-ddd').withNote(YESTERDAY_NOTE, '')
   const complete = vi.fn<ChatProvider['complete']>()
   complete
     .mockResolvedValueOnce(
@@ -57,6 +64,16 @@ describe('EngineFactory', () => {
         sent
           .filter((message) => message.isToolResult())
           .map((m) => m.content.includes('2026-11-18')),
+      ).toEqual([true])
+    })
+
+    it('reads the daily-notes format and finds the day note for resolve_date', async () => {
+      const sent = await runTurn((scope) => new EngineFactory(scope, () => PINNED), true)
+
+      expect(
+        sent
+          .filter((message) => message.isToolResult())
+          .map((message) => message.content.endsWith(`Its daily note is ${YESTERDAY_NOTE}.`)),
       ).toEqual([true])
     })
 

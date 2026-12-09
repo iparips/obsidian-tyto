@@ -103,7 +103,8 @@ src/engine/tools/date-tool-service.ts appends one constructor parameter, and res
 ```typescript
     private dailyNoteFinder: DailyNoteFinder | null = null,
 
-  async resolve(call: ToolCall, turn: TurnState): Promise<HarnessResult>
+  // Synchronous: DailyNoteFinder lists paths and reads no file, so nothing is awaited.
+  resolve(call: ToolCall, turn: TurnState): HarnessResult
 ```
 
 HarnessToolsService.execute passes turn to resolve. EngineFactory (Wiring) builds a DailyNoteFormatReader over app.vault for buildTurnFactory, which now passes undefined for nowMsFn to reach the new last parameter (engine-factory.ts:119-138), and a DailyNoteFinder over it for DateToolService in buildHarnessTools, with this.nowFn to SearchToolsService.

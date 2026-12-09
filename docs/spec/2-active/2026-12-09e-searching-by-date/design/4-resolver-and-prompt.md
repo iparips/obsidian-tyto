@@ -55,7 +55,7 @@ no date in "three weeks": name a day, as "three weeks ago" does, or a span back 
 
 ## What resolve_date Answers For A Day
 
-DateToolService.resolve (Engine) becomes async and takes TurnState. For a resolved day it passes turn.dailyNoteFormat to DailyNoteFinder.findNotesDated (Search, new) and appends one sentence to ResolvedDate.describe:
+DateToolService.resolve (Engine) takes TurnState, and stays synchronous, since the finder lists paths and reads no file. For a resolved day it passes turn.dailyNoteFormat to DailyNoteFinder.findNotesDated (Search, new) and appends one sentence to ResolvedDate.describe:
 
 | The vault                         | Appended                                                                     |
 | --------------------------------- | ---------------------------------------------------------------------------- |
