@@ -66,4 +66,4 @@ static buildMatchingBlock(result: TagListResult): string
 - A grepOrderOf() passes 'modified' as fieldWhenUnsent. glob keeps orderOf(), unchanged.
 - reported() takes the TagListResult and joins TagReport.buildMatchingBlock after the report.
 
-The file is 115 lines with 15 of imports. These changes add about ten lines of code, inside the 120-line limit.
+The file was 115 lines with 15 of imports. These changes bring it to 132 lines with 17 of imports, so 115 of code, inside the 120-line limit.
