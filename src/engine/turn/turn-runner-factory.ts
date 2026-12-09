@@ -6,7 +6,7 @@ import { HarnessToolsService } from '../tools/harness-tools-service'
 import { TargetNoteResolver } from '../note-binding/target-note-resolver'
 import { ToolDispatcher } from '../tool-dispatcher'
 import { ConversationTurnRunner } from './conversation-turn-runner'
-import { TurnRepository } from './turn-repository'
+import { CurrentTurnRepository } from './current-turn-repository'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { TurnCancellationController } from './turn-cancellation-controller'
 import { NoteChoiceService } from '../waiting/note-choice-service'
@@ -85,7 +85,7 @@ export class TurnRunnerFactory {
     if (resolution.hasFailed()) return Outcomes.failure('apply', resolution.reason)
     const skills = await this.skillRepository.listSkills()
     const dailyNoteFormat = await this.readDailyNoteFormat()
-    const turnRepository = new TurnRepository(
+    const currentTurnRepository = new CurrentTurnRepository(
       resolution.noteOrNull(),
       skills,
       new NotesOpenedCounter(),
@@ -96,9 +96,11 @@ export class TurnRunnerFactory {
       dailyNoteFormat,
     )
     const cancellationController = new TurnCancellationController()
-    const askers = this.askersFor(cancellationController, turnRepository.notesChosenByUser)
-    const toolDispatcher = this.dispatcherFor(turnRepository, cancellationController, askers)
-    return Outcomes.success(this.buildTurn(turnRepository, toolDispatcher, cancellationController))
+    const askers = this.askersFor(cancellationController, currentTurnRepository.notesChosenByUser)
+    const toolDispatcher = this.dispatcherFor(currentTurnRepository, cancellationController, askers)
+    return Outcomes.success(
+      this.buildTurn(currentTurnRepository, toolDispatcher, cancellationController),
+    )
   }
 
   // A vault with search off is offered neither tool that dates a note, so it reads no file.
@@ -109,7 +111,7 @@ export class TurnRunnerFactory {
   }
 
   private buildTurn(
-    repository: TurnRepository,
+    repository: CurrentTurnRepository,
     toolDispatcher: ToolDispatcher,
     cancellationController: TurnCancellationController,
   ): ConversationTurnRunner {
@@ -151,7 +153,7 @@ export class TurnRunnerFactory {
   }
 
   private dispatcherFor(
-    repository: TurnRepository,
+    repository: CurrentTurnRepository,
     cancellationController: TurnCancellationController,
     askers: TurnAskersService,
   ): ToolDispatcher {

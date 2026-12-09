@@ -15,9 +15,9 @@ import {
 // shortlist but cannot move the session or park a turn on a person.
 export type HarnessResult = TextResult | ChoiceResult | OpenNoteResult | ObsidianCommandRanResult
 
-// What a tool reads off the turn it runs in. Narrower than TurnRepository, so
-// the tools see the counters they spend and the reads they record, and nothing
-// else.
+// What a tool reads off the turn it runs in. Narrower than
+// CurrentTurnRepository, so the tools see the counters they spend and the reads
+// they record, and nothing else.
 export interface TurnState {
   readonly notesOpenedCounter: NotesOpenedCounter
   readonly pathsReturnedByVault: PathsReturnedByVaultRepository

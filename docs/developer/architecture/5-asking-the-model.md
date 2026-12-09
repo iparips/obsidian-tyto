@@ -16,21 +16,21 @@ constructing what does not, so the turn-scoped boundary is one class.
 | Collaborator               | Scope   | Supplies to the ask                  |
 | -------------------------- | ------- | ------------------------------------ |
 | SessionRepository          | Session | The chat history, across turns       |
-| TurnRepository             | Turn    | Target note, skills, AGENTS.md chain |
+| CurrentTurnRepository      | Turn    | Target note, skills, AGENTS.md chain |
 | TurnCancellationController | Turn    | The abort signal the provider takes  |
 | HarnessToolsService        | Session | Tool schemas, allowed commands       |
 | ChatProvider               | Session | The completion itself                |
 
 Only the history and the harness reach are session-scoped. An editor handle
-cannot outlive its turn, so the note reaches the request through TurnRepository
-rather than being held.
+cannot outlive its turn, so the note reaches the request through
+CurrentTurnRepository rather than being held.
 
 ```mermaid
 sequenceDiagram
     participant Runner as ConversationTurnRunner [Engine Turn]
     participant Counter as IterationCounter [Engine Turn Spending]
     participant Model as ModelService [Engine Turn]
-    participant TurnRepo as TurnRepository [Engine Turn]
+    participant TurnRepo as CurrentTurnRepository [Engine Turn]
     participant Session as SessionRepository [Session]
     participant Cancel as TurnCancellationController [Engine Turn]
     participant Prompt as PromptFactory [Model Prompt]

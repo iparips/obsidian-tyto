@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { TurnRepository } from '../turn/turn-repository'
+import { CurrentTurnRepository } from '../turn/current-turn-repository'
 import { AgentsMdChain } from '../../agents/agents-md-chain'
 import { AgentsMdFile } from '../../agents/agents-md-file'
 import { OpenNote } from '../note-editing/open-note'
@@ -11,11 +11,11 @@ const aResolvedNote = (path: string, chain = new AgentsMdChain()): ResolvedNote 
   return new ResolvedNote(new OpenNote(editor.asEditor(), path, editor.getCursor()), chain)
 }
 
-describe('TurnRepository', () => {
-  let turn: TurnRepository
+describe('CurrentTurnRepository', () => {
+  let turn: CurrentTurnRepository
 
   beforeEach(() => {
-    turn = new TurnRepository(aResolvedNote('note.md'))
+    turn = new CurrentTurnRepository(aResolvedNote('note.md'))
   })
 
   describe('when the turn opens', () => {
@@ -38,7 +38,7 @@ describe('TurnRepository', () => {
 
   describe('when the session is unbound', () => {
     beforeEach(() => {
-      turn = new TurnRepository(null)
+      turn = new CurrentTurnRepository(null)
     })
 
     it('reports itself unbound when it holds no note', () => {

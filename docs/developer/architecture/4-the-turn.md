@@ -152,11 +152,12 @@ PathsReturnedByVaultRepository, is session-scoped and lives in
 TurnRunnerFactory. It records every path the vault returned, a read included,
 so a note found in one turn can be opened in the next.
 
-TurnRepository holds a second, per-turn copy that glob and grep fill with what
-they found outside the skills folder. The check on how a turn ends reads that
-one: a turn answers through answer_from_search only when its own search found
-notes and it wrote to none. A read of the note it edits, an earlier turn's
-search and a skill reading its own references all leave it alone.
+CurrentTurnRepository holds a second, per-turn copy that glob and grep fill
+with what they found outside the skills folder. The check on how a turn ends
+reads that one: a turn answers through answer_from_search only when its own
+search found notes and it wrote to none. A read of the note it edits, an
+earlier turn's search and a skill reading its own references all leave it
+alone.
 
 ## References
 

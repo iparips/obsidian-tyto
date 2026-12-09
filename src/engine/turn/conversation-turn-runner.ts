@@ -4,7 +4,7 @@ import { TurnEndingService } from '../turn-ending-service'
 import { ModelService } from './model-service'
 import { ToolCallExecutor } from './tool-call-executor'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { TurnRepository } from './turn-repository'
+import { CurrentTurnRepository } from './current-turn-repository'
 import { TurnSpend } from './spending/turn-spend'
 import { TurnOutcomes } from './ending/turn-outcomes'
 import { EndedTurn, TurnStepOutcome, TurnStepOutcomes } from './ending/turn-step-outcome'
@@ -17,7 +17,7 @@ import { SearchAnswerVerdict } from './ending/search-answer-verdict'
 // its collaborators and drives them; what it spends lives in TurnSpend.
 export class ConversationTurnRunner {
   constructor(
-    private repository: TurnRepository,
+    private repository: CurrentTurnRepository,
     private cancellationController: TurnCancellationController,
     private modelService: ModelService,
     private toolCallExecutor: ToolCallExecutor,

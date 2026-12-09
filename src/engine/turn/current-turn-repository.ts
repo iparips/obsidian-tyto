@@ -15,7 +15,7 @@ import { DailyNoteFormat } from '../../search/daily-notes/daily-note-format'
 // SessionRepository because an editor handle cannot outlive the turn: kept
 // across turns it goes stale silently, whereas a path re-resolves and fails
 // loudly.
-export class TurnRepository {
+export class CurrentTurnRepository {
   private lastEditEnd: EditorPosition | null = null
   private unwritablePath: string | null = null
   private refusedOpenPath: string | null = null

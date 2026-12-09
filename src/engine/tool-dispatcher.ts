@@ -10,7 +10,7 @@ import { HarnessToolsService } from './tools/harness-tools-service'
 import { HarnessResult } from './tools/harness-result'
 import { HarnessResultKind } from './tools/harness-result-kind'
 import { NoteOpenedByObsidianCommand } from '../commands/models/note-opened-by-obsidian-command'
-import { TurnRepository } from './turn/turn-repository'
+import { CurrentTurnRepository } from './turn/current-turn-repository'
 import { TargetNoteResolver } from './note-binding/target-note-resolver'
 import { SessionRepository } from '../session/session-repository'
 import { TurnProgressPublisher } from './turn-progress-publisher'
@@ -53,7 +53,7 @@ export class ToolDispatcher {
     private noteEditTool: NoteEditTool,
     private harnessToolsService: HarnessToolsService,
     private turnProgressPublisher: TurnProgressPublisher,
-    private turnRepository: TurnRepository,
+    private currentTurnRepository: CurrentTurnRepository,
     private cancellationController: TurnCancellationController,
     private noteChoiceService: NoteChoiceService,
     private userQuestionService: UserQuestionService,
@@ -113,7 +113,7 @@ export class ToolDispatcher {
   // can act on rather than every name the catalogue defines.
   private offeredToolNames(): string[] {
     return this.harnessToolsService
-      .getToolCallSchemas(this.turnRepository.definesSkills())
+      .getToolCallSchemas(this.currentTurnRepository.definesSkills())
       .map((schema) => schema.name)
   }
 
@@ -133,13 +133,13 @@ export class ToolDispatcher {
   }
 
   private isSkillDeclarationRequired(call: ToolCall): boolean {
-    return call.requiresApplicableSkillsAttribute() && this.turnRepository.definesSkills()
+    return call.requiresApplicableSkillsAttribute() && this.currentTurnRepository.definesSkills()
   }
 
   private checkDeclaredSkills(call: ToolCall): SkillDeclarationOutcome {
     const checker = new SkillDeclarationChecker(
-      this.turnRepository.skills(),
-      this.turnRepository.skillNamesRead(),
+      this.currentTurnRepository.skills(),
+      this.currentTurnRepository.skillNamesRead(),
     )
     return checker.check(ApplicableSkillsFactory.from(call))
   }
@@ -158,7 +158,7 @@ export class ToolDispatcher {
       this.turnProgressPublisher.publishProgressLineFn(
         ProgressLine.edited(
           outcome.descriptionForUser(),
-          this.turnRepository.targetNote()?.path ?? null,
+          this.currentTurnRepository.targetNote()?.path ?? null,
           outcome.wroteThrough === 'vault',
         ),
       )
@@ -174,15 +174,15 @@ export class ToolDispatcher {
   // actually followed rather than one the model asked for and did not get.
   private async loadSkill(call: ToolCall): Promise<string> {
     const name = call.argument('name')
-    const skill = this.turnRepository.getSkillNamed(name)
+    const skill = this.currentTurnRepository.getSkillNamed(name)
     if (!skill) return `no skill named ${name} in this vault`
     // Its steps are already in this conversation, so a second read sends the
     // whole body again to say what the model was told once.
-    if (this.turnRepository.hasLoaded(skill.name))
+    if (this.currentTurnRepository.hasLoaded(skill.name))
       return `you already loaded ${skill.name} in this session; follow the steps you were given`
     const body = await this.skillRepository.readBody(skill)
     if (body === null) return `skill ${skill.name} could not be read`
-    this.turnRepository.recordSkillLoaded(skill.name)
+    this.currentTurnRepository.recordSkillLoaded(skill.name)
     this.turnProgressPublisher.skillLoadedFn(skill.name)
     return body
   }
@@ -191,7 +191,7 @@ export class ToolDispatcher {
   private async callHarnessTool(call: ToolCall): Promise<ToolCallOutcome> {
     const harnessResult: HarnessResult = await this.harnessToolsService.execute(
       call,
-      this.turnRepository,
+      this.currentTurnRepository,
     )
     this.publishStepSummary(call, harnessResult)
     return this.handleToolResult(harnessResult)
@@ -225,7 +225,7 @@ export class ToolDispatcher {
   // every step without a tool returning it.
   private getPathsTheModelWasShown(): ReadonlySet<string> {
     const target = this.sessionRepository.targetNote()
-    const returned = this.turnRepository.pathsReturnedByVault.pathsLongestFirst()
+    const returned = this.currentTurnRepository.pathsReturnedByVault.pathsLongestFirst()
     return new Set(target === null ? returned : [...returned, target])
   }
 
@@ -280,7 +280,7 @@ export class ToolDispatcher {
   // refused and reports what stopped rather than claiming an edit (NFR1).
   private async openModelChosenNote(path: string): Promise<ToolCallOutcome> {
     if (!this.noteChoiceService.holds(path)) return this.refuseUnchosen(path)
-    this.turnRepository.recordOpen(path)
+    this.currentTurnRepository.recordOpen(path)
     // Opened before the target moves, because retargeting resolves against an
     // editor: a note the user has never had on screen has none until this runs.
     await this.noteOpener?.open(path)
@@ -298,7 +298,7 @@ export class ToolDispatcher {
   private refuseUnchosen(path: string): ToolCallOutcome {
     // Recorded, or the next edit lands on whatever note is still bound: a turn
     // refused here once wrote to the previous turn's note and reported success.
-    this.turnRepository.cannotOpen(path)
+    this.currentTurnRepository.cannotOpen(path)
     const reason = `${path} was not chosen by the user this turn; call choose_note with it now, then open it. Do not ask the user in prose`
     this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refused(OPEN_NOTE, reason))
     return ToolCallOutcome.refused(reason)
@@ -349,10 +349,10 @@ export class ToolDispatcher {
     // the turn an editor showing the note they moved to.
     const maybeNote = await this.targetNoteResolver.resolveOrNothing(path)
     if (maybeNote === null) {
-      this.turnRepository.cannotWriteTo(path)
+      this.currentTurnRepository.cannotWriteTo(path)
       return false
     }
-    this.turnRepository.retargetTo(maybeNote)
+    this.currentTurnRepository.retargetTo(maybeNote)
     if (!alreadyBound) this.turnProgressPublisher.retargetedFn(path, false)
     return true
   }

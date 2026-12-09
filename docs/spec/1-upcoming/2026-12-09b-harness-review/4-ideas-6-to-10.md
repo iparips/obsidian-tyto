@@ -25,7 +25,7 @@ Effort: M. Engine, session and a view all change.
 What and where
 
 - OpenCode discovers instruction files from every file the agent reads: opencode/packages/core/src/tool/plugin/read.ts.
-- Tyto today: the chain is resolved from the target note at the turn's start and held on TurnRepository (Engine). After open_note or a command moves the target to another folder, that folder's AGENTS.md is missing until the next turn.
+- Tyto today: the chain is resolved from the target note at the turn's start and held on CurrentTurnRepository (Engine). After open_note or a command moves the target to another folder, that folder's AGENTS.md is missing until the next turn.
 
 Why it fits
 
@@ -33,7 +33,7 @@ Why it fits
 
 How it fits
 
-- Where the target is rebound mid-turn, TurnRepository refreshes the chain through AgentsMdRepository (Agents). The next request's system prompt carries it, with the existing cap and fencing.
+- Where the target is rebound mid-turn, CurrentTurnRepository refreshes the chain through AgentsMdRepository (Agents). The next request's system prompt carries it, with the existing cap and fencing.
 - Scope it to the target note. Loading instructions for every note merely read would let a search pull in unrelated folders' rules.
 
 Effort: S.

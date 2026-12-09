@@ -3,7 +3,7 @@ import { RepeatedRefusalCounter } from './spending/repeated-refusal-counter'
 import { SessionRepository } from '../../session/session-repository'
 import { ToolDispatcher } from '../tool-dispatcher'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { TurnRepository } from './turn-repository'
+import { CurrentTurnRepository } from './current-turn-repository'
 import { ProgressLine } from '../progress-line'
 import { ToolCallOutcome } from '../tool-call-outcome'
 
@@ -27,7 +27,7 @@ const REPEATED_LOOKUP_REFUSAL =
 export class ToolCallExecutor {
   constructor(
     private sessionRepository: SessionRepository,
-    private turnRepository: TurnRepository,
+    private currentTurnRepository: CurrentTurnRepository,
     private toolDispatcher: ToolDispatcher,
     private turnProgressPublisher: TurnProgressPublisher,
   ) {}
@@ -84,7 +84,7 @@ export class ToolCallExecutor {
   }
 
   private isRepeatedLookup(call: ToolCall): boolean {
-    return call.isLookup() && this.turnRepository.lookupsAnswered.hasAnswered(call)
+    return call.isLookup() && this.currentTurnRepository.lookupsAnswered.hasAnswered(call)
   }
 
   // Recorded against RepeatedRefusalCounter, unlike the two above: the reason
@@ -105,7 +105,7 @@ export class ToolCallExecutor {
   ): Promise<string | null> {
     const toolCallOutcome = await this.toolDispatcher.execute(call)
     this.sessionRepository.appendChatMessage(toolCallOutcome.buildChatMessage(call.id))
-    this.turnRepository.storeCursorPositionAndWrittenNote(toolCallOutcome.editEndPosition)
+    this.currentTurnRepository.storeCursorPositionAndWrittenNote(toolCallOutcome.editEndPosition)
     this.recordLookups(call, toolCallOutcome)
     refusals.record(toolCallOutcome.refusal ?? null)
     return toolCallOutcome.answerEndingTheTurn ?? null
@@ -113,7 +113,7 @@ export class ToolCallExecutor {
 
   // A refused lookup is not recorded, so the retry its refusal asks for runs.
   private recordLookups(call: ToolCall, toolCallOutcome: ToolCallOutcome): void {
-    const lookups = this.turnRepository.lookupsAnswered
+    const lookups = this.currentTurnRepository.lookupsAnswered
     if (toolCallOutcome.editEndPosition !== undefined) lookups.clear()
     else if (call.isLookup() && toolCallOutcome.refusal === undefined) lookups.recordAnswered(call)
   }

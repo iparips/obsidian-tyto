@@ -2,8 +2,9 @@ import { SearchHit } from '../../search/models/search-hit'
 
 // The holder states the scope. The session's copy makes an opened note one the
 // vault returned rather than one the model recalled (FR3), and finding a note
-// does not expire the way consent to write to it does. TurnRepository holds a
-// per-turn copy of search results alone, which decides how the turn may end.
+// does not expire the way consent to write to it does. CurrentTurnRepository
+// holds a per-turn copy of search results alone, which decides how the turn
+// may end.
 export class PathsReturnedByVaultRepository {
   private readonly paths = new Set<string>()
 

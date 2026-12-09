@@ -4,28 +4,28 @@ import { ApplyResult, TargetNoteWriter } from '../note-editing/target-note-write
 import { NoteChoiceService } from '../waiting/note-choice-service'
 import { NoteOperationParser } from '../note-editing/note-operation-parser'
 import { OpenNote } from '../note-editing/open-note'
-import { TurnRepository } from '../turn/turn-repository'
+import { CurrentTurnRepository } from '../turn/current-turn-repository'
 import { ToolCallOutcome } from '../tool-call-outcome'
 
 export class NoteEditTool {
   constructor(
     private targetNoteWriter: TargetNoteWriter,
-    private turnRepository: TurnRepository,
+    private currentTurnRepository: CurrentTurnRepository,
     private noteChoiceService: NoteChoiceService,
   ) {}
 
   async execute(call: ToolCall): Promise<ToolCallOutcome> {
-    const refused = this.turnRepository.refusedOpen()
+    const refused = this.currentTurnRepository.refusedOpen()
     if (refused)
       return ToolCallOutcome.of(
         `your open of ${refused} was refused, so it is not the note this edit would reach; call choose_note with it, open it, then edit. Never edit the note bound from an earlier turn`,
       )
-    const unwritable = this.turnRepository.unwritableNote()
+    const unwritable = this.currentTurnRepository.unwritableNote()
     if (unwritable)
       return ToolCallOutcome.of(
         `${unwritable} is not editable yet; stop and tell the user to open it`,
       )
-    const note = this.turnRepository.targetNote()
+    const note = this.currentTurnRepository.targetNote()
     if (!note)
       return ToolCallOutcome.of('no note is open; tell the user to open one before editing')
     return this.callToolOnNote(call, note)
@@ -61,11 +61,11 @@ export class NoteEditTool {
   // a model copying a long note loses whitespace the same way on every attempt,
   // so a refusal it caused could never be cleared by re-reading.
   private async refuseUncurrentWrite(note: OpenNote): Promise<ToolCallOutcome | null> {
-    if (!this.turnRepository.notesRead.includes(note.path))
+    if (!this.currentTurnRepository.notesRead.includes(note.path))
       return ToolCallOutcome.of(
         `call read_note on ${note.path} in this turn before writing the whole of it`,
       )
-    const contentsRead = this.turnRepository.notesRead.getContentsRead(note.path)
+    const contentsRead = this.currentTurnRepository.notesRead.getContentsRead(note.path)
     if ((await this.readNote(note)) !== contentsRead)
       return ToolCallOutcome.of(
         `${note.path} has changed since you read it; read it again and rewrite from what it says now`,
@@ -108,7 +108,7 @@ export class NoteEditTool {
     const result = await this.writeRecordingThePath(note, op)
     if (result.applied)
       return ToolCallOutcome.edited(
-        `turn ${this.turnRepository.turnNumber}, edit ${this.turnRepository.countEditApplied()}: ${tool} applied to ${note.path}, ending at line ${result.endedAt.line + 1}`,
+        `turn ${this.currentTurnRepository.turnNumber}, edit ${this.currentTurnRepository.countEditApplied()}: ${tool} applied to ${note.path}, ending at line ${result.endedAt.line + 1}`,
         result.endedAt,
         result.wroteThrough,
         'applied',
@@ -136,14 +136,17 @@ export class NoteEditTool {
   // The record is what lets the next trust test flush this view before it
   // compares, so it is written here rather than left to the caller to remember.
   private async writeRecordingThePath(note: OpenNote, op: EditOperation): Promise<ApplyResult> {
-    const wroteThroughEditor = this.turnRepository.wasWrittenThroughEditor(note.path)
+    const wroteThroughEditor = this.currentTurnRepository.wasWrittenThroughEditor(note.path)
     const result = await this.targetNoteWriter.write(note, op, wroteThroughEditor)
     if (result.applied && result.wroteThrough === 'editor')
-      this.turnRepository.recordWrittenThroughEditor(note.path)
+      this.currentTurnRepository.recordWrittenThroughEditor(note.path)
     return result
   }
 
   private async readNote(note: OpenNote): Promise<string> {
-    return this.targetNoteWriter.read(note, this.turnRepository.wasWrittenThroughEditor(note.path))
+    return this.targetNoteWriter.read(
+      note,
+      this.currentTurnRepository.wasWrittenThroughEditor(note.path),
+    )
   }
 }

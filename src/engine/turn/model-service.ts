@@ -9,7 +9,7 @@ import { HarnessToolsService } from '../tools/harness-tools-service'
 import { SessionRepository } from '../../session/session-repository'
 import { TranscriptRepository } from '../../session/transcript/transcript-repository'
 import { TurnCancellationController } from './turn-cancellation-controller'
-import { TurnRepository } from './turn-repository'
+import { CurrentTurnRepository } from './current-turn-repository'
 import { ReplyStopwatch } from './reply-stopwatch'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteDetails } from '../note-editing/note-details'
@@ -21,7 +21,7 @@ import { TurnProgressPublisher } from '../turn-progress-publisher'
 export class ModelService {
   constructor(
     private sessionRepository: SessionRepository,
-    private turnRepository: TurnRepository,
+    private currentTurnRepository: CurrentTurnRepository,
     private turnCancellationController: TurnCancellationController,
     private modelProvider: ChatProvider,
     private harnessToolsService: HarnessToolsService,
@@ -44,7 +44,7 @@ export class ModelService {
     const stopwatch = new ReplyStopwatch(this.nowMsFn)
     const answer = await this.modelProvider.complete(
       parts.asMessagesAround(request.chatHistory),
-      this.harnessToolsService.getToolCallSchemas(this.turnRepository.definesSkills()),
+      this.harnessToolsService.getToolCallSchemas(this.currentTurnRepository.definesSkills()),
       this.turnCancellationController.signal(),
       stopwatch,
     )
@@ -73,12 +73,12 @@ export class ModelService {
   private async requestForModel(budget: TurnBudget): Promise<ModelRequest> {
     return new ModelRequest(
       await this.targetNoteDetails(),
-      this.turnRepository.skills(),
-      this.turnRepository.agentMdChain(),
+      this.currentTurnRepository.skills(),
+      this.currentTurnRepository.agentMdChain(),
       this.sessionRepository.chatHistory(),
       this.harnessToolsService.allowedCommands(),
       this.harnessToolsService.hasSearchEnabled(),
-      this.turnRepository.turnNumber,
+      this.currentTurnRepository.turnNumber,
       this.harnessToolsService.today(),
       budget,
     )
@@ -87,11 +87,11 @@ export class ModelService {
   // Through the writer rather than off the handle the turn holds: a tab that
   // moved would put another note's content under the target's path.
   private async targetNoteDetails(): Promise<NoteDetails | null> {
-    const target = this.turnRepository.targetNote()
+    const target = this.currentTurnRepository.targetNote()
     if (!target) return null
     return this.targetNoteWriter.getDetails(
       target,
-      this.turnRepository.wasWrittenThroughEditor(target.path),
+      this.currentTurnRepository.wasWrittenThroughEditor(target.path),
     )
   }
 
