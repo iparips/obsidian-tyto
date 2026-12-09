@@ -16,6 +16,8 @@ export class GrepResult {
     readonly notesSearched: number = 0,
     // Where any note searched was given a year by D8's rule, which the model is told to say.
     readonly yearAssumed: boolean = false,
+    // A note_name_date sort in a vault that dates no notes, so the rows are in path order.
+    readonly dateOrderUnavailable: boolean = false,
   ) {}
 
   wasTrimmed(): boolean {

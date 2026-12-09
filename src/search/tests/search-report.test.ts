@@ -134,6 +134,15 @@ describe('SearchReport', () => {
         expect(SearchReport.ofGrep('walk', result)).toBe('Reference/Walks.md (1 match): a walk')
       })
 
+      it('leads with the line saying the vault dates no notes when the date order is unavailable', () => {
+        const result = new GrepResult([DATED], 1, false, false, 5, false, true)
+
+        expect(SearchReport.ofGrep('walk', result).split('\n')[0]).toBe(
+          'This vault dates no notes, because the Daily notes core plugin is off, so these are in ' +
+            'path order, not by the day each records.',
+        )
+      })
+
       it('leads with the assumed-year line when a year was assumed with no span', () => {
         const result = new GrepResult([DATED], 1, false, false, 5, true)
 

@@ -167,7 +167,7 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
           description:
             'The last day of the span, YYYY-MM-DD, included. Omit it to search up to today.',
         },
-        sort: { type: 'string', enum: ['path', 'modified', 'matches'] },
+        sort: { type: 'string', enum: ['path', 'modified', 'matches', 'note_name_date'] },
         order: { type: 'string', enum: ['ascending', 'descending'] },
       },
       required: ['pattern'],

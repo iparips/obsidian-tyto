@@ -26,6 +26,7 @@ const SORT_KEYS: SortKeys<DatedHit> = {
   path: (dated) => dated.hit.path,
   modified: (dated) => dated.modified,
   matches: (dated) => dated.hit.score,
+  noteNameDate: (dated) => dated.hit.date?.isoDate ?? null,
 }
 
 // The path filter runs before the read, so narrowing a grep to a folder costs
@@ -74,7 +75,9 @@ export class NoteGrep {
     )
     const found = scanned.filter((dated): dated is DatedHit => dated !== null)
     const sorted = order.sorted(found, SORT_KEYS)
-    return NoteGrep.capped(sorted, found.length, request, files.length, selection.yearAssumed)
+    const unavailable = order.ordersByNoteNameDate() && !request.datesNotes()
+    const total = found.length
+    return NoteGrep.capped(sorted, total, request, files.length, selection.yearAssumed, unavailable)
   }
 
   // The expression runs against the note's full text rather than line by line:
@@ -111,10 +114,12 @@ export class NoteGrep {
     request: GrepRequest,
     notesSearched: number,
     spanAssumedAYear: boolean,
+    dateOrderUnavailable: boolean,
   ): GrepResult {
     const shown = found.slice(0, NoteGrep.capOf(request)).map((dated) => dated.hit)
     const yearAssumed = spanAssumedAYear || shown.some((hit) => hit.date?.yearAssumed === true)
-    return new GrepResult(shown, total, request.pathsOnly, false, notesSearched, yearAssumed)
+    const { pathsOnly } = request
+    return new GrepResult(shown, total, pathsOnly, false, notesSearched, yearAssumed, dateOrderUnavailable)
   }
 
   private static capOf(request: GrepRequest): number {

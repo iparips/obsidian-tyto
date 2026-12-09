@@ -4,6 +4,9 @@ import { GrepResult } from './models/grep-result'
 const ASSUMED_YEAR =
   "These daily notes' names carry no year, so each was given the latest such day up to a " +
   'week from today. Tell the user the years were assumed.'
+const NO_DATE_ORDER =
+  'This vault dates no notes, because the Daily notes core plugin is off, so these are in path ' +
+  'order, not by the day each records.'
 const WORDS_NOT_TOPICS = 'Grep matches the words you give it, not what the notes are about'
 
 // What the model reads back from a search. Specified here rather than left to
@@ -60,6 +63,7 @@ export class SearchReport {
     if (result.readNothing) return SearchReport.readNothing(scope)
     if (result.total === 0) return SearchReport.foundNothing(pattern, result.notesSearched, scope)
     return [
+      ...(result.dateOrderUnavailable ? [NO_DATE_ORDER] : []),
       ...(result.yearAssumed ? [ASSUMED_YEAR] : []),
       ...SearchReport.rows(result),
       ...SearchReport.trimmedLine(result.hits.length, result),

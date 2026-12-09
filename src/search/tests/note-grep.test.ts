@@ -330,6 +330,29 @@ describe('NoteGrep', () => {
       expect(result.hits.find((hit) => hit.path === QUOTE)?.date).toBeNull()
     })
 
+    describe('when sorted by note_name_date', () => {
+      const OLDER = '1 - Journal/Weekly/Week-46/11-14-Sat.md'
+
+      it('returns the newest dated hit first, then undated hits after the dated ones', async () => {
+        vault.withNote(OLDER, 'roofing').withNote(WEDNESDAY, 'roofing')
+
+        const result = valueOf(await find(datedRequest(), 'note_name_date'))
+
+        expect(result.hits.map((hit) => hit.path)).toEqual([WEDNESDAY, OLDER, JOURNAL, QUOTE])
+      })
+
+      it('caps after sorting, so the newest survive the cap', async () => {
+        Array.from({ length: 10 }, (_unused, index) =>
+          vault.withNote(`Archive/roofing-${index}.md`, 'roofing'),
+        )
+        vault.withNote(WEDNESDAY, 'roofing')
+
+        const result = valueOf(await find(datedRequest(), 'note_name_date'))
+
+        expect(result.hits[0].path).toBe(WEDNESDAY)
+      })
+    })
+
     describe('when the format names neither year nor weekday', () => {
       it('marks the year assumed where a hit shown carries an assumed year', async () => {
         vault.withNote('Daily/11-02.md', 'roofing')
@@ -346,6 +369,23 @@ describe('NoteGrep', () => {
 
         expect(result.yearAssumed).toBe(false)
       })
+    })
+  })
+
+  describe('when the request carries no dating', () => {
+    it('returns hits in path order and marks the date order unavailable, sorted by note_name_date', async () => {
+      const result = valueOf(await find(aRequest('roofing'), 'note_name_date'))
+
+      expect([result.hits.map((hit) => hit.path), result.dateOrderUnavailable]).toEqual([
+        [JOURNAL, QUOTE],
+        true,
+      ])
+    })
+
+    it('leaves the date order available when sorted by modified', async () => {
+      const result = valueOf(await find(aRequest('roofing'), 'modified'))
+
+      expect(result.dateOrderUnavailable).toBe(false)
     })
   })
 })
