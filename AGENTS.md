@@ -105,6 +105,10 @@ installed build still names its functions.
   commit separate from the change you were making.
 - It writes main.js at the repo root. That file is generated, not source.
 
+## Evals
+
+Never run the eval suite locally. Run it only through the Evals workflow in GitHub Actions, so every run leaves a record there.
+
 ## Prompt Changes Are Behaviour Changes
 
 The system prompt is assembled in src/model/prompt/system-prompt.ts from the
