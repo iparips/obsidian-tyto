@@ -24,12 +24,13 @@ These are the examples the eval suite tests, against a sample journal vault.
 
 ### Questions about my notes
 
-| You say                                                                        | Tyto does                                        |
-| ------------------------------------------------------------------------------ | ------------------------------------------------ |
-| "Which walk did I do in Mornington last week"                                  | Names the walk and the note it came from         |
-| "What was the name of the massage therapist I liked from Fernhollow last week" | Picks last week's visit over earlier ones        |
-| "What did I find challenging in the last month"                                | Searches the archive too, within that month only |
-| "Summarise my reflections from last week"                                      | Reads each day of last week and names every note |
+| You say                                                                        | Tyto does                                                                                         |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| "Which walk did I do in Mornington last week"                                  | Names the walk and the note it came from                                                          |
+| "What was the name of the massage therapist I liked from Fernhollow last week" | Picks last week's visit over earlier ones                                                         |
+| "What did I find challenging in the last month"                                | Searches the archive too, within that month only                                                  |
+| "Summarise my reflections from last week"                                      | Reads each day of last week and names every note                                                  |
+| "What were my highlights last month"                                           | Reads every note your reflection tag and highlight words found, and says how many it never opened |
 
 ### Corrections and tags
 

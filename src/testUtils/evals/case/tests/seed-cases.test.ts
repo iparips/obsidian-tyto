@@ -34,6 +34,7 @@ describe('the seed cases', () => {
       'challenges-last-month',
       'grandma-visit-checklist',
       'heading-level-two',
+      'highlights-last-month',
       'last-mornington-walk',
       'massage-therapist',
       'mornington-walk',
