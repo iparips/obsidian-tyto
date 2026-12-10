@@ -1,6 +1,6 @@
 {
   "name": "tyto",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Edit notes by voice. Dictate, restructure lists and headings, and ask questions about your notes in plain speech. AI-powered, using your own Mistral key.",
   "main": "main.js",
   "scripts": {
