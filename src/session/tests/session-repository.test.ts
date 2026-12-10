@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { TFile } from 'obsidian'
 import { SessionRepository } from '../session-repository'
 import { ChatMessage } from '../../model/providers/types'
+import { HistoryTurn } from '../../model/history/history-turn'
+import { SessionHistory } from '../../model/history/session-history'
+import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
 
 describe('SessionRepository', () => {
   let sessions: SessionRepository
@@ -34,26 +37,49 @@ describe('SessionRepository', () => {
       expect(sessions.currentTurnNumber()).toBe(1)
     })
 
-    it('counts the utterance as the turn it started', () => {
-      sessions.appendChatMessage(ChatMessage.user('add a line'))
+    it('does not count a correction appended mid-turn as a turn', () => {
+      sessions.startTurn('which walk')
+      sessions.appendChatMessage(ChatMessage.model('the long one'))
+      sessions.appendChatMessage(ChatMessage.user('answer through answer_from_search'))
 
       expect(sessions.currentTurnNumber()).toBe(1)
     })
 
     it('counts one turn per utterance rather than one per message', () => {
-      sessions.appendChatMessage(ChatMessage.user('add a line'))
+      sessions.startTurn('add a line')
       sessions.appendChatMessage(ChatMessage.model('added it'))
-      sessions.appendChatMessage(ChatMessage.user('now tick it off'))
+      sessions.startTurn('now tick it off')
 
       expect(sessions.currentTurnNumber()).toBe(2)
     })
 
-    it('numbers a restored session from the utterances it was restored with', () => {
-      const restored = SessionRepository.restored('note.md', [
-        ChatMessage.user('add a line'),
-        ChatMessage.model('added it'),
-        ChatMessage.user('now tick it off'),
-      ])
+    it('counts each user message of a restored unmarked prefix as a turn before its turns', () => {
+      const restored = SessionRepository.restored(
+        'note.md',
+        SessionHistory.of(
+          [
+            ChatMessage.user('add a line'),
+            ChatMessage.model('added it'),
+            ChatMessage.user('tick it'),
+          ],
+          [HistoryTurn.of([ChatMessage.user('and the next')], null)],
+        ),
+      )
+
+      expect(restored.currentTurnNumber()).toBe(3)
+    })
+
+    it('numbers a restored session of marked turns by its turns', () => {
+      const restored = SessionRepository.restored(
+        'note.md',
+        SessionHistory.of(
+          [],
+          [
+            HistoryTurn.of([ChatMessage.user('add a line')], TurnEndingKind.Replied),
+            HistoryTurn.of([ChatMessage.user('tick it')], TurnEndingKind.Replied),
+          ],
+        ),
+      )
 
       expect(restored.currentTurnNumber()).toBe(2)
     })
@@ -115,10 +141,10 @@ describe('SessionRepository', () => {
 
   describe('when a session is restored from a record', () => {
     beforeEach(() => {
-      sessions = SessionRepository.restored('Journal/day.md', [
-        ChatMessage.user('add a heading'),
-        ChatMessage.model('added it'),
-      ])
+      sessions = SessionRepository.restored(
+        'Journal/day.md',
+        SessionHistory.of([ChatMessage.user('add a heading'), ChatMessage.model('added it')], []),
+      )
     })
 
     it('targets the stored path when the record named one', () => {
@@ -133,16 +159,98 @@ describe('SessionRepository', () => {
     })
 
     it('reports itself unbound when the record named no target', () => {
-      expect(SessionRepository.restored(null, []).isBound()).toBe(false)
+      expect(SessionRepository.restored(null, SessionHistory.of([], [])).isBound()).toBe(false)
+    })
+
+    it('holds an unmarked record as the prefix, with no turns', () => {
+      expect(sessions.sessionHistory()).toEqual(
+        SessionHistory.of([ChatMessage.user('add a heading'), ChatMessage.model('added it')], []),
+      )
+    })
+  })
+
+  describe('when a session is restored with turns', () => {
+    const TURN = HistoryTurn.of(
+      [ChatMessage.user('add a heading'), ChatMessage.model('added it')],
+      TurnEndingKind.Replied,
+    )
+
+    beforeEach(() => {
+      sessions = SessionRepository.restored('Journal/day.md', SessionHistory.of([], [TURN]))
+    })
+
+    it('reports the turns with their endings', () => {
+      expect(sessions.sessionHistory()).toEqual(SessionHistory.of([], [TURN]))
+    })
+
+    it('opens the next utterance as a further turn', () => {
+      sessions.startTurn('now tick it')
+
+      expect(sessions.sessionHistory().turns).toEqual([
+        TURN,
+        HistoryTurn.of([ChatMessage.user('now tick it')], null),
+      ])
     })
   })
 
   describe('when the conversation grows', () => {
     it('keeps messages in the order they were appended', () => {
-      sessions.appendChatMessage(ChatMessage.user('first'))
+      sessions.startTurn('first')
       sessions.appendChatMessage(ChatMessage.model('second'))
+      sessions.startTurn('third')
 
-      expect(sessions.chatHistory().map((message) => message.content)).toEqual(['first', 'second'])
+      expect(sessions.chatHistory().map((message) => message.content)).toEqual([
+        'first',
+        'second',
+        'third',
+      ])
+    })
+
+    it('opens a turn on an utterance, holding the messages appended after it', () => {
+      sessions.startTurn('add a line')
+      sessions.appendChatMessage(ChatMessage.model('added it'))
+
+      expect(sessions.sessionHistory()).toEqual(
+        SessionHistory.of(
+          [],
+          [HistoryTurn.of([ChatMessage.user('add a line'), ChatMessage.model('added it')], null)],
+        ),
+      )
+    })
+
+    it('puts messages appended before any turn in the unmarked prefix', () => {
+      sessions.appendChatMessage(ChatMessage.user('restored'))
+
+      expect(sessions.sessionHistory()).toEqual(
+        SessionHistory.of([ChatMessage.user('restored')], []),
+      )
+    })
+  })
+
+  describe('recordTurnEnding', () => {
+    it('sets the ending of the open turn', () => {
+      sessions.startTurn('add a line')
+
+      sessions.recordTurnEnding(TurnEndingKind.Exhausted)
+
+      expect(sessions.sessionHistory().turns).toEqual([
+        HistoryTurn.of([ChatMessage.user('add a line')], TurnEndingKind.Exhausted),
+      ])
+    })
+
+    it('keeps the first ending of a turn that already ended', () => {
+      sessions.startTurn('add a line')
+      sessions.recordTurnEnding(TurnEndingKind.Replied)
+
+      sessions.recordTurnEnding(TurnEndingKind.Failed)
+
+      expect(sessions.sessionHistory().turns[0].ending).toBe(TurnEndingKind.Replied)
+    })
+
+    it('records nothing when no turn has opened', () => {
+      sessions.recordTurnEnding(TurnEndingKind.Failed)
+
+      expect(sessions.sessionHistory()).toEqual(SessionHistory.of([], []))
     })
   })
 })

@@ -129,6 +129,16 @@ describe('ConversationTurnRunner endings', () => {
 
       expect(transcript.recordedEndings()[0].step).toBe(19)
     })
+
+    it('sets the ending on the turn the utterance opened, so a save keeps it', async () => {
+      complete.mockResolvedValue(Outcomes.success(aToolTurn(anAppend())))
+
+      await engine.processUtterance('rename it')
+
+      expect(sessions.sessionHistory().turns.map((turn) => turn.ending)).toEqual([
+        TurnEndingKind.Exhausted,
+      ])
+    })
   })
 
   describe('when the model is refused the same thing twice', () => {

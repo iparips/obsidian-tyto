@@ -4,7 +4,6 @@ import { TurnRunnerFactory } from './turn/turn-runner-factory'
 import { SessionRepository } from '../session/session-repository'
 import { TurnProgressPublisher } from './turn-progress-publisher'
 import { UtteranceQueue } from './utterance-queue'
-import { ChatMessage } from '../model/providers/types'
 import { ToolNoteOpening } from '../session/tool-note-opening'
 import { TurnResult } from './turn/ending/turn-result'
 import { TurnEndingKind } from './turn/ending/turn-ending-kind'
@@ -45,16 +44,18 @@ export class EditEngine {
   }
 
   private async runTurn(text: string): Promise<TurnResult> {
-    this.sessionRepository.appendChatMessage(ChatMessage.user(text))
+    this.sessionRepository.startTurn(text)
     const runnerCreationOutcome = await this.currentTurnRunnerFactory.build()
 
     // A turn that never started still ended, so the failure comes back wearing
     // the kind the rest of the path expects.
-    if (runnerCreationOutcome.hasFailed())
+    if (runnerCreationOutcome.hasFailed()) {
+      this.sessionRepository.recordTurnEnding(TurnEndingKind.Failed)
       return TurnResult.of(
         TurnEndingKind.Failed,
         Outcomes.failure(runnerCreationOutcome.step, runnerCreationOutcome.message),
       )
+    }
 
     this.currentTurnRunner = runnerCreationOutcome.value
 

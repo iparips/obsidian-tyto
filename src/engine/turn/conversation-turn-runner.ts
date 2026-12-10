@@ -44,6 +44,7 @@ export class ConversationTurnRunner {
 
   private recordEndingAndGetResult(endedTurn: EndedTurn): TurnResult {
     this.transcriptRepository.recordEnding(endedTurn.kind, this.modelService.getHistoryLength())
+    this.turnEndingService.recordEnding(endedTurn.kind)
     return TurnResult.ofEndedTurn(endedTurn)
   }
 

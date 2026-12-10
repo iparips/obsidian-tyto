@@ -95,6 +95,14 @@ describe('ConversationTurnRunner answer correction', () => {
       searchesThenReplies(`The quote is in ${FOUND}`, `It is in [[Quotes/roofing|roofing]]`)
     })
 
+    it('keeps the rejected reply and the correction inside the one turn', async () => {
+      await engine.processUtterance('what did roofing cost')
+
+      expect(sessions.sessionHistory().turns.map((turn) => turn.messages[0].content)).toEqual([
+        'what did roofing cost',
+      ])
+    })
+
     it('sends the reply back rather than ending the turn on it', async () => {
       await engine.processUtterance('what did roofing cost')
 

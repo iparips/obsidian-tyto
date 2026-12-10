@@ -41,7 +41,7 @@ sequenceDiagram
 
     Panel->>Entries: transcript entry
     Panel->>Engine: processUtterance
-    Engine->>Messages: user message
+    Engine->>Messages: startTurn
     Note over Entries,Messages: One of the two facts both hold, written by each owner
 
     Engine->>Runner: run
@@ -97,11 +97,16 @@ together.
 ```text
 SessionSnapshotFactory.of(sessions, entries):
   targetPath from the repository
-  messages   from the repository, mapped through StoredMessages
+  messages   from the repository's turns, flattened through StoredMessages.ofHistory,
+             each turn's first message marking the start and the ending
   entries    from the panel, with the restored line dropped
 ```
 
-Restoring splits them again: the messages rebuild a SessionRepository, and the
+The marks are optional fields, so a record an older plugin wrote restores with
+none, and its history is sent whole.
+
+Restoring splits them again: the messages rebuild a SessionRepository, its
+turns rebuilt from those marks through StoredMessages.toHistory, and the
 entries go straight to the panel's props.
 
 The transcript is deliberately absent from the record, because it carries

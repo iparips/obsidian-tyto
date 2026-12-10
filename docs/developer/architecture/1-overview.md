@@ -19,20 +19,20 @@ line. The three nest, and the middle one never reaches the screen.
 
 ## Packages
 
-| Package   | Owns                                                  | Depends on             |
-| --------- | ----------------------------------------------------- | ---------------------- |
-| shared    | Outcome, the result type every package returns        | nothing                |
-| recorder  | The microphone: one utterance per start-stop cycle    | shared                 |
-| model     | Talking to the model: prompt assembly and API access  | engine, shared         |
-| skills    | Skill discovery and reading from the vault            | shared                 |
-| agents    | AGENTS.md discovery and the instruction chain         | shared                 |
-| search    | Reading, globbing and grepping notes                  | shared                 |
-| commands  | The Obsidian commands the plugin registers            | shared                 |
-| engine    | The agent loop and note editing                       | model, skills, session |
-| session   | The Obsidian sidebar: Preact views and panel state    | engine, recorder       |
-| settings  | Settings storage and its settings tab                 | shared                 |
-| wiring    | Construction knowledge: how the packages fit together | every package          |
-| testUtils | Fakes and builders. Test-only, never imported by src  | any                    |
+| Package   | Owns                                                                               | Depends on             |
+| --------- | ---------------------------------------------------------------------------------- | ---------------------- |
+| shared    | Outcome, the result type every package returns                                     | nothing                |
+| recorder  | The microphone: one utterance per start-stop cycle                                 | shared                 |
+| model     | Talking to the model: prompt assembly, the history a request sends, and API access | engine, shared         |
+| skills    | Skill discovery and reading from the vault                                         | shared                 |
+| agents    | AGENTS.md discovery and the instruction chain                                      | shared                 |
+| search    | Reading, globbing and grepping notes                                               | shared                 |
+| commands  | The Obsidian commands the plugin registers                                         | shared                 |
+| engine    | The agent loop and note editing                                                    | model, skills, session |
+| session   | The Obsidian sidebar: Preact views and panel state                                 | engine, recorder       |
+| settings  | Settings storage and its settings tab                                              | shared                 |
+| wiring    | Construction knowledge: how the packages fit together                              | every package          |
+| testUtils | Fakes and builders. Test-only, never imported by src                               | any                    |
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ flowchart LR
     Session["session [Session]<br/>Responsibility: owns the sidebar and the session's state"]
     Engine["engine [Engine]<br/>Responsibility: owns the agent loop and note edits"]
     Recorder["recorder [Recorder]<br/>Responsibility: owns the microphone"]
-    Model["model [Model]<br/>Responsibility: owns prompt assembly and API access"]
+    Model["model [Model]<br/>Responsibility: owns prompt assembly, the history a request sends, and API access"]
     Skills["skills [Skills]<br/>Responsibility: owns skill discovery"]
     Agents["agents [Agents]<br/>Responsibility: owns the AGENTS.md chain"]
     Search["search [Search]<br/>Responsibility: owns reading and searching notes"]
@@ -85,9 +85,10 @@ A package needing a type from one above it means the type belongs lower down,
 not that the arrow should reverse. Two cycles break the rule today, and both
 close by moving values rather than by reversing an arrow.
 
-- Model and engine. Engine calls into model, while model reads OpenNote and
-  NoteDetails back out of engine. Both are what a prompt is made of, so they
-  move below both packages.
+- Model and engine. Engine calls into model, while model reads OpenNote,
+  NoteDetails and TurnEndingKind back out of engine. Each is what a prompt or
+  the history sent with it is made of, so they move below both packages, in
+  2026-12-10-closing-the-model-engine-cycle.
 - Engine and session. Session reads the engine's turn state, and engine names
   SessionRepository and TranscriptRepository across its own files.
   SessionRepository is turn state and moves below both; the transcript splits

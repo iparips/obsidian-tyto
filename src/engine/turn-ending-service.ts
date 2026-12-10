@@ -58,6 +58,11 @@ export class TurnEndingService {
     )
   }
 
+  // Before the result reaches the panel, so the save the panel makes on it carries the ending.
+  recordEnding(kind: TurnEndingKind): void {
+    this.sessionRepository.recordTurnEnding(kind)
+  }
+
   endTurnAsCancelled(notesWritten: readonly string[]): EndedTurn {
     this.sessionRepository.appendChatMessage(
       ChatMessage.model(TurnOutcomes.cancelledNote(notesWritten)),

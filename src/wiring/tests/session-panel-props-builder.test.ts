@@ -325,5 +325,29 @@ describe('SessionPanelPropsBuilder', () => {
       })
       vi.useRealTimers()
     })
+
+    it('restores marked turns with their endings, so the next record carries the marks back', async () => {
+      const messages = [
+        {
+          role: 'user' as const,
+          content: 'add a heading',
+          toolCalls: [],
+          toolCallId: '',
+          startsTurn: true,
+          turnEnding: 'replied',
+        },
+        { role: 'assistant' as const, content: 'added it', toolCalls: [], toolCallId: '' },
+      ]
+      const props = builder.buildFromSessionSnapshot(
+        aSnapshot({ messages }),
+        leaf,
+        startNewSession,
+        onObsidianBackgrounded,
+      )
+
+      const stored = await recordAndRead(props, [])
+
+      expect(stored.messages).toEqual(messages)
+    })
   })
 })

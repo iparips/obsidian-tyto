@@ -25,7 +25,7 @@ export class SessionSnapshotFactory {
     return {
       version: SESSION_SNAPSHOT_VERSION,
       targetPath: sessions.targetNote(),
-      messages: sessions.chatHistory().map((message) => StoredMessages.of(message)),
+      messages: StoredMessages.ofHistory(sessions.sessionHistory()),
       // The restored line is dropped rather than stored: restore adds one, so
       // storing it would stack a second on the next restore and a third after
       // that. It says where this session came back, not where the last one did.

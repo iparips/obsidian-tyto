@@ -18,6 +18,9 @@ import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { FakeWorkspace } from '../../testUtils/fake-workspace'
 import { SessionRepository } from '../../session/session-repository'
+import { HistoryTurn } from '../../model/history/history-turn'
+import { TurnEndingKind } from '../turn/ending/turn-ending-kind'
+import { TurnRunnerFactory } from '../turn/turn-runner-factory'
 
 describe('EditEngine', () => {
   let editor: FakeEditor
@@ -48,6 +51,29 @@ describe('EditEngine', () => {
 
   const toolResults = () =>
     sessions.chatHistory().filter((message: ChatMessage) => message.isToolResult())
+
+  describe('when an utterance arrives', () => {
+    it('opens a turn holding it', async () => {
+      complete.mockResolvedValue(Outcomes.success(aTextTurn('Done')))
+
+      await engine.processUtterance('add a line')
+
+      expect(sessions.sessionHistory().turns[0].messages[0]).toEqual(ChatMessage.user('add a line'))
+    })
+
+    it('ends that turn failed when the runner fails to build', async () => {
+      const failingFactory = {
+        build: vi.fn().mockResolvedValue(Outcomes.failure('apply', 'no editor')),
+      } as unknown as TurnRunnerFactory
+      const failing = new EditEngine(sessions, failingFactory, TurnProgressPublisher.silent())
+
+      await failing.processUtterance('add a line')
+
+      expect(sessions.sessionHistory().turns).toEqual([
+        HistoryTurn.of([ChatMessage.user('add a line')], TurnEndingKind.Failed),
+      ])
+    })
+  })
 
   describe('when the model responds with text', () => {
     it('returns the text as summary when the model responds without tool calls', async () => {

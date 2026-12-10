@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { FakeAdapter } from '../../testUtils/fake-adapter'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { SessionRecorder } from '../session-recorder'
+import { SessionHistory } from '../../model/history/session-history'
 import { SessionRepository } from '../session-repository'
 import { SessionFileStore } from '../session-file-store'
 import { SESSION_SNAPSHOT_VERSION } from '../models/session-snapshot'
@@ -17,9 +18,10 @@ describe('SessionRecorder', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 8, 11, 14, 32))
     adapter = new FakeAdapter()
-    const sessions = SessionRepository.restored('Journal/day.md', [
-      ChatMessage.user('add a heading'),
-    ])
+    const sessions = SessionRepository.restored(
+      'Journal/day.md',
+      SessionHistory.of([ChatMessage.user('add a heading')], []),
+    )
     recorder = new SessionRecorder(
       sessions,
       new SessionFileStore(adapter.asAdapter(), PLUGIN_FOLDER),

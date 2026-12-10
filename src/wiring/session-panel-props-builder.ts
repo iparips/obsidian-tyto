@@ -82,7 +82,6 @@ export class SessionPanelPropsBuilder {
     startNewSessionFn: () => void,
     onObsidianBackgroundedFn: (listenerFn: () => void) => () => void,
   ): SessionPanelProps {
-    const messages = stored.messages.map((message) => StoredMessages.toMessage(message))
     return this.build(
       leaf,
       startNewSessionFn,
@@ -90,8 +89,8 @@ export class SessionPanelPropsBuilder {
       SessionPanelPropsBuilder.entriesIn(stored),
       // No target from the record: build reads the workspace for it. The
       // record names the note a session was on, not the note it comes back on.
-      SessionRepository.restored(null, messages),
-      new TranscriptRepository(SessionPanelPropsBuilder.countsIn(stored, messages.length)),
+      SessionRepository.restored(null, StoredMessages.toHistory(stored.messages)),
+      new TranscriptRepository(SessionPanelPropsBuilder.countsIn(stored, stored.messages.length)),
     )
   }
 
