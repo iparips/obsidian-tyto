@@ -1,34 +1,40 @@
 import { TFile } from 'obsidian'
-import { EditEngine } from '../engine/edit-engine'
-import { TurnEndingService } from '../engine/turn-ending-service'
-import { NoteEditor } from '../engine/note-editing/note-editor'
-import { TargetNoteWriter } from '../engine/note-editing/target-note-writer'
-import { HarnessToolsService } from '../engine/tools/harness-tools-service'
-import { TargetNoteResolver } from '../engine/note-binding/target-note-resolver'
-import { TurnProgressPublisher } from '../engine/turn-progress-publisher'
-import { TurnRunnerFactory } from '../engine/turn/turn-runner-factory'
-import { DailyNoteFormatReader } from '../search/daily-notes/daily-note-format-reader'
-import { DailyNoteFinder } from '../search/daily-notes/daily-note-finder'
-import { WorkspaceNoteLocator } from '../engine/note-binding/workspace-note-locator'
-import { SessionRepository } from '../engine/session-repository'
-import { TranscriptRepository } from '../session/transcript/transcript-repository'
-import { ChatProvider } from '../model/providers/types'
-import { AllowList } from '../commands/allow-list'
-import { ObsidianCommandCatalogue } from '../commands/obsidian-command-catalogue'
-import { ObsidianCommandRegistry } from '../commands/obsidian-command-registry'
-import { ObsidianCommandRunner } from '../commands/obsidian-command-runner'
-import { OpenedNoteWait } from '../commands/opened-note-wait'
-import { NoteGlob } from '../search/note-glob'
-import { NoteGrep } from '../search/note-grep'
-import { TagReader } from '../search/tag-reader'
-import { SearchToolsService } from '../engine/tools/search-tools-service'
-import { DateToolService } from '../engine/tools/date-tool-service'
-import { NoteReader } from '../search/note-reader'
-import { NoteChoiceService } from '../engine/waiting/note-choice-service'
-import { NoteOpener } from '../engine/note-binding/note-opener'
-import { NotesChosenByUserRepository } from '../engine/turn/notes-chosen-by-user-repository'
-import { TurnCancellationController } from '../engine/turn/turn-cancellation-controller'
-import { UserQuestionService } from '../engine/waiting/user-question-service'
+import {
+  EditEngine,
+  TurnEndingService,
+  NoteEditor,
+  TargetNoteWriter,
+  HarnessToolsService,
+  TargetNoteResolver,
+  TurnProgressPublisher,
+  TurnRunnerFactory,
+  WorkspaceNoteLocator,
+  SessionRepository,
+  SearchToolsService,
+  DateToolService,
+  NoteChoiceService,
+  NoteOpener,
+  NotesChosenByUserRepository,
+  TurnCancellationController,
+  UserQuestionService,
+} from '../engine'
+import {
+  DailyNoteFormatReader,
+  DailyNoteFinder,
+  NoteGlob,
+  NoteGrep,
+  TagReader,
+  NoteReader,
+} from '../search'
+import { TranscriptRepository } from '../session'
+import { ChatProvider } from '../model'
+import {
+  AllowList,
+  ObsidianCommandCatalogue,
+  ObsidianCommandRegistry,
+  ObsidianCommandRunner,
+  OpenedNoteWait,
+} from '../commands'
 import { PluginScope } from './plugin-scope'
 
 // How a session builds what a turn parks on. Both take the turn's cancellation,

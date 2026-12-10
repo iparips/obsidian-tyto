@@ -1,4 +1,4 @@
-import { ChatMessage } from '../../model/providers/types'
+import { ChatMessage } from '../../model/providers/models/chat-message'
 import { RecordedTurnStep } from './models/transcript-record'
 
 // What a turn's requests sent before the turn itself, written once per turn:

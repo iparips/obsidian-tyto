@@ -2,7 +2,7 @@ import { OpenNote } from '../note-editing/open-note'
 import { PathsReturnedByVaultRepository } from '../turn/paths-returned-by-vault-repository'
 import { NotesOpenedCounter } from '../turn/notes-opened-counter'
 import { NotesReadRepository } from '../turn/notes-read-repository'
-import { DailyNoteFormat } from '../../search/daily-notes/daily-note-format'
+import { DailyNoteFormat } from '../../search'
 import {
   ChoiceResult,
   ObsidianCommandRanResult,

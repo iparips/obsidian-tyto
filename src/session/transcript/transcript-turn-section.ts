@@ -1,6 +1,6 @@
-import { ChatMessage } from '../../model/providers/types'
+import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ProgressLine } from '../models/panel-state'
-import { TurnEndingKind } from '../../model/history/turn-ending-kind'
+import { TurnEndingKind } from '../../model'
 import { LoadedSkills } from './loaded-skills'
 import { RecordedEnding, RecordedTurnStep } from './models/transcript-record'
 import { TranscriptSource } from './models/transcript-source'

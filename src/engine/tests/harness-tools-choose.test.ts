@@ -5,17 +5,16 @@ import { HarnessToolsService } from '../tools/harness-tools-service'
 import { HarnessResult, TurnState } from '../tools/harness-result'
 import { HarnessResultKind } from '../tools/harness-result-kind'
 import { ChoiceRequest } from '../waiting/choice-request'
-import { ObsidianCommandCatalogue } from '../../commands/obsidian-command-catalogue'
-import { ObsidianCommandRegistry } from '../../commands/obsidian-command-registry'
-import { ObsidianCommandRunner } from '../../commands/obsidian-command-runner'
-import { OpenedNoteWait } from '../../commands/opened-note-wait'
-import { AllowList } from '../../commands/allow-list'
-import { NoteGlob } from '../../search/note-glob'
-import { NoteGrep } from '../../search/note-grep'
-import { TagReader } from '../../search/tag-reader'
+import {
+  ObsidianCommandCatalogue,
+  ObsidianCommandRegistry,
+  ObsidianCommandRunner,
+  OpenedNoteWait,
+  AllowList,
+} from '../../commands'
+import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
-import { NoteReader } from '../../search/note-reader'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 

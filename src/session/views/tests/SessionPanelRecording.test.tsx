@@ -5,7 +5,7 @@ import { ChoiceRequest, SessionPanel, RecorderPort, SessionPanelProps } from '..
 import { Utterance } from '../../../recorder'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
 import { PanelItem } from '../../models/panel-state'
-import { TurnResult } from '../../../engine/turn/ending/turn-result'
+import { TurnResult } from '../../../engine'
 import { aTurnResult } from '../../../testUtils/builders'
 
 describe('SessionPanel', () => {

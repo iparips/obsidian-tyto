@@ -1,4 +1,4 @@
-import { Skill } from '../../../skills/skill'
+import { Skill } from '../../../skills'
 
 // How a skill works and which ones exist, together: the rules mean nothing
 // without the names, and the names are what an utterance is matched against.

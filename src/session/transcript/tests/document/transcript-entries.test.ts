@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
+import { TurnEndingKind } from '../../../../model'
 import { RecordedEnding, StepRange } from '../../models/transcript-record'
 import { aStep, documentOf, lineOrderIn } from '../../../../testUtils/transcript-documents'
 

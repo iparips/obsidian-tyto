@@ -1,5 +1,5 @@
 import { PanelItem } from './models/panel-state'
-import { SessionRepository } from '../engine/session-repository'
+import { SessionRepository } from '../engine'
 import {
   SESSION_SNAPSHOT_VERSION,
   SessionSnapshot,

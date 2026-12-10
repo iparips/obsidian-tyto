@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/preact'
 import { SessionPanel, RecorderPort, SessionPanelProps } from '../SessionPanel'
 import { Utterance } from '../../../recorder'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
-import { TurnResult } from '../../../engine/turn/ending/turn-result'
+import { TurnResult } from '../../../engine'
 import { aTurnResult } from '../../../testUtils/builders'
 
 describe('SessionPanel', () => {

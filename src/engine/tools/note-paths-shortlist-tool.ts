@@ -1,4 +1,4 @@
-import { ToolCall } from '../../model/providers/types'
+import { ToolCall } from '../../model/providers/models/tool-call'
 import { HarnessResult, Refusal, TurnState } from './harness-result'
 import { ChoiceResult } from './harness-results'
 import { ChoiceRequest } from '../waiting/choice-request'

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { CurrentTurnRepository } from '../turn/current-turn-repository'
-import { AgentsMdChain } from '../../agents/agents-md-chain'
-import { AgentsMdFile } from '../../agents/agents-md-file'
+import { AgentsMdChain, AgentsMdFile } from '../../agents'
 import { OpenNote } from '../note-editing/open-note'
 import { ResolvedNote } from '../note-binding/resolved-note'
 import { FakeEditor } from '../../testUtils/fake-editor'

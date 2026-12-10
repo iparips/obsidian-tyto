@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { AgentsMdRepository } from '../../agents/agents-md-repository'
+import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/fake-vault'
-import { ChatMessage, ChatProvider } from '../../model/providers/types'
-import { DailyNoteFormatReader } from '../../search/daily-notes/daily-note-format-reader'
+import { ChatMessage } from '../../model/providers/models/chat-message'
+import { ChatProvider } from '../../model'
+import { DailyNoteFormatReader } from '../../search'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import {
   aSearchingHarness,

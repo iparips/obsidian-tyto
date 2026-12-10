@@ -1,8 +1,6 @@
 import { TFile } from 'obsidian'
-import { ChatMessage } from '../model/providers/types'
-import { HistoryTurn } from '../model/history/history-turn'
-import { SessionHistory } from '../model/history/session-history'
-import { TurnEndingKind } from '../model/history/turn-ending-kind'
+import { ChatMessage } from '../model/providers/models/chat-message'
+import { HistoryTurn, SessionHistory, TurnEndingKind } from '../model'
 
 // The state one session carries across its turns. Queried and updated only
 // through here, so no tool moves the target note in passing.

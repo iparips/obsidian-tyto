@@ -1,5 +1,4 @@
-import { SkillRepository } from '../../skills/skill-repository'
-import { SkillsReadRepository } from '../../skills/skills-read-repository'
+import { SkillRepository, SkillsReadRepository } from '../../skills'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteEditTool } from '../tools/note-edit-tool'
 import { HarnessToolsService } from '../tools/harness-tools-service'
@@ -18,12 +17,11 @@ import { UserQuestionService } from '../waiting/user-question-service'
 import { SessionRepository } from '../session-repository'
 import { TranscriptWriter } from '../transcript-writing/transcript-writer'
 import { Attempt, Outcomes } from '../../shared/models/outcome'
-import { ChatProvider } from '../../model/providers/types'
+import { ChatProvider } from '../../model'
 import { TurnEndingService } from '../turn-ending-service'
 import { ModelService } from './model-service'
 import { ToolCallExecutor } from './tool-call-executor'
-import { DailyNoteFormatReader } from '../../search/daily-notes/daily-note-format-reader'
-import { DailyNoteFormat } from '../../search/daily-notes/daily-note-format'
+import { DailyNoteFormatReader, DailyNoteFormat } from '../../search'
 
 // Holds what outlives a turn and builds what does not, so the turn-scoped
 // boundary is one class rather than a convention spread across the loop.

@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks'
-import { ObsidianCommandSearch } from '../../commands/obsidian-command-search'
+import { ObsidianCommandSearch } from '../../commands'
 import { CommandMatchRow } from './CommandMatchRow'
 
 export interface CommandPickerProps {

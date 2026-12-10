@@ -1,4 +1,4 @@
-import { ToolCall } from '../../model/providers/types'
+import { ToolCall } from '../../model/providers/models/tool-call'
 import { TOOL_SCHEMAS } from '../tools/tool-schemas'
 
 // Lists and objects are checked for presence only, so the malformed sources

@@ -1,5 +1,5 @@
-import { AgentsMdChain } from '../../agents/agents-md-chain'
-import { Skill } from '../../skills/skill'
+import { AgentsMdChain } from '../../agents'
+import { Skill } from '../../skills'
 import { AllowedObsidianCommand } from '../../commands/models/allowed-obsidian-command'
 import { ChatMessage } from '../providers/types'
 import { CommandSection } from './system-prompt-sections/command-section'

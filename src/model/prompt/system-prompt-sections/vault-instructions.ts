@@ -1,5 +1,4 @@
-import { AgentsMdChain } from '../../../agents/agents-md-chain'
-import { AgentsMdFile } from '../../../agents/agents-md-file'
+import { AgentsMdChain, AgentsMdFile } from '../../../agents'
 
 // The vault's own AGENTS.md files, quoted verbatim so the model reads the
 // user's words rather than a paraphrase of them.

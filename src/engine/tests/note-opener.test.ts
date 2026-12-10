@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from 'obsidian'
 import { NoteOpener } from '../note-binding/note-opener'
-import { OpenedNoteWait } from '../../commands/opened-note-wait'
+import { OpenedNoteWait } from '../../commands'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { FakeWorkspace } from '../../testUtils/fake-workspace'
 

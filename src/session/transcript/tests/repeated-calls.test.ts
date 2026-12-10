@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ToolCall } from '../../../model/providers/types'
+import { ToolCall } from '../../../model/providers/models/tool-call'
 import { CallsOfStep, RepeatedCalls } from '../repeated-calls'
 
 describe('RepeatedCalls', () => {

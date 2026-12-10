@@ -1,4 +1,4 @@
-import { AgentsMdChain } from '../agents/agents-md-chain'
+import { AgentsMdChain } from '../agents'
 import { ProgressLine } from './progress-line'
 
 // What a turn publishes as it runs. One way: nothing here returns anything the

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ChatMessage, ToolCall } from '../../../../model/providers/types'
+import { ChatMessage } from '../../../../model/providers/models/chat-message'
+import { ToolCall } from '../../../../model/providers/models/tool-call'
 import { PanelEntry } from '../../../models/panel-state'
 import { StepRange, TranscriptPart } from '../../models/transcript-record'
 import { aStep, documentOf } from '../../../../testUtils/transcript-documents'

@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcomes } from '../../shared/models/outcome'
-import { SkillRepository } from '../../skills/skill-repository'
+import { SkillRepository } from '../../skills'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { AgentsMdRepository } from '../../agents/agents-md-repository'
-import { ChatProvider, ChatMessage, ChatTurn } from '../../model/providers/types'
+import { AgentsMdRepository } from '../../agents'
+import { ChatProvider, HistoryTurn, TurnEndingKind } from '../../model'
+import { ChatMessage } from '../../model/providers/models/chat-message'
+import { ChatTurn } from '../../model/providers/models/chat-turn'
 import {
   aSession,
   aSpokenToolTurn,
@@ -18,8 +20,6 @@ import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { FakeWorkspace } from '../../testUtils/fake-workspace'
 import { SessionRepository } from '../session-repository'
-import { HistoryTurn } from '../../model/history/history-turn'
-import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { TurnRunnerFactory } from '../turn/turn-runner-factory'
 
 describe('EditEngine', () => {

@@ -5,7 +5,7 @@ import { SessionRepository } from './session-repository'
 import { TurnProgressPublisher } from './turn-progress-publisher'
 import { UtteranceQueue } from './utterance-queue'
 import { TurnResult } from './turn/ending/turn-result'
-import { TurnEndingKind } from '../model/history/turn-ending-kind'
+import { TurnEndingKind } from '../model'
 
 export class EditEngine {
   // Null between turns, so a cancel arriving after one finished reaches nothing.

@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcome, Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { AgentsMdRepository } from '../../agents/agents-md-repository'
+import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/fake-vault'
-import { ChatProvider } from '../../model/providers/types'
+import { ChatProvider, TurnEndingKind } from '../../model'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
 import {
   aSearchingHarness,
@@ -17,7 +17,6 @@ import {
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
-import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 
 // TurnOutcomes builds exhausted and stuck as the same chat failure, so the panel
 // shows one message for both. Only the runner knows which it was, and a

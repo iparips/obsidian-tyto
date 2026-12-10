@@ -1,4 +1,4 @@
-import { ToolCall } from '../../model/providers/types'
+import { ToolCall } from '../../model/providers/models/tool-call'
 import { EditOperation } from '../note-editing/note-editor'
 import { ApplyResult, TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteChoiceService } from '../waiting/note-choice-service'

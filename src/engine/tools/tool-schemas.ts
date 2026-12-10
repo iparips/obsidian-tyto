@@ -1,4 +1,4 @@
-import { ToolParameters, ToolSchema } from '../../model/providers/types'
+import { ToolParameters, ToolSchema } from '../../model'
 import {
   ANSWER_FROM_SEARCH,
   APPLICABLE_SKILLS,

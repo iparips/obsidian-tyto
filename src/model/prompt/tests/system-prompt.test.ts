@@ -7,9 +7,8 @@ import { NoNoteBoundMessage } from '../no-note-bound-message'
 import { NoteContextMessage } from '../note-context-message'
 import { SkillSection } from '../system-prompt-sections/skill-section'
 import { EarlierTurnsSection } from '../system-prompt-sections/earlier-turns-section'
-import { Skill } from '../../../skills/skill'
-import { AgentsMdChain } from '../../../agents/agents-md-chain'
-import { AgentsMdFile } from '../../../agents/agents-md-file'
+import { Skill } from '../../../skills'
+import { AgentsMdChain, AgentsMdFile } from '../../../agents'
 import { AllowedObsidianCommand } from '../../../commands/models/allowed-obsidian-command'
 // Stored rather than rebuilt, so a change to the prompt a vault without commands
 // or search sees is deliberate rather than drift. Release 4 moved none of it;

@@ -1,15 +1,14 @@
 import { EditorPosition } from 'obsidian'
 import { OpenNote } from '../note-editing/open-note'
-import { AgentsMdChain } from '../../agents/agents-md-chain'
+import { AgentsMdChain } from '../../agents'
 import { ResolvedNote } from '../note-binding/resolved-note'
 import { NotesOpenedCounter } from './notes-opened-counter'
 import { NotesChosenByUserRepository } from './notes-chosen-by-user-repository'
 import { NotesReadRepository } from './notes-read-repository'
 import { LookupsAnsweredRepository } from './lookups-answered-repository'
 import { PathsReturnedByVaultRepository } from './paths-returned-by-vault-repository'
-import { Skill } from '../../skills/skill'
-import { SkillsReadRepository } from '../../skills/skills-read-repository'
-import { DailyNoteFormat } from '../../search/daily-notes/daily-note-format'
+import { Skill, SkillsReadRepository } from '../../skills'
+import { DailyNoteFormat } from '../../search'
 
 // What one turn holds, built at its start and discarded with it. Separate from
 // SessionRepository because an editor handle cannot outlive the turn: kept

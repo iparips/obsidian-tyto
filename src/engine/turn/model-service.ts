@@ -1,10 +1,17 @@
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
 import { Outcome } from '../../shared/models/outcome'
-import { ChatProvider } from '../../model/providers/types'
+import {
+  ChatProvider,
+  ModelRequest,
+  ModelRequestParts,
+  PromptFactory,
+  NoteDetails,
+  TurnBudget,
+  HistoryAbridger,
+  AbridgedHistory,
+} from '../../model'
 import { StreamTiming } from '../../model/providers/models/stream-timing'
-import { ModelRequest } from '../../model/model-request'
-import { ModelRequestParts, PromptFactory } from '../../model/prompt'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { SessionRepository } from '../session-repository'
 import { TranscriptWriter } from '../transcript-writing/transcript-writer'
@@ -12,11 +19,7 @@ import { TurnCancellationController } from './turn-cancellation-controller'
 import { CurrentTurnRepository } from './current-turn-repository'
 import { ReplyStopwatch } from './reply-stopwatch'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
-import { NoteDetails } from '../../model/prompt/note-details'
-import { TurnBudget } from '../../model/turn-budget'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { HistoryAbridger } from '../../model/history/history-abridger'
-import { AbridgedHistory } from '../../model/history/abridged-history'
 
 // One of the two outward calls a step makes. The loop that decides when to make
 // it is ConversationTurnRunner; what it calls back is ToolCallExecutor.

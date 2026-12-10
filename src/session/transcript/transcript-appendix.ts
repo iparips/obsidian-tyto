@@ -1,7 +1,7 @@
 import { LoadedSkills } from './loaded-skills'
 import { TextDiff } from './models/text-diff'
 import { TranscriptPart } from './models/transcript-record'
-import { PartName } from '../../engine/transcript-writing/transcript-writer'
+import { PartName } from '../../engine'
 
 const PART_HEADINGS: Record<PartName, string> = {
   systemPrompt: 'System prompt',

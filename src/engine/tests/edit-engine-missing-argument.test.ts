@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { AgentsMdRepository } from '../../agents/agents-md-repository'
+import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/fake-vault'
-import { ChatProvider } from '../../model/providers/types'
+import { ChatProvider, TurnEndingKind } from '../../model'
 import { ToolCall } from '../../model/providers/models/tool-call'
 import {
   aSearchingHarness,
@@ -17,9 +17,8 @@ import {
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
-import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { SkillRepository } from '../../skills/skill-repository'
+import { SkillRepository } from '../../skills'
 import { SessionRepository } from '../session-repository'
 import { ProgressLine } from '../progress-line'
 

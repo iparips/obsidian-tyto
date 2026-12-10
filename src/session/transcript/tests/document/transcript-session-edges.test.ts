@@ -5,7 +5,7 @@ import {
   turnOf,
   twoSteps,
 } from '../../../../testUtils/transcript-documents'
-import { ChatMessage } from '../../../../model/providers/types'
+import { ChatMessage } from '../../../../model/providers/models/chat-message'
 import { RecordedTurnStep } from '../../models/transcript-record'
 
 // The format is what a failed session is filed as, so the cases assert on the

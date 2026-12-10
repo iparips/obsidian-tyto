@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NOTICES } from '../../testUtils/__mocks__/obsidian'
 import { TurnAskersService } from '../turn-askers-service'
 import { TurnNotices } from '../turn-notices'
-import { ChoiceRequest } from '../../engine/waiting/choice-request'
-import { NotesChosenByUserRepository } from '../../engine/turn/notes-chosen-by-user-repository'
-import { TurnCancellationController } from '../../engine/turn/turn-cancellation-controller'
-import { OpenMode } from '../../settings/settings'
+import {
+  ChoiceRequest,
+  NotesChosenByUserRepository,
+  TurnCancellationController,
+} from '../../engine'
+import { OpenMode } from '../../settings'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 const SHOPPING = 'Lists/shopping.md'

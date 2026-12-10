@@ -1,11 +1,11 @@
 import { EditorPosition } from 'obsidian'
-import { ChatMessage } from '../model/providers/types'
+import { ChatMessage } from '../model/providers/models/chat-message'
 import { ChatTurn } from '../model/providers/models/chat-turn'
 import { Cancelled, Failure, Outcomes } from '../shared/models/outcome'
 import { TargetNoteWriter } from './note-editing/target-note-writer'
 import { OpenNote } from './note-editing/open-note'
 import { TurnOutcomes } from './turn/ending/turn-outcomes'
-import { TurnEndingKind } from '../model/history/turn-ending-kind'
+import { TurnEndingKind } from '../model'
 import { EndedTurn, TurnStepOutcomes } from './turn/ending/turn-step-outcome'
 import { SessionRepository } from './session-repository'
 

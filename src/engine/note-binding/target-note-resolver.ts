@@ -1,7 +1,6 @@
 import { SessionRepository } from '../session-repository'
 import { WorkspaceNoteLocator } from './workspace-note-locator'
-import { AgentsMdRepository } from '../../agents/agents-md-repository'
-import { AgentsMdChain } from '../../agents/agents-md-chain'
+import { AgentsMdRepository, AgentsMdChain } from '../../agents'
 import { ResolvedNote } from './resolved-note'
 import {
   NoNoteBound,

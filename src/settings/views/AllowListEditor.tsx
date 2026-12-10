@@ -1,4 +1,4 @@
-import { ObsidianCommandSearch } from '../../commands/obsidian-command-search'
+import { ObsidianCommandSearch } from '../../commands'
 import { AllowedObsidianCommand } from '../../commands/models/allowed-obsidian-command'
 import { AllowedEntries } from './AllowedEntries'
 import { CommandPicker } from './CommandPicker'

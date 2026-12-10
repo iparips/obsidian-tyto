@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import { render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { CommandPicker } from '../CommandPicker'
-import { ObsidianCommandSearch } from '../../../commands/obsidian-command-search'
-import { AllowList } from '../../../commands/allow-list'
+import { ObsidianCommandSearch, AllowList } from '../../../commands'
 import { FakeCommandRegistry } from '../../../testUtils/fake-command-registry'
 
 describe('CommandPicker', () => {

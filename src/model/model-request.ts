@@ -1,8 +1,8 @@
 import { ChatMessage } from './providers/types'
 import { AllowedObsidianCommand } from '../commands/models/allowed-obsidian-command'
 import { NoteDetails } from './prompt/note-details'
-import { Skill } from '../skills/skill'
-import { AgentsMdChain } from '../agents/agents-md-chain'
+import { Skill } from '../skills'
+import { AgentsMdChain } from '../agents'
 import { Today } from './today'
 import { TurnBudget } from './turn-budget'
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { AllowList } from '../../commands/allow-list'
+import { AllowList } from '../../commands'
 
 export interface AllowedEntriesProps {
   entries: readonly string[]

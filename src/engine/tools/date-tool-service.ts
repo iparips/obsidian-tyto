@@ -1,12 +1,9 @@
-import { ToolCall } from '../../model/providers/types'
-import { RelativeDateResolver } from '../../model/relative-date-resolver'
-import { ResolvedDate } from '../../model/resolved-date'
-import { DailyNoteFinder } from '../../search/daily-notes/daily-note-finder'
-import { NoteDate } from '../../search/daily-notes/note-date'
+import { ToolCall } from '../../model/providers/models/tool-call'
+import { RelativeDateResolver, ResolvedDate, Today } from '../../model'
+import { DailyNoteFinder, NoteDate } from '../../search'
 import { HarnessResult, Refusal, TurnState } from './harness-result'
 import { TextResult } from './harness-results'
 import { ProgressLine } from '../progress-line'
-import { Today } from '../../model/today'
 
 const YEAR_ASSUMED =
   " Its year was assumed, since the note's name carries none: say so to the user."

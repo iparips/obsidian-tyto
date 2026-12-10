@@ -1,8 +1,8 @@
 import { App } from 'obsidian'
 import { ActiveNote } from './active-note'
-import { AgentsMdRepository } from '../agents/agents-md-repository'
-import { SkillRepository } from '../skills/skill-repository'
-import { TytoSettings } from '../settings/settings'
+import { AgentsMdRepository } from '../agents'
+import { SkillRepository } from '../skills'
+import { TytoSettings } from '../settings'
 
 // What outlives one session: the vault, the live settings, and the two
 // repositories built from them. Settings arrive as a read rather than a value,

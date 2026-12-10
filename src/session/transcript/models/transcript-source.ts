@@ -1,6 +1,6 @@
-import { ChatMessage } from '../../../model/providers/types'
+import { ChatMessage } from '../../../model/providers/models/chat-message'
 import { PanelItem } from '../../models/panel-state'
-import { TytoSettings } from '../../../settings/settings'
+import { TytoSettings } from '../../../settings'
 import { RecordedEnding, RecordedTurnStep, TranscriptPart } from './transcript-record'
 
 // Where the transcript is copied from and when, so the document is a pure

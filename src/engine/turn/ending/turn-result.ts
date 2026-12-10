@@ -1,5 +1,5 @@
 import { Outcome } from '../../../shared/models/outcome'
-import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
+import { TurnEndingKind } from '../../../model'
 import { EndedTurn } from './turn-step-outcome'
 
 // What a finished turn hands back: the outcome the panel acts on, and the kind

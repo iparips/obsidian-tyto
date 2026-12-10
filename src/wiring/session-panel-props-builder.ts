@@ -1,26 +1,27 @@
 import { Recorder } from '../recorder'
-import { MistralProvider } from '../model/providers/mistral-provider'
-import { SessionPanelProps } from '../session/views/SessionPanel'
-import { EditEngine } from '../engine/edit-engine'
+import { MistralProvider } from '../model'
+import { SessionPanelProps } from '../session/views'
+import { EditEngine, SessionRepository } from '../engine'
 import { ActiveNote } from './active-note'
 import { EngineFactory } from './engine-factory'
-import { InstructionListeners } from '../session/instruction-listeners'
-import { SessionListeners } from '../session/session-listeners'
-import { SessionProgress } from '../session/session-progress'
-import { TurnAskersService } from '../session/turn-askers-service'
-import { TurnNotices } from '../session/turn-notices'
-import { TytoSettings } from '../settings/settings'
-import { TranscriptRepository } from '../session/transcript/transcript-repository'
-import { TranscriptSourceBuilder } from '../session/transcript/transcript-source-builder'
-import { SessionRepository } from '../engine/session-repository'
+import {
+  InstructionListeners,
+  SessionListeners,
+  SessionProgress,
+  TurnAskersService,
+  TurnNotices,
+  TranscriptRepository,
+  TranscriptSourceBuilder,
+  SessionRecorder,
+  SessionFileStore,
+} from '../session'
+import { TytoSettings } from '../settings'
 import { NoteName } from '../session/models/note-name'
 import { PanelItem } from '../session/models/panel-state'
 import { RestoredText } from '../session/models/restored-text'
 import { StoredMessages, SessionSnapshot } from '../session/models/session-snapshot'
 import { RestoredCounts } from '../session/transcript/models/restored-counts'
 import { TranscriptTurn } from '../session/transcript/models/transcript-turn'
-import { SessionRecorder } from '../session/session-recorder'
-import { SessionFileStore } from '../session/session-file-store'
 
 // Everything one session publishes on and parks on, built together so the panel
 // and the engine reach the same set.

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { TranscriptEarlierTurns } from '../transcript-earlier-turns'
 import { RecordedTurnStep, StepRange } from '../models/transcript-record'
-import { ChatMessage, ToolCall } from '../../../model/providers/types'
+import { ChatMessage } from '../../../model/providers/models/chat-message'
+import { ToolCall } from '../../../model/providers/models/tool-call'
 import { aPart } from '../../../testUtils/transcript-documents'
 
 const aStepSent = (earlierTurnsSent: ChatMessage[] | null) =>

@@ -1,4 +1,5 @@
-import { ChatMessage, ToolCall } from '../../model/providers/types'
+import { ChatMessage } from '../../model/providers/models/chat-message'
+import { ToolCall } from '../../model/providers/models/tool-call'
 import { RepeatedRefusalCounter } from './spending/repeated-refusal-counter'
 import { SessionRepository } from '../session-repository'
 import { ToolDispatcher } from '../tool-dispatcher'

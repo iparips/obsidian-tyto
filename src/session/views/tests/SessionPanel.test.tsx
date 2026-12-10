@@ -5,9 +5,9 @@ import { SessionPanel, RecorderPort, SessionPanelProps } from '../SessionPanel'
 import { Utterance } from '../../../recorder'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
 import { RetargetReport } from '../../session-listeners'
-import { TurnResult } from '../../../engine/turn/ending/turn-result'
+import { TurnResult } from '../../../engine'
 import { aTurnResult } from '../../../testUtils/builders'
-import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
+import { TurnEndingKind } from '../../../model'
 
 describe('SessionPanel', () => {
   let recorder: RecorderPort

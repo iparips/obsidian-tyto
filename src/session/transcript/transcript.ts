@@ -1,4 +1,4 @@
-import { ChatMessage } from '../../model/providers/types'
+import { ChatMessage } from '../../model/providers/models/chat-message'
 import { PanelItem } from '../models/panel-state'
 import { LoadedSkills } from './loaded-skills'
 import { TranscriptEntryLines } from './transcript-entry-lines'

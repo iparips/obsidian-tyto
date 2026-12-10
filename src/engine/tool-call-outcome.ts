@@ -1,6 +1,6 @@
 import { EditorPosition } from 'obsidian'
 import { WritePath } from './note-editing/target-note-writer'
-import { ChatMessage } from '../model/providers/types'
+import { ChatMessage } from '../model/providers/models/chat-message'
 
 // What one tool call did, as the loop needs to see it: the text the model
 // reads, plus the two facts the loop acts on. Built through the factories, so

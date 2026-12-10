@@ -1,4 +1,5 @@
-import { ChatMessage, ToolCall } from '../../model/providers/types'
+import { ChatMessage } from '../../model/providers/models/chat-message'
+import { ToolCall } from '../../model/providers/models/tool-call'
 
 // The skill bodies one session loaded, gathered as the document walks the turn
 // steps. A body reaches the model as the tool result of a load_skill call, so

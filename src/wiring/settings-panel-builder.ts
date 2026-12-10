@@ -1,10 +1,12 @@
 import { App } from 'obsidian'
-import { AllowList } from '../commands/allow-list'
-import { ObsidianCommandCatalogue } from '../commands/obsidian-command-catalogue'
-import { ObsidianCommandRegistry } from '../commands/obsidian-command-registry'
-import { ObsidianCommandSearch } from '../commands/obsidian-command-search'
-import { AllowListEditorInputs } from '../settings/views/allow-list-editor-inputs'
-import { TytoSettings } from '../settings/settings'
+import {
+  AllowList,
+  ObsidianCommandCatalogue,
+  ObsidianCommandRegistry,
+  ObsidianCommandSearch,
+} from '../commands'
+import { AllowListEditorInputs } from '../settings/views'
+import { TytoSettings } from '../settings'
 
 // Assembles the allow-list editor's collaborators. Built fresh on every call
 // rather than held: the allow-list is read off the settings the user is

@@ -3,22 +3,22 @@ import { App } from 'obsidian'
 import { EditEngine } from '../edit-engine'
 import { Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { AgentsMdRepository } from '../../agents/agents-md-repository'
+import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/fake-vault'
-import { ChatMessage, ChatProvider } from '../../model/providers/types'
+import { ChatMessage } from '../../model/providers/models/chat-message'
+import { ChatProvider } from '../../model'
 import { aSession, aTextTurn, aToolCall, aToolTurn, anEngine } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { ObsidianCommandRunner } from '../../commands/obsidian-command-runner'
-import { ObsidianCommandCatalogue } from '../../commands/obsidian-command-catalogue'
-import { ObsidianCommandRegistry } from '../../commands/obsidian-command-registry'
-import { OpenedNoteWait } from '../../commands/opened-note-wait'
-import { AllowList } from '../../commands/allow-list'
-import { NoteReader } from '../../search/note-reader'
-import { NoteGlob } from '../../search/note-glob'
-import { NoteGrep } from '../../search/note-grep'
-import { TagReader } from '../../search/tag-reader'
+import {
+  ObsidianCommandRunner,
+  ObsidianCommandCatalogue,
+  ObsidianCommandRegistry,
+  OpenedNoteWait,
+  AllowList,
+} from '../../commands'
+import { NoteReader, NoteGlob, NoteGrep, TagReader } from '../../search'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
-import { ChatMessage } from '../../../../model/providers/types'
+import { TurnEndingKind } from '../../../../model'
+import { ChatMessage } from '../../../../model/providers/models/chat-message'
 import { RecordedEnding, RecordedTurnStep, StepRange } from '../../models/transcript-record'
 import {
   aGlob,

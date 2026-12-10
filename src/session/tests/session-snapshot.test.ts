@@ -8,10 +8,8 @@ import {
   StoredMessages,
   SessionSnapshot,
 } from '../models/session-snapshot'
-import { HistoryTurn } from '../../model/history/history-turn'
-import { SessionHistory } from '../../model/history/session-history'
-import { TurnEndingKind } from '../../model/history/turn-ending-kind'
-import { SessionRepository } from '../../engine/session-repository'
+import { HistoryTurn, SessionHistory, TurnEndingKind } from '../../model'
+import { SessionRepository } from '../../engine'
 import { SessionSnapshotFactory } from '../session-snapshot-factory'
 
 // Through JSON, because the record's only job is surviving a file boundary: a

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SettingsPanelBuilder } from '../settings-panel-builder'
-import { DEFAULT_SETTINGS, TytoSettings } from '../../settings/settings'
+import { DEFAULT_SETTINGS, TytoSettings } from '../../settings'
 import { AllowedObsidianCommand } from '../../commands/models/allowed-obsidian-command'
 import { ObsidianCommandMatch } from '../../commands/models/obsidian-command-match'
 import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'

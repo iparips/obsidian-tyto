@@ -1,13 +1,13 @@
-import { ChatMessage, ToolCall } from '../../model/providers/types'
+import { ChatMessage } from '../../model/providers/models/chat-message'
+import { ToolCall } from '../../model/providers/models/tool-call'
 import { ProgressLine } from '../models/panel-state'
 import { LoadedSkills } from './loaded-skills'
 import { ProviderCall, RecordedEnding, RecordedTurnStep } from './models/transcript-record'
-import { PartName } from '../../engine/transcript-writing/transcript-writer'
-import { StepCharge } from '../../engine/transcript-writing/step-charge'
+import { PartName, StepCharge } from '../../engine'
 import { RepeatedCalls } from './repeated-calls'
 import { TranscriptCallLine } from './transcript-call-line'
 import { TranscriptEntryLines } from './transcript-entry-lines'
-import { TurnBudget } from '../../model/turn-budget'
+import { TurnBudget } from '../../model'
 
 // A step whose provider call failed appended nothing, so the slice is empty by
 // construction. The wording says why rather than reporting the model as silent.

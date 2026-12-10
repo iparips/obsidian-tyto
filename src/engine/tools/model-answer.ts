@@ -1,4 +1,4 @@
-import { ToolCall } from '../../model/providers/types'
+import { ToolCall } from '../../model/providers/models/tool-call'
 
 const NOTE_EXTENSION = '.md'
 

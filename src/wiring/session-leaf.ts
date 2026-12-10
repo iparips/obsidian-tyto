@@ -1,5 +1,5 @@
 import { App, WorkspaceLeaf } from 'obsidian'
-import { SessionView, VIEW_TYPE_SESSION } from '../session/views/obsidian/session-view'
+import { SessionView, VIEW_TYPE_SESSION } from '../session/views'
 
 // The workspace side of the panel: finding the leaf holding the session, and
 // putting it in front of the user. Everything here reads app.workspace, which

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ToolCatalogue } from '../tool-schemas'
-import { ToolSchema } from '../../../model/providers/types'
+import { ToolSchema } from '../../../model'
 
 const schemaFor = (name: string, skillsExist: boolean): ToolSchema =>
   ToolCatalogue.forCapabilities(true, true, true, skillsExist).find(

@@ -1,12 +1,14 @@
 import { Asker } from './session-listeners'
 import { TurnNotices } from './turn-notices'
-import { NoteChoiceService } from '../engine/waiting/note-choice-service'
-import { NotesChosenByUserRepository } from '../engine/turn/notes-chosen-by-user-repository'
-import { ChoiceRequest } from '../engine/waiting/choice-request'
-import { UserQuestionService } from '../engine/waiting/user-question-service'
-import { TurnCancellationController } from '../engine/turn/turn-cancellation-controller'
+import {
+  NoteChoiceService,
+  NotesChosenByUserRepository,
+  ChoiceRequest,
+  UserQuestionService,
+  TurnCancellationController,
+} from '../engine'
 import { QuestionRequest } from './views/SessionPanel'
-import { OpenMode } from '../settings/settings'
+import { OpenMode } from '../settings'
 
 // The two things a session parks a turn on, wired to the panel that answers and
 // the notices that say a turn is waiting. One collaborator, so the plugin hands

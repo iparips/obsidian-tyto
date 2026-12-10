@@ -1,5 +1,4 @@
-import { ToolCall } from '../../model/providers/types'
-import { APPLICABLE_SKILLS } from '../../model/providers/models/tool-call'
+import { ToolCall, APPLICABLE_SKILLS } from '../../model/providers/models/tool-call'
 
 // The lookups this turn has answered since its last edit. Turn-scoped, since a
 // later utterance asking the same thing is a new question; cleared on an edit,

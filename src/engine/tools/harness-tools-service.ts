@@ -1,10 +1,10 @@
-import { ToolCall, ToolSchema } from '../../model/providers/types'
-import { ObsidianCommandRunner } from '../../commands/obsidian-command-runner'
-import { NoteReader } from '../../search/note-reader'
+import { ToolCall } from '../../model/providers/models/tool-call'
+import { ToolSchema, Today } from '../../model'
+import { ObsidianCommandRunner, ObsidianCommandCatalogue } from '../../commands'
+import { NoteReader } from '../../search'
 import { Attempt, Outcomes } from '../../shared/models/outcome'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NotesOpenedCounter } from '../turn/notes-opened-counter'
-import { ObsidianCommandCatalogue } from '../../commands/obsidian-command-catalogue'
 import { AllowedObsidianCommand } from '../../commands/models/allowed-obsidian-command'
 import { ToolCatalogue } from './tool-schemas'
 import { ProgressLine } from '../progress-line'
@@ -13,7 +13,6 @@ import { ObsidianCommandRanResult, OpenNoteResult, TextResult } from './harness-
 import { SearchToolsService } from './search-tools-service'
 import { NotePathsShortlistTool } from './note-paths-shortlist-tool'
 import { DateToolService } from './date-tool-service'
-import { Today } from '../../model/today'
 
 export class HarnessToolsService {
   constructor(

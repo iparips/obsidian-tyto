@@ -1,5 +1,5 @@
 import { OpenNote } from '../note-editing/open-note'
-import { AgentsMdChain } from '../../agents/agents-md-chain'
+import { AgentsMdChain } from '../../agents'
 
 // The target note, made writable: the editor showing it and the chain its
 // folders state. The two travel together because a note and the instructions

@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { AgentsMdRepository } from '../../agents/agents-md-repository'
+import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/fake-vault'
-import { ChatMessage, ChatProvider } from '../../model/providers/types'
+import { ChatMessage } from '../../model/providers/models/chat-message'
+import { ChatProvider } from '../../model'
 import {
   aSearchingHarness,
   aSession,

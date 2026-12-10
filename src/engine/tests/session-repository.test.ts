@@ -1,10 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { TFile } from 'obsidian'
 import { SessionRepository } from '../session-repository'
-import { ChatMessage } from '../../model/providers/types'
-import { HistoryTurn } from '../../model/history/history-turn'
-import { SessionHistory } from '../../model/history/session-history'
-import { TurnEndingKind } from '../../model/history/turn-ending-kind'
+import { ChatMessage } from '../../model/providers/models/chat-message'
+import { HistoryTurn, SessionHistory, TurnEndingKind } from '../../model'
 
 describe('SessionRepository', () => {
   let sessions: SessionRepository

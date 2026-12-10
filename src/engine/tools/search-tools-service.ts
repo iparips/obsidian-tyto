@@ -1,10 +1,14 @@
-import { ToolCall } from '../../model/providers/types'
+import { ToolCall } from '../../model/providers/models/tool-call'
 import { Attempt } from '../../shared/models/outcome'
-import { NoteGlob } from '../../search/note-glob'
-import { NoteGrep } from '../../search/note-grep'
-import { SearchReport } from '../../search/search-report'
-import { TagReader } from '../../search/tag-reader'
-import { TagReport } from '../../search/tag-report'
+import {
+  NoteGlob,
+  NoteGrep,
+  SearchReport,
+  TagReader,
+  TagReport,
+  DailyNoteSpan,
+  DailyNoteDating,
+} from '../../search'
 import { GrepRequest } from '../../search/models/grep-request'
 import { GrepResult } from '../../search/models/grep-result'
 import { ResultOrder } from '../../search/models/result-order'
@@ -12,9 +16,7 @@ import { TagListResult } from '../../search/models/tag-list-result'
 import { HarnessResult, Refusal, TurnState } from './harness-result'
 import { TextResult } from './harness-results'
 import { ProgressLine } from '../progress-line'
-import { SkillsFolder } from '../../skills/skills-folder'
-import { DailyNoteSpan } from '../../search/daily-notes/daily-note-span'
-import { DailyNoteDating } from '../../search/daily-notes/daily-note-dating'
+import { SkillsFolder } from '../../skills'
 
 // The two ways the model reaches a note it cannot name: a glob over paths and a
 // grep over content. Both record what they found, or open_note refuses

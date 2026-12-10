@@ -1,4 +1,4 @@
-import { AgentsMdChain } from '../../agents/agents-md-chain'
+import { AgentsMdChain } from '../../agents'
 import { ResolvedNote } from './resolved-note'
 
 // What resolving the session's target found. Three states rather than a note

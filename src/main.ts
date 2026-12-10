@@ -1,14 +1,9 @@
 import { Plugin, TFile } from 'obsidian'
-import { SessionView, VIEW_TYPE_SESSION } from './session/views/obsidian/session-view'
-import { registerTytoIcon, TYTO_ICON } from './session/views/obsidian/tyto-icon'
-import { DEFAULT_SETTINGS, TytoSettings } from './settings/settings'
-import { LegacySettingsMigration } from './settings/legacy-settings-migration'
-import { TytoSettingsTab } from './settings/views/obsidian/settings-tab'
-import { PluginScope } from './wiring/plugin-scope'
-import { SessionController } from './wiring/session-controller'
-import { SessionLeaf } from './wiring/session-leaf'
-import { SettingsPanelBuilder } from './wiring/settings-panel-builder'
-import { SessionFileStore } from './session/session-file-store'
+import { SessionView, VIEW_TYPE_SESSION, registerTytoIcon, TYTO_ICON } from './session/views'
+import { DEFAULT_SETTINGS, TytoSettings, LegacySettingsMigration } from './settings'
+import { TytoSettingsTab } from './settings/views'
+import { PluginScope, SessionController, SessionLeaf, SettingsPanelBuilder } from './wiring'
+import { SessionFileStore } from './session'
 
 export default class TytoPlugin extends Plugin {
   settings: TytoSettings = DEFAULT_SETTINGS

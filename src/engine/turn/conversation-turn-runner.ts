@@ -1,4 +1,4 @@
-import { ToolCall } from '../../model/providers/types'
+import { ToolCall } from '../../model/providers/models/tool-call'
 import { TurnCancellationController } from './turn-cancellation-controller'
 import { TurnEndingService } from '../turn-ending-service'
 import { ModelService } from './model-service'

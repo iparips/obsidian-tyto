@@ -4,7 +4,7 @@ import {
   NoChunkArrived,
   StreamTiming,
 } from '../../model/providers/models/stream-timing'
-import { ChatStreamListener, StreamChunkKind } from '../../model/providers/types'
+import { ChatStreamListener, StreamChunkKind } from '../../model'
 
 // Times one provider call's stream. ModelService holds it rather than the
 // provider, so a cancelled call that returns no reply still keeps what it reached.

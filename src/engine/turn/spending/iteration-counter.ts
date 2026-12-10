@@ -1,4 +1,4 @@
-import { TurnBudget } from '../../../model/turn-budget'
+import { TurnBudget } from '../../../model'
 
 // One turn's whole allowance, counted in tool calls rather than model replies:
 // a reply that batches five calls does five things, and the steps list shows

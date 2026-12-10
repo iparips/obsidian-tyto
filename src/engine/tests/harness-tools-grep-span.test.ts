@@ -2,18 +2,16 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from 'obsidian'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { TurnState } from '../tools/harness-result'
-import { ObsidianCommandCatalogue } from '../../commands/obsidian-command-catalogue'
-import { ObsidianCommandRegistry } from '../../commands/obsidian-command-registry'
-import { ObsidianCommandRunner } from '../../commands/obsidian-command-runner'
-import { OpenedNoteWait } from '../../commands/opened-note-wait'
-import { AllowList } from '../../commands/allow-list'
-import { NoteGlob } from '../../search/note-glob'
-import { NoteGrep } from '../../search/note-grep'
-import { TagReader } from '../../search/tag-reader'
+import {
+  ObsidianCommandCatalogue,
+  ObsidianCommandRegistry,
+  ObsidianCommandRunner,
+  OpenedNoteWait,
+  AllowList,
+} from '../../commands'
+import { NoteGlob, NoteGrep, TagReader, NoteReader, DailyNoteFormat } from '../../search'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
-import { NoteReader } from '../../search/note-reader'
-import { DailyNoteFormat } from '../../search/daily-notes/daily-note-format'
 import { FakeVault } from '../../testUtils/fake-vault'
 import { aToolCall, aTurnState } from '../../testUtils/builders'
 
