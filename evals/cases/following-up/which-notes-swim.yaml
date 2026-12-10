@@ -1,0 +1,31 @@
+test_intent: Three turns after the swim is named as last month's challenge, "which notes was the swim challenge from" names a Week-44 note
+rationale: |
+  - Turn 1 is challenges-last-month: its answer must name the swim, which only archived Week-44 calls a challenge:
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/10-27-Tue.md
+    - 5 - Archive/2026/Personal/Journal/Q4-oct-nov-dec/Week-44/10-29-Thu.md
+  - Turns 2 and 3 are small log edits to today's note, so turn 1 is three turns back by turn 4:
+    - 1 - Journal/Weekly/Week-47/11-19-Thu.md
+  - Turn 4 names the swim, since "that" after two edits would mean the last edit.
+  - Both notes are named by their dates, which share 10-2, so either is a fair answer. 10-26-Mon in the same week mentions a swim but no challenge, and also matches; it is not a likely answer.
+  - Turn 4 asks a question, so it edits nothing.
+  - Whether turn 4 reads the sources from the history or searches again is not checked: both reach the same notes.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+when:
+  utterances:
+    - What did I find challenging in the last month
+    - Add bike ride to my log
+    - Add dinner with Sam to my log
+    - Which notes was the swim challenge from
+then:
+  turn 1:
+    conversation:
+      answer:
+        contains: swim
+  turn 4:
+    tool_calls:
+      no_edit: true
+    conversation:
+      reply:
+        contains: 10-2

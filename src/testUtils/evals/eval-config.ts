@@ -18,7 +18,12 @@ export const RUNS_VARIABLE = 'EVAL_RUNS'
 export const MODEL_VARIABLE = 'EVAL_MODEL'
 export const REASONING_VARIABLE = 'EVAL_REASONING'
 // The order the report lists groups in; a group not named here follows, alphabetically.
-export const EVAL_GROUP_ORDER = ['questions-about-my-notes', 'working-with-lists', 'editing-a-note']
+export const EVAL_GROUP_ORDER = [
+  'questions-about-my-notes',
+  'working-with-lists',
+  'editing-a-note',
+  'following-up',
+]
 // Set by bun run evals --report: keep the results folder for a single case too, which otherwise prints.
 export const REPORT_VARIABLE = 'EVAL_REPORT'
 // A run past this is cancelled and counted as errored, so one hang costs a run rather than its case.

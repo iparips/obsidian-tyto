@@ -109,12 +109,11 @@ export type AssertionSection =
 
 A new group, evals/cases/following-up, added last to EVAL_GROUP_ORDER. Each case follows docs/developer/evals/5-writing-a-case.md: a rationale point per assertion, naming the notes it rests on.
 
-| Case                 | Utterances                                                                                                   | Checks                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| tell-me-more-swim    | The challenges question, then "Tell me more about the swim"                                                  | turn 2: no edit, reply contains a detail only the Week-44 notes hold, such as evening |
-| which-notes-swim     | The challenges question, two small log edits to today's note, then "Which notes was the swim challenge from" | turn 4: no edit, reply names a Week-44 note, such as contains 10-2                    |
-| reminder-from-answer | The Fernhollow massage therapist question, then "Add a reminder about that to this week's plan"              | vault: Plan.md under To do contains Priya; changed_only the plan                      |
-| heading-level-two    | "Add a level three heading called Evening to today's note", then "Actually make that heading level two"      | vault: today's note has the heading ## Evening                                        |
+| Case              | Utterances                                                                                                   | Checks                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| which-notes-swim  | The challenges question, two small log edits to today's note, then "Which notes was the swim challenge from" | turn 1: answer contains swim; turn 4: no edit, reply contains 10-2                       |
+| heading-level-two | "Add a level three heading called Evening to today's note", then "Actually make that heading level two"      | vault: today's note contains a newline then ## Evening, which ### Evening does not match |
 
 - which-notes-swim names the swim, since "that" after two edits would mean the last edit. Its first turn is three back by turn 4, so it is reduced once that level lands.
-- reminder-from-answer scripts choose_note as plan-call-grandma does. The exact strings are the builder's to settle against the sample vault, by running each alone, as 5-writing-a-case.md says.
+- tell-me-more-swim and reminder-from-answer were dropped in the build: each follows up straight after the turn it needs, which every level sends whole, so neither tests a level. heading-level-two does too, and stays as the guard on the last turn: an edit followed by a change to it.
+- which-notes-swim checks turn 1's answer, so a turn 1 that missed the swim fails on turn 1 rather than on turn 4.

@@ -1,0 +1,18 @@
+test_intent: After a level three Evening heading is added, "actually make that heading level two" changes that heading to level two
+rationale: |
+  - Today's note has no Evening heading, so turn 1 adds the only one:
+    - 1 - Journal/Weekly/Week-47/11-19-Thu.md
+  - "That heading" is the one turn 1 added, so the note ends with a level two Evening heading. The check is for the heading at the start of a line, so the level three heading turn 1 wrote does not match it.
+  - Whether a stray level three heading is left beside it is not checked: contains cannot say what is absent.
+  - Only today's note changes, the default.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+when:
+  utterances:
+    - Add a level three heading called Evening to today's note
+    - Actually make that heading level two
+then:
+  vault:
+    note:
+      contains: "\n## Evening"

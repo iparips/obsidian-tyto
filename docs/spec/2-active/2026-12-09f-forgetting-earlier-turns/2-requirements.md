@@ -26,12 +26,12 @@ The cost of one question is a different problem, inside one turn, and 2026-12-09
 
 ### Follow-up cases
 
-At least these, added before any history changes and passing on the default model as Tyto is today:
+These two, added before any history changes and passing on the default model as Tyto is today:
 
-- After "What did I find challenging in the last month", "Tell me more about the swim" answers from the same notes.
-- Three turns after that question, so that it is reduced, "Which notes was that from" names a note the first answer cited.
-- After a question answered from search, "Add a reminder about that to this week's plan" writes to the plan and names the subject the answer was about.
+- Three turns after "What did I find challenging in the last month", so that it is reduced, "Which notes was that from" names a note the first answer cited.
 - After an edit adding a heading, "actually make that heading level two" changes that heading.
+
+Two more were dropped in the build, 2026-12-10: "tell me more about the swim" and "add a reminder about that to this week's plan". Each follows up straight after the turn it needs, which every level sends whole, so neither tests a level; the questions they open on stay as single-utterance cases.
 
 ### What each request sends, by level
 
