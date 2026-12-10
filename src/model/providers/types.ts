@@ -16,6 +16,9 @@ export interface ChatStreamListener {
   markChunkArrived(kind: StreamChunkKind): void
 }
 
+// What a request lets the model do with the tools it lists.
+export type ToolChoice = 'auto' | 'none'
+
 export interface ChatProvider {
   // The signal is optional so a caller with nothing to cancel stays unchanged.
   complete(
@@ -23,6 +26,7 @@ export interface ChatProvider {
     tools: ToolSchema[],
     signal?: AbortSignal,
     listener?: ChatStreamListener,
+    toolChoice?: ToolChoice,
   ): Promise<Outcome<ChatTurn>>
 }
 

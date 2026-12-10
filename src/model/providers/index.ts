@@ -3,6 +3,7 @@ export {
   ChatProvider,
   ChatStreamListener,
   StreamChunkKind,
+  ToolChoice,
   ToolParameters,
   ToolSchema,
 } from './types'

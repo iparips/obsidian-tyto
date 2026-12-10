@@ -3,6 +3,7 @@ import {
   ChatProvider,
   ChatStreamListener,
   ChatTurn,
+  ToolChoice,
   ToolSchema,
 } from '../../../model/providers/types'
 import { Outcome } from '../../../shared/models/outcome'
@@ -27,12 +28,13 @@ export class RetryingChatProvider implements ChatProvider {
     tools: ToolSchema[],
     signal?: AbortSignal,
     listener?: ChatStreamListener,
+    toolChoice?: ToolChoice,
   ): Promise<Outcome<ChatTurn>> {
-    let outcome = await this.provider.complete(messages, tools, signal, listener)
+    let outcome = await this.provider.complete(messages, tools, signal, listener, toolChoice)
     for (const delay of RETRY_DELAYS_MS) {
       if (!RetryingChatProvider.isRetryable(outcome)) return outcome
       await this.waitFn(delay)
-      outcome = await this.provider.complete(messages, tools, signal, listener)
+      outcome = await this.provider.complete(messages, tools, signal, listener, toolChoice)
     }
     return outcome
   }

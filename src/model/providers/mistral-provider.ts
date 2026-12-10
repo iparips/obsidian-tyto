@@ -14,6 +14,7 @@ import {
   ChatProvider,
   ChatStreamListener,
   ChatTurn,
+  ToolChoice,
   ToolSchema,
   TranscriptionProvider,
 } from './types'
@@ -46,6 +47,7 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
     tools: ToolSchema[],
     signal?: AbortSignal,
     listener?: ChatStreamListener,
+    toolChoice: ToolChoice = 'auto',
   ): Promise<Outcome<ChatTurn>> {
     const payload = {
       model: this.editModel,
@@ -56,7 +58,7 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
         .filter((message) => !message.saysNothing())
         .map(MistralMapper.toApiMessage),
       tools: tools.map(MistralMapper.toApiTool),
-      tool_choice: 'auto',
+      tool_choice: toolChoice,
       ...(this.reasoningEffort === '' ? {} : { reasoning_effort: this.reasoningEffort }),
       stream: true,
     }

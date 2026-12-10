@@ -177,6 +177,43 @@ describe('MistralProvider', () => {
       })
     })
 
+    describe('tool choice', () => {
+      const sentBody = () => JSON.parse(fetchMock.mock.calls[0][1].body)
+
+      beforeEach(() => {
+        fetchMock.mockResolvedValue(replyOf({ content: 'ok' }))
+      })
+
+      it('sends tool_choice auto when no tool choice is given', async () => {
+        await provider.complete([ChatMessage.user('hi')], TOOLS)
+
+        expect(sentBody().tool_choice).toBe('auto')
+      })
+
+      describe('when the tool choice is none', () => {
+        beforeEach(async () => {
+          await provider.complete([ChatMessage.user('hi')], TOOLS, undefined, undefined, 'none')
+        })
+
+        it('sends tool_choice none', () => {
+          expect(sentBody().tool_choice).toBe('none')
+        })
+
+        it('still sends the tools', () => {
+          expect(sentBody().tools).toEqual([
+            {
+              type: 'function',
+              function: {
+                name: 'insert_at',
+                description: 'Inserts text into the note',
+                parameters: { type: 'object', properties: {}, required: [] },
+              },
+            },
+          ])
+        })
+      })
+    })
+
     it('passes no signal to fetch when none is given', async () => {
       fetchMock.mockResolvedValue(replyOf({ content: 'ok' }))
 

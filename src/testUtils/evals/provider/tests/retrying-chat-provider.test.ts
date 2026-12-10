@@ -79,6 +79,25 @@ describe('RetryingChatProvider', () => {
       expect(complete).toHaveBeenCalledTimes(1)
     })
 
+    describe('when a tool choice is given', () => {
+      it('passes it to the wrapped provider, on a retry too', async () => {
+        const complete = answering(failed(429), SUCCESS)
+
+        await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete(
+          [],
+          [],
+          undefined,
+          undefined,
+          'none',
+        )
+
+        expect(complete.mock.calls).toEqual([
+          [[], [], undefined, undefined, 'none'],
+          [[], [], undefined, undefined, 'none'],
+        ])
+      })
+    })
+
     describe('when a listener is given', () => {
       const LISTENER: ChatStreamListener = { markRequestSent: vi.fn(), markChunkArrived: vi.fn() }
 
@@ -92,7 +111,7 @@ describe('RetryingChatProvider', () => {
           LISTENER,
         )
 
-        expect(complete.mock.calls).toEqual([[[], [], undefined, LISTENER]])
+        expect(complete.mock.calls).toEqual([[[], [], undefined, LISTENER, undefined]])
       })
 
       it('passes it to each retry', async () => {
@@ -105,7 +124,7 @@ describe('RetryingChatProvider', () => {
           LISTENER,
         )
 
-        expect(complete.mock.calls[1]).toEqual([[], [], undefined, LISTENER])
+        expect(complete.mock.calls[1]).toEqual([[], [], undefined, LISTENER, undefined])
       })
     })
   })

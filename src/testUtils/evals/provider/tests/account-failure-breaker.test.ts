@@ -47,6 +47,16 @@ describe('AccountFailureBreaker', () => {
       expect(await new AccountFailureBreaker({ complete }).complete([], [])).toBe(SUCCESS)
     })
 
+    describe('when a tool choice is given', () => {
+      it('passes it to the provider', async () => {
+        const complete = vi.fn<ChatProvider['complete']>().mockResolvedValue(SUCCESS)
+
+        await new AccountFailureBreaker({ complete }).complete([], [], undefined, undefined, 'none')
+
+        expect(complete.mock.calls).toEqual([[[], [], undefined, undefined, 'none']])
+      })
+    })
+
     describe('when a listener is given', () => {
       it('passes it to the provider', async () => {
         const listener: ChatStreamListener = { markRequestSent: vi.fn(), markChunkArrived: vi.fn() }
@@ -54,7 +64,7 @@ describe('AccountFailureBreaker', () => {
 
         await new AccountFailureBreaker({ complete }).complete([], [], undefined, listener)
 
-        expect(complete.mock.calls).toEqual([[[], [], undefined, listener]])
+        expect(complete.mock.calls).toEqual([[[], [], undefined, listener, undefined]])
       })
 
       it('never touches it once the breaker has stopped', async () => {
