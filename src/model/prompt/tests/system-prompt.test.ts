@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NoteDetails } from '../../../engine/note-editing/note-details'
+import { NoteDetails } from '../note-details'
 import { Today } from '../../today'
 import { SystemPrompt } from '../system-prompt'
 import { DateMessage } from '../date-message'

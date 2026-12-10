@@ -1,5 +1,5 @@
 import { ChatMessage } from '../../../model/providers/models/chat-message'
-import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
 import { TurnBudget } from '../../../model/turn-budget'
 import { TokenUsage } from '../../../model/providers/models/token-usage'
 import { NoChunkArrived, StreamTiming } from '../../../model/providers/models/stream-timing'

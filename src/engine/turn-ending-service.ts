@@ -5,7 +5,7 @@ import { Cancelled, Failure, Outcomes } from '../shared/models/outcome'
 import { TargetNoteWriter } from './note-editing/target-note-writer'
 import { OpenNote } from './note-editing/open-note'
 import { TurnOutcomes } from './turn/ending/turn-outcomes'
-import { TurnEndingKind } from './turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../model/history/turn-ending-kind'
 import { EndedTurn, TurnStepOutcomes } from './turn/ending/turn-step-outcome'
 import { SessionRepository } from '../session/session-repository'
 

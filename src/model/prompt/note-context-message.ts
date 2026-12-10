@@ -1,5 +1,5 @@
 import { ChatMessage } from '../providers/types'
-import { NoteDetails } from '../../engine/note-editing/note-details'
+import { NoteDetails } from './note-details'
 
 // Last, and re-read every step from wherever a write to the note would go.
 // Anything the conversation says about the note is a record of an earlier

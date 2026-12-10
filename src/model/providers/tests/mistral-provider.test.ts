@@ -1,11 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MistralProvider } from '../mistral-provider'
 import { Outcomes } from '../../../shared/models/outcome'
-import { TOOL_SCHEMAS } from '../../../engine/tools/tool-schemas'
 import { ChatMessage } from '../models/chat-message'
 import { TokenUsage } from '../models/token-usage'
 import { ToolCall } from '../models/tool-call'
-import { ChatStreamListener, StreamChunkKind } from '../types'
+import { ChatStreamListener, StreamChunkKind, ToolSchema } from '../types'
+
+const TOOLS: ToolSchema[] = [
+  {
+    name: 'insert_at',
+    description: 'Inserts text into the note',
+    parameters: { type: 'object', properties: {}, required: [] },
+  },
+]
 
 const abortError = (): Error => {
   const error = new Error('The operation was aborted')
@@ -118,7 +125,7 @@ describe('MistralProvider', () => {
         }),
       )
 
-      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOLS)
 
       expect(outcome.hasFailed()).toBe(false)
       if (!outcome.succeeded()) return
@@ -130,7 +137,7 @@ describe('MistralProvider', () => {
     it('maps content to ChatTurn text when the chat response is plain', async () => {
       fetchMock.mockResolvedValue(replyOf({ content: 'all done' }))
 
-      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOLS)
 
       expect(outcome.hasFailed()).toBe(false)
       if (!outcome.succeeded()) return
@@ -142,7 +149,7 @@ describe('MistralProvider', () => {
     it('returns a chat-step failure when the chat request rejects', async () => {
       fetchMock.mockRejectedValue(new Error('network down'))
 
-      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOLS)
 
       expect(outcome).toEqual(Outcomes.failure('chat', 'request failed: Error: network down'))
     })
@@ -156,7 +163,7 @@ describe('MistralProvider', () => {
 
       // A model without the setting refuses a request naming it, so an empty one is left out.
       it('sends no reasoning_effort when none is set', async () => {
-        await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+        await provider.complete([ChatMessage.user('hi')], TOOLS)
 
         expect(Object.keys(sentBody())).not.toContain('reasoning_effort')
       })
@@ -164,7 +171,7 @@ describe('MistralProvider', () => {
       it('sends the reasoning_effort it was given, as given', async () => {
         const reasoning = new MistralProvider('test-key', 'zai-glm-5-3-flash', 'none')
 
-        await reasoning.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+        await reasoning.complete([ChatMessage.user('hi')], TOOLS)
 
         expect(sentBody().reasoning_effort).toBe('none')
       })
@@ -173,7 +180,7 @@ describe('MistralProvider', () => {
     it('passes no signal to fetch when none is given', async () => {
       fetchMock.mockResolvedValue(replyOf({ content: 'ok' }))
 
-      await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+      await provider.complete([ChatMessage.user('hi')], TOOLS)
 
       expect(fetchMock.mock.calls[0][1].signal).toBeUndefined()
     })
@@ -186,7 +193,7 @@ describe('MistralProvider', () => {
 
       await provider.complete(
         [ChatMessage.user('hi'), ChatMessage.model(''), ChatMessage.user('still here')],
-        TOOL_SCHEMAS,
+        TOOLS,
       )
 
       const sent = JSON.parse(fetchMock.mock.calls[0][1].body).messages
@@ -202,7 +209,7 @@ describe('MistralProvider', () => {
     it('keeps a tool result that carries no text, since a call needs its answer', async () => {
       fetchMock.mockResolvedValue(replyOf({ content: 'ok' }))
 
-      await provider.complete([ChatMessage.toolCallResult('call-1', '')], TOOL_SCHEMAS)
+      await provider.complete([ChatMessage.toolCallResult('call-1', '')], TOOLS)
 
       const sent = JSON.parse(fetchMock.mock.calls[0][1].body).messages
 
@@ -217,7 +224,7 @@ describe('MistralProvider', () => {
       const call = { id: 'c1', function: { name: 'grep_notes', arguments: '{}' } }
       fetchMock.mockResolvedValue(replyOf({ tool_calls: [call] }, usage))
 
-      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOLS)
 
       if (!outcome.succeeded()) throw new Error('expected a reply')
       expect(outcome.value.usage).toEqual(new TokenUsage(5200, 140))
@@ -226,7 +233,7 @@ describe('MistralProvider', () => {
     it('carries the tokens on a text reply', async () => {
       fetchMock.mockResolvedValue(replyOf({ content: 'ok' }, usage))
 
-      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOLS)
 
       if (!outcome.succeeded()) throw new Error('expected a reply')
       expect(outcome.value.usage).toEqual(new TokenUsage(5200, 140))
@@ -237,7 +244,7 @@ describe('MistralProvider', () => {
     it('returns the reply with null usage', async () => {
       fetchMock.mockResolvedValue(replyOf({ content: 'ok' }))
 
-      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOLS)
 
       if (!outcome.succeeded()) throw new Error('expected a reply')
       expect(outcome.value.usage).toBeNull()
@@ -248,7 +255,7 @@ describe('MistralProvider', () => {
     it('returns the chat failure', async () => {
       fetchMock.mockResolvedValue(new Response('rate limited', { status: 429 }))
 
-      const outcome = await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS)
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOLS)
 
       expect(outcome).toEqual(Outcomes.failure('chat', 'API responded 429: rate limited'))
     })
@@ -264,7 +271,7 @@ describe('MistralProvider', () => {
     it('passes the signal to fetch when one is given', async () => {
       fetchMock.mockResolvedValue(replyOf({ content: 'ok' }))
 
-      await provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS, controller.signal)
+      await provider.complete([ChatMessage.user('hi')], TOOLS, controller.signal)
 
       expect(fetchMock.mock.calls[0][1].signal).toBe(controller.signal)
     })
@@ -274,7 +281,7 @@ describe('MistralProvider', () => {
 
       const outcome = await provider.complete(
         [ChatMessage.user('hi')],
-        TOOL_SCHEMAS,
+        TOOLS,
         controller.signal,
       )
 
@@ -286,7 +293,7 @@ describe('MistralProvider', () => {
 
       const outcome = await provider.complete(
         [ChatMessage.user('hi')],
-        TOOL_SCHEMAS,
+        TOOLS,
         controller.signal,
       )
 
@@ -296,7 +303,7 @@ describe('MistralProvider', () => {
 
   describe('when the chat reply streams', () => {
     const complete = (listener?: ChatStreamListener) =>
-      provider.complete([ChatMessage.user('hi')], TOOL_SCHEMAS, undefined, listener)
+      provider.complete([ChatMessage.user('hi')], TOOLS, undefined, listener)
 
     const replyText = async (listener?: ChatStreamListener) => {
       const outcome = await complete(listener)

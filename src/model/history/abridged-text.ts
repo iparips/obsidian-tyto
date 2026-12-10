@@ -1,4 +1,4 @@
-import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from './turn-ending-kind'
 
 // The endings that store no reply of their own, so a reduced turn says how it ended (D7).
 const ENDING_LINES: Partial<Record<TurnEndingKind, string>> = {

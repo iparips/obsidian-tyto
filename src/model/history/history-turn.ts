@@ -1,6 +1,6 @@
 import { ChatMessage } from '../providers/models/chat-message'
 import { ToolCall } from '../providers/models/tool-call'
-import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from './turn-ending-kind'
 import { AbridgedText, CLIPPED_ARGUMENT_LENGTH, CLIPPED_RESULT_LENGTH } from './abridged-text'
 
 const REFUSED = 'Refused.'

@@ -16,7 +16,7 @@ import { SampleVault } from '../vault/sample-vault'
 import { ScriptedAnswerer } from './scripted-answerer'
 import { TrajectoryReader } from './trajectory-reader'
 import { RunTimeLimit } from './run-time-limit'
-import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
 import { EVAL_MODEL, EVAL_REASONING_EFFORT, RUN_TIMEOUT_MS } from '../eval-config'
 
 type Run = ReturnType<TurnDriver['buildRun']>

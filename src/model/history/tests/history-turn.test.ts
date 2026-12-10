@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ChatMessage } from '../../providers/models/chat-message'
 import { ToolCall } from '../../providers/models/tool-call'
 import { HistoryTurn } from '../history-turn'
-import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../turn-ending-kind'
 
 const GREP = new ToolCall('c1', 'grep_notes', { pattern: 'swim' })
 const GLOB = new ToolCall('c2', 'glob_notes', { pattern: '**/*.md' })

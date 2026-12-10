@@ -1,6 +1,6 @@
 import { Outcomes } from '../../../shared/models/outcome'
 import { RepeatedRefusalCounter } from '../spending/repeated-refusal-counter'
-import { TurnEndingKind } from './turn-ending-kind'
+import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
 import { EndedTurn, TurnStepOutcomes } from './turn-step-outcome'
 
 // The endings a turn reaches without writing anything down, built from what the

@@ -1,4 +1,4 @@
-import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../turn-ending-kind'
 import { describe, expect, it } from 'vitest'
 import { AbridgedText } from '../abridged-text'
 

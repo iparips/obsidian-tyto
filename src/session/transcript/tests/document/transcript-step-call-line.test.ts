@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TurnEndingKind } from '../../../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
 import { ChatMessage } from '../../../../model/providers/types'
 import { PanelEntry } from '../../../models/panel-state'
 import { RecordedEnding, ProviderCall, StepCharge, StepRange } from '../../models/transcript-record'

@@ -106,7 +106,7 @@ starts, and the turn it opens names that.
 
 ## How a turn ends
 
-Six endings (TurnEndingKind [Engine Turn Ending]), so the transcript reads the
+Six endings (TurnEndingKind [Model History]), so the transcript reads the
 ending rather than inferring it.
 
 | Ending    | Is                                               | Panel shows        |

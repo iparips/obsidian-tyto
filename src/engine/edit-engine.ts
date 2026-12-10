@@ -6,7 +6,7 @@ import { TurnProgressPublisher } from './turn-progress-publisher'
 import { UtteranceQueue } from './utterance-queue'
 import { ToolNoteOpening } from '../session/tool-note-opening'
 import { TurnResult } from './turn/ending/turn-result'
-import { TurnEndingKind } from './turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../model/history/turn-ending-kind'
 
 export class EditEngine {
   // Null between turns, so a cancel arriving after one finished reaches nothing.

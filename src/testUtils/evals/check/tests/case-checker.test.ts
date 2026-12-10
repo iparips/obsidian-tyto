@@ -5,7 +5,7 @@ import { RunErrored, RunFailed, RunPassed } from '../run-outcome'
 import { anEvalCase } from '../../eval-case-builder'
 import { aRecordedCall, aRunRecord, aTurnRecord } from '../../run-record-builder'
 import { TurnResult } from '../../../../engine/turn/ending/turn-result'
-import { TurnEndingKind } from '../../../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
 import { Outcomes } from '../../../../shared/models/outcome'
 
 const SCRIPTED = CheckedAssertion.held(

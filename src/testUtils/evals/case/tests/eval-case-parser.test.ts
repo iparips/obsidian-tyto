@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { stringify } from 'yaml'
 import { EvalCaseParser } from '../eval-case-parser'
 import { EvalCase } from '../eval-case'
-import { TurnEndingKind } from '../../../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
 
 const PATH = 'editing-a-note/grandma-visit.yaml'
 const TARGET = '1 - Journal/Weekly/Week-47/11-19-Thu.md'

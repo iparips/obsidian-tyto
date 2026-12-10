@@ -19,7 +19,7 @@ import { FakeVault } from '../../testUtils/fake-vault'
 import { FakeWorkspace } from '../../testUtils/fake-workspace'
 import { SessionRepository } from '../../session/session-repository'
 import { HistoryTurn } from '../../model/history/history-turn'
-import { TurnEndingKind } from '../turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { TurnRunnerFactory } from '../turn/turn-runner-factory'
 
 describe('EditEngine', () => {

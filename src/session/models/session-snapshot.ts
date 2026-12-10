@@ -3,7 +3,7 @@ import { ToolCall } from '../../model/providers/models/tool-call'
 import { PanelItem } from './panel-state'
 import { HistoryTurn } from '../../model/history/history-turn'
 import { SessionHistory } from '../../model/history/session-history'
-import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 
 // Bumped when a field changes meaning. A record from another version is
 // discarded rather than migrated (FR9).

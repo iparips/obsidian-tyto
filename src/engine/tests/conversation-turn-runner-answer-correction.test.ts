@@ -10,7 +10,7 @@ import { aSession, aTextTurn, aToolCall, aToolTurn, anEngine } from '../../testU
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { TranscriptRepository } from '../../session/transcript/transcript-repository'
-import { TurnEndingKind } from '../turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { ObsidianCommandRunner } from '../../commands/obsidian-command-runner'
 import { ObsidianCommandCatalogue } from '../../commands/obsidian-command-catalogue'

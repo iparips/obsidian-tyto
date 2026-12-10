@@ -8,7 +8,7 @@ import {
   StepRange,
   TranscriptPart,
 } from './models/transcript-record'
-import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { RestoredCounts } from './models/restored-counts'
 import { TurnBudget } from '../../model/turn-budget'
 import { TokenUsage } from '../../model/providers/models/token-usage'

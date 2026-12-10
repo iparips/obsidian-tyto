@@ -17,7 +17,7 @@ import {
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { TranscriptRepository } from '../../session/transcript/transcript-repository'
-import { TurnEndingKind } from '../turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 
 // TurnOutcomes builds exhausted and stuck as the same chat failure, so the panel
 // shows one message for both. Only the runner knows which it was, and a

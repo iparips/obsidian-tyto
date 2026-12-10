@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ConversationCheck } from '../conversation-check'
 import { CheckedAssertion } from '../checked-assertion'
 import { aRunRecord, aTurnRecord } from '../../run-record-builder'
-import { TurnEndingKind } from '../../../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
 import { TurnResult } from '../../../../engine/turn/ending/turn-result'
 import { Outcomes } from '../../../../shared/models/outcome'
 

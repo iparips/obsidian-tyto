@@ -4,7 +4,7 @@ import { ToolCall } from '../../providers/models/tool-call'
 import { HistoryTurn } from '../history-turn'
 import { SessionHistory } from '../session-history'
 import { HistoryAbridger } from '../history-abridger'
-import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../turn-ending-kind'
 
 // A turn whose one call was refused, so each level shows whether it kept it.
 const refusedTurn = (utterance: string): ChatMessage[] => [

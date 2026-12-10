@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NoteDetails } from '../note-editing/note-details'
+import { NoteDetails } from '../../model/prompt/note-details'
 import { NoteEditor } from '../note-editing/note-editor'
 import { OpenNote } from '../note-editing/open-note'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'

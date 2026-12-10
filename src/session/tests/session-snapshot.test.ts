@@ -10,7 +10,7 @@ import {
 } from '../models/session-snapshot'
 import { HistoryTurn } from '../../model/history/history-turn'
 import { SessionHistory } from '../../model/history/session-history'
-import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { SessionRepository } from '../session-repository'
 import { SessionSnapshotFactory } from '../session-snapshot-factory'
 

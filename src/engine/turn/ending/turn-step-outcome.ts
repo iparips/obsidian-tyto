@@ -1,5 +1,5 @@
 import { Outcome } from '../../../shared/models/outcome'
-import { TurnEndingKind } from './turn-ending-kind'
+import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
 
 // What one step of the loop decided: the turn ended here, or it has more to do.
 // Two states rather than a nullable outcome, so a step that keeps going says so

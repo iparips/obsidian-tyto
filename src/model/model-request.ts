@@ -1,6 +1,6 @@
 import { ChatMessage } from './providers/types'
 import { AllowedObsidianCommand } from '../commands/models/allowed-obsidian-command'
-import { NoteDetails } from '../engine/note-editing/note-details'
+import { NoteDetails } from './prompt/note-details'
 import { Skill } from '../skills/skill'
 import { AgentsMdChain } from '../agents/agents-md-chain'
 import { Today } from './today'

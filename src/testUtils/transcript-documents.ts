@@ -1,4 +1,4 @@
-import { TurnEndingKind } from '../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../model/history/turn-ending-kind'
 import { ChatMessage, ToolCall } from '../model/providers/types'
 import { DEFAULT_SETTINGS, TytoSettings } from '../settings/settings'
 import { PanelEntry, PanelItem } from '../session/models/panel-state'

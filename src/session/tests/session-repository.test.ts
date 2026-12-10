@@ -4,7 +4,7 @@ import { SessionRepository } from '../session-repository'
 import { ChatMessage } from '../../model/providers/types'
 import { HistoryTurn } from '../../model/history/history-turn'
 import { SessionHistory } from '../../model/history/session-history'
-import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
+import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 
 describe('SessionRepository', () => {
   let sessions: SessionRepository

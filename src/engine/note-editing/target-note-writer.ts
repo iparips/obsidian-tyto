@@ -1,6 +1,6 @@
 import { Editor, EditorPosition, TAbstractFile, TFile, Vault, Workspace } from 'obsidian'
 import { EditOperation, NoteEditor, PlannedWrite } from './note-editor'
-import { NoteDetails } from './note-details'
+import { NoteDetails } from '../../model/prompt/note-details'
 import { OpenNote } from './open-note'
 import { WorkspaceNoteLocator } from '../note-binding/workspace-note-locator'
 
