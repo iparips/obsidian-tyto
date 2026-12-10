@@ -24,7 +24,7 @@ The idea came from the harness review, idea 3: [../../1-upcoming/2026-12-09b-har
   - An edit turn keeps doing what fits rather than stopping.
 - Report on exhaustion: a turn that spends its whole budget gets one more request with tools off, outside the budget (D2). The model says what changed, what did not, and the budget the whole task needed. Its words end the turn, above a shortened harness line (D4).
 - The suggestion to raise the budget appears only in the turn's first reply or its last: the ask before starting, a running-low search answer, or the exhaustion summary. At most once per turn, and never on a turn that fits.
-- The next turn's history keeps the exhaustion summary in place of today's fixed ending line (D5).
+- Later turns' history keeps the exhaustion summary in place of today's fixed ending line, which a turn reads from three turns back (D5).
 - One eval case: a task far too big for a small budget, asserting no note changes and the reply names the setting.
 - The default budget stays at 20.
 - These docs change with it:
@@ -32,6 +32,8 @@ The idea came from the harness review, idea 3: [../../1-upcoming/2026-12-09b-har
   - docs/user/4-settings.md, the Turn step budget row
   - docs/developer/manual-testing/5-session-and-recovery.md, SR7, whose expected result changes
   - docs/developer/architecture/2-vocabulary.md, the Exhausted ending
+  - docs/developer/architecture/4-the-turn.md, what the ending carries
+  - docs/developer/evals/5-writing-a-case.md, the case field setting the budget
 
 ## Out of Scope
 
@@ -51,7 +53,9 @@ The idea came from the harness review, idea 3: [../../1-upcoming/2026-12-09b-har
 - src/engine/turn/model-service.ts - open when adding the tools-off request: askModel always sends the tool schemas today
 - src/model/providers/types.ts - open when ChatProvider.complete gains a tool choice
 - src/model/providers/mistral-provider.ts - open when adding a tool choice to a request; it sends tool_choice auto today
-- src/model/history/abridged-text.ts - open when the exhaustion summary replaces the fixed ending line in history
+- src/model/history/history-turn.ts - open when the exhaustion summary replaces the fixed ending line in history: ENDINGS_WITH_REPLY decides which endings keep their reply
+- src/model/history/abridged-text.ts - open for the fixed ending line, kept for a summary that failed
+- src/session/transcript/transcript-turn-section.ts - open when the transcript must keep the summary: it cuts the last step's tail on every ending but Replied and Answered
 
 ### Project
 

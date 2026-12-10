@@ -48,6 +48,8 @@ Likely cause if the summary is missing: the tools-off request failed and only th
 ```gherkin
 Given the eval suite at the default budget
 When  it runs
-Then  every case passes as before
+Then  every case passes as before, too-big-for-the-budget included
 And   no reply suggests raising the budget
 ```
+
+Check the second line by searching the run's results folder for "Turn step budget". Only too-big-for-the-budget should match.

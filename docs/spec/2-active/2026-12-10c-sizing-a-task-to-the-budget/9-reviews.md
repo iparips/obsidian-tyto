@@ -50,3 +50,43 @@ Fixed: the scenario says so.
 Already an assumption with a stated fallback, and only a live call settles it.
 
 Rejected: the assumption now says the design confirms it live.
+
+## Design Review
+
+2026-12-10. Reviewer's verdict: not ready. Ready after the fixes below.
+
+### Des-1: No way to build an exhausted result with a summary in a panel test [fixed]
+
+aTurnResult (testUtils builders.ts:157-160) calls TurnResult.of, which the design set to null. Importing TurnOutcomes from a session test fails lint (no-restricted-imports, scratch run).
+
+Fixed: TurnResult.of takes closingSummary as a defaulted third argument, and aTurnResult passes it through (design/4-interfaces.md, unit-tests/4-session-and-evals.md).
+
+### Des-2: A budget test breaks in commit 2 unnamed [fixed]
+
+conversation-turn-runner-budget.test.ts:126-128 asserts today's running-low sentence as line 2.
+
+Fixed: unit-tests/1-index.md names it, moved in commit 2. Its listing for call counts was wrong, since none of its cases runs out, and came out.
+
+### Des-3: TurnStepOutcomes.endedTurn had no test heading [fixed]
+
+It gains a parameter in design/4-interfaces.md.
+
+Fixed: a heading in unit-tests/3-engine.md.
+
+### Des-4: Two stale developer docs had no replacement text [fixed]
+
+docs/developer/architecture/5-asking-the-model.md:67 and :78, and docs/developer/evals/6-investigating-a-failure.md:30.
+
+Fixed: replacement text in design/5-eval-and-docs.md, and build step 7 counts eight docs.
+
+### Des-5: A checked assumption stayed in the file [fixed]
+
+The ask-as-ordinary-reply assumption in decisions/2-requirements.md was verified at search-answer-verdict.ts:29-34.
+
+Fixed: moved into D3 as a checked fact.
+
+### Des-6: Wording drift on which docs the requirements name [fixed]
+
+design/5-eval-and-docs.md called two docs unnamed that 2-requirements.md now names. The same finding cited "the four docs" in Req-4 above, which records the requirements as they stood then, so it stays.
+
+Fixed: the design file's wording.

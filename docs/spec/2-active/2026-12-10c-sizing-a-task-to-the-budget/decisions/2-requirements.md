@@ -3,11 +3,9 @@ created: 2026-12-10
 updated: 2026-12-10
 ---
 
-# Sizing A Task To The Budget: Decisions
+# Sizing A Task To The Budget: Requirements Decisions
 
-## Requirements
-
-### Decisions
+## Decisions
 
 ### D1: Does the model keep working after the running-low warning? [resolved 2026-12-10]
 
@@ -63,6 +61,8 @@ Scenario: "rewrite every note from last month in the new template". The panel sh
 
 Recommend ordinary reply: detecting the ask needs a tool or a parse, and the prompt gives the model the setting's exact name.
 
+Checked against the code: an ask written as prose before any search ends the turn as an ordinary reply. SearchAnswerVerdict (Engine) sends a reply back only when it reads as a tool call written out, or once this turn's search has found notes and nothing was written (search-answer-verdict.ts:29-34).
+
 ### D4: Does the harness line stay below the model's summary on exhaustion? [resolved 2026-12-10]
 
 Both. The user.
@@ -83,9 +83,9 @@ Recommend both, with the harness line shortened to the fact: the user must know 
 
 The summary. The user, taking the recommendation.
 
-Earlier turns are abridged in what each request sends. A turn that ran out stores no reply today, so the next turn reads only "Not done: the turn ran out of steps."
+Earlier turns are abridged in what each request sends. The last finished turn is sent whole and the one before it clipped. From three turns back, a turn keeps only the utterance and its reply, and a turn that ran out stores no reply, so it reads only "Not done: the turn ran out of steps."
 
-Scenario: a turn runs out with three of five notes edited, and the user raises the budget and says "carry on". The model sees:
+Scenario: a turn runs out with three of five notes edited, and a few turns later the user raises the budget and says "carry on". The model sees:
 
 - The summary: which three notes changed and which two remain, so it can carry on.
 - The fixed line: that the turn ran out, and nothing about where.
@@ -97,8 +97,6 @@ Scenario: a turn runs out with three of five notes edited, and the user raises t
 
 Recommend the summary: it is the only record of where the turn stopped.
 
-### Assumptions
+## Assumptions
 
 - The model can size a task well enough to tell clearly-too-big from close. If cheap models over-ask, ordinary turns start asking, and the advice needs a firmer threshold or must be cut back to the end-of-turn suggestion.
-- A text reply asking before any search ends the turn as an ordinary reply. SearchAnswerVerdict (Engine) sends a reply back only when it reads as a tool call written out, or once a search has found notes and nothing was written. An ask written as prose before any search meets neither.
-- MistralProvider (Model) accepts tool_choice none on a request that still lists tools. If it does not, the summary request sends no tools. Only a live call settles it, so the design confirms it.
