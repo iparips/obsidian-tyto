@@ -49,7 +49,7 @@ describe('ReportPage', () => {
       const html = ReportPage.build(SUITE_RUN, [PASSING, FAILING], null)
 
       expect([linesOf(html, '<p>1 of'), linesOf(html, '<li><a')]).toEqual([
-        ['<p>1 of 2 cases passed, 1 failed, 0 errored.</p>'],
+        ['<p>1 of 2 cases passed, 1 failed, 0 errored. 1 passed every run.</p>'],
         [
           '<li><a href="#questions-about-my-notes--mornington-walk">mornington-walk</a>: conversation.answer.contains broke in 1 of 1 runs: expected Saltmarsh, got Kestrel</li>',
         ],

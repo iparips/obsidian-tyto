@@ -42,6 +42,7 @@ export class ResultsJson {
       passed: count('pass'),
       failed: count('fail'),
       errored: count('error'),
+      passedEveryRun: inGroup.filter((tally) => tally.hasPassedEveryRun()).length,
       cases: inGroup.map((tally) => ResultsJson.buildCase(tally, price)),
     }
   }
@@ -53,6 +54,7 @@ export class ResultsJson {
       rationale: tally.evalCase.rationale,
       verdict: tally.getVerdict(),
       passRate: tally.getPassRate(),
+      passedEveryRun: tally.hasPassedEveryRun(),
       threshold: tally.evalCase.passRate,
       issue: tally.getIssue(),
       failedRuns: tally.outcomes.flatMap((outcome, at) => {

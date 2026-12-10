@@ -11,8 +11,9 @@ export class SuiteSummary {
   private static buildGroup(group: string, tallies: readonly CaseTally[]): string[] {
     const inGroup = tallies.filter((tally) => tally.evalCase.group === group)
     const passed = inGroup.filter((tally) => tally.getVerdict() === 'pass').length
+    const everyRun = inGroup.filter((tally) => tally.hasPassedEveryRun()).length
     return [
-      `${GroupTitles.titleOf(group)}: ${passed} of ${inGroup.length} passed`,
+      `${GroupTitles.titleOf(group)}: ${passed} of ${inGroup.length} passed, ${everyRun} every run`,
       ...inGroup.map((tally) => SuiteSummary.buildLine(tally)),
     ]
   }

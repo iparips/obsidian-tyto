@@ -25,13 +25,13 @@ describe('SuiteSummary', () => {
       ])
 
       expect(summary.split('\n')).toEqual([
-        'Questions about my notes: 0 of 1 passed',
+        'Questions about my notes: 0 of 1 passed, 0 every run',
         '  fail  mornington-walk          1/2  conversation.ending broke in 1 of 2 runs: expected replied, got exhausted',
-        'Editing a note: 1 of 1 passed',
+        'Editing a note: 1 of 1 passed, 1 every run',
         '  pass  grandma-visit            2/2',
-        'Aa extra: 0 of 1 passed',
+        'Aa extra: 0 of 1 passed, 0 every run',
         '  error aardvark                 2 of 2 errored',
-        'Zz extra: 1 of 1 passed',
+        'Zz extra: 1 of 1 passed, 1 every run',
         '  pass  zebra                    1/1',
       ])
     })

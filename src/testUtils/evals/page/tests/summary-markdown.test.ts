@@ -54,7 +54,7 @@ describe('SummaryMarkdown', () => {
         [
           '# Eval results',
           'Commit abc1234. Model zai-glm-5-3-flash. Plugin 0.5.6. Still running.',
-          '1 of 2 cases passed, 1 failed, 0 errored.',
+          '1 of 2 cases passed, 1 failed, 0 errored. 1 passed every run.',
           'Spent over 4 runs: 0 prompt and 0 completion tokens, 0 model calls, 0 tool calls, 0.0 s of model time, 0 refusals, $0.000.',
           [
             '## Questions about my notes',

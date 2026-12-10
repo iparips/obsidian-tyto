@@ -187,6 +187,7 @@ describe('ResultsFolder', () => {
             passed: 0,
             failed: 1,
             errored: 0,
+            passedEveryRun: 0,
             cases: [
               {
                 id: 'mornington-walk',
@@ -194,6 +195,7 @@ describe('ResultsFolder', () => {
                 rationale: '- Only Week-46 holds it',
                 verdict: 'fail',
                 passRate: 0.5,
+                passedEveryRun: false,
                 threshold: 0.8,
                 issue:
                   'conversation.answer.contains broke in 1 of 2 runs: expected Saltmarsh, got Kestrel Ridge',

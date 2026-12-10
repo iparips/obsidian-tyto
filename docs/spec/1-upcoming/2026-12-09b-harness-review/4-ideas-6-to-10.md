@@ -4,7 +4,7 @@ Continues the ranking from [3-ideas-1-to-5.md](3-ideas-1-to-5.md).
 
 ## 6. Undo a turn's vault writes
 
-Status: open.
+Status: deferred. Too complex for a gap no user has raised.
 
 What and where
 

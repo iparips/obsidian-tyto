@@ -104,7 +104,7 @@ Effort: M. It touches the provider interface, the runner, the ending and the pro
 
 ## 4. Measure cost, refusals and reliability in the evals
 
-Status: partly done. Cost, tokens and refusal counts per case landed in 2026-12-09d-counting-what-a-case-costs. pass^5 and paired runs are open.
+Status: partly done. Cost, tokens and refusal counts per case landed in 2026-12-09d-counting-what-a-case-costs. pass^5 is done: each report counts the cases that passed every run. Paired runs are deferred.
 
 What and where
 
@@ -120,7 +120,16 @@ How it fits
 
 - All inside src/testUtils/evals. TokenUsage (Model) is already recorded per step; a price per model in eval-config.ts gives dollars.
 - The trajectory reader counts refusals, anchor misses and stuck endings per run. The tally adds pass^5.
-- Paired runs come later: one suite invocation over two prompt variants, reported side by side.
+- Paired runs come later: one suite invocation over two commits, reported side by side with the difference per case.
+
+Paired runs across two commits
+
+- Each commit runs its own suite and engine, checked out into a temporary folder and built there. The suite imports src directly, so it must match the commit it drives; one suite run against both would break on any file move.
+- Both runs read one shared set of cases, taken from the newer commit. A case edited or added on one side would otherwise be a different test on each.
+- A case the older commit cannot run, such as one using a case format it predates, is listed as skipped, not failed.
+- Both runs go at once, on the same model, so API speed, load and a silent model update affect both alike.
+- It costs two builds and twice the tokens, so it is for judging a change, not for routine runs.
+- Commits rather than prompt variants, so it judges any change: idea 3 changes the runner and the ending as well as the prompt.
 
 Evidence so far
 

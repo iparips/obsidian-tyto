@@ -33,6 +33,12 @@ export class CaseTally {
     return completed === 0 ? 0 : this.countPassed() / completed
   }
 
+  // pass^k: a passing case whose every completed run passed, so one bad run in
+  // five shows. Errored runs leave it as they leave the pass rate.
+  hasPassedEveryRun(): boolean {
+    return this.getVerdict() === 'pass' && this.countPassed() === this.countCompleted()
+  }
+
   countPassed(): number {
     return this.outcomes.filter((outcome) => outcome.kind === 'passed').length
   }

@@ -46,7 +46,8 @@ export class SummaryMarkdown {
 
   private static describeTotals(tallies: readonly CaseTally[]): string {
     const count = (verdict: string) => tallies.filter((one) => one.getVerdict() === verdict).length
-    return `${count('pass')} of ${tallies.length} cases passed, ${count('fail')} failed, ${count('error')} errored.`
+    const everyRun = tallies.filter((one) => one.hasPassedEveryRun()).length
+    return `${count('pass')} of ${tallies.length} cases passed, ${count('fail')} failed, ${count('error')} errored. ${everyRun} passed every run.`
   }
 
   // Every call of every run, errored ones included, since an errored run's calls

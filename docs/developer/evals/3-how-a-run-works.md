@@ -12,7 +12,7 @@ A run is one utterance, or several in one session, sent through the shipped engi
 6. When each turn ends, the driver records that turn's tool calls, each marked where the harness refused it, every provider call with its time and usage, the notes before and after, and the plugin's transcript, built as the panel's copy button builds it.
 7. CaseChecker (Evals) checks the record against the case's then and returns passed, failed or errored. Checks under turn N read that turn alone; vault checks read the vault after the last.
 
-A case runs its runs one after another and passes when its pass rate reaches the threshold, 0.8 by default over 5 runs. Up to four cases run at once.
+A case runs its runs one after another and passes when its pass rate reaches the threshold, 0.8 by default over 5 runs. A passing case whose every completed run passed is also counted as passing every run, pass^k, so a case that fails one run in five shows in the totals. Up to four cases run at once.
 
 ## What Is Real And What Is Faked
 

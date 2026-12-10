@@ -65,6 +65,26 @@ describe('CaseTally', () => {
     })
   })
 
+  describe('hasPassedEveryRun', () => {
+    it('holds when every run passed', () => {
+      expect(tallyOf([PASSED, PASSED, PASSED, PASSED, PASSED]).hasPassedEveryRun()).toBe(true)
+    })
+
+    it('does not hold for a passing case with one failed run', () => {
+      expect(tallyOf([PASSED, PASSED, PASSED, PASSED, brokenEnding]).hasPassedEveryRun()).toBe(
+        false,
+      )
+    })
+
+    it('leaves an errored run out, as the pass rate does', () => {
+      expect(tallyOf([PASSED, PASSED, PASSED, ERRORED]).hasPassedEveryRun()).toBe(true)
+    })
+
+    it('does not hold for an errored case whose completed runs all passed', () => {
+      expect(tallyOf([PASSED, ERRORED, ERRORED]).hasPassedEveryRun()).toBe(false)
+    })
+  })
+
   describe('getSpend', () => {
     it('builds the spend from its records, errored ones included', () => {
       const records = [
