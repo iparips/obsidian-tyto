@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PromptFactory } from '..'
+import { PromptFactory } from '../prompt-factory'
 import { ModelRequest } from '../../model-request'
 import { Today } from '../../today'
 import { AgentsMdChain } from '../../../agents/agents-md-chain'
