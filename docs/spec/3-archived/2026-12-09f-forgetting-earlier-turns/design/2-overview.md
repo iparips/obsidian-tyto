@@ -71,5 +71,5 @@ Arrows: uses-relationship (client to supplier).
 
 - Summarising earlier turns with a model call.
 - Clipping within the current turn.
-- Moving TurnEndingKind (Engine Turn Ending) below the model and engine packages. HistoryTurn and HistoryAbridger read it across the open model-engine cycle, beside NoteDetails (D10). 2026-12-10-closing-the-model-engine-cycle moves both.
+- Moving TurnEndingKind (Engine Turn Ending) below the model and engine packages. HistoryTurn and HistoryAbridger read it across the open model-engine cycle, beside NoteDetails (D10). 2026-12-10-closing-the-package-cycles moves both.
 - Splitting src/testUtils/evals/case and src/session/transcript, both already past the 10-file folder limit before this change. Each gains no file here except transcript, which gains one. The new src/model/history holds five, and its tests.

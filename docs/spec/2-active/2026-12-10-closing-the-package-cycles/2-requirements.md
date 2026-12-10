@@ -15,7 +15,7 @@ The cycle is narrower than the overview says. Model no longer reads OpenNote (En
 
 ## Prerequisites
 
-- 2026-12-09f-forgetting-earlier-turns, in docs/spec/2-active. It adds the TurnEndingKind reads this spec moves. Verify its build has merged to main before starting: src/model/history exists and imports TurnEndingKind from engine.
+- 2026-12-09f-forgetting-earlier-turns, in docs/spec/3-archived. It adds the TurnEndingKind reads this spec moves. Verify its build has merged to main before starting: src/model/history exists and imports TurnEndingKind from engine.
 
 ## In Scope
 
@@ -40,7 +40,7 @@ The cycle is narrower than the overview says. Model no longer reads OpenNote (En
 
 ### Project
 
-- [../2026-12-09f-forgetting-earlier-turns/3-decisions.md](../2026-12-09f-forgetting-earlier-turns/3-decisions.md) - D10, which deferred the TurnEndingKind move to here
+- [../../3-archived/2026-12-09f-forgetting-earlier-turns/3-decisions.md](../../3-archived/2026-12-09f-forgetting-earlier-turns/3-decisions.md) - D10, which deferred the TurnEndingKind move to here
 
 ### Architecture
 

@@ -66,7 +66,7 @@ The model and engine bullet under The Dependency Rule becomes:
 - Model and engine. Engine calls into model, while model reads NoteDetails
   and TurnEndingKind back out of engine. Both are what a prompt or the
   history sent with it is made of, so they move below both packages, in
-  2026-12-10-closing-the-model-engine-cycle.
+  2026-12-10-closing-the-package-cycles.
 ```
 
 The Packages table's model row becomes "Talking to the model: prompt assembly, the history a request sends, and API access", and the diagram's Model node reads "Responsibility: owns prompt assembly, the history a request sends, and API access".

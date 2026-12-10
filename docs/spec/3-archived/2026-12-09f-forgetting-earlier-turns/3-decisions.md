@@ -156,7 +156,7 @@ Resolved 2026-12-10: tell the model, in a brief statement of how earlier turns a
 
 ### D10: Does the history read TurnEndingKind across the model-engine cycle? [resolved 2026-12-10]
 
-Read it across the cycle, as recommended. The user. Closing the cycle is its own spec, [2026-12-10-closing-the-model-engine-cycle](../2026-12-10-closing-the-model-engine-cycle/1-index.md), which moves TurnEndingKind and NoteDetails together.
+Read it across the cycle, as recommended. The user. Closing the cycle is its own spec, [2026-12-10-closing-the-package-cycles](../../2-active/2026-12-10-closing-the-package-cycles/1-index.md), which moves TurnEndingKind and NoteDetails together.
 
 TurnEndingKind names how a turn ended, and lives in the engine package. The abridging code lives in the model package, which the dependency rule says should not read engine; NoteDetails already breaks that rule and is slated to move below both.
 
