@@ -1,3 +1,4 @@
+import { ChatMessage } from '../../../model/providers/models/chat-message'
 import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
 import { TurnBudget } from '../../../model/turn-budget'
 import { TokenUsage } from '../../../model/providers/models/token-usage'
@@ -88,6 +89,8 @@ export class RecordedTurnStep {
     readonly budget: TurnBudget | null = null,
     // Null until the provider call ends, whatever it returned.
     readonly providerCall: ProviderCall | null = null,
+    // What this request sent before the current turn. Null where it sent them as stored.
+    readonly earlierTurnsSent: readonly ChatMessage[] | null = null,
   ) {}
 
   withProgressLines(progressLines: StepRange): RecordedTurnStep {
@@ -100,6 +103,7 @@ export class RecordedTurnStep {
       this.charge,
       this.budget,
       this.providerCall,
+      this.earlierTurnsSent,
     )
   }
 
@@ -113,6 +117,7 @@ export class RecordedTurnStep {
       charge,
       this.budget,
       this.providerCall,
+      this.earlierTurnsSent,
     )
   }
 
@@ -126,6 +131,7 @@ export class RecordedTurnStep {
       this.charge,
       this.budget,
       providerCall,
+      this.earlierTurnsSent,
     )
   }
 

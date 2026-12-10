@@ -7,6 +7,7 @@ import { TranscriptSource } from './models/transcript-source'
 import { TranscriptTurn } from './models/transcript-turn'
 import { CallsOfStep, RepeatedCalls } from './repeated-calls'
 import { TranscriptEntryLines } from './transcript-entry-lines'
+import { TranscriptEarlierTurns } from './transcript-earlier-turns'
 import { TranscriptTurnStep } from './transcript-turn-step'
 
 // One conversation turn: the utterance, the harness work before the first model
@@ -36,6 +37,7 @@ export class TranscriptTurnSection {
       `Utterance: ${turn.utterance}`,
       ...TranscriptEntryLines.transcription(turn.transcriptionMs()),
       '',
+      ...TranscriptEarlierTurns.build(turn.index, steps[0]),
       ...this.setup(turn.index, steps),
       ...steps.flatMap((step, index) => [...this.step(step, steps, index, repeats), '']),
       ...turn.entriesBesideSteps().flatMap((entry) => [...TranscriptEntryLines.of(entry), '']),

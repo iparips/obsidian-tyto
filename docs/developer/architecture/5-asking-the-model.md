@@ -13,13 +13,13 @@ entry point: nothing outside reaches the sections behind it.
 TurnRunnerFactory builds the graph, holding what outlives a turn and
 constructing what does not, so the turn-scoped boundary is one class.
 
-| Collaborator               | Scope   | Supplies to the ask                  |
-| -------------------------- | ------- | ------------------------------------ |
-| SessionRepository          | Session | The chat history, across turns       |
-| CurrentTurnRepository      | Turn    | Target note, skills, AGENTS.md chain |
-| TurnCancellationController | Turn    | The abort signal the provider takes  |
-| HarnessToolsService        | Session | Tool schemas, allowed commands       |
-| ChatProvider               | Session | The completion itself                |
+| Collaborator               | Scope   | Supplies to the ask                             |
+| -------------------------- | ------- | ----------------------------------------------- |
+| SessionRepository          | Session | The chat history as turns, each with its ending |
+| CurrentTurnRepository      | Turn    | Target note, skills, AGENTS.md chain            |
+| TurnCancellationController | Turn    | The abort signal the provider takes             |
+| HarnessToolsService        | Session | Tool schemas, allowed commands                  |
+| ChatProvider               | Session | The completion itself                           |
 
 Only the history and the harness reach are session-scoped. An editor handle
 cannot outlive its turn, so the note reaches the request through
@@ -32,6 +32,7 @@ sequenceDiagram
     participant Model as ModelService [Engine Turn]
     participant CurrentTurn as CurrentTurnRepository [Engine Turn]
     participant Session as SessionRepository [Session]
+    participant Abridger as HistoryAbridger [Model History]
     participant Cancel as TurnCancellationController [Engine Turn]
     participant Prompt as PromptFactory [Model Prompt]
     participant System as SystemPrompt [Model Prompt]
@@ -48,7 +49,10 @@ sequenceDiagram
     Model->>CurrentTurn: targetNote
     Model->>CurrentTurn: skills
     Model->>CurrentTurn: agentMdChain
-    Model->>Session: chatHistory
+    Model->>Session: sessionHistory
+    Model->>Abridger: abridge(SessionHistory)
+    Abridger-->>Model: AbridgedHistory
+    Note over Model,Abridger: Earlier turns abridged by how far back they are, the current turn whole
     Model->>Harness: allowedCommands
     Note over Model: They travel as one ModelRequest with the budget, not as seven arguments
 
@@ -99,7 +103,7 @@ context.
 The last three sit after the history so the model cannot read any of them off
 an earlier turn, and they are system-role messages outside the system prompt for
 that reason. The budget changes on every turn step, so keeping it out of the
-system prompt also keeps the release 3 fixture unchanged.
+system prompt also keeps the fixture's prompt unchanged.
 
 The budget is not a versioned transcript part: a part gains a version per
 distinct text, and the count would add one per step. A recorded step holds the
@@ -111,6 +115,16 @@ they sit above the quote.
 
 The final context has two shapes: a bound session gets the note's details, an
 unbound one what it may still reach.
+
+## What Earlier Turns Send
+
+The stored history is whole; what a request sends is HistoryAbridger's projection of it. The current turn goes whole, and each finished turn goes whole less its refused calls and their refusals.
+
+SessionRepository holds the history as turns: startTurn opens one on the utterance, so a correction appended mid-turn stays inside its turn. Messages restored from a record saved before turns were marked sit ahead of the first turn and go whole.
+
+It cuts only between turns, so every step of a turn sends the same earlier turns and the provider can cache the prefix. The transcript records that prefix once per turn, and its step ranges keep indexing the stored history.
+
+The system prompt says how earlier turns are abridged in a fixed statement, EarlierTurnsSection, so a model missing a detail looks it up again rather than concluding it never looked.
 
 ## Where Skills Enter
 

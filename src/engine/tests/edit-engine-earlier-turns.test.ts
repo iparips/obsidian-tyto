@@ -1,0 +1,103 @@
+import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
+import { EditEngine } from '../edit-engine'
+import { Outcomes } from '../../shared/models/outcome'
+import { TurnProgressPublisher } from '../turn-progress-publisher'
+import { AgentsMdRepository } from '../../agents/agents-md-repository'
+import { FakeVault } from '../../testUtils/fake-vault'
+import { ChatMessage, ChatProvider } from '../../model/providers/types'
+import {
+  aSearchingHarness,
+  aSession,
+  aTextTurn,
+  aToolCall,
+  aToolTurn,
+  anEngine,
+} from '../../testUtils/builders'
+import { FakeEditor } from '../../testUtils/fake-editor'
+import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
+import { TranscriptRepository } from '../../session/transcript/transcript-repository'
+
+// The history a request sends is HistoryAbridger's projection of the stored
+// one, which keeps every message; the transcript indexes the stored one.
+describe('ModelService earlier turns', () => {
+  let complete: Mock<ChatProvider['complete']>
+  let transcript: TranscriptRepository
+  let engine: EditEngine
+  let sessions: ReturnType<typeof aSession>
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    complete = vi.fn()
+    transcript = new TranscriptRepository()
+    const vault = new FakeVault()
+    sessions = aSession()
+    engine = anEngine(
+      { complete },
+      {
+        sessions,
+        noteLocator: new FakeNoteLocator().withOpenNote('note.md', new FakeEditor('# Budget')),
+        agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
+        harnessToolsService: aSearchingHarness(vault),
+        vault,
+        progress: TurnProgressPublisher.silent(),
+        transcript,
+      },
+    )
+  })
+
+  const aGrep = () => aToolCall('grep_notes', { pattern: 'highlight' })
+
+  // A first turn whose second grep is refused as a repeat, then a second turn.
+  const twoTurnsAfterARefusal = async () => {
+    complete
+      .mockResolvedValueOnce(Outcomes.success(aToolTurn(aGrep())))
+      .mockResolvedValueOnce(Outcomes.success(aToolTurn(aGrep())))
+      .mockResolvedValueOnce(Outcomes.success(aTextTurn('Nothing found')))
+      .mockResolvedValue(Outcomes.success(aTextTurn('Done')))
+    await engine.processUtterance('what were my highlights')
+    await engine.processUtterance('thanks')
+  }
+
+  const sentInSecondTurn = (): ChatMessage[] => complete.mock.calls[3][0]
+  const isRefusalText = (message: ChatMessage) =>
+    message.content.includes('You sent this call already this turn')
+
+  describe('when a second turn follows a turn with a refusal', () => {
+    it('sends the first turn without the refused call', async () => {
+      await twoTurnsAfterARefusal()
+
+      expect(sentInSecondTurn().filter(isRefusalText)).toEqual([])
+    })
+
+    it('stores the first turn whole', async () => {
+      await twoTurnsAfterARefusal()
+
+      expect(sessions.chatHistory().filter(isRefusalText)).toHaveLength(1)
+    })
+
+    it('indexes the transcript step by the stored history', async () => {
+      await twoTurnsAfterARefusal()
+
+      expect(transcript.recordedSteps()[3].history.last).toBe(sessions.chatHistory().length - 2)
+    })
+
+    it('records the earlier turns as sent on the step', async () => {
+      await twoTurnsAfterARefusal()
+
+      expect(transcript.recordedSteps()[3].earlierTurnsSent?.map((m) => m.content)).toEqual([
+        'what were my highlights',
+        '',
+        expect.any(String),
+        'Nothing found',
+      ])
+    })
+  })
+
+  it('records no earlier turns for a first turn', async () => {
+    complete.mockResolvedValue(Outcomes.success(aTextTurn('Done')))
+
+    await engine.processUtterance('hello')
+
+    expect(transcript.recordedSteps()[0].earlierTurnsSent).toBeNull()
+  })
+})

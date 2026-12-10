@@ -1,3 +1,4 @@
+import { ChatMessage } from '../../model/providers/models/chat-message'
 import {
   PartName,
   ProviderCall,
@@ -51,6 +52,7 @@ export class TranscriptRepository {
     parts: ReadonlyMap<PartName, string>,
     historyLength: number,
     budget: TurnBudget | null = null,
+    earlierTurnsSent: readonly ChatMessage[] | null = null,
   ): void {
     this.closeOpenStep()
     const step = new RecordedTurnStep(
@@ -61,6 +63,8 @@ export class TranscriptRepository {
       new StepRange(this.publishedProgressLines, this.publishedProgressLines - 1),
       null,
       budget,
+      null,
+      earlierTurnsSent,
     )
     this.steps.push(step)
   }

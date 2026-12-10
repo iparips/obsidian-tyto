@@ -15,6 +15,8 @@ import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteDetails } from '../note-editing/note-details'
 import { TurnBudget } from '../../model/turn-budget'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
+import { HistoryAbridger } from '../../model/history/history-abridger'
+import { AbridgedHistory } from '../../model/history/abridged-history'
 
 // One of the two outward calls a step makes. The loop that decides when to make
 // it is ConversationTurnRunner; what it calls back is ToolCallExecutor.
@@ -33,11 +35,12 @@ export class ModelService {
   ) {}
 
   async askModel(budget: TurnBudget): Promise<Outcome<ChatTurn>> {
-    const request = await this.requestForModel(budget)
+    const history = HistoryAbridger.abridge(this.sessionRepository.sessionHistory())
+    const request = await this.requestForModel(budget, history.getMessages())
     const parts = PromptFactory.build(request)
     // Recorded before the call rather than after it, so a step the provider
     // failed on still says what it was sent.
-    this.recordCall(parts, request.chatHistory.length, request.budget)
+    this.recordCall(parts, history, request.budget)
 
     this.turnProgressPublisher.modelCallStartedFn()
     const startedAtMs = this.nowMsFn()
@@ -70,12 +73,15 @@ export class ModelService {
 
   // The reach is read here rather than deeper down, so every message the turn
   // sends states the same one.
-  private async requestForModel(budget: TurnBudget): Promise<ModelRequest> {
+  private async requestForModel(
+    budget: TurnBudget,
+    chatHistory: readonly ChatMessage[],
+  ): Promise<ModelRequest> {
     return new ModelRequest(
       await this.targetNoteDetails(),
       this.currentTurnRepository.skills(),
       this.currentTurnRepository.agentMdChain(),
-      this.sessionRepository.chatHistory(),
+      chatHistory,
       this.harnessToolsService.allowedCommands(),
       this.harnessToolsService.hasSearchEnabled(),
       this.currentTurnRepository.turnNumber,
@@ -108,15 +114,17 @@ export class ModelService {
     )
   }
 
-  private recordCall(parts: ModelRequestParts, historyLength: number, budget: TurnBudget): void {
+  // The step range indexes the stored history, which the abridged one is shorter than.
+  private recordCall(parts: ModelRequestParts, history: AbridgedHistory, budget: TurnBudget): void {
     this.transcriptRepository.recordCall(
       new Map([
         ['systemPrompt', parts.systemPrompt.content],
         ['dateMessage', parts.dateMessage.content],
         ['sessionTarget', parts.sessionTarget.content],
       ]),
-      historyLength,
+      this.getHistoryLength(),
       budget,
+      history.getEarlierTurnsIfCut(),
     )
   }
 }

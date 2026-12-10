@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import { ChatMessage } from '../../providers/models/chat-message'
+import { ToolCall } from '../../providers/models/tool-call'
+import { HistoryTurn } from '../history-turn'
+import { SessionHistory } from '../session-history'
+import { HistoryAbridger } from '../history-abridger'
+import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
+
+// A turn whose one call was refused, so each level shows whether it kept it.
+const refusedTurn = (utterance: string): ChatMessage[] => [
+  ChatMessage.user(utterance),
+  ChatMessage.modelToolCalls([new ToolCall(`${utterance}-1`, 'glob_notes', { pattern: 'a' })]),
+  ChatMessage.toolCallRefusal(`${utterance}-1`, 'load the skill'),
+  ChatMessage.model('done'),
+]
+
+const finished = (utterance: string) =>
+  HistoryTurn.of(refusedTurn(utterance), TurnEndingKind.Replied)
+
+describe('HistoryAbridger', () => {
+  describe('abridge', () => {
+    it('sends an unmarked prefix and one current turn as stored, cutting nothing', () => {
+      const history = SessionHistory.of(refusedTurn('restored'), [
+        HistoryTurn.of(refusedTurn('now'), null),
+      ])
+
+      const abridged = HistoryAbridger.abridge(history)
+
+      expect([abridged.getMessages(), abridged.getEarlierTurnsIfCut()]).toEqual([
+        history.getMessages(),
+        null,
+      ])
+    })
+
+    it('sends the current turn whole, refusals included', () => {
+      const history = SessionHistory.of(
+        [],
+        [finished('first'), HistoryTurn.of(refusedTurn('now'), null)],
+      )
+
+      expect(HistoryAbridger.abridge(history).currentTurn).toEqual(refusedTurn('now'))
+    })
+
+    it('sends the last finished turn less its refusals', () => {
+      const history = SessionHistory.of(
+        [],
+        [finished('first'), HistoryTurn.of(refusedTurn('now'), null)],
+      )
+
+      expect(HistoryAbridger.abridge(history).getEarlierTurnsIfCut()).toEqual([
+        ChatMessage.user('first'),
+        ChatMessage.model('done'),
+      ])
+    })
+  })
+})

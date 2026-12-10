@@ -6,6 +6,7 @@ import { PartName, ProviderCall, StepCharge } from '../models/transcript-record'
 import { AnswerArrived } from '../../../model/providers/models/stream-timing'
 import { TokenUsage } from '../../../model/providers/models/token-usage'
 import { aTurnBudget } from '../../../testUtils/builders'
+import { ChatMessage } from '../../../model/providers/models/chat-message'
 
 // A recorded step holds only what it did not share with the steps around it, so
 // the reported session's twenty globs keep two system prompts rather than
@@ -148,6 +149,22 @@ describe('TranscriptRepository', () => {
       transcript.recordCharge(new StepCharge(1, 1, 20))
 
       expect(transcript.recordedSteps()).toEqual([])
+    })
+
+    it('keeps the earlier turns a step was sent through its charge and provider call', () => {
+      const earlier = [ChatMessage.user('first'), ChatMessage.model('done')]
+      transcript.recordCall(partsOf('prompt'), 3, null, earlier)
+
+      transcript.recordCharge(new StepCharge(1, 1, 20))
+      transcript.recordCallEnded(3400, null)
+
+      expect(transcript.recordedSteps()[0].earlierTurnsSent).toEqual(earlier)
+    })
+
+    it('records no earlier turns for a call made without them', () => {
+      recordCall(1)
+
+      expect(transcript.recordedSteps()[0].earlierTurnsSent).toBeNull()
     })
 
     it('leaves a step uncharged when the provider call never reached the counter', () => {

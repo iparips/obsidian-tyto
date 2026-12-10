@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { documentOf, lineOrderIn, turnOf } from '../../../../testUtils/transcript-documents'
+import {
+  documentOf,
+  lineOrderIn,
+  turnOf,
+  twoSteps,
+} from '../../../../testUtils/transcript-documents'
+import { ChatMessage } from '../../../../model/providers/types'
+import { RecordedTurnStep } from '../../models/transcript-record'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -83,6 +90,41 @@ describe('Transcript', () => {
       expect(document).toContain('## Session metadata')
       expect(document).toContain('Utterance: hello')
       expect(document).not.toContain('### Turn step')
+    })
+  })
+
+  describe('the earlier turns a turn was sent', () => {
+    const cutDocument = () => {
+      const session = twoSteps()
+      const earlier = [ChatMessage.user('what was hard'), ChatMessage.model('the swim')]
+      const carrying = (step: RecordedTurnStep) =>
+        new RecordedTurnStep(
+          step.turn,
+          step.step,
+          step.parts,
+          step.history,
+          step.progressLines,
+          null,
+          null,
+          null,
+          earlier,
+        )
+      return documentOf({ ...session, steps: session.steps.map(carrying) })
+    }
+
+    it('writes them under the utterance, above the first step', () => {
+      expect(
+        lineOrderIn(cutDocument(), [
+          'Utterance: find it',
+          '### Earlier turns as sent',
+          '- user: what was hard',
+          '### Turn step 1',
+        ]),
+      ).toBe(true)
+    })
+
+    it('writes them once, however many steps the turn spent', () => {
+      expect(cutDocument().split('### Earlier turns as sent').length - 1).toBe(1)
     })
   })
 })
