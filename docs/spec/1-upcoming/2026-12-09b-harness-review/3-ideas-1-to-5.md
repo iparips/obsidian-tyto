@@ -65,7 +65,7 @@ Effort: M. A prompt change, so it needs an eval run.
 
 ## 3. Plan within the budget, and say when it is too small
 
-Status: specced in 2026-12-10c-sizing-a-task-to-the-budget.
+Status: built in 2026-12-10c-sizing-a-task-to-the-budget, its build review outstanding.
 
 What and where
 
@@ -104,7 +104,7 @@ Effort: M. It touches the provider interface, the runner, the ending and the pro
 
 ## 4. Measure cost, refusals and reliability in the evals
 
-Status: partly done. Cost, tokens and refusal counts per case landed in 2026-12-09d-counting-what-a-case-costs. pass^5 is done: each report counts the cases that passed every run. Paired runs are deferred.
+Status: done except paired runs, which are deferred. Cost, tokens and refusal counts per case landed in 2026-12-09d-counting-what-a-case-costs; each report also counts the cases that passed every run.
 
 What and where
 
@@ -140,7 +140,7 @@ Effort: S for the counters and cost, M with paired runs.
 
 ## 5. Retry a throttled or failed request in the plugin
 
-Status: open.
+Status: outstanding, waiting on evidence. No eval run has hit an API failure.
 
 What and where
 

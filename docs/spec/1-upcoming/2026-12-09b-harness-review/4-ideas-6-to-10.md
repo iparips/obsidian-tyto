@@ -44,7 +44,7 @@ Effort: S.
 
 ## 8. Say more when an anchor fails
 
-Status: open.
+Status: outstanding, waiting on evidence. The default model missed no anchor.
 
 What and where
 
@@ -72,7 +72,7 @@ Effort: S.
 
 ## 9. Tolerate typographic drift in anchors
 
-Status: open.
+Status: outstanding, waiting on evidence. The smart-punctuation eval case comes first.
 
 What and where
 
@@ -100,7 +100,7 @@ Effort: S.
 
 ## 10. Repair or explain malformed tool arguments
 
-Status: explaining is done: arguments that are not a JSON object are refused as unreadable, not run as empty. Repair is open, with no evidence for it yet.
+Status: explaining is done: arguments that are not a JSON object are refused as unreadable, not run as empty. Repair is outstanding, waiting on evidence.
 
 What and where
 
