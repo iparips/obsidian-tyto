@@ -88,6 +88,34 @@ describe('NoteGrep', () => {
     })
   })
 
+  describe('when a note holds more matches than its excerpt shows', () => {
+    const MIXED = 'Journal/mixed.md'
+
+    beforeEach(() => {
+      vault.withNote(MIXED, `grateful ${'x'.repeat(400)} grateful`, 400)
+    })
+
+    it('carries one match outside the excerpt on its hit', async () => {
+      const result = valueOf(await find(aRequest('grateful')))
+
+      expect(result.hits[0].matchesOutsideExcerpt).toBe(1)
+    })
+
+    it('carries none outside for a paths_only grep', async () => {
+      const result = valueOf(await find(aRequest('grateful', null, [], true)))
+
+      expect(result.hits[0].matchesOutsideExcerpt).toBe(0)
+    })
+  })
+
+  describe('when a note holds its matches within its excerpt', () => {
+    it('carries none outside', async () => {
+      const result = valueOf(await find(aRequest('roofing')))
+
+      expect(result.hits.find((hit) => hit.path === JOURNAL)?.matchesOutsideExcerpt).toBe(0)
+    })
+  })
+
   describe('when paths alone are asked for', () => {
     it('returns no excerpt when paths alone are asked for', async () => {
       const result = valueOf(await find(aRequest('roofing', null, [], true)))

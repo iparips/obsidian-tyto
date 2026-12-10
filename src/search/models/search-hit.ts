@@ -9,6 +9,7 @@ export class SearchHit {
     readonly score: number,
     readonly excerpt: string,
     readonly date: NoteDate | null = null,
+    readonly matchesOutsideExcerpt: number = 0,
   ) {}
 
   // A count rather than a decimal score, since a count is not a relevance
@@ -23,8 +24,13 @@ export class SearchHit {
   }
 
   private describeTally(): string {
-    const count = SearchHit.matchCount(this.score)
+    const count = SearchHit.matchCount(this.score) + this.describeOutside()
     return this.date === null ? count : `${this.date.isoDate}, ${count}`
+  }
+
+  private describeOutside(): string {
+    if (this.matchesOutsideExcerpt === 0) return ''
+    return `, ${this.matchesOutsideExcerpt} outside the excerpt`
   }
 
   private static matchCount(score: number): string {

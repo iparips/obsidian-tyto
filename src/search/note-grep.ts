@@ -99,7 +99,8 @@ export class NoteGrep {
     const matches = [...content.matchAll(expression)]
     if (matches.length === 0) return null
     const excerpt = NoteGrep.excerpt(content, matches, request)
-    const hit = new SearchHit(file.path, matches.length, excerpt, date)
+    const outside = request.pathsOnly ? 0 : NoteExcerpt.countMatchesOutside(content, matches)
+    const hit = new SearchHit(file.path, matches.length, excerpt, date, outside)
     return { hit, modified: file.stat.mtime }
   }
 
