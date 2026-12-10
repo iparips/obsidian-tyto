@@ -28,7 +28,7 @@ The cycle reaches through commands too. src/commands/opened-note-wait.ts reads T
 
 ### How ToolNoteOpening is used today
 
-Every move of the session's note updates the panel header, where the next turn starts. A tool's move also relabels the running turn, which now writes to that note. A user's move mid-turn does not, since the turn carries on in the note it began on. Obsidian fires the same file-open event for both, and ToolNoteOpening is how EditEngine tells them apart.
+Every move of the session's note moves where the next turn starts, which the panel shows as that turn's target. The panel has no header naming the note. A tool's move also relabels the running turn, which now writes to that note. A user's move mid-turn does not, since the turn carries on in the note it began on. Obsidian fires the same file-open event for both, and ToolNoteOpening is how EditEngine tells them apart.
 
 A tool opens notes through OpenedNoteWait (Commands), which holds the window open from before the command runs until the note's editor is up. Recording the path on the event itself would be too late: the session's file-open handler was registered at load, so Obsidian calls it first.
 
@@ -61,13 +61,13 @@ sequenceDiagram
 
 Arrows: uses-relationship (client to supplier).
 
-NoteOpener (Engine) calls forOpen the same way when the model opens a note by path, but returns early, firing no file-open, when the note already has an editor. When the user opens a note, no window is open, so the report carries byUser true and only the header moves.
+NoteOpener (Engine) calls forOpen the same way when the model opens a note by path, but returns early, firing no file-open, when the note already has an editor. When the user opens a note, no window is open, so the report carries byUser true and only the next turn's note moves.
 
-ToolDispatcher (Engine) also publishes retargetedFn with byUser false after a tool move, unless EditEngine already bound that note or the note does not resolve to an editor. In the second case only EditEngine's publish relabels the turn. That shared event is why EditEngine needs to tell the two moves apart. Session never touches ToolNoteOpening, and D2 removes it.
+ToolDispatcher (Engine) also publishes retargetedFn with byUser false after a tool move, unless EditEngine already bound that note or the note does not resolve, which only a non-markdown file fails to do. In the second case only EditEngine's publish relabels the turn. That shared event is why EditEngine needs to tell the two moves apart. Session never touches ToolNoteOpening, and D2 removes it.
 
 ## Prerequisites
 
-- 2026-12-09f-forgetting-earlier-turns, in docs/spec/3-archived. It adds the TurnEndingKind reads this spec moves. Verify its build has merged to main before starting: src/model/history exists and imports TurnEndingKind from engine.
+- 2026-12-09f-forgetting-earlier-turns, in docs/spec/3-archived. It adds the TurnEndingKind reads this spec moves. Verified on main 2026-12-10: src/model/history exists and imports TurnEndingKind from engine, and the spec was archived in 2bffde0.
 
 ## In Scope
 
@@ -79,7 +79,7 @@ ToolDispatcher (Engine) also publishes retargetedFn with byUser false after a to
 ### Engine and session
 
 - Move SessionRepository into engine (D3).
-- Remove ToolNoteOpening (D2). retargetedFn (Engine) splits into a session move, which EditEngine publishes on every file-open, and a turn move, which ToolDispatcher publishes on every tool move, whether or not the note resolves to an editor. The header follows both, since a tool move may fire no file-open. The running turn's label follows only the turn move.
+- Remove ToolNoteOpening (D2). retargetedFn (Engine) splits into a session move, which EditEngine publishes on every file-open, and a turn move, which ToolDispatcher publishes on every tool move, whether or not the note resolves. The next turn's note follows both, since a tool move may fire no file-open. The running turn's label follows only the turn move.
 - Engine declares the port it writes the transcript through, and TranscriptRepository implements it. The port carries the four methods engine calls today, and the values it takes move with it. The overview already settles this split.
 - Afterwards, nothing under src/engine or src/commands imports from src/session, tests included. Five engine tests read the transcript back through TranscriptRepository today, and the design gives them a recording fake of the port or another home.
 
@@ -87,7 +87,7 @@ ToolDispatcher (Engine) also publishes retargetedFn with byUser false after a to
 
 - Update every importer, including wiring, testUtils and the eval harness.
 - Rewrite the overview where it carries the cycles: The Dependency Rule, the Packages table and the dependency flowchart. No cycle remains open.
-- No behaviour change, apart from the two edge cases D4 names. The release 3 fixture test passes unchanged. Tests change only in imports, the port's names, the retarget split, and the transcript reads above.
+- No behaviour change, apart from the two edge cases D4 names and the non-markdown case D9 settles. The release 3 fixture test passes unchanged. Tests change only in imports, the port's names, the retarget split, and the transcript reads above.
 
 ## Out Of Scope
 
