@@ -676,6 +676,77 @@ describe('the prompt messages', () => {
       it('sends a judgement question to a reflection tag, kept out of a word alternation', () => {
         expect(withSearch()).toContain("Never add it to a word's alternation")
       })
+
+      it("says a tag's grep returns the lines carrying tags beneath it", () => {
+        expect(withSearch()).toContain(
+          'A grep for a tag already returns every line carrying a tag beneath it',
+        )
+      })
+
+      it('says never to grep a tag beneath one already grepped over the same span', () => {
+        expect(withSearch()).toContain(
+          'Never grep a tag beneath one you already grepped over the same\n  span',
+        )
+      })
+
+      it("keeps a reflection tag out of the word alternation's matching-tags rule", () => {
+        expect(withSearch()).toContain(
+          "any tag a grep's matching tags showed you other\n  than a reflection tag, which keeps a grep of its own",
+        )
+      })
+
+      it('scopes answering from the grep to a question a word answers', () => {
+        expect(withSearch()).toContain(
+          '- For a question a word answers, answer from what its grep found with',
+        )
+      })
+
+      it('sends a list-and-read only where the vault has no reflection tag', () => {
+        expect(withSearch()).toContain(
+          'Where the vault has no reflection tag for the rule below to use,',
+        )
+      })
+
+      it('asks a judgement question for the tag grep and a word grep in the same step', () => {
+        expect(withSearch()).toContain(
+          'In the same step, grep the\n  span once more for one alternation of the words such a line would use',
+        )
+      })
+
+      it('reads every note in one read_note call under 30, and answers from excerpts at 30 or more', () => {
+        expect(withSearch()).toContain(
+          'they returned fewer than 30 notes between them, read every one in a single\n' +
+            '  read_note call with paths, then answer from the notes rather than the\n' +
+            '  excerpts. Where they returned 30 or more, answer from the excerpts.',
+        )
+      })
+
+      it('reads in full a row with matches outside its excerpt', () => {
+        expect(withSearch()).toContain(
+          'A row reading (3 matches, 2 outside the excerpt) holds more than its excerpt\n' +
+            '  shows. Read such a note in full before judging what it says.',
+        )
+      })
+
+      it('ends a judgement answer on the count of notes neither grep returned', () => {
+        expect(withSearch()).toContain(
+          '10 of the 24 notes matched neither search and were not read.',
+        )
+      })
+    })
+
+    describe('the answer rules', () => {
+      it('speak to the user as you and to others by name', () => {
+        expect(withSearch()).toContain(
+          'Speak to the user as you, and to the people in their notes by name',
+        )
+      })
+
+      it("keep a note's own voice in text written into it", () => {
+        expect(withSearch()).toContain(
+          'text\nyou write into a note keeps the voice the note is written in.',
+        )
+      })
     })
 
     it("tells the model to suggest only tags the list or a grep's matching tags returned", () => {
