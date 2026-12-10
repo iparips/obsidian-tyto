@@ -64,5 +64,27 @@ describe('HistoryAbridger', () => {
         ChatMessage.toolCallResult('c', `${'x'.repeat(500)}\n[clipped: 100 more characters]`),
       )
     })
+
+    it('keeps only the utterance and reply of a turn three back', () => {
+      const searched = HistoryTurn.of(
+        [
+          ChatMessage.user('first'),
+          ChatMessage.modelToolCalls([new ToolCall('g', 'grep_notes', { pattern: 'swim' })]),
+          ChatMessage.toolCallResult('g', 'found'),
+          ChatMessage.model('done'),
+        ],
+        TurnEndingKind.Replied,
+      )
+      const history = SessionHistory.of(
+        [],
+        [searched, finished('second'), finished('third'), HistoryTurn.of([], null)],
+      )
+
+      expect(HistoryAbridger.abridge(history).earlierTurns.slice(0, 3)).toEqual([
+        ChatMessage.user('first'),
+        ChatMessage.model('done'),
+        ChatMessage.user('second'),
+      ])
+    })
   })
 })

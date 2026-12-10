@@ -3,6 +3,12 @@ import { ToolCall } from '../providers/models/tool-call'
 import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
 import { AbridgedText, CLIPPED_ARGUMENT_LENGTH, CLIPPED_RESULT_LENGTH } from './abridged-text'
 
+const ENDINGS_WITH_REPLY: readonly TurnEndingKind[] = [
+  TurnEndingKind.Replied,
+  TurnEndingKind.Answered,
+  TurnEndingKind.Cancelled,
+]
+
 // One turn as stored: the user's utterance and everything the harness did for
 // it. Here rather than in session, since both the store and what a request
 // sends read it.
@@ -85,6 +91,38 @@ export class HistoryTurn {
 
   private static isLongString(value: unknown): value is string {
     return typeof value === 'string' && value.length > CLIPPED_ARGUMENT_LENGTH
+  }
+
+  // The user's words and the turn's last reply, which TurnEndingService
+  // appended for the endings that store one. An answer keeps its sources (D3);
+  // a turn with no reply keeps a line naming how it ended (D7, D8).
+  withOnlyUtteranceAndReply(): HistoryTurn {
+    const last = this.messages.at(-1)
+    const reply =
+      last && this.endsOnReply(last)
+        ? this.withSources(last)
+        : ChatMessage.model(AbridgedText.buildEndingLine(this.ending))
+    return new HistoryTurn([this.messages[0], reply], this.ending)
+  }
+
+  private endsOnReply(last: ChatMessage): boolean {
+    const storesReply = this.ending !== null && ENDINGS_WITH_REPLY.includes(this.ending)
+    return storesReply && last.apiRole() === 'assistant' && !last.hasToolCalls()
+  }
+
+  // From the last answer_from_search the harness accepted, since a refused one published nothing.
+  private withSources(reply: ChatMessage): ChatMessage {
+    if (this.ending !== TurnEndingKind.Answered) return reply
+    const refusedIds = this.messages
+      .filter((message) => message.isRefusal())
+      .map((message) => message.toolCallId)
+    const answer = this.messages
+      .flatMap((message) => message.toolCalls)
+      .filter((call) => call.isAnswerFromSearch() && !refusedIds.includes(call.id))
+      .at(-1)
+    if (!answer) return reply
+    const sources = AbridgedText.buildSourcesLine(answer.stringsArgument('sources'))
+    return ChatMessage.model(`${reply.content}\n\n${sources}`)
   }
 
   // Characters as stored: every message's text and every call's arguments as JSON.

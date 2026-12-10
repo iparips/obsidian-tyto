@@ -110,4 +110,67 @@ describe('HistoryTurn', () => {
       expect(clipped(answer)).toBe(answer)
     })
   })
+
+  describe('withOnlyUtteranceAndReply', () => {
+    const REPLY = ChatMessage.model('the swim')
+
+    it('keeps the utterance and the reply of a replied turn, and no call', () => {
+      const turn = HistoryTurn.of(
+        [
+          UTTERANCE,
+          ChatMessage.modelToolCalls([GREP]),
+          ChatMessage.toolCallResult('c1', 'x'),
+          REPLY,
+        ],
+        TurnEndingKind.Replied,
+      )
+
+      expect(turn.withOnlyUtteranceAndReply().messages).toEqual([UTTERANCE, REPLY])
+    })
+
+    it('appends the sources of the accepted answer, ignoring a refused one before it', () => {
+      const refused = new ToolCall('a1', 'answer_from_search', { answer: 'x', sources: ['c.md'] })
+      const accepted = new ToolCall('a2', 'answer_from_search', {
+        answer: 'x',
+        sources: ['a.md', 'b'],
+      })
+      const turn = HistoryTurn.of(
+        [
+          UTTERANCE,
+          ChatMessage.modelToolCalls([refused]),
+          ChatMessage.toolCallRefusal('a1', 'search first'),
+          ChatMessage.modelToolCalls([accepted]),
+          ChatMessage.toolCallResult('a2', 'published'),
+          REPLY,
+        ],
+        TurnEndingKind.Answered,
+      )
+
+      expect(turn.withOnlyUtteranceAndReply().messages).toEqual([
+        UTTERANCE,
+        ChatMessage.model('the swim\n\nSources: [[a]], [[b]]'),
+      ])
+    })
+
+    it('keeps a line naming the ending of a turn that stored no reply', () => {
+      const turn = HistoryTurn.of(
+        [UTTERANCE, ChatMessage.modelToolCalls([GREP]), ChatMessage.toolCallResult('c1', 'x')],
+        TurnEndingKind.Exhausted,
+      )
+
+      expect(turn.withOnlyUtteranceAndReply().messages).toEqual([
+        UTTERANCE,
+        ChatMessage.model('Not done: the turn ran out of steps.'),
+      ])
+    })
+
+    it('keeps Not done. for a turn saved before it ended', () => {
+      const turn = HistoryTurn.of([UTTERANCE, REPLY], null)
+
+      expect(turn.withOnlyUtteranceAndReply().messages).toEqual([
+        UTTERANCE,
+        ChatMessage.model('Not done.'),
+      ])
+    })
+  })
 })

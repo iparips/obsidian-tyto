@@ -25,6 +25,7 @@ export class HistoryAbridger {
 
   // One back is the last finished turn, sent whole less its refusals.
   private static atLevel(turn: HistoryTurn, turnsBack: number): HistoryTurn {
+    if (turnsBack >= 3) return turn.withOnlyUtteranceAndReply()
     const withoutRefusals = turn.withoutRefusals()
     if (turnsBack === 1) return withoutRefusals
     return withoutRefusals.withLongContentClipped()
