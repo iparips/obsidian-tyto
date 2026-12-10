@@ -1,4 +1,12 @@
+import { readdirSync } from 'node:fs'
 import obsidianmd from 'eslint-plugin-obsidianmd'
+
+// Every folder under src is a package, entered through its index.ts. testUtils
+// is the exception: it has no index, and tests import it by path.
+const PACKAGES = readdirSync(`${import.meta.dirname}/src`, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && entry.name !== 'testUtils')
+  .map((entry) => entry.name)
+  .join('|')
 
 export default [
   {
@@ -37,6 +45,29 @@ export default [
       '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }],
       // Sentence case, except that Tyto is the plugin's name.
       'obsidianmd/ui/sentence-case': ['error', { brands: ['Tyto', 'Obsidian', 'Mistral'] }],
+    },
+  },
+  {
+    // Code outside a package enters it through its index, which lists what it
+    // offers. Models are imported by path, and views through views/index.ts.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/testUtils/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: `^(\\.{1,2}/)+(${PACKAGES})/(?!([^/]+/)*models/)(?!views$)`,
+              message: "Import from the package's index, a models file or the views index.",
+            },
+            {
+              regex: '^(\\.{1,2}/)*\\.{1,2}(/index)?$',
+              message: 'A package never imports its own index. Import the file.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
