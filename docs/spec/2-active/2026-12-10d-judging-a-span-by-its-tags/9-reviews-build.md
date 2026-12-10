@@ -7,7 +7,7 @@ updated: 2026-12-10
 
 ## Build Review
 
-2026-12-10: self-review after commit 7, verify green. Three findings, all fixed. Two checks wait on the user: the live-vault read and the Evals run, which needs a push.
+2026-12-10: self-review after commit 7, verify green. Three findings, all fixed. Evals passed 14 of 14 cases, 5 of 5 runs each, at a766c37. The live-vault read waits on the user.
 
 Coverage: [test-coverage/1-index.md](test-coverage/1-index.md).
 
@@ -31,21 +31,24 @@ Fixed: renamed notesNumbered.
 
 ### Checks
 
-| Check              | Result                                                                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Design delta       | Pass after Build-1. Every interface in design/3-read-note-interfaces.md, the grep row, the tag match and design/5-prompt.md match the code |
-| Unrequested edits  | Pass. Beyond the design: the seed-cases id (Build-2), and prettier re-padding the user guide table the new row widened                     |
-| New branch tests   | Pass. Every new branch has a direct test; see the coverage gaps                                                                            |
-| Leftovers          | Pass. No TODO, debug logging or local paths; TODO hits are a test constant                                                                 |
-| Construction sites | Pass. 19 existing HarnessToolsService sites unchanged; one new test file adds a 20th                                                       |
-| Bundle field order | Pass. main.js from build:dev assigns noteReadToolService after the parameter properties                                                    |
-| Grep expectations  | Pass. No existing grep test changed expectation in commit 2                                                                                |
-| Release-3 fixture  | Pass. Unchanged and green                                                                                                                  |
-| Live vault read    | Pending. Installed into the configured vault; the user asks a question that reads notes                                                    |
-| Evals workflow     | Pending. Needs a push the user approves                                                                                                    |
+| Check              | Result                                                                                                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design delta       | Pass after Build-1. Every interface in design/3-read-note-interfaces.md, the grep row, the tag match and design/5-prompt.md match the code                                                                      |
+| Unrequested edits  | Pass. Beyond the design: the seed-cases id (Build-2), and prettier re-padding the user guide table the new row widened                                                                                          |
+| New branch tests   | Pass. Every new branch has a direct test; see the coverage gaps                                                                                                                                                 |
+| Leftovers          | Pass. No TODO, debug logging or local paths; TODO hits are a test constant                                                                                                                                      |
+| Construction sites | Pass. 19 existing HarnessToolsService sites unchanged; one new test file adds a 20th                                                                                                                            |
+| Bundle field order | Pass. main.js from build:dev assigns noteReadToolService after the parameter properties                                                                                                                         |
+| Grep expectations  | Pass. No existing grep test changed expectation in commit 2                                                                                                                                                     |
+| Release-3 fixture  | Pass. Unchanged and green                                                                                                                                                                                       |
+| Live vault read    | Pending. Installed into the configured vault; the user asks a question that reads notes                                                                                                                         |
+| Evals workflow     | Pass. Run 48472025602, 14/14 cases at 5/5. Every highlights run sent the tag and word greps in one step, read all 21 notes in one read_note, sent no child-tag grep, ended on the unread count and spoke as you |
 
 ### Open questions
 
+- highlights-last-month cites all 21 notes in every run, so its two source checks pass without any judgement. Run 2 cited the mixed note but left the seals out of the answer. An answer.contains check on seals would make the case bite, at the cost of failing runs like run 2.
+- The tag grep alone returns 20 of the 21 notes, since the sample vault tags every October note, so the case cannot show excerpts choosing what to read.
+- The unread-count line bleeds into word questions: challenges-last-month runs 1 to 4 and recovery-by-tag runs 2 to 4 end on it. Harmless, but the rule is meant for judgement questions.
 - The live-vault check after commit 3 was replaced by reading the bundle's constructor, and the read itself runs once against the commit 7 build.
 
 ### Pre-existing
