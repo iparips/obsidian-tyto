@@ -149,8 +149,13 @@ const saidNothing = (message: ChatMessage): boolean =>
 // function of the value, and its unit tests pin what each state reads as.
 const turnBudgetLines = (budget: TurnBudget | null): string[] => {
   if (!budget) return []
-  const told = budget.runningLow ? ', told to answer now' : ''
-  return [`- budget: ${budget.callsLeft} of ${budget.allowance} calls left${told}`]
+  return [`- budget: ${budget.callsLeft} of ${budget.allowance} calls left${toldSuffix(budget)}`]
+}
+
+// No calls left is sent only on the summary request after the loop.
+const toldSuffix = (budget: TurnBudget): string => {
+  if (budget.callsLeft === 0) return ', tools off for the summary'
+  return budget.runningLow ? ', told to answer now' : ''
 }
 
 // An empty slice on a charged step means the harness cannot account for the

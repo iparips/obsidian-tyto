@@ -59,6 +59,12 @@ describe('Transcript', () => {
         )
       })
 
+      it('names tools off for the summary on a step sent with no calls left', () => {
+        expect(requestOf(aTurnBudget({ callsLeft: 0, allowance: 20, runningLow: true }))[1]).toBe(
+          '- budget: 0 of 20 calls left, tools off for the summary',
+        )
+      })
+
       it('writes no budget line for a step recorded without a budget', () => {
         expect(requestOf(null).join('\n')).not.toContain('- budget:')
       })

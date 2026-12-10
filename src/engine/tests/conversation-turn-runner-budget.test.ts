@@ -120,12 +120,10 @@ describe('ConversationTurnRunner budget', () => {
         complete.mockResolvedValueOnce(Outcomes.success(aTextTurn('ok')))
       })
 
-      it('tells the model to stop searching in the request after the crossing', async () => {
+      it('tells the model it is about to run out in the request after the crossing', async () => {
         await engine.processUtterance('what day is it')
 
-        expect(budgetSent(17)[0].split('\n')[1]).toBe(
-          'That is about to run out. Stop searching, answer now from what you already have, and say what you did not search or did not finish.',
-        )
+        expect(budgetSent(17)[0].split('\n')[1]).toBe('That is about to run out.')
       })
 
       it('publishes the running-low progress line once, as before', async () => {
