@@ -7,7 +7,7 @@ Out of the box, Tyto edits only the open note and can open your daily note. The 
 | Mistral API key                      | empty                    | Required. Nothing works without it                                                   |
 | Edit model                           | deepseek-v4-1-flash-1017 | The model that reads your instruction. See [Choosing a Model](7-choosing-a-model.md) |
 | Reasoning effort                     | low                      | How long the model thinks. Empty it for a model without the setting                  |
-| Turn step budget                     | 20                       | How much one turn may do before it stops and reports                                 |
+| Turn step budget                     | 20                       | How much one turn may do. Tyto names a number to raise it to when a task needs more |
 | Allowed commands                     | daily-notes              | The Obsidian commands Tyto may run                                                   |
 | Search the vault to answer questions | off                      | Lets Tyto find notes and answer questions from them                                  |
 | Ask before opening a note Tyto found | Ask which note           | Ask which note, or Open the only match where a search finds just one                 |

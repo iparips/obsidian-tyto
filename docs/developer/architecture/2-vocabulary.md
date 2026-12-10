@@ -66,7 +66,7 @@ the panel reads as a conversation rather than as a row of unlike boxes.
 | Weight    | Kind         | Is                                               |
 | --------- | ------------ | ------------------------------------------------ |
 | utterance | user         | What the user said                               |
-| reply     | assistant    | The model's closing summary                      |
+| reply     | assistant    | The model's closing summary, on a reply or a turn that ran out |
 | reply     | answer       | An answer drawn from search, with its sources    |
 | reply     | error        | The turn failed                                  |
 | reply     | cancelled    | The user stopped the turn                        |
@@ -115,11 +115,10 @@ ending rather than inferring it.
 | Answered  | The model answered from search                   | An answer entry    |
 | Cancelled | The user stopped it, between steps or mid-flight | A cancelled entry  |
 | Failed    | The provider failed                              | An error entry     |
-| Exhausted | The step budget ran out                          | An error entry     |
+| Exhausted | The step budget ran out                          | The model's summary, then an error entry |
 | Stuck     | The same refusal twice                           | An error entry     |
 
-Exhausted and Stuck are recorded apart and shown as one message, because the
-user's way out of both is the same.
+Exhausted and Stuck are recorded apart. A turn that runs out asks the model once more, with tools off, for a summary of what it did, which shows as an assistant entry above the error. When that request fails, the error entry shows alone, as Stuck's does.
 
 ## Words this file settles
 

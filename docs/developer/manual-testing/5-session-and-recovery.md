@@ -57,12 +57,12 @@ rather than leaving live rows behind.
 Check: the panel names the note that changed. Nothing is reverted, so the reply
 has to say where to look.
 
-## SR7. A turn that runs out says where the steps went
+## SR7. A turn that runs out says what it did
 
-1. Give an instruction broad enough to exhaust the step budget.
+1. Set Turn step budget to 6.
+2. With no note bound, say "add a line saying reviewed to the end of each of my last four daily notes".
 
-Check: the failure names the budget, and the numbered steps list shows what was
-spent. The list is the record, so the message does not repeat it.
+Check: the turn ends on the model's summary of which notes changed and which did not, naming a budget to raise it to. Below it, an error line says Tyto ran out of steps after 6. If the model asks before starting instead, set 7 and retry.
 
 ## SR8. The panel closed still reaches you
 

@@ -27,6 +27,8 @@ then:
       sources: ['1 - Journal/Weekly/Week-46/11-14-Sat.md']
 ```
 
+A case runs at a Turn step budget of 20. given.turn_step_budget sets another, for a case about running out or asking first.
+
 ## Assert The Result, Not The Route
 
 - A tool_calls assertion names only a call no good answer can do without, or one a good answer never makes. No edit on a question is fair; resolve_date before a search is not, since the date message already says which week it is.

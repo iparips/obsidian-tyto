@@ -64,7 +64,7 @@ sequenceDiagram
     Note over Prompt,Messages: Today is read per call, so a turn past midnight resolves to the day it is on
     Messages-->>Prompt: ChatMessage
     Prompt->>Messages: BudgetMessage.build(budget)
-    Note over Prompt,Messages: Calls left of the allowance and the batch cost, or answer now when running low
+    Note over Prompt,Messages: Calls left and the batch cost, the running-low advice, or with none left a request for a summary
     Messages-->>Prompt: ChatMessage
     Prompt->>Messages: NoteContextMessage or NoNoteBoundMessage
     Messages-->>Prompt: ChatMessage
@@ -75,7 +75,7 @@ sequenceDiagram
     Model->>Harness: getToolCallSchemas(definesSkills)
     Note over Model,Harness: Fixed for the turn, so no tool drops out part way through
     Model->>Cancel: signal
-    Model->>Provider: complete(messages, schemas, signal, stopwatch)
+    Model->>Provider: complete(messages, schemas, signal, stopwatch, toolChoice)
     Note over Model,Provider: A ReplyStopwatch per call, told as each chunk arrives
     Provider-->>Model: Outcome of ChatTurn
     Model-->>Runner: Outcome of ChatTurn

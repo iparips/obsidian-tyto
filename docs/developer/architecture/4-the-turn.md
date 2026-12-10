@@ -24,6 +24,8 @@ it was. A turn that answered from search succeeds carrying its answer, which the
 panel has already shown, so the panel reads the kind to know not to show it
 again.
 
+An exhausted turn carries one thing more: closingSummary, the model's own words from a request made after the budget ran out, with tools off. The outcome stays a failure, because the turn did not finish, so the summary travels beside it rather than inside it.
+
 ## Why The Ending Returns Rather Than Publishes
 
 Steps, warnings and answers reach the panel through subscriptions. The ending
