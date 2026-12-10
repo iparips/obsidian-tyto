@@ -22,7 +22,7 @@ on:
       runs:
         description: Runs per case; empty uses each case's own count
         required: false
-        default: '3'
+        default: '5'
 
 permissions:
   contents: read
