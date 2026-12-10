@@ -90,3 +90,36 @@ Fixed: moved into D3 as a checked fact.
 design/5-eval-and-docs.md called two docs unnamed that 2-requirements.md now names. The same finding cited "the four docs" in Req-4 above, which records the requirements as they stood then, so it stays.
 
 Fixed: the design file's wording.
+
+## Build Review
+
+2026-12-10. Self-review verdict: ready. One finding, fixed in the spec. Coverage: [8-test-coverage.md](8-test-coverage.md).
+
+### Build-1: The moved-tests list predicted call counts that no test asserts [fixed]
+
+unit-tests/1-index.md said counts of complete calls on exhausted turns rise by one. None of the tests asserts such a count. What moved was the ending's callsBefore (20 to 21), edit-engine.test.ts's "Try a smaller instruction" assertion, the eval wrappers' argument lists, and seed-cases.test.ts's case ids.
+
+Fixed: unit-tests/1-index.md lists the four.
+
+### Checks
+
+| Check             | Result                                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design delta      | Pass. SessionPanel and PanelRecorder test for Exhausted after the cancelled branch rather than first, which is the same, since exhausted always fails |
+| Unrequested edits | Pass. Two comments beyond those named went stale and changed: the TurnEndingKind header and TranscriptTurnSection.answered                            |
+| New branch tests  | Pass. Each guarded branch in endTurnAsExhausted and closesWithTheModelsOwnWords was deleted in turn, and its own case failed                          |
+| Leftovers         | Pass. No TODO, console call, local path or story number in the diff                                                                                   |
+| Acceptance 1      | Pass. shopping-oat-milk 5 of 5, and no reply in the suite but too-big-for-the-budget mentions the budget                                              |
+| Acceptance 2      | Pass. too-big-for-the-budget 5 of 5 at one step each, naming 12 to 25                                                                                 |
+| Acceptance 3      | Pass, through a throwaway eval case at a budget of 6. Both runs that ran out ended on a summary matching the vault diff, a number, then the line      |
+| Acceptance 4      | Pass. 13 of 13 cases, and no run reached running low or ran out                                                                                       |
+
+### Open questions
+
+- The transcript still writes "told to answer now" on a running-low step, but an edit turn is now told to keep going. ", told it is running low" would be true of both kinds of turn.
+- conversation-turn-runner-endings.test.ts is 322 lines. The exhaustion block could move to conversation-turn-runner-exhaustion.test.ts beside it.
+
+### Pre-existing
+
+- SessionPanel.tsx was over the 120-line limit before the change and gains three lines. 7-tasks.md leaves its split out of scope.
+- conversation-turn-runner-endings.test.ts was 278 lines before the change.

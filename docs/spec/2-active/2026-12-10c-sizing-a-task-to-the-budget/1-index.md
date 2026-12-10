@@ -9,7 +9,7 @@ updated: 2026-12-10
 | ------------ | ---------- | ---------------------- |
 | Requirements | 2026-12-10 | 7: 6 fixed, 1 rejected |
 | Design       | 2026-12-10 | 6: 6 fixed             |
-| Build        | no         |                        |
+| Build        | 2026-12-10 | 1: 1 fixed             |
 
 The model sizes each task against its turn budget. When a task will not fit, it says so and names the budget it needs, either before it starts or once the budget runs low. A turn that runs out ends on the model's own summary.
 
@@ -20,4 +20,5 @@ The model sizes each task against its turn budget. When a task will not fit, it 
 - [design/1-index.md](design/1-index.md) - the design: the prompt text, the exhaustion step, interfaces, the eval case and the docs
 - [unit-tests/1-index.md](unit-tests/1-index.md) - the unit-test plan, method by method
 - [7-tasks.md](7-tasks.md) - build order, out of scope and the sites the design touches
+- [8-test-coverage.md](8-test-coverage.md) - the build's test coverage, method by method
 - [9-reviews.md](9-reviews.md) - what each stage review found, and what became of each finding
