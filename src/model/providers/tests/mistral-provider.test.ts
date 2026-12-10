@@ -279,11 +279,7 @@ describe('MistralProvider', () => {
     it('returns a cancelled outcome when the request is aborted', async () => {
       fetchMock.mockRejectedValue(abortError())
 
-      const outcome = await provider.complete(
-        [ChatMessage.user('hi')],
-        TOOLS,
-        controller.signal,
-      )
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOLS, controller.signal)
 
       expect(outcome).toEqual(Outcomes.cancelled('chat'))
     })
@@ -291,11 +287,7 @@ describe('MistralProvider', () => {
     it('reports an abort as not failed, so the panel does not call it an error', async () => {
       fetchMock.mockRejectedValue(abortError())
 
-      const outcome = await provider.complete(
-        [ChatMessage.user('hi')],
-        TOOLS,
-        controller.signal,
-      )
+      const outcome = await provider.complete([ChatMessage.user('hi')], TOOLS, controller.signal)
 
       expect(outcome.hasFailed()).toBe(false)
     })

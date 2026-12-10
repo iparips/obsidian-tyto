@@ -98,8 +98,8 @@ that way, in 2026-12-10-closing-the-package-cycles.
 The turn/ending row loses the kind, and a row is added after waiting:
 
 ```markdown
-| turn/ending        | How a turn ends: its step outcomes and its outcomes            |
-| transcript-writing | TranscriptWriter, the port the turn writes the transcript by   |
+| turn/ending | How a turn ends: its step outcomes and its outcomes |
+| transcript-writing | TranscriptWriter, the port the turn writes the transcript by |
 ```
 
 After "The root holds only what spans the folders.", one sentence: "SessionRepository is one of those: the target note and the chat history, kept for the session."

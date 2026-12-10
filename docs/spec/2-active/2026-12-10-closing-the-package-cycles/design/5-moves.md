@@ -9,14 +9,14 @@ Each move keeps the file's contents, comments included, and changes only its imp
 
 ## What Moves Where
 
-| Value or class    | From                                          | To                                                | Importers to update                                         |
-| ----------------- | --------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------- |
-| NoteDetails       | src/engine/note-editing/note-details.ts       | src/model/prompt/note-details.ts                  | 6: 3 in model, 3 in engine                                  |
-| TurnEndingKind    | src/engine/turn/ending/turn-ending-kind.ts    | src/model/history/turn-ending-kind.ts             | 38, across model, engine, session and testUtils             |
-| SessionRepository | src/session/session-repository.ts             | src/engine/session-repository.ts                  | 28, across engine, session, testUtils and wiring            |
-| Its test          | src/session/tests/session-repository.test.ts  | src/engine/tests/session-repository.test.ts       | -                                                           |
-| StepCharge        | src/session/transcript/models/transcript-record.ts | src/engine/transcript-writing/step-charge.ts | conversation-turn-runner.ts, transcript-call-line.ts, transcript-turn-step.ts, transcript-repository.ts, transcript-record.ts and 3 session tests |
-| PartName          | src/session/transcript/models/transcript-record.ts | src/engine/transcript-writing/transcript-writer.ts | transcript-appendix.ts, transcript-turn-step.ts, transcript-repository.ts, transcript-record.ts and the repository's test |
+| Value or class    | From                                               | To                                                 | Importers to update                                                                                                                               |
+| ----------------- | -------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NoteDetails       | src/engine/note-editing/note-details.ts            | src/model/prompt/note-details.ts                   | 6: 3 in model, 3 in engine                                                                                                                        |
+| TurnEndingKind    | src/engine/turn/ending/turn-ending-kind.ts         | src/model/history/turn-ending-kind.ts              | 38, across model, engine, session and testUtils                                                                                                   |
+| SessionRepository | src/session/session-repository.ts                  | src/engine/session-repository.ts                   | 28, across engine, session, testUtils and wiring                                                                                                  |
+| Its test          | src/session/tests/session-repository.test.ts       | src/engine/tests/session-repository.test.ts        | -                                                                                                                                                 |
+| StepCharge        | src/session/transcript/models/transcript-record.ts | src/engine/transcript-writing/step-charge.ts       | conversation-turn-runner.ts, transcript-call-line.ts, transcript-turn-step.ts, transcript-repository.ts, transcript-record.ts and 3 session tests |
+| PartName          | src/session/transcript/models/transcript-record.ts | src/engine/transcript-writing/transcript-writer.ts | transcript-appendix.ts, transcript-turn-step.ts, transcript-repository.ts, transcript-record.ts and the repository's test                         |
 
 Two placements follow D1: NoteDetails sits beside NoteContextMessage (Model Prompt), which reads it, and TurnEndingKind beside HistoryTurn (Model History). SessionRepository goes to the engine root (D5), which already holds the session-scoped classes that span engine's folders.
 

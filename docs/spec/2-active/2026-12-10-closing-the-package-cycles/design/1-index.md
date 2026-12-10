@@ -17,16 +17,16 @@ Model stops importing engine, and engine and commands stop importing session, by
 
 ## Behaviour Change
 
-| Concern                                                                  | Today                                                                 | New                                                                    |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| A tool opens a note, file-open fires                                     | One report, byUser false: next turn and running turn both follow      | Session move, then turn move: the same two effects                     |
-| A tool opens a note that already has an editor, so no file-open          | One report from ToolDispatcher, byUser false                          | Turn move only: the same two effects                                   |
-| The user opens a note, no tool opening one                               | One report, byUser true: next turn follows, running turn keeps label  | Session move only: the same                                            |
-| The user opens a note while a tool is opening one (D4)                   | Read as the tool's: the running turn is relabelled                    | Session move only: the running turn keeps its label                    |
-| open_note on the note the user already moved to mid-turn (D4)            | Nothing published: the running turn keeps the old label               | Turn move: the running turn is relabelled                              |
-| A command opens a non-markdown file, such as a canvas (D9)               | Session bound to the file, both labels say no note                    | Session unbound, turn move to no note: both labels say no note         |
-| Imports                                                                  | model reads engine; engine and commands read session                  | Each arrow points one way; no cycle in the overview                    |
-| Transcript contents, history, prompt, release 3 fixture                  | -                                                                     | Unchanged                                                              |
+| Concern                                                         | Today                                                                | New                                                            |
+| --------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| A tool opens a note, file-open fires                            | One report, byUser false: next turn and running turn both follow     | Session move, then turn move: the same two effects             |
+| A tool opens a note that already has an editor, so no file-open | One report from ToolDispatcher, byUser false                         | Turn move only: the same two effects                           |
+| The user opens a note, no tool opening one                      | One report, byUser true: next turn follows, running turn keeps label | Session move only: the same                                    |
+| The user opens a note while a tool is opening one (D4)          | Read as the tool's: the running turn is relabelled                   | Session move only: the running turn keeps its label            |
+| open_note on the note the user already moved to mid-turn (D4)   | Nothing published: the running turn keeps the old label              | Turn move: the running turn is relabelled                      |
+| A command opens a non-markdown file, such as a canvas (D9)      | Session bound to the file, both labels say no note                   | Session unbound, turn move to no note: both labels say no note |
+| Imports                                                         | model reads engine; engine and commands read session                 | Each arrow points one way; no cycle in the overview            |
+| Transcript contents, history, prompt, release 3 fixture         | -                                                                    | Unchanged                                                      |
 
 The non-markdown row is not one of D4's two cases; the user settled it as D9. The design questions the requirements left are closed as D5 to D8.
 

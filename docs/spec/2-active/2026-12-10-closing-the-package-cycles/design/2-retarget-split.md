@@ -74,10 +74,10 @@ Publishing before the resolve puts the turn move ahead of nothing visible. ToolD
 
 One channel, SessionListeners.retargets (Session), as today. RetargetReport (Session) swaps byUser for movesTurn, which says whether the running turn's target moved. SessionProgress (Session) maps the two events onto it.
 
-| Event               | Published as                 | useTargetNote: next turn | useEngineEvents and PanelRecorder: running turn |
-| ------------------- | ---------------------------- | ------------------------ | ----------------------------------------------- |
-| sessionRetargetedFn | path, movesTurn false        | Follows                  | Ignores                                         |
-| turnRetargetedFn    | path, movesTurn true         | Follows                  | Dispatches targetMoved                          |
+| Event               | Published as          | useTargetNote: next turn | useEngineEvents and PanelRecorder: running turn |
+| ------------------- | --------------------- | ------------------------ | ----------------------------------------------- |
+| sessionRetargetedFn | path, movesTurn false | Follows                  | Ignores                                         |
+| turnRetargetedFn    | path, movesTurn true  | Follows                  | Dispatches targetMoved                          |
 
 useTargetNote needs no change: it already ignores the flag. useEngineEvents changes `if (report.byUser) return` to `if (!report.movesTurn) return`, and PanelRecorder (testUtils Evals) changes `if (!report.byUser)` to `if (report.movesTurn)`: the same test inverted in each. Two channels were the alternative; D7 records why one stays.
 

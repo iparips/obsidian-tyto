@@ -108,8 +108,8 @@ Scenario: mid-turn on Budget, the model runs a command that opens a canvas. The 
 - Stay put: the session stays on Budget, and the turn keeps writing there.
 - Today: the session binds to the canvas while both labels say no note.
 
-| Option          | Cost                                                                                |
-| --------------- | ----------------------------------------------------------------------------------- |
-| Name the canvas | The session sits on a file no turn can edit                                         |
-| No note         | ToolDispatcher binds no note for a non-markdown path: a third behaviour change      |
-| Stay put        | Overrides the comment at tool-dispatcher.ts:338 on following the note that opened   |
+| Option          | Cost                                                                              |
+| --------------- | --------------------------------------------------------------------------------- |
+| Name the canvas | The session sits on a file no turn can edit                                       |
+| No note         | ToolDispatcher binds no note for a non-markdown path: a third behaviour change    |
+| Stay put        | Overrides the comment at tool-dispatcher.ts:338 on following the note that opened |

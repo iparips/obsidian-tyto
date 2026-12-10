@@ -138,7 +138,10 @@ describe('EditEngine call timing', () => {
 
       await anEngineReading(aClock(0, 1000, 1500, 3500)).processUtterance('rename it')
 
-      expect(providerCalls()).toEqual([new WrittenCallEnd(1000, null), new WrittenCallEnd(2000, null)])
+      expect(providerCalls()).toEqual([
+        new WrittenCallEnd(1000, null),
+        new WrittenCallEnd(2000, null),
+      ])
     })
   })
 
@@ -183,7 +186,9 @@ describe('EditEngine call timing', () => {
 
       await anEngineReading(aClock(0, 0, 500, 900, 1000)).processUtterance('hello')
 
-      expect(providerCalls()).toEqual([new WrittenCallEnd(1000, null, new NoAnswerArrived(500, 900))])
+      expect(providerCalls()).toEqual([
+        new WrittenCallEnd(1000, null, new NoAnswerArrived(500, 900)),
+      ])
     })
 
     it('records each step its own timing, so the stopwatch is per call', async () => {
