@@ -9,7 +9,7 @@ updated: 2026-12-10
 | ------------ | ---------- | ------------ |
 | Requirements | 2026-12-10 | 7: all fixed |
 | Design       | 2026-12-10 | 4: all fixed |
-| Build        | no         |              |
+| Build        | 2026-12-10 | 3: all fixed |
 
 A judgement question about a span greps its reflection tag and its words, reads up to 30 of the notes they found in one call, sends no second grep for a child tag, and speaks to the user as you.
 
@@ -21,4 +21,7 @@ A judgement question about a span greps its reflection tag and its words, reads 
 - [design/1-index.md](design/1-index.md) - the design: read_note taking paths, the grep row and tag changes, the prompt rules, the eval case and the docs
 - [unit-tests/1-index.md](unit-tests/1-index.md) - the unit-test plan, one heading per changed method
 - [7-tasks.md](7-tasks.md) - the build order, seven commits
-- [9-reviews.md](9-reviews.md) - what each stage review found, and what became of each finding
+- [test-coverage/1-index.md](test-coverage/1-index.md) - what the build's tests reach, by changed method
+- [9-reviews-requirements.md](9-reviews-requirements.md) - what the requirements review found
+- [9-reviews-design.md](9-reviews-design.md) - what the design review found
+- [9-reviews-build.md](9-reviews-build.md) - the build's self-review
