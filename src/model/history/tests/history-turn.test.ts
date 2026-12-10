@@ -138,7 +138,12 @@ describe('HistoryTurn', () => {
     it('keeps the utterance and the summary of an exhausted turn that ends on one', () => {
       const summary = ChatMessage.model('Changed a.md; b.md is left. Raise Turn step budget to 30.')
       const turn = HistoryTurn.of(
-        [UTTERANCE, ChatMessage.modelToolCalls([GREP]), ChatMessage.toolCallResult('c1', 'x'), summary],
+        [
+          UTTERANCE,
+          ChatMessage.modelToolCalls([GREP]),
+          ChatMessage.toolCallResult('c1', 'x'),
+          summary,
+        ],
         TurnEndingKind.Exhausted,
       )
 

@@ -63,19 +63,19 @@ Each kind a turn can hold is grouped by what it is worth on screen
 (EntryWeights [Session Models]). Some read as replies and some as context, so
 the panel reads as a conversation rather than as a row of unlike boxes.
 
-| Weight    | Kind         | Is                                               |
-| --------- | ------------ | ------------------------------------------------ |
-| utterance | user         | What the user said                               |
+| Weight    | Kind         | Is                                                             |
+| --------- | ------------ | -------------------------------------------------------------- |
+| utterance | user         | What the user said                                             |
 | reply     | assistant    | The model's closing summary, on a reply or a turn that ran out |
-| reply     | answer       | An answer drawn from search, with its sources    |
-| reply     | error        | The turn failed                                  |
-| reply     | cancelled    | The user stopped the turn                        |
-| reply     | choice       | The notes offered, and which was picked          |
-| reply     | question     | The one question asked, and its suggestions      |
-| context   | progress     | The collapsed list of progress lines             |
-| context   | instructions | The AGENTS.md chain that applied                 |
-| context   | warning      | The turn is fine, and something is worth knowing |
-| context   | restored     | Where a restored session picks up                |
+| reply     | answer       | An answer drawn from search, with its sources                  |
+| reply     | error        | The turn failed                                                |
+| reply     | cancelled    | The user stopped the turn                                      |
+| reply     | choice       | The notes offered, and which was picked                        |
+| reply     | question     | The one question asked, and its suggestions                    |
+| context   | progress     | The collapsed list of progress lines                           |
+| context   | instructions | The AGENTS.md chain that applied                               |
+| context   | warning      | The turn is fine, and something is worth knowing               |
+| context   | restored     | Where a restored session picks up                              |
 
 An assistant entry and an answer entry are both the model talking, and differ in
 two ways. The assistant entry is the turn's ending and happens once. An answer
@@ -109,14 +109,14 @@ starts, and the turn it opens names that.
 Six endings (TurnEndingKind [Model History]), so the transcript reads the
 ending rather than inferring it.
 
-| Ending    | Is                                               | Panel shows        |
-| --------- | ------------------------------------------------ | ------------------ |
-| Replied   | The model answered in text                       | An assistant entry |
-| Answered  | The model answered from search                   | An answer entry    |
-| Cancelled | The user stopped it, between steps or mid-flight | A cancelled entry  |
-| Failed    | The provider failed                              | An error entry     |
+| Ending    | Is                                               | Panel shows                              |
+| --------- | ------------------------------------------------ | ---------------------------------------- |
+| Replied   | The model answered in text                       | An assistant entry                       |
+| Answered  | The model answered from search                   | An answer entry                          |
+| Cancelled | The user stopped it, between steps or mid-flight | A cancelled entry                        |
+| Failed    | The provider failed                              | An error entry                           |
 | Exhausted | The step budget ran out                          | The model's summary, then an error entry |
-| Stuck     | The same refusal twice                           | An error entry     |
+| Stuck     | The same refusal twice                           | An error entry                           |
 
 Exhausted and Stuck are recorded apart. A turn that runs out asks the model once more, with tools off, for a summary of what it did, which shows as an assistant entry above the error. When that request fails, the error entry shows alone, as Stuck's does.
 
