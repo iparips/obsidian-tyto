@@ -59,7 +59,7 @@ The idea came from the harness review, idea 3: [../../1-upcoming/2026-12-09b-har
 
 ### Project
 
-- [../../3-archived/2026-12-05-knowing-the-turn-budget/1-index.md](../../3-archived/2026-12-05-knowing-the-turn-budget/1-index.md) - open when changing the budget text: why each line of it reads as it does
+- [../../3-archived/2026-12-05-knowing-the-turn-budget/1-index.md](../2026-12-05-knowing-the-turn-budget/1-index.md) - open when changing the budget text: why each line of it reads as it does
 
 ### Architecture
 
