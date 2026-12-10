@@ -22,6 +22,9 @@ export class ToolCall {
     readonly id: string,
     readonly name: string,
     readonly args: Record<string, unknown>,
+    // True when the provider's arguments were not a JSON object, so args is empty
+    // because nothing could be read rather than because the model sent nothing.
+    readonly argumentsUnreadable: boolean = false,
   ) {}
 
   isLoadSkill(): boolean {

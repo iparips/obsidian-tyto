@@ -100,7 +100,7 @@ Effort: S.
 
 ## 10. Repair or explain malformed tool arguments
 
-Status: open.
+Status: explaining is done: arguments that are not a JSON object are refused as unreadable, not run as empty. Repair is open, with no evidence for it yet.
 
 What and where
 

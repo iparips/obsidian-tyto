@@ -61,20 +61,24 @@ describe('MistralMapper', () => {
         tool_calls: [{ id: 'call-1', function: { name: 'grep_notes', arguments: raw } }],
       }).calls
 
-    it('holds empty arguments when they are not valid JSON', () => {
-      expect(readArguments('{"pattern":')).toEqual([new ToolCall('call-1', 'grep_notes', {})])
+    it('marks the arguments unreadable when they are not valid JSON', () => {
+      expect(readArguments('{"pattern":')).toEqual([new ToolCall('call-1', 'grep_notes', {}, true)])
     })
 
-    it('holds empty arguments when they are the JSON null', () => {
-      expect(readArguments('null')).toEqual([new ToolCall('call-1', 'grep_notes', {})])
+    it('marks the arguments unreadable when they are the JSON null', () => {
+      expect(readArguments('null')).toEqual([new ToolCall('call-1', 'grep_notes', {}, true)])
     })
 
-    it('holds empty arguments when they are a JSON list', () => {
-      expect(readArguments('[1]')).toEqual([new ToolCall('call-1', 'grep_notes', {})])
+    it('marks the arguments unreadable when they are a JSON list', () => {
+      expect(readArguments('[1]')).toEqual([new ToolCall('call-1', 'grep_notes', {}, true)])
     })
 
-    it('holds empty arguments when they are a JSON number', () => {
-      expect(readArguments('3')).toEqual([new ToolCall('call-1', 'grep_notes', {})])
+    it('reads a blank string as no arguments, for a tool that takes none', () => {
+      expect(readArguments('')).toEqual([new ToolCall('call-1', 'grep_notes', {})])
+    })
+
+    it('marks the arguments unreadable when they are a JSON number', () => {
+      expect(readArguments('3')).toEqual([new ToolCall('call-1', 'grep_notes', {}, true)])
     })
   })
 

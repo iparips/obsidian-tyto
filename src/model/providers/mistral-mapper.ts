@@ -109,21 +109,19 @@ export class MistralMapper {
   }
 
   private static toToolCall(call: ApiToolCall): ToolCall {
-    return new ToolCall(
-      call.id,
-      call.function.name,
-      MistralMapper.parseArgs(call.function.arguments),
-    )
+    const args = MistralMapper.parseArgs(call.function.arguments)
+    return new ToolCall(call.id, call.function.name, args ?? {}, args === null)
   }
 
-  // Anything but an object reads as no arguments, so the dispatcher refuses the
-  // call by name rather than a tool throwing on null or reading a list's indices.
-  private static parseArgs(raw: string): Record<string, unknown> {
+  // Anything but an object is null, so the call is refused as unreadable rather
+  // than run. A blank string is a tool called with no arguments.
+  private static parseArgs(raw: string): Record<string, unknown> | null {
+    if (raw.trim() === '') return {}
     try {
       const parsed: unknown = JSON.parse(raw)
-      return MistralMapper.isArgumentsObject(parsed) ? parsed : {}
+      return MistralMapper.isArgumentsObject(parsed) ? parsed : null
     } catch {
-      return {}
+      return null
     }
   }
 

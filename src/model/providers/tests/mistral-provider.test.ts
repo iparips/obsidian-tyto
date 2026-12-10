@@ -131,7 +131,7 @@ describe('MistralProvider', () => {
       if (!outcome.succeeded()) return
       const turn = outcome.value
       expect(turn.isToolCalls()).toBe(true)
-      expect(turn.calls).toEqual([{ id: 'c1', name: 'replace_text', args: { anchor_text: 'a' } }])
+      expect(turn.calls).toEqual([new ToolCall('c1', 'replace_text', { anchor_text: 'a' })])
     })
 
     it('maps content to ChatTurn text when the chat response is plain', async () => {

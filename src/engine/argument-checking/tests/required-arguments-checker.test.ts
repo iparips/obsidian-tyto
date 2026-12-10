@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { RequiredArgumentsChecker } from '../required-arguments-checker'
 import { aToolCall } from '../../../testUtils/builders'
+import { ToolCall } from '../../../model/providers/models/tool-call'
 
 const OFFERED = ['grep_notes', 'choose_note', 'answer_from_search', 'list_tags']
 
@@ -27,6 +28,22 @@ describe('RequiredArgumentsChecker', () => {
           expect(
             reasonFor('answer_from_search', { answer: 'Tuesday', sources: 'a.md, b.md' }),
           ).toBeNull()
+        })
+      })
+
+      describe('and its arguments could not be read', () => {
+        it('says the arguments were not a JSON object, rather than naming a missing argument', () => {
+          const call = new ToolCall('call-1', 'grep_notes', {}, true)
+
+          expect(new RequiredArgumentsChecker(OFFERED).findRefusalReason(call)).toBe(
+            'grep_notes was not run: its arguments were not a valid JSON object, so none could be read. It may have been cut off or have an unescaped quote. Send it again as one JSON object.',
+          )
+        })
+
+        it('refuses a tool with no required arguments too, since an optional one may be lost', () => {
+          const call = new ToolCall('call-1', 'list_tags', {}, true)
+
+          expect(new RequiredArgumentsChecker(OFFERED).findRefusalReason(call)).not.toBeNull()
         })
       })
 
