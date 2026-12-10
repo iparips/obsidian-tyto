@@ -110,6 +110,28 @@ testUtils is the one exception left open. It constructs across every
 boundary and is test-only, so it is either exempt or a second wiring package.
 That is undecided.
 
+## Entering A Package
+
+Code outside a package imports from the package's index.ts, which holds
+re-exports only and lists what other packages use. Within a package, imports
+stay direct, and nothing imports its own package's index.
+
+- A models folder has no index. Code anywhere imports a model by its file path.
+- A views folder that main.ts or wiring reads has an index of its own, and the
+  package index does not re-export it. Importing the package then never loads
+  Preact.
+- shared holds only models, so it has no index. testUtils has none either:
+  tests import it by path, and its own imports are not checked.
+- A subfolder that other packages reach has an index too. The package index
+  re-exports it, naming every name, so the package's index alone shows what the
+  package offers.
+
+The no-restricted-imports block in eslint.config.mjs enforces this by reading
+the import's path, as Who May Construct is checked by reading a file's.
+
+To expose a class, add it to its folder's index and to each index above it. tsc
+fails on a name an index lists that its folder does not export.
+
 ## Three Kinds Of Package
 
 | Kind    | Owns                   | May construct across packages | Named after       |
@@ -133,7 +155,8 @@ fill each.
 ## Size
 
 The limit is 10 files per folder, counting the package root as a folder of its
-own. Tests count against their own folder and are exempt.
+own. Tests count against their own folder and are exempt. An index.ts is exempt
+too: it lists the folder rather than adding to it.
 
 No count is written down here. A count is stale on the next merge and nothing
 tells the reader it has gone wrong. A reader who wants one runs ls.

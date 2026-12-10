@@ -64,16 +64,18 @@ specific to this repo.
 ## Package Layout
 
 [docs/developer/architecture/1-overview.md](docs/developer/architecture/1-overview.md) owns it:
-what each package holds, which way dependencies run, and the two open cycles.
+what each package holds and which way dependencies run.
 The layout within a package sits in the subsystem file that governs it, so
 engine's folders are in 4-the-turn.md. Read the overview before adding a file.
 
-Two rules from it are worth stating here, because both are checkable by reading
-a path and both are easy to break by accident.
+Three rules from it are worth stating here, because all three are checkable by
+reading a path and all three are easy to break by accident.
 
 - A file may construct a class from another package only if its path starts with
   src/wiring. Everything else codes against what the package already exposes.
 - Nothing outside a views/ folder imports Preact.
+- Code outside a package imports from its index.ts, a model by its file path, and a
+  views folder through views/index.ts. Lint fails any other path into a package.
 
 ## Tests
 
