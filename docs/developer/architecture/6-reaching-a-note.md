@@ -15,7 +15,7 @@ flowchart LR
     Command["ObsidianCommandRunner [Commands]<br/>Responsibility: opens a note Obsidian itself resolved"]
     Search["NoteGlob, NoteGrep and DailyNoteFinder [Search]<br/>Responsibility: return paths the vault holds"]
     Shortlist["NotePathsShortlistTool [Engine Tools]<br/>Responsibility: offers seen paths for the user to pick"]
-    Session["SessionRepository [Session]<br/>Responsibility: holds the target as a path"]
+    Session["SessionRepository [Engine]<br/>Responsibility: holds the target as a path"]
     Resolver["TargetNoteResolver [Engine Note-Binding]<br/>Responsibility: turns the path into a writable note and a chain"]
     Editor["NoteEditor [Engine Note-Editing]<br/>Responsibility: resolves anchors and plans the write"]
 

@@ -3,7 +3,7 @@ import { FakeAdapter } from '../../testUtils/fake-adapter'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { SessionRecorder } from '../session-recorder'
 import { SessionHistory } from '../../model/history/session-history'
-import { SessionRepository } from '../session-repository'
+import { SessionRepository } from '../../engine/session-repository'
 import { SessionFileStore } from '../session-file-store'
 import { SESSION_SNAPSHOT_VERSION } from '../models/session-snapshot'
 

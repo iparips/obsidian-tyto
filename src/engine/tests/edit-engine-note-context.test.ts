@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
-import { SessionRepository } from '../../session/session-repository'
+import { SessionRepository } from '../session-repository'
 import { Outcomes } from '../../shared/models/outcome'
 import { ChatProvider } from '../../model/providers/types'
 import { AgentsMdRepository } from '../../agents/agents-md-repository'

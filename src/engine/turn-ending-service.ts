@@ -7,7 +7,7 @@ import { OpenNote } from './note-editing/open-note'
 import { TurnOutcomes } from './turn/ending/turn-outcomes'
 import { TurnEndingKind } from '../model/history/turn-ending-kind'
 import { EndedTurn, TurnStepOutcomes } from './turn/ending/turn-step-outcome'
-import { SessionRepository } from '../session/session-repository'
+import { SessionRepository } from './session-repository'
 
 // The ways a turn ends that write what happened to the history before
 // returning, so the next turn reads how the last one finished rather than

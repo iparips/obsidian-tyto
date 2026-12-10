@@ -1,6 +1,6 @@
 import { TytoSettings } from '../../settings/settings'
 import { PanelItem } from '../models/panel-state'
-import { SessionRepository } from '../session-repository'
+import { SessionRepository } from '../../engine/session-repository'
 import { TranscriptRepository } from './transcript-repository'
 import { TranscriptSource } from './models/transcript-source'
 

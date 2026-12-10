@@ -31,7 +31,7 @@ sequenceDiagram
     participant Counter as IterationCounter [Engine Turn Spending]
     participant Model as ModelService [Engine Turn]
     participant CurrentTurn as CurrentTurnRepository [Engine Turn]
-    participant Session as SessionRepository [Session]
+    participant Session as SessionRepository [Engine]
     participant Abridger as HistoryAbridger [Model History]
     participant Cancel as TurnCancellationController [Engine Turn]
     participant Prompt as PromptFactory [Model Prompt]

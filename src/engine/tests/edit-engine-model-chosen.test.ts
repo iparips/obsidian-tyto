@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { App } from 'obsidian'
-import { SessionRepository } from '../../session/session-repository'
+import { SessionRepository } from '../session-repository'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { NoteChoiceService } from '../waiting/note-choice-service'

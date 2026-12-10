@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
-import { SessionRepository } from '../../session/session-repository'
+import { SessionRepository } from '../session-repository'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'

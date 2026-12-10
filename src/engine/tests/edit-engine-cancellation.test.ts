@@ -9,7 +9,7 @@ import { ChatTurn } from '../../model/providers/models/chat-turn'
 import { aSession, aTextTurn, aToolCall, aToolTurn, anEngine } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { SessionRepository } from '../../session/session-repository'
+import { SessionRepository } from '../session-repository'
 
 describe('EditEngine cancellation', () => {
   let editor: FakeEditor

@@ -1,6 +1,6 @@
 import { ChatMessage, ToolCall } from '../../model/providers/types'
 import { RepeatedRefusalCounter } from './spending/repeated-refusal-counter'
-import { SessionRepository } from '../../session/session-repository'
+import { SessionRepository } from '../session-repository'
 import { ToolDispatcher } from '../tool-dispatcher'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { CurrentTurnRepository } from './current-turn-repository'

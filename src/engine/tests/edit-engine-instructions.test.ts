@@ -8,7 +8,7 @@ import { FakeEditor } from '../../testUtils/fake-editor'
 import { aSession, aTextTurn, anEngine } from '../../testUtils/builders'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { SessionRepository } from '../../session/session-repository'
+import { SessionRepository } from '../session-repository'
 
 const NOTE = 'Journal/2026/today.md'
 

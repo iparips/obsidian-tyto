@@ -135,7 +135,7 @@ folder of their own.
 | ----------------- | -------------------------------------------------------------- |
 | turn              | The loop and the turn-scoped repositories                      |
 | turn/spending     | TurnSpend and the two counters it holds                        |
-| turn/ending       | How a turn ends: its kind, its step outcomes and its outcomes  |
+| turn/ending       | How a turn ends: its step outcomes and its outcomes            |
 | tools             | Tool services, their results and the tool schemas              |
 | skill-gating      | Whether a call declared the skills it needed before it ran     |
 | argument-checking | Whether a call carried the arguments its schema requires       |
@@ -143,9 +143,10 @@ folder of their own.
 | note-editing      | The note editor, its parser and positions                      |
 | note-binding      | Resolving and opening the target note                          |
 
-The root holds only what spans the folders. The placement test for tools: a
-tool takes a ToolCall and returns a result, so NoteEditor, which takes an
-EditOperation, is not one.
+The root holds only what spans the folders. SessionRepository is one of those:
+the target note and the chat history, kept for the session. The placement test
+for tools: a tool takes a ToolCall and returns a result, so NoteEditor, which
+takes an EditOperation, is not one.
 
 Everything under turn dies with the turn. The one repository that outlives it,
 PathsReturnedByVaultRepository, is session-scoped and lives in

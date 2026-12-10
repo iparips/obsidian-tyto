@@ -1,7 +1,7 @@
 import { Outcomes } from '../shared/models/outcome'
 import { ConversationTurnRunner } from './turn/conversation-turn-runner'
 import { TurnRunnerFactory } from './turn/turn-runner-factory'
-import { SessionRepository } from '../session/session-repository'
+import { SessionRepository } from './session-repository'
 import { TurnProgressPublisher } from './turn-progress-publisher'
 import { UtteranceQueue } from './utterance-queue'
 import { ToolNoteOpening } from '../session/tool-note-opening'

@@ -11,7 +11,7 @@ import {
 import { HistoryTurn } from '../../model/history/history-turn'
 import { SessionHistory } from '../../model/history/session-history'
 import { TurnEndingKind } from '../../model/history/turn-ending-kind'
-import { SessionRepository } from '../session-repository'
+import { SessionRepository } from '../../engine/session-repository'
 import { SessionSnapshotFactory } from '../session-snapshot-factory'
 
 // Through JSON, because the record's only job is surviving a file boundary: a

@@ -20,7 +20,7 @@ import { TranscriptRepository } from '../../session/transcript/transcript-reposi
 import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { SkillRepository } from '../../skills/skill-repository'
-import { SessionRepository } from '../../session/session-repository'
+import { SessionRepository } from '../session-repository'
 import { ProgressLine } from '../progress-line'
 
 const MISSING_PATTERN_REASON =

@@ -13,7 +13,7 @@ for a person to read.
 
 |                     | ChatMessage list                  | PanelEntry list                     |
 | ------------------- | --------------------------------- | ----------------------------------- |
-| Held by             | SessionRepository [Session]       | the panel's reducer [Session Views] |
+| Held by             | SessionRepository [Engine]        | the panel's reducer [Session Views] |
 | Written by          | call sites in engine              | dispatches in views                 |
 | Read by             | the model, on the next request    | the reader, on screen               |
 | Survives an unmount | yes, nothing about it is Preact's | no, it is Preact state              |
