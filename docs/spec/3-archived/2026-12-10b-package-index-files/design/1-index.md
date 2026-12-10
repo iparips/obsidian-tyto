@@ -76,7 +76,7 @@ The check is the existing suite: bun run test passes unchanged in count, and src
 ## References
 
 - [../2-requirements.md](../2-requirements.md) and [../3-decisions.md](../3-decisions.md)
-- [../../2026-12-10-closing-the-package-cycles/design/5-moves.md](../../2026-12-10-closing-the-package-cycles/design/5-moves.md) - where the prerequisite left NoteDetails, TurnEndingKind, SessionRepository, StepCharge and PartName
+- [../../2026-12-10-closing-the-package-cycles/design/5-moves.md](../../../2-active/2026-12-10-closing-the-package-cycles/design/5-moves.md) - where the prerequisite left NoteDetails, TurnEndingKind, SessionRepository, StepCharge and PartName
 - src/recorder/index.ts:3-8 (Utterance) and :13-84 (Recorder)
 - src/model/prompt/index.ts:10-12, the re-export and its comment
 - src/model/providers/types.ts:29, the models re-export

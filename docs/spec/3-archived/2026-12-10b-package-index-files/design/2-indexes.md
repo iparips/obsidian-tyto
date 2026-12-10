@@ -22,8 +22,8 @@ Two names reach an index through a test alone: DateMessage (Model Prompt), read 
 ## Regenerating It
 
 ```bash
-python3 docs/spec/2-active/2026-12-10b-package-index-files/design/index-sweep.py list
-python3 docs/spec/2-active/2026-12-10b-package-index-files/design/index-sweep.py write
+python3 docs/spec/3-archived/2026-12-10b-package-index-files/design/index-sweep.py list
+python3 docs/spec/3-archived/2026-12-10b-package-index-files/design/index-sweep.py write
 ```
 
 list prints every index; write replaces each index file with what list prints. The script needs every import to resolve, so the two moves in [4-moves-and-sweep.md](4-moves-and-sweep.md) come first, each leaving a hand-written index behind it.

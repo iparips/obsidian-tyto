@@ -34,7 +34,7 @@ The one outside importer, src/engine/turn/model-service.ts:7, imports '../../mod
 After the moves, three commands, each followed by bunx tsc --noEmit:
 
 ```bash
-SWEEP=docs/spec/2-active/2026-12-10b-package-index-files/design/index-sweep.py
+SWEEP=docs/spec/3-archived/2026-12-10b-package-index-files/design/index-sweep.py
 python3 $SWEEP write
 python3 $SWEEP sweep
 git diff --name-only -- src | xargs bunx prettier --write

@@ -50,7 +50,7 @@ See [3-decisions.md](3-decisions.md).
 
 ### Project
 
-- [../2026-12-10-closing-the-package-cycles/2-requirements.md](../2026-12-10-closing-the-package-cycles/2-requirements.md) - the prerequisite, and which values move to close each cycle
+- [../2026-12-10-closing-the-package-cycles/2-requirements.md](../../2-active/2026-12-10-closing-the-package-cycles/2-requirements.md) - the prerequisite, and which values move to close each cycle
 
 ### Architecture
 

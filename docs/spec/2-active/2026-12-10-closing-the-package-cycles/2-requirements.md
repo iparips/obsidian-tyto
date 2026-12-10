@@ -112,7 +112,7 @@ See [3-decisions.md](3-decisions.md).
 ### Project
 
 - [../../3-archived/2026-12-09f-forgetting-earlier-turns/3-decisions.md](../../3-archived/2026-12-09f-forgetting-earlier-turns/3-decisions.md) - D10, which deferred the TurnEndingKind move to here
-- [../2026-12-10b-package-index-files/2-requirements.md](../2026-12-10b-package-index-files/2-requirements.md) - the spec waiting on this one, and why a cycle blocks it
+- [../2026-12-10b-package-index-files/2-requirements.md](../../3-archived/2026-12-10b-package-index-files/2-requirements.md) - the spec waiting on this one, and why a cycle blocks it
 
 ### Architecture
 
