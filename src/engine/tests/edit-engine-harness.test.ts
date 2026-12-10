@@ -187,7 +187,7 @@ describe('EditEngine', () => {
 
     // The user's click is a session move alone: the running turn keeps writing
     // to its own note, so only the command's open relabels it (D4).
-    it('publishes a session move to the users note and a turn move to the commands when the user opens one mid-command', async () => {
+    it('publishes a session move to the users note and a turn move to the commands note when the user opens one mid-command', async () => {
       const engine = engineOf()
       registry.executeCommandById = (id: string) => {
         registry.executed.push(id)
@@ -569,20 +569,15 @@ describe('EditEngine', () => {
 
     // Only markdown is edited, so a canvas binds no note, as one the user opens
     // does (D9).
-    it('unbinds the session when the opened file is not markdown', async () => {
+    it('unbinds the session and publishes a turn move to no note when the opened file is not markdown', async () => {
       respondsWith(runCommand())
 
       await engineOf().processUtterance('open the canvas')
 
-      expect(sessions.targetNote()).toBeNull()
-    })
-
-    it('publishes a turn move to no note when the opened file is not markdown', async () => {
-      respondsWith(runCommand())
-
-      await engineOf().processUtterance('open the canvas')
-
-      expect(turnMoves).toEqual([null])
+      expect({ target: sessions.targetNote(), turnMoves }).toEqual({
+        target: null,
+        turnMoves: [null],
+      })
     })
   })
 

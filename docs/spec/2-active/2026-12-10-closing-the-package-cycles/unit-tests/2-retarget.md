@@ -13,7 +13,7 @@ bind the session to path
 publish sessionRetargetedFn(path)
 ```
 
-In src/engine/tests/edit-engine-harness.test.ts. Its recorder splits in two: sessionMoves and turnMoves, string lists.
+In src/engine/tests/edit-engine-harness.test.ts. Its recorder splits in two: sessionMoves and turnMoves, lists of string or null, since a turn move to a canvas publishes null.
 
 ```text
 the user opens a different note

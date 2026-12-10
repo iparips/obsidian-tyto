@@ -19,8 +19,8 @@ import { TurnBudget } from '../../model/turn-budget'
 import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { StepCharge } from './step-charge'
 
-// One of the three parts a model call carries besides the history, as the
-// transcript names it.
+// One of the four things a model call is made of. The history is not one: it is
+// already in SessionRepository, and a step cites the slice it was sent.
 export type PartName = 'systemPrompt' | 'dateMessage' | 'sessionTarget'
 
 // Declared here so the turn names no session class: the transcript is session
