@@ -111,12 +111,15 @@ unit tests cannot catch a regression in judgement. Test a prompt change against
 a real vault and a real API key.
 
 One prompt rule is load-bearing: a vault with no commands, no search and no
-skills must produce the release 3 prompt byte for byte. That one is guarded by a
+skills must produce the fixture's prompt byte for byte. That one is guarded by a
 fixture, so the suite does catch it:
 
 ```
 src/model/prompt/tests/fixtures/release-3-prompt.txt
 ```
+
+The fixture began as release 3's prompt and gained the earlier-turns statement
+in 2026-12-09f-forgetting-earlier-turns.
 
 A change that moves prompt text between files should leave that test green. A
 change that alters what the model is told will not, and the fixture is then the

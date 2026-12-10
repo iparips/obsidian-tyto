@@ -6,6 +6,7 @@ import { DateMessage } from '../date-message'
 import { NoNoteBoundMessage } from '../no-note-bound-message'
 import { NoteContextMessage } from '../note-context-message'
 import { SkillSection } from '../system-prompt-sections/skill-section'
+import { EarlierTurnsSection } from '../system-prompt-sections/earlier-turns-section'
 import { Skill } from '../../../skills/skill'
 import { AgentsMdChain } from '../../../agents/agents-md-chain'
 import { AgentsMdFile } from '../../../agents/agents-md-file'
@@ -29,6 +30,8 @@ import { AllowedObsidianCommand } from '../../../commands/models/allowed-obsidia
 // edit with "I've already converted the line". The rule that a call goes through
 // the tool-calling interface re-records it again: a turn wrote grep_notes as text
 // twice, and the second, past its one correction, reached the user as the answer.
+// The statement of how earlier turns are abridged re-records it again, so a
+// model missing a detail looks it up rather than concluding it never looked.
 import RELEASE_3_PROMPT from './fixtures/release-3-prompt.txt?raw'
 
 const aNote = (): NoteDetails => new NoteDetails('note.md', '# Budget\n\nbody', { line: 2, ch: 0 })
@@ -586,6 +589,19 @@ describe('the prompt messages', () => {
       const prompt = systemPromptText()
 
       expect(prompt).toContain('Every tool call goes through the tool-calling interface.')
+    })
+
+    it('states how earlier turns are abridged once, after the dictation rules and above the vault', () => {
+      const prompt = systemPromptText(
+        aChain(new AgentsMdFile('Journal', 'AGENTS.md', 'Write in second person.')),
+      )
+
+      const at = (text: string) => prompt.indexOf(text)
+      expect([
+        prompt.split(EarlierTurnsSection.build()).length - 1,
+        at('Content goes at the cursor') < at(EarlierTurnsSection.build()),
+        at(EarlierTurnsSection.build()) < at('Write in second person.'),
+      ]).toEqual([1, true, true])
     })
 
     it('produces the release 3 prompt when commands and search are absent', () => {

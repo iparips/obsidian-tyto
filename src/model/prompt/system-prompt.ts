@@ -4,6 +4,7 @@ import { AllowedObsidianCommand } from '../../commands/models/allowed-obsidian-c
 import { ChatMessage } from '../providers/types'
 import { CommandSection } from './system-prompt-sections/command-section'
 import { DictationSection } from './system-prompt-sections/dictation-section'
+import { EarlierTurnsSection } from './system-prompt-sections/earlier-turns-section'
 import { ModelsRole } from './system-prompt-sections/models-role'
 import { QuestionSection } from './system-prompt-sections/question-section'
 import { SearchSection } from './system-prompt-sections/search-section'
@@ -31,6 +32,7 @@ export class SystemPrompt {
       [
         ModelsRole.build(commands, searchEnabled),
         DictationSection.build(),
+        EarlierTurnsSection.build(),
         ...VaultInstructions.build(agentsMdChain),
         ...SkillSection.build(skills),
         // Stated after whatever the vault says, so the rules the model reads
