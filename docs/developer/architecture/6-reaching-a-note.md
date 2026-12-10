@@ -96,9 +96,11 @@ So write_note is refused unless the model read the note this turn and the note
 still holds what that read returned.
 
 read_note records the text it returned in NotesReadRepository (engine), and the
-latest read of a path wins. The guard compares a fresh TargetNoteWriter.read
-(engine) against that record, byte for byte. Any difference means the note
-changed, and the model is told to read it again.
+latest read of a path wins. A read of several notes records each one it
+returned. A note it skipped for its length is not recorded, so a whole-note
+write to it needs a read of that note alone first. The guard compares a fresh
+TargetNoteWriter.read (engine) against that record, byte for byte. Any
+difference means the note changed, and the model is told to read it again.
 
 The model does not send its read back. A model copying a long note loses
 whitespace the same way every time, such as a trailing newline or a tab turned

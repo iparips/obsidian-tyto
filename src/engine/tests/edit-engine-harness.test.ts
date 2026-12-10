@@ -933,7 +933,7 @@ describe('EditEngine', () => {
     it('reads the note a grep held when the model follows it with a read', async () => {
       respondsWith(
         aToolTurn(aToolCall('grep_notes', { pattern: 'roofing', paths_only: true })),
-        aToolTurn(aToolCall('read_note', { path: 'Quotes/roofing.md' })),
+        aToolTurn(aToolCall('read_note', { paths: ['Quotes/roofing.md'] })),
       )
 
       await engineOf().processUtterance('find the roofing note and read it')
@@ -949,7 +949,7 @@ describe('EditEngine', () => {
   describe('when the turn reads a note', () => {
     it('returns the full contents when read_note names a note', async () => {
       vault.withNote('Quotes/roofing.md', 'the roofing quote came to 12k')
-      respondsWith(aToolTurn(aToolCall('read_note', { path: 'Quotes/roofing.md' })))
+      respondsWith(aToolTurn(aToolCall('read_note', { paths: ['Quotes/roofing.md'] })))
 
       await engineOf().processUtterance('read the roofing note')
 
@@ -962,7 +962,7 @@ describe('EditEngine', () => {
 
     it('does not move the target when read_note names a note', async () => {
       vault.withNote('Quotes/roofing.md', 'the roofing quote came to 12k')
-      respondsWith(aToolTurn(aToolCall('read_note', { path: 'Quotes/roofing.md' })))
+      respondsWith(aToolTurn(aToolCall('read_note', { paths: ['Quotes/roofing.md'] })))
 
       await engineOf().processUtterance('read the roofing note')
 

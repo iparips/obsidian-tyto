@@ -139,6 +139,7 @@ folder of their own.
 | turn/spending      | TurnSpend and the two counters it holds                        |
 | turn/ending        | How a turn ends: its step outcomes and its outcomes            |
 | tools              | Tool services, their results and the tool schemas              |
+| tools/note-reading | read_note: one note or several, and what the model reads back  |
 | skill-gating       | Whether a call declared the skills it needed before it ran     |
 | argument-checking  | Whether a call carried the arguments its schema requires       |
 | waiting            | Parking a turn on a question or a choice, and the two requests |

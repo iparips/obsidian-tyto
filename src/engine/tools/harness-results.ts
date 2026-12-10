@@ -14,7 +14,15 @@ export class TextResult {
   constructor(
     readonly result: string,
     readonly publishStepSummary?: ProgressLine,
+    // A read of several notes says it read each, as one read per note did.
+    readonly publishFurtherProgressLines: readonly ProgressLine[] = [],
   ) {}
+
+  // The first line is the summary, so a dispatcher reading only that still shows one.
+  static publishingEach(result: string, progressLines: readonly ProgressLine[]): TextResult {
+    const [summary, ...further] = progressLines
+    return new TextResult(result, summary, further)
+  }
 
   // Every refusal is a step, since it spent an iteration and is usually what the
   // user most needs to see when a turn goes nowhere.

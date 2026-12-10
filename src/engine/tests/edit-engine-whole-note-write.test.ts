@@ -50,7 +50,7 @@ describe('EditEngine', () => {
 
   const readsThenWrites = () => {
     complete
-      .mockResolvedValueOnce(Outcomes.success(aToolTurn(aToolCall('read_note', { path: TODO }))))
+      .mockResolvedValueOnce(Outcomes.success(aToolTurn(aToolCall('read_note', { paths: [TODO] }))))
       .mockResolvedValueOnce(
         Outcomes.success(aToolTurn(aToolCall('write_note', { content: ARCHIVED }))),
       )
@@ -60,7 +60,7 @@ describe('EditEngine', () => {
   // The user types into the note and it saves between the read and the write.
   const readsThenNoteChangesThenWrites = () => {
     complete
-      .mockResolvedValueOnce(Outcomes.success(aToolTurn(aToolCall('read_note', { path: TODO }))))
+      .mockResolvedValueOnce(Outcomes.success(aToolTurn(aToolCall('read_note', { paths: [TODO] }))))
       .mockImplementationOnce(() => {
         editor.content = TYPED_INTO
         vault.withNote(TODO, TYPED_INTO)

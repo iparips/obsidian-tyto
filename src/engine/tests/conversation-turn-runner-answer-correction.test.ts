@@ -177,7 +177,9 @@ describe('ConversationTurnRunner answer correction', () => {
   describe('when the turn read a note but ran no search', () => {
     it('ends the turn on the reply', async () => {
       complete
-        .mockResolvedValueOnce(Outcomes.success(aToolTurn(aToolCall('read_note', { path: FOUND }))))
+        .mockResolvedValueOnce(
+          Outcomes.success(aToolTurn(aToolCall('read_note', { paths: [FOUND] }))),
+        )
         .mockResolvedValue(Outcomes.success(aTextTurn('I archived the two ticked items')))
 
       await engine.processUtterance('archive the done items')

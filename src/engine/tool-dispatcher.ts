@@ -194,6 +194,7 @@ export class ToolDispatcher {
       this.currentTurnRepository,
     )
     this.publishStepSummary(call, harnessResult)
+    this.publishFurtherProgressLines(harnessResult)
     return this.handleToolResult(harnessResult)
   }
 
@@ -205,6 +206,13 @@ export class ToolDispatcher {
     const step = harnessResult.publishStepSummary
     if (!step) return
     this.turnProgressPublisher.publishProgressLineFn(step.refused ? step.byTool(call.name) : step)
+  }
+
+  private publishFurtherProgressLines(harnessResult: HarnessResult): void {
+    if (harnessResult.kind !== HarnessResultKind.Text) return
+    harnessResult.publishFurtherProgressLines.forEach((line) =>
+      this.turnProgressPublisher.publishProgressLineFn(line),
+    )
   }
 
   // Refused as well as absent from the schemas, so the offered tool list is

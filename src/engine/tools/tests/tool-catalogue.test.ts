@@ -42,6 +42,28 @@ describe('ToolCatalogue', () => {
     })
   })
 
+  describe('read_note', () => {
+    it('requires paths, a list of strings', () => {
+      const parameters = schemaFor('read_note', false).parameters
+
+      expect([parameters.required, parameters.properties.paths]).toEqual([
+        ['paths'],
+        expect.objectContaining({ type: 'array', items: { type: 'string' } }),
+      ])
+    })
+
+    it('no longer declares path', () => {
+      expect(Object.keys(schemaFor('read_note', false).parameters.properties)).toEqual(['paths'])
+    })
+
+    it('still requires applicable_skills beside paths when the vault defines skills', () => {
+      expect(schemaFor('read_note', true).parameters.required).toEqual([
+        'paths',
+        'applicable_skills',
+      ])
+    })
+  })
+
   describe('when searching is off', () => {
     it('omits list_tags, as it omits the other search tools', () => {
       expect(namesOffered(false)).not.toContain('list_tags')

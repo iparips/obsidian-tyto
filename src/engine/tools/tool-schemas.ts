@@ -186,13 +186,18 @@ export const TOOL_SCHEMAS: ToolSchema[] = [
   {
     name: READ_NOTE,
     description:
-      'Read one note in full, by a path a search returned. This does not change the note the edit tools write to.',
+      'Read notes in full, by paths a search returned. Send every note you mean to read in one call, up to 30: each comes back under a line naming it. This does not change the note the edit tools write to.',
     parameters: {
       type: 'object',
       properties: {
-        path: { type: 'string', description: 'The note path exactly as a search returned it.' },
+        paths: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'The note paths exactly as a search returned them, at most 30. In a read of several, a note over 20,000 characters is skipped and named; read it on its own to get it whole.',
+        },
       },
-      required: ['path'],
+      required: ['paths'],
     },
   },
   {

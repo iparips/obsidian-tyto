@@ -66,7 +66,7 @@ describe('HarnessToolsService', () => {
   }
 
   const readNote = (path: string, targetNoteWriter: TargetNoteWriter | null = null) =>
-    toolsOf(targetNoteWriter).execute(aToolCall('read_note', { path }), turn)
+    toolsOf(targetNoteWriter).execute(aToolCall('read_note', { paths: [path] }), turn)
 
   const aWriter = (locator: FakeNoteLocator): TargetNoteWriter =>
     new TargetNoteWriter(

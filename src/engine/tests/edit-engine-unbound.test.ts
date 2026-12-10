@@ -173,7 +173,7 @@ describe('EditEngine', () => {
 
     it('reads a note when no note is open', async () => {
       vault.withNote('Quotes/roofing.md', 'the roofing quote came to 12k')
-      respondsWith(aToolTurn(aToolCall('read_note', { path: 'Quotes/roofing.md' })))
+      respondsWith(aToolTurn(aToolCall('read_note', { paths: ['Quotes/roofing.md'] })))
 
       await engineOf().processUtterance('read the roofing note')
 

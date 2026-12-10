@@ -2,19 +2,20 @@ import { ToolCall } from '../../model/providers/models/tool-call'
 import { ToolSchema, Today } from '../../model'
 import { ObsidianCommandRunner, ObsidianCommandCatalogue } from '../../commands'
 import { NoteReader } from '../../search'
-import { Attempt, Outcomes } from '../../shared/models/outcome'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NotesOpenedCounter } from '../turn/notes-opened-counter'
 import { AllowedObsidianCommand } from '../../commands/models/allowed-obsidian-command'
 import { ToolCatalogue } from './tool-schemas'
-import { ProgressLine } from '../progress-line'
 import { HarnessResult, Refusal, TurnState } from './harness-result'
-import { ObsidianCommandRanResult, OpenNoteResult, TextResult } from './harness-results'
+import { ObsidianCommandRanResult, OpenNoteResult } from './harness-results'
 import { SearchToolsService } from './search-tools-service'
 import { NotePathsShortlistTool } from './note-paths-shortlist-tool'
 import { DateToolService } from './date-tool-service'
+import { NoteReadToolService } from './note-reading/note-read-tool-service'
 
 export class HarnessToolsService {
+  private readonly noteReadToolService: NoteReadToolService
+
   constructor(
     private commandRunner: ObsidianCommandRunner,
     private noteReader: NoteReader,
@@ -30,7 +31,11 @@ export class HarnessToolsService {
     // absent rather than answering itself (FR13). A flag here rather than a
     // branch in the loop, so the offered set states the mode in one place.
     private choiceOffered = true,
-  ) {}
+  ) {
+    // Assigned here, not as a field initialiser: bun build emits initialisers
+    // before parameter properties are set, so one would read noteReader undefined.
+    this.noteReadToolService = new NoteReadToolService(noteReader, targetNoteWriter)
+  }
 
   allowedCommands(): readonly AllowedObsidianCommand[] {
     return this.commandCatalogue.resolve()
@@ -68,7 +73,7 @@ export class HarnessToolsService {
     if (call.isGrepNotes()) return this.searchToolsService.grep(call, turn)
     if (call.isResolveDate()) return this.dateToolService.resolve(call, turn)
     if (call.isListTags()) return this.searchToolsService.listTags(call)
-    if (call.isReadNote()) return this.readNote(call, turn)
+    if (call.isReadNote()) return this.noteReadToolService.readNotes(call, turn)
     if (call.isOpenNote()) return this.openNote(call, turn)
     return NotePathsShortlistTool.offerPaths(call, turn)
   }
@@ -99,47 +104,5 @@ export class HarnessToolsService {
 
   private static unseenMessage(path: string): string {
     return `${path} was not returned by a search this session; search for it before opening it`
-  }
-
-  // A read the vault answered is proof the note exists, so the path becomes
-  // offerable. Without this a path a skill names can be read but never opened,
-  // and the model retries the edit it cannot land.
-  private async readNote(call: ToolCall, turn: TurnState): Promise<HarnessResult> {
-    const path = call.argument('path')
-    const contentsOutcome = await this.readContents(path, turn)
-    if (contentsOutcome.hasFailed()) return Refusal.of(contentsOutcome.message)
-    turn.pathsReturnedByVault.recordPaths([path])
-    turn.notesRead.record(path, contentsOutcome.value)
-    return new TextResult(
-      HarnessToolsService.contentsOrEmptyNote(path, contentsOutcome.value),
-      ProgressLine.read(path),
-    )
-  }
-
-  // An empty note read back as an empty string is indistinguishable from a read
-  // that answered nothing, so the model retries it until the turn runs out of
-  // steps. Saying the note is empty is the whole fix: the read succeeded, and
-  // the model needs to know it may write rather than read again.
-  private static contentsOrEmptyNote(path: string, contents: string): string {
-    if (contents.trim().length > 0) return HarnessToolsService.namedForItsNote(path, contents)
-    return `${path} is empty; the read succeeded and there is nothing in the note to anchor to`
-  }
-
-  // A batch of reads returns bodies the model can only match to their notes by
-  // call id, so it re-read a note to learn which body was which. The line says
-  // it is not the note's, so a write_note copying the body leaves it behind.
-  private static namedForItsNote(path: string, contents: string): string {
-    return `Contents of ${path} (this line is not part of the note):\n${contents}`
-  }
-
-  // The turn's own note reads from the editor holding it, every other note from
-  // the file (D1). A tab that moved has no editor of the target to read, so the
-  // writer answers from the file and the read is stale rather than wrong.
-  private async readContents(path: string, turn: TurnState): Promise<Attempt<string>> {
-    const target = turn.targetNote()
-    if (!this.targetNoteWriter || target?.path !== path) return this.noteReader.read(path)
-    return Outcomes.success(
-      await this.targetNoteWriter.read(target, turn.wasWrittenThroughEditor(path)),
-    )
   }
 }
