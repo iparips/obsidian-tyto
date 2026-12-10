@@ -452,8 +452,8 @@ describe('SessionPanel', () => {
       targetListeners.push(listenerFn)
       return () => targetListeners.splice(targetListeners.indexOf(listenerFn), 1)
     }
-    const retargetTo = (path: string | null, byUser = false) =>
-      act(() => targetListeners.forEach((listenerFn) => listenerFn({ path, byUser })))
+    const retargetTo = (path: string | null, movesTurn = true) =>
+      act(() => targetListeners.forEach((listenerFn) => listenerFn({ path, movesTurn })))
 
     const speak = async () => {
       await userEvent.type(screen.getByRole('textbox'), 'add milk')
@@ -519,11 +519,24 @@ describe('SessionPanel', () => {
       expect(screen.getByText('Lists/shopping.md')).toBeTruthy()
     })
 
+    // The running turn keeps writing to its own note, so only the next turn
+    // follows the session (D4).
+    it('keeps the running turn naming its note when the session moves mid-turn', async () => {
+      processUtterance.mockReturnValue(new Promise(() => undefined))
+      renderPanel({ notePath: 'Lists/todo.md', onTargetNoteChanged })
+      await speak()
+
+      retargetTo('Lists/shopping.md', false)
+
+      expect(screen.getByText('Edit target: todo')).toBeTruthy()
+      expect(screen.queryByText('Edit target: shopping')).toBeNull()
+    })
+
     it('leaves an earlier turn naming the note it wrote to', async () => {
       renderPanel({ notePath: 'Lists/todo.md', onTargetNoteChanged })
       await speak()
 
-      retargetTo('Lists/shopping.md', true)
+      retargetTo('Lists/shopping.md', false)
       await speak()
 
       expect(screen.getAllByText('Edit target: todo')).toHaveLength(1)
@@ -883,10 +896,10 @@ describe('SessionPanel', () => {
           return () => undefined
         },
       })
-      return (path: string | null, byUser = true) => act(() => retarget({ path, byUser }))
+      return (path: string | null, movesTurn = false) => act(() => retarget({ path, movesTurn }))
     }
 
-    it('renders no entry when the user moved the note themselves', () => {
+    it('renders no entry for a session move', () => {
       const retarget = renderRetargeting()
 
       retarget('Lists/todo.md')
@@ -896,10 +909,10 @@ describe('SessionPanel', () => {
 
     // A tool that opened a note published its own step saying so, and moves the
     // open turn's target rather than leaving a line beside it.
-    it('renders no entry when a tool moved the note, since its step said so', () => {
+    it('renders no entry for a turn move, since its step said so', () => {
       const retarget = renderRetargeting()
 
-      retarget('Lists/todo.md', false)
+      retarget('Lists/todo.md', true)
 
       expect(screen.queryByText('Now editing todo.')).toBeNull()
     })

@@ -4,7 +4,6 @@ import { TurnRunnerFactory } from './turn/turn-runner-factory'
 import { SessionRepository } from './session-repository'
 import { TurnProgressPublisher } from './turn-progress-publisher'
 import { UtteranceQueue } from './utterance-queue'
-import { ToolNoteOpening } from '../session/tool-note-opening'
 import { TurnResult } from './turn/ending/turn-result'
 import { TurnEndingKind } from '../model/history/turn-ending-kind'
 
@@ -17,9 +16,6 @@ export class EditEngine {
     private sessionRepository: SessionRepository,
     private currentTurnRunnerFactory: TurnRunnerFactory,
     private turnProgressPublisher: TurnProgressPublisher,
-    // Read to tell a command's open from the user's: both arrive as the same
-    // workspace event, and only the user's belongs on the timeline.
-    private toolNoteOpening: ToolNoteOpening = new ToolNoteOpening(),
   ) {}
 
   // A note the user opened themselves is as much a retarget as one a command
@@ -30,7 +26,7 @@ export class EditEngine {
   followActiveNote(path: string | null): void {
     if (path === this.sessionRepository.targetNote()) return
     this.sessionRepository.bindTo(path)
-    this.turnProgressPublisher.retargetedFn(path, !this.toolNoteOpening.isOpening())
+    this.turnProgressPublisher.sessionRetargetedFn(path)
   }
 
   // Ignored between turns: a cancel that arrives after the turn finished has

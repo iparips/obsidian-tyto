@@ -11,7 +11,6 @@ import { ObsidianCommandCatalogue } from '../../commands/obsidian-command-catalo
 import { ObsidianCommandRegistry } from '../../commands/obsidian-command-registry'
 import { ObsidianCommandRunner } from '../../commands/obsidian-command-runner'
 import { OpenedNoteWait } from '../../commands/opened-note-wait'
-import { ToolNoteOpening } from '../../session/tool-note-opening'
 import { NoteGlob } from '../../search/note-glob'
 import { NoteGrep } from '../../search/note-grep'
 import { TagReader } from '../../search/tag-reader'
@@ -59,8 +58,8 @@ describe('EditEngine', () => {
   let sessions: SessionRepository
   let steps: string[]
   let answers: { text: string; sources: string[] }[]
-  let retargets: { path: string | null; byUser: boolean }[]
-  let toolNoteOpening: ToolNoteOpening
+  let sessionMoves: (string | null)[]
+  let turnMoves: (string | null)[]
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -76,8 +75,8 @@ describe('EditEngine', () => {
     instructionVault = new FakeVault()
     steps = []
     answers = []
-    retargets = []
-    toolNoteOpening = new ToolNoteOpening()
+    sessionMoves = []
+    turnMoves = []
     sessions = aSession()
     noteLocator = new FakeNoteLocator()
       .withOpenNote('note.md', editor)
@@ -111,12 +110,7 @@ describe('EditEngine', () => {
     const commandRegistry = new ObsidianCommandRegistry(app)
     const catalogue = new ObsidianCommandCatalogue(commandRegistry, new AllowList(allowed))
     return new HarnessToolsService(
-      new ObsidianCommandRunner(
-        app,
-        catalogue,
-        new OpenedNoteWait(app, 30, toolNoteOpening),
-        commandRegistry,
-      ),
+      new ObsidianCommandRunner(app, catalogue, new OpenedNoteWait(app, 30), commandRegistry),
       new NoteReader(vault.asVault()),
       catalogue,
       searchEnabled,
@@ -138,12 +132,12 @@ describe('EditEngine', () => {
         vault,
         agentsMdRepository: new AgentsMdRepository(instructionVault.asVault()),
         harnessToolsService: harnessOf(allowed, searchEnabled),
-        toolNoteOpening,
         progress: new TurnProgressPublisher(
           (text, sources) => answers.push({ text, sources }),
-          (path, byUser) => retargets.push({ path, byUser }),
+          (path) => sessionMoves.push(path),
           () => undefined,
           (name) => steps.push(`Loaded skill: ${name}`),
+          (path) => turnMoves.push(path),
           () => undefined,
           (step) => steps.push(stepTextOf(step)),
         ),
@@ -166,9 +160,9 @@ describe('EditEngine', () => {
     })
 
     // The runner awaits the open, so Obsidian fires file-open and the session
-    // binds before the command returns. Publishing again there said the note
-    // changed twice for one open.
-    it('reports the move once when file-open fires before the command returns', async () => {
+    // binds before the command returns. The two moves are different facts, so
+    // each is published once.
+    it('publishes a session move and a turn move to the note when file-open fires before the command returns', async () => {
       const engine = engineOf()
       registry.executeCommandById = (id: string) => {
         registry.executed.push(id)
@@ -180,7 +174,32 @@ describe('EditEngine', () => {
 
       await engine.processUtterance('open my daily note')
 
-      expect(retargets).toEqual([{ path: DAILY, byUser: false }])
+      expect({ sessionMoves, turnMoves }).toEqual({ sessionMoves: [DAILY], turnMoves: [DAILY] })
+    })
+
+    it('publishes only a turn move when no file-open fires', async () => {
+      respondsWith(runCommand())
+
+      await engineOf().processUtterance('open my daily note')
+
+      expect({ sessionMoves, turnMoves }).toEqual({ sessionMoves: [], turnMoves: [DAILY] })
+    })
+
+    // The user's click is a session move alone: the running turn keeps writing
+    // to its own note, so only the command's open relabels it (D4).
+    it('publishes a session move to the users note and a turn move to the commands when the user opens one mid-command', async () => {
+      const engine = engineOf()
+      registry.executeCommandById = (id: string) => {
+        registry.executed.push(id)
+        engine.followActiveNote(SHOPPING)
+        workspace.finishesOpening(DAILY)
+        return true
+      }
+      respondsWith(runCommand())
+
+      await engine.processUtterance('open my daily note')
+
+      expect({ sessionMoves, turnMoves }).toEqual({ sessionMoves: [SHOPPING], turnMoves: [DAILY] })
     })
 
     it('applies the following edit to the opened note when a command retargets', async () => {
@@ -343,6 +362,23 @@ describe('EditEngine', () => {
 
     // Neither refusal reaches RepeatedRefusalCounter, which would otherwise end
     // the turn on the second identical one.
+    describe('when commands in two successive steps each open a note', () => {
+      it('publishes a turn move to each note, in order', async () => {
+        opensANotePerCommand({
+          'daily-notes:goto-today': DAILY,
+          'daily-notes:goto-shopping': SHOPPING,
+        })
+        respondsWith(
+          aToolTurn(commandOpening('daily-notes:goto-today')),
+          aToolTurn(commandOpening('daily-notes:goto-shopping')),
+        )
+
+        await engineOf().processUtterance('open my daily note, then my shopping list')
+
+        expect(turnMoves).toEqual([DAILY, SHOPPING])
+      })
+    })
+
     describe('when a batch runs three commands, each opening a note', () => {
       beforeEach(() => {
         opensANotePerCommand({
@@ -529,6 +565,24 @@ describe('EditEngine', () => {
       await engineOf().processUtterance('open it and add a line')
 
       expect(editor.content).toBe('# Budget\n\nbody')
+    })
+
+    // Only markdown is edited, so a canvas binds no note, as one the user opens
+    // does (D9).
+    it('unbinds the session when the opened file is not markdown', async () => {
+      respondsWith(runCommand())
+
+      await engineOf().processUtterance('open the canvas')
+
+      expect(sessions.targetNote()).toBeNull()
+    })
+
+    it('publishes a turn move to no note when the opened file is not markdown', async () => {
+      respondsWith(runCommand())
+
+      await engineOf().processUtterance('open the canvas')
+
+      expect(turnMoves).toEqual([null])
     })
   })
 
@@ -1017,10 +1071,10 @@ describe('EditEngine', () => {
       expect(sessions.targetNote()).toBe(DAILY)
     })
 
-    it('reports the move as the users own when no tool is opening a note', () => {
+    it('publishes a session move and no turn move when the user opens a different note', () => {
       engineOf().followActiveNote(DAILY)
 
-      expect(retargets).toEqual([{ path: DAILY, byUser: true }])
+      expect({ sessionMoves, turnMoves }).toEqual({ sessionMoves: [DAILY], turnMoves: [] })
     })
 
     it('keeps the target when the user opens the note already targeted', () => {
@@ -1029,10 +1083,10 @@ describe('EditEngine', () => {
       expect(sessions.targetNote()).toBe('note.md')
     })
 
-    it('reports nothing when the user opens the note already targeted', () => {
+    it('publishes nothing when the user opens the note already targeted', () => {
       engineOf().followActiveNote('note.md')
 
-      expect(retargets).toEqual([])
+      expect({ sessionMoves, turnMoves }).toEqual({ sessionMoves: [], turnMoves: [] })
     })
 
     // A retarget is a session event, so it reaches the panel and stops there.

@@ -38,6 +38,7 @@ describe('EditEngine', () => {
           () => undefined,
           (chain: AgentsMdChain) => reported.push(chain),
           () => undefined,
+          () => undefined,
         ),
       },
     )
@@ -56,6 +57,7 @@ describe('EditEngine', () => {
           () => undefined,
           () => undefined,
           (chain: AgentsMdChain) => reported.push(chain),
+          () => undefined,
           () => undefined,
         ),
       },

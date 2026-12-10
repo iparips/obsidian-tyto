@@ -25,15 +25,15 @@ export class SessionProgress {
   publisher(): TurnProgressPublisher {
     return new TurnProgressPublisher(
       (text, sources) => this.session.answers.publish({ text, sources }),
-      // One channel, read twice: the header names the note now, and the panel
-      // dispatches its own entry off the same subscription. Not a step, since a
-      // retarget belongs to the moment rather than to the turn that was open.
-      (path, byUser) => this.session.retargets.publish({ path, byUser }),
+      // One channel, read twice: the next turn follows every move, and the panel
+      // relabels the running turn off the same subscription for a turn move.
+      (path) => this.session.retargets.publish({ path, movesTurn: false }),
       (chain) => this.reportInstructions(chain),
       // Published as a step rather than a line beside the list: loading a skill
       // is one of the things the turn did, and its place in the order is what
       // says whether it happened before the edit.
       (name) => this.publishStep(ProgressLine.skillLoaded(name)),
+      (path) => this.session.retargets.publish({ path, movesTurn: true }),
       (text) => this.session.warnings.publish(text),
       (step) => this.publishStep(step),
       (used, budget) => this.session.spends.publish({ used, budget }),

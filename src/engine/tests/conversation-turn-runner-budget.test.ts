@@ -69,6 +69,7 @@ describe('ConversationTurnRunner budget', () => {
           () => undefined,
           () => undefined,
           () => undefined,
+          () => undefined,
           runningLow,
         ),
       },

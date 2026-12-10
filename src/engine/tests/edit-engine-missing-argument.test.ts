@@ -62,6 +62,7 @@ describe('EditEngine with a call missing a required argument', () => {
           () => undefined,
           () => undefined,
           () => undefined,
+          () => undefined,
           (step) => steps.push(step),
         ),
       },
@@ -121,9 +122,7 @@ describe('EditEngine with a call missing a required argument', () => {
 
         await anEngineWith(aSearchingHarness(vault)).processUtterance('who called')
 
-        expect(transcript.endings.map((ending) => ending.kind)).toEqual([
-          TurnEndingKind.Stuck,
-        ])
+        expect(transcript.endings.map((ending) => ending.kind)).toEqual([TurnEndingKind.Stuck])
       })
 
       // A refused lookup is never recorded as answered, so the repeat is not

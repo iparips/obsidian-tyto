@@ -116,9 +116,10 @@ describe('EditEngine', () => {
           }),
         progress: new TurnProgressPublisher(
           () => undefined,
+          () => undefined,
+          () => undefined,
+          () => undefined,
           (path) => retargets.push(path),
-          () => undefined,
-          () => undefined,
           () => undefined,
           (step) => steps.push(stepTextOf(step)),
         ),
@@ -234,6 +235,24 @@ describe('EditEngine', () => {
   // The bug this covers: open_note only retargeted, and retargeting resolves
   // against an editor. A note the user never had on screen had none, so the
   // model was told it "is not open for editing" and the turn stopped.
+  // The session already sits on the note, but the running turn does not, so the
+  // open still moves the turn (D4).
+  describe('when the user moved to the chosen note mid-turn', () => {
+    it('publishes a turn move to it when the model opens it', async () => {
+      const engine = engineOf(picking(TODO))
+      respondsWith(findsTodo(), offersTodo())
+      complete.mockImplementationOnce(async () => {
+        engine.followActiveNote(TODO)
+        return Outcomes.success(opensTodo())
+      })
+      complete.mockResolvedValue(Outcomes.success(aTextTurn('done')))
+
+      await engine.processUtterance('open my todo')
+
+      expect(retargets).toEqual([TODO])
+    })
+  })
+
   describe('when the chosen note is not already open in an editor', () => {
     let closedLocator: FakeNoteLocator
 

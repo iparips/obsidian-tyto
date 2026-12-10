@@ -99,6 +99,7 @@ describe('EditEngine', () => {
           (path) => retargets.push(path),
           () => undefined,
           (name) => skills.push(name),
+          () => undefined,
         ),
       },
     )

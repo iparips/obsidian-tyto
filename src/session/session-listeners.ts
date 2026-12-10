@@ -19,11 +19,11 @@ export class SessionListeners {
   readonly modelCalls = new Listeners<ModelCallReport>()
 }
 
-// The header follows every retarget, where the timeline only wants the ones the
-// user made: a tool that opened a note already said so in the steps.
 export interface RetargetReport {
   path: string | null
-  byUser: boolean
+  // True when a tool moved the running turn's target. The next turn follows
+  // either way.
+  movesTurn: boolean
 }
 
 // What the turn has drawn of its allowance, published as it is charged. Its own

@@ -17,6 +17,7 @@ import { TurnProgressPublisher } from './turn-progress-publisher'
 import { TurnCancellationController } from './turn/turn-cancellation-controller'
 import { NoteChoiceService } from './waiting/note-choice-service'
 import { NoteOpener } from './note-binding/note-opener'
+import { WorkspaceNoteLocator } from './note-binding/workspace-note-locator'
 import { UserQuestionService } from './waiting/user-question-service'
 import { AnswerRequest } from './waiting/answer-request'
 import { ModelAnswer } from './tools/model-answer'
@@ -337,13 +338,12 @@ export class ToolDispatcher {
 
   // The target follows the note that opened even when it will not resolve:
   // the note it moved from is the one mobile just detached, so keeping it
-  // strands the session on a note no retry can reach.
+  // strands the session on a note no retry can reach. A file that is not
+  // markdown binds no note, as one the user opens does.
   private async moveSessionTargetNoteTo(path: string): Promise<boolean> {
-    // Read before the bind, because the command runner awaits the open: Obsidian
-    // fires file-open first, so followActiveNote has already bound and published
-    // by the time this runs. Publishing again says the note changed twice.
-    const alreadyBound = this.sessionRepository.targetNote() === path
-    this.sessionRepository.bindTo(path)
+    const target = WorkspaceNoteLocator.isMarkdown(path) ? path : null
+    this.sessionRepository.bindTo(target)
+    this.turnProgressPublisher.turnRetargetedFn(target)
     // Resolved for the path the tool opened, not the session's: the user moving
     // tabs while this runs rebinds the session, and reading it back would hand
     // the turn an editor showing the note they moved to.
@@ -353,7 +353,6 @@ export class ToolDispatcher {
       return false
     }
     this.currentTurnRepository.retargetTo(maybeNote)
-    if (!alreadyBound) this.turnProgressPublisher.retargetedFn(path, false)
     return true
   }
 }

@@ -7,12 +7,13 @@ import { ProgressLine } from './progress-line'
 export class TurnProgressPublisher {
   constructor(
     readonly publishModelAnswerFn: (text: string, sources: string[]) => void,
-    // byUser separates the two callers: the user opening a note is the only
-    // retarget the timeline shows, since a tool that opened one said so in the
-    // steps already.
-    readonly retargetedFn: (path: string | null, byUser: boolean) => void,
+    // The session's note moved, whoever moved it: the next turn starts there.
+    readonly sessionRetargetedFn: (path: string | null) => void,
     readonly instructionsResolvedFn: (chain: AgentsMdChain) => void,
     readonly skillLoadedFn: (name: string) => void,
+    // A tool moved the running turn's target, so the turn now writes there.
+    // Null when the tool opened a file that is not markdown: the session unbinds.
+    readonly turnRetargetedFn: (path: string | null) => void,
     // Said once, as the turn nears its cap, so a user watching a long turn can
     // stop it rather than waiting for it to fail.
     readonly runningLowFn: (text: string) => void = () => undefined,
@@ -30,6 +31,7 @@ export class TurnProgressPublisher {
 
   static silent(): TurnProgressPublisher {
     return new TurnProgressPublisher(
+      () => undefined,
       () => undefined,
       () => undefined,
       () => undefined,

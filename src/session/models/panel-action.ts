@@ -23,8 +23,8 @@ export type PanelAction =
   | { type: 'instructions'; text: string }
   | { type: 'warned'; text: string }
   // A tool opened a note, so the running turn is writing somewhere new. Its own
-  // action rather than the retargets channel, which carries the user's moves
-  // too and those show nowhere (D4).
+  // action rather than the retargets channel, which carries session moves too
+  // and those show nowhere (D4).
   | { type: 'targetMoved'; path: string | null }
   | {
       type: 'progressLine'

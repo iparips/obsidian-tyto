@@ -70,4 +70,24 @@ describe('PanelRecorder', () => {
       ],
     })
   })
+
+  describe('when the note moves mid-turn', () => {
+    it('relabels the open turn on a turn move', () => {
+      const recorder = new PanelRecorder('add milk', NOTE, new TranscriptRepository())
+
+      recorder.buildPublisher().turnRetargetedFn('Lists/shopping.md')
+
+      const [turn] = recorder.getItems()
+      expect(turn.kind === 'turn' && turn.target).toBe('Lists/shopping.md')
+    })
+
+    it('leaves the open turn labelled on a session move', () => {
+      const recorder = new PanelRecorder('add milk', NOTE, new TranscriptRepository())
+
+      recorder.buildPublisher().sessionRetargetedFn('Lists/shopping.md')
+
+      const [turn] = recorder.getItems()
+      expect(turn.kind === 'turn' && turn.target).toBe(NOTE)
+    })
+  })
 })

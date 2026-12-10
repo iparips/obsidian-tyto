@@ -50,31 +50,38 @@ describe('SessionProgress', () => {
     })
   })
 
-  describe('when the session retargets', () => {
-    it('moves the header, which is the one channel a retarget reaches', () => {
+  describe('when the session moves', () => {
+    it('publishes the path as a move the running turn ignores', () => {
       const retargets: RetargetReport[] = []
       listeners.retargets.subscribe((report) => retargets.push(report))
 
-      publisherOf().retargetedFn('Lists/todo.md', true)
+      publisherOf().sessionRetargetedFn('Lists/todo.md')
 
-      expect(retargets).toEqual([{ path: 'Lists/todo.md', byUser: true }])
-    })
-
-    // The header follows either way. byUser is read by nothing now the timeline
-    // shows neither, and stays because the engine has two callers to tell apart.
-    it('says who moved it, so the two callers stay apart', () => {
-      const retargets: RetargetReport[] = []
-      listeners.retargets.subscribe((report) => retargets.push(report))
-
-      publisherOf().retargetedFn('Lists/todo.md', false)
-
-      expect(retargets).toEqual([{ path: 'Lists/todo.md', byUser: false }])
+      expect(retargets).toEqual([{ path: 'Lists/todo.md', movesTurn: false }])
     })
 
     // Not a step: a retarget belongs to the moment it happened, and the note it
     // moved to is what the next turn names as its target.
-    it('publishes no step, since a retarget belongs to no turn', () => {
-      publisherOf().retargetedFn('Lists/todo.md', true)
+    it('publishes no step, since a session move belongs to no turn', () => {
+      publisherOf().sessionRetargetedFn('Lists/todo.md')
+
+      expect(steps).toEqual([])
+    })
+  })
+
+  describe('when a tool moves the turn', () => {
+    it('publishes the path as a move of the running turn', () => {
+      const retargets: RetargetReport[] = []
+      listeners.retargets.subscribe((report) => retargets.push(report))
+
+      publisherOf().turnRetargetedFn('Lists/todo.md')
+
+      expect(retargets).toEqual([{ path: 'Lists/todo.md', movesTurn: true }])
+    })
+
+    // The tool already said so in its own step.
+    it('publishes no step for the move', () => {
+      publisherOf().turnRetargetedFn('Lists/todo.md')
 
       expect(steps).toEqual([])
     })

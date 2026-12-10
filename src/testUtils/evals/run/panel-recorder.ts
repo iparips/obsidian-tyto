@@ -88,7 +88,7 @@ export class PanelRecorder {
     this.listeners.answers.subscribe((answer) => this.dispatch({ type: 'answer', ...answer }))
     this.listeners.retargets.subscribe((report) => {
       this.target = report.path
-      if (!report.byUser) this.dispatch({ type: 'targetMoved', path: report.path })
+      if (report.movesTurn) this.dispatch({ type: 'targetMoved', path: report.path })
     })
   }
 

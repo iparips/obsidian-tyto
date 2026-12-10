@@ -37,6 +37,7 @@ describe('EditEngine model call reports', () => {
           () => undefined,
           () => undefined,
           () => undefined,
+          () => undefined,
           () => events.push('started'),
           (durationMs) => {
             events.push('ended')

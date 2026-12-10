@@ -88,9 +88,9 @@ export const useEngineEvents = (
   useEffect(
     () =>
       ports.onTargetNoteChanged?.((report) => {
-        // The user's move sets where the next turn starts, which useTargetNote
-        // reads off the channel. Only a tool's move belongs to the open turn.
-        if (report.byUser) return
+        // A session move sets where the next turn starts, which useTargetNote
+        // reads off the channel. Only a turn move belongs to the open turn.
+        if (!report.movesTurn) return
         dispatchFn({ type: 'targetMoved', path: report.path })
       }),
     [],

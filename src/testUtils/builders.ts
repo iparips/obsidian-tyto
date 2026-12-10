@@ -26,7 +26,6 @@ import { TFile } from 'obsidian'
 import { SessionRepository } from '../engine/session-repository'
 import { TranscriptWriter } from '../engine/transcript-writing/transcript-writer'
 import { FakeTranscriptWriter } from './transcript-writing/fake-transcript-writer'
-import { ToolNoteOpening } from '../session/tool-note-opening'
 import { AgentsMdRepository } from '../agents/agents-md-repository'
 import { SkillRepository } from '../skills/skill-repository'
 import { Outcome } from '../shared/models/outcome'
@@ -83,7 +82,6 @@ export interface EnginePartsOptions {
   ) => NoteChoiceService
   userQuestionService?: (cancellationController: TurnCancellationController) => UserQuestionService
   transcript?: TranscriptWriter
-  toolNoteOpening?: ToolNoteOpening
   // Where a read and a write land when the editor's text does not match the
   // file. Every open note is mirrored into it, so a test that says nothing
   // about the vault gets a view that finished loading (D1).
@@ -136,7 +134,7 @@ export const anEngine = (modelProvider: ChatProvider, options: EnginePartsOption
     options.nowMsFn,
     options.dailyNoteFormatReader ?? null,
   )
-  return new EditEngine(options.sessions, turnFactory, progress, options.toolNoteOpening)
+  return new EditEngine(options.sessions, turnFactory, progress)
 }
 
 // The narrow view a tool sees of its turn. Unbound by default, since only a

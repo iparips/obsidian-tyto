@@ -11,10 +11,15 @@ export class WorkspaceNoteLocator {
   // through the vault. Only a path no editor could ever show fails, and it
   // fails before the search, so a session bound to a canvas costs no loads.
   async locate(path: string): Promise<Attempt<OpenNote>> {
-    if (!path.endsWith('.md')) return Outcomes.failure('apply', WorkspaceNoteLocator.notANote(path))
+    if (!WorkspaceNoteLocator.isMarkdown(path))
+      return Outcomes.failure('apply', WorkspaceNoteLocator.notANote(path))
     const editor = await this.findEditor(path)
     if (!editor) return Outcomes.success(new OpenNote(null, path, { line: 0, ch: 0 }))
     return Outcomes.success(new OpenNote(editor, path, editor.getCursor()))
+  }
+
+  static isMarkdown(path: string): boolean {
+    return path.endsWith('.md')
   }
 
   // TextFileView saves two seconds after a change, so an editor this plugin

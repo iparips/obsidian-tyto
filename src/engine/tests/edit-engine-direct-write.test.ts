@@ -51,6 +51,7 @@ describe('EditEngine', () => {
           () => undefined,
           () => undefined,
           () => undefined,
+          () => undefined,
           (text) => warnings.push(text),
           (step) => steps.push(step),
         ),

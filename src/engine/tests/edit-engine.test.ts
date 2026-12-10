@@ -102,6 +102,7 @@ describe('EditEngine', () => {
           () => undefined,
           () => undefined,
           () => undefined,
+          () => undefined,
           (used, budget) => spends.push({ used, budget }),
         ),
       })
@@ -488,6 +489,7 @@ describe('EditEngine', () => {
           () => undefined,
           () => undefined,
           () => undefined,
+          () => undefined,
           (text) => warnings.push(text),
         ),
       })
@@ -507,6 +509,7 @@ describe('EditEngine', () => {
         noteLocator,
         agentsMdRepository: noInstructions(),
         progress: new TurnProgressPublisher(
+          () => undefined,
           () => undefined,
           () => undefined,
           () => undefined,
@@ -892,6 +895,7 @@ describe('EditEngine', () => {
           () => undefined,
           () => undefined,
           (name) => loaded.push(name),
+          () => undefined,
         ),
       })
       complete
@@ -920,6 +924,7 @@ describe('EditEngine', () => {
           () => undefined,
           () => undefined,
           (name) => loaded.push(name),
+          () => undefined,
         ),
       })
       complete
@@ -948,6 +953,7 @@ describe('EditEngine', () => {
           () => undefined,
           () => undefined,
           (name) => loaded.push(name),
+          () => undefined,
         ),
       })
       complete
