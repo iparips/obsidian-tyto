@@ -1,4 +1,5 @@
-import { ProviderCall, StepCharge } from './models/transcript-record'
+import { ProviderCall } from './models/transcript-record'
+import { StepCharge } from '../../engine/transcript-writing/step-charge'
 import { Seconds } from './models/seconds'
 import { TokenRate } from './models/token-rate'
 

@@ -8,8 +8,8 @@ import { CurrentTurnRepository } from './current-turn-repository'
 import { TurnSpend } from './spending/turn-spend'
 import { TurnOutcomes } from './ending/turn-outcomes'
 import { EndedTurn, TurnStepOutcome, TurnStepOutcomes } from './ending/turn-step-outcome'
-import { TranscriptRepository } from '../../session/transcript/transcript-repository'
-import { StepCharge } from '../../session/transcript/models/transcript-record'
+import { TranscriptWriter } from '../transcript-writing/transcript-writer'
+import { StepCharge } from '../transcript-writing/step-charge'
 import { TurnResult } from './ending/turn-result'
 import { SearchAnswerVerdict } from './ending/search-answer-verdict'
 
@@ -23,7 +23,7 @@ export class ConversationTurnRunner {
     private toolCallExecutor: ToolCallExecutor,
     private turnEndingService: TurnEndingService,
     private turnProgressPublisher: TurnProgressPublisher,
-    private transcriptRepository: TranscriptRepository,
+    private transcriptRepository: TranscriptWriter,
     // The user's allowance, read per turn so a change in settings reaches the
     // next turn rather than waiting for a reload.
     private maxIterations?: number,

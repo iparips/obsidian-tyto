@@ -15,20 +15,20 @@ import {
 } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { TranscriptRepository } from '../../session/transcript/transcript-repository'
+import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 
 // The history a request sends is HistoryAbridger's projection of the stored
 // one, which keeps every message; the transcript indexes the stored one.
 describe('ModelService earlier turns', () => {
   let complete: Mock<ChatProvider['complete']>
-  let transcript: TranscriptRepository
+  let transcript: FakeTranscriptWriter
   let engine: EditEngine
   let sessions: ReturnType<typeof aSession>
 
   beforeEach(() => {
     vi.clearAllMocks()
     complete = vi.fn()
-    transcript = new TranscriptRepository()
+    transcript = new FakeTranscriptWriter()
     const vault = new FakeVault()
     sessions = aSession()
     engine = anEngine(
@@ -80,13 +80,13 @@ describe('ModelService earlier turns', () => {
     it('indexes the transcript step by the stored history', async () => {
       await twoTurnsAfterARefusal()
 
-      expect(transcript.recordedSteps()[3].history.last).toBe(sessions.chatHistory().length - 2)
+      expect(transcript.calls[3].historyLength).toBe(sessions.chatHistory().length - 1)
     })
 
     it('records the earlier turns as sent on the step', async () => {
       await twoTurnsAfterARefusal()
 
-      expect(transcript.recordedSteps()[3].earlierTurnsSent?.map((m) => m.content)).toEqual([
+      expect(transcript.calls[3].earlierTurnsSent?.map((m) => m.content)).toEqual([
         'what were my highlights',
         '',
         expect.any(String),
@@ -102,6 +102,6 @@ describe('ModelService earlier turns', () => {
 
     await engine.processUtterance('hello')
 
-    expect(transcript.recordedSteps()[0].earlierTurnsSent).toBeNull()
+    expect(transcript.calls[0].earlierTurnsSent).toBeNull()
   })
 })

@@ -1,13 +1,13 @@
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import {
-  PartName,
   ProviderCall,
   RecordedEnding,
   RecordedTurnStep,
-  StepCharge,
   StepRange,
   TranscriptPart,
 } from './models/transcript-record'
+import { PartName, TranscriptWriter } from '../../engine/transcript-writing/transcript-writer'
+import { StepCharge } from '../../engine/transcript-writing/step-charge'
 import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { RestoredCounts } from './models/restored-counts'
 import { TurnBudget } from '../../model/turn-budget'
@@ -25,7 +25,7 @@ interface KeptPart {
 // indexes into that history, so the two are only meaningful together. Holds
 // what each turn step was sent, dropping whatever it shared with the step
 // before it.
-export class TranscriptRepository {
+export class TranscriptRepository implements TranscriptWriter {
   private readonly steps: RecordedTurnStep[] = []
   private readonly endings: RecordedEnding[] = []
   private readonly kept = new Map<PartName, KeptPart>()

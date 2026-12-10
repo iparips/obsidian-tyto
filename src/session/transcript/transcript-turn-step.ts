@@ -1,13 +1,9 @@
 import { ChatMessage, ToolCall } from '../../model/providers/types'
 import { ProgressLine } from '../models/panel-state'
 import { LoadedSkills } from './loaded-skills'
-import {
-  PartName,
-  ProviderCall,
-  RecordedEnding,
-  RecordedTurnStep,
-  StepCharge,
-} from './models/transcript-record'
+import { ProviderCall, RecordedEnding, RecordedTurnStep } from './models/transcript-record'
+import { PartName } from '../../engine/transcript-writing/transcript-writer'
+import { StepCharge } from '../../engine/transcript-writing/step-charge'
 import { RepeatedCalls } from './repeated-calls'
 import { TranscriptCallLine } from './transcript-call-line'
 import { TranscriptEntryLines } from './transcript-entry-lines'

@@ -3,10 +3,8 @@ import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
 import { TurnBudget } from '../../../model/turn-budget'
 import { TokenUsage } from '../../../model/providers/models/token-usage'
 import { NoChunkArrived, StreamTiming } from '../../../model/providers/models/stream-timing'
-
-// One of the four things a model call is made of. The history is not one: it is
-// already in SessionRepository, and a step cites the slice it was sent.
-export type PartName = 'systemPrompt' | 'dateMessage' | 'sessionTarget'
+import { PartName } from '../../../engine/transcript-writing/transcript-writer'
+import { StepCharge } from '../../../engine/transcript-writing/step-charge'
 
 // A part's text, kept once and cited from every step that sent it. Versions run
 // from 1 per part, so a step cites "system prompt v2" rather than an offset.
@@ -35,17 +33,6 @@ export class StepRange {
   extendedTo(index: number): StepRange {
     return new StepRange(this.first, index)
   }
-}
-
-// What one turn step drew of the turn's allowance. The three travel together so
-// they cannot be recorded apart and disagree: charged carries the half a batch
-// draws, where usedAfter is rounded as the counter rounds it.
-export class StepCharge {
-  constructor(
-    readonly charged: number,
-    readonly usedAfter: number,
-    readonly budget: number,
-  ) {}
 }
 
 // How long the step's provider call ran, and what it was charged in tokens.

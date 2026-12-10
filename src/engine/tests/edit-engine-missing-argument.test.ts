@@ -16,7 +16,7 @@ import {
 } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { TranscriptRepository } from '../../session/transcript/transcript-repository'
+import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { SkillRepository } from '../../skills/skill-repository'
@@ -29,7 +29,7 @@ const MISSING_PATTERN_REASON =
 describe('EditEngine with a call missing a required argument', () => {
   let complete: Mock<ChatProvider['complete']>
   let sessions: SessionRepository
-  let transcript: TranscriptRepository
+  let transcript: FakeTranscriptWriter
   let steps: ProgressLine[]
   let vault: FakeVault
 
@@ -37,7 +37,7 @@ describe('EditEngine with a call missing a required argument', () => {
     vi.clearAllMocks()
     complete = vi.fn()
     sessions = aSession()
-    transcript = new TranscriptRepository()
+    transcript = new FakeTranscriptWriter()
     steps = []
     vault = new FakeVault().withNote('People/jon.md', 'Jon called about the roof.')
   })
@@ -121,7 +121,7 @@ describe('EditEngine with a call missing a required argument', () => {
 
         await anEngineWith(aSearchingHarness(vault)).processUtterance('who called')
 
-        expect(transcript.recordedEndings().map((ending) => ending.kind)).toEqual([
+        expect(transcript.endings.map((ending) => ending.kind)).toEqual([
           TurnEndingKind.Stuck,
         ])
       })

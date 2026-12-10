@@ -7,7 +7,7 @@ import { ModelRequest } from '../../model/model-request'
 import { ModelRequestParts, PromptFactory } from '../../model/prompt'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { SessionRepository } from '../session-repository'
-import { TranscriptRepository } from '../../session/transcript/transcript-repository'
+import { TranscriptWriter } from '../transcript-writing/transcript-writer'
 import { TurnCancellationController } from './turn-cancellation-controller'
 import { CurrentTurnRepository } from './current-turn-repository'
 import { ReplyStopwatch } from './reply-stopwatch'
@@ -27,7 +27,7 @@ export class ModelService {
     private turnCancellationController: TurnCancellationController,
     private modelProvider: ChatProvider,
     private harnessToolsService: HarnessToolsService,
-    private transcriptRepository: TranscriptRepository,
+    private transcriptRepository: TranscriptWriter,
     private targetNoteWriter: TargetNoteWriter,
     private turnProgressPublisher: TurnProgressPublisher,
     // Milliseconds from an arbitrary origin, read either side of complete.

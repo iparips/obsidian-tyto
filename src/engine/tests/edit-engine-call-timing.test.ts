@@ -17,20 +17,20 @@ import {
 } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { TranscriptRepository } from '../../session/transcript/transcript-repository'
-import { ProviderCall } from '../../session/transcript/models/transcript-record'
+import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
+import { WrittenCallEnd } from '../../testUtils/transcript-writing/written-call-end'
 import { EditEngine } from '../edit-engine'
 
 // ModelService is built only inside TurnRunnerFactory, so its clock is driven
 // through the engine and read back off the transcript.
 describe('EditEngine call timing', () => {
   let complete: Mock<ChatProvider['complete']>
-  let transcript: TranscriptRepository
+  let transcript: FakeTranscriptWriter
 
   beforeEach(() => {
     vi.clearAllMocks()
     complete = vi.fn()
-    transcript = new TranscriptRepository()
+    transcript = new FakeTranscriptWriter()
   })
 
   const anEngineReading = (nowMsFn: () => number): EditEngine =>
@@ -46,7 +46,7 @@ describe('EditEngine call timing', () => {
       },
     )
 
-  const providerCalls = () => transcript.recordedSteps().map((step) => step.providerCall)
+  const providerCalls = () => transcript.callsEnded
 
   // A provider that tells the listener it is handed of each chunk, then returns the outcome.
   const streaming =
@@ -82,7 +82,7 @@ describe('EditEngine call timing', () => {
       engine.cancelTurn()
       await run
 
-      expect(providerCalls()).toEqual([new ProviderCall(5000, null)])
+      expect(providerCalls()).toEqual([new WrittenCallEnd(5000, null)])
     })
 
     it('still ends the turn cancelled', async () => {
@@ -102,7 +102,7 @@ describe('EditEngine call timing', () => {
 
       await anEngineReading(aClock(1000, 4400)).processUtterance('hello')
 
-      expect(providerCalls()).toEqual([new ProviderCall(3400, new TokenUsage(5200, 140))])
+      expect(providerCalls()).toEqual([new WrittenCallEnd(3400, new TokenUsage(5200, 140))])
     })
   })
 
@@ -114,7 +114,7 @@ describe('EditEngine call timing', () => {
     it('records how long it ran, with null usage', async () => {
       await anEngineReading(aClock(0, 12000)).processUtterance('hello')
 
-      expect(providerCalls()).toEqual([new ProviderCall(12000, null)])
+      expect(providerCalls()).toEqual([new WrittenCallEnd(12000, null)])
     })
 
     it('still ends the turn failed', async () => {
@@ -138,7 +138,7 @@ describe('EditEngine call timing', () => {
 
       await anEngineReading(aClock(0, 1000, 1500, 3500)).processUtterance('rename it')
 
-      expect(providerCalls()).toEqual([new ProviderCall(1000, null), new ProviderCall(2000, null)])
+      expect(providerCalls()).toEqual([new WrittenCallEnd(1000, null), new WrittenCallEnd(2000, null)])
     })
   })
 
@@ -155,7 +155,7 @@ describe('EditEngine call timing', () => {
       await engine.processUtterance('rename it')
 
       expect(clock).toHaveBeenCalledTimes(2)
-      expect(providerCalls()).toEqual([new ProviderCall(1000, null)])
+      expect(providerCalls()).toEqual([new WrittenCallEnd(1000, null)])
     })
   })
 
@@ -172,7 +172,7 @@ describe('EditEngine call timing', () => {
       await anEngineReading(aClock(0, 0, 400, 1200, 3400, 3400)).processUtterance('find jon')
 
       expect(providerCalls()[0]).toEqual(
-        new ProviderCall(3400, new TokenUsage(5200, 440), new AnswerArrived(400, 1200, 3400)),
+        new WrittenCallEnd(3400, new TokenUsage(5200, 440), new AnswerArrived(400, 1200, 3400)),
       )
     })
 
@@ -183,7 +183,7 @@ describe('EditEngine call timing', () => {
 
       await anEngineReading(aClock(0, 0, 500, 900, 1000)).processUtterance('hello')
 
-      expect(providerCalls()).toEqual([new ProviderCall(1000, null, new NoAnswerArrived(500, 900))])
+      expect(providerCalls()).toEqual([new WrittenCallEnd(1000, null, new NoAnswerArrived(500, 900))])
     })
 
     it('records each step its own timing, so the stopwatch is per call', async () => {
@@ -203,8 +203,8 @@ describe('EditEngine call timing', () => {
       await anEngineReading(aClock(0, 0, 400, 1000, 1500, 3500)).processUtterance('rename it')
 
       expect(providerCalls()).toEqual([
-        new ProviderCall(1000, null, new AnswerArrived(400, 400, 400)),
-        new ProviderCall(2000, null),
+        new WrittenCallEnd(1000, null, new AnswerArrived(400, 400, 400)),
+        new WrittenCallEnd(2000, null),
       ])
     })
   })
@@ -227,7 +227,7 @@ describe('EditEngine call timing', () => {
       await run
 
       expect(providerCalls()).toEqual([
-        new ProviderCall(5000, null, new AnswerArrived(2000, 2000, 2000)),
+        new WrittenCallEnd(5000, null, new AnswerArrived(2000, 2000, 2000)),
       ])
     })
   })

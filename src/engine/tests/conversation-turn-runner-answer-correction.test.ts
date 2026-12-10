@@ -9,7 +9,7 @@ import { ChatProvider } from '../../model/providers/types'
 import { aSession, aTextTurn, aToolCall, aToolTurn, anEngine } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { TranscriptRepository } from '../../session/transcript/transcript-repository'
+import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { ObsidianCommandRunner } from '../../commands/obsidian-command-runner'
@@ -33,7 +33,7 @@ const SKILL_REFERENCE = `${SKILLS}/journal/references/format.md`
 // the runner because the rule is about how a turn ends, not about one reply.
 describe('ConversationTurnRunner answer correction', () => {
   let complete: Mock<ChatProvider['complete']>
-  let transcript: TranscriptRepository
+  let transcript: FakeTranscriptWriter
   let engine: EditEngine
   let sessions: ReturnType<typeof aSession>
 
@@ -60,7 +60,7 @@ describe('ConversationTurnRunner answer correction', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     complete = vi.fn()
-    transcript = new TranscriptRepository()
+    transcript = new FakeTranscriptWriter()
     const vault = new FakeVault()
       .withNote(FOUND, 'the roofing quote came to 12k')
       .withNote(SKILL_REFERENCE, 'one line per entry')
@@ -79,7 +79,7 @@ describe('ConversationTurnRunner answer correction', () => {
     )
   })
 
-  const endings = () => transcript.recordedEndings().map((ending) => ending.kind)
+  const endings = () => transcript.endings.map((ending) => ending.kind)
 
   const aGrep = () => aToolCall('grep_notes', { pattern: 'roofing' })
 

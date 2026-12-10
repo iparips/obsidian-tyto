@@ -16,7 +16,7 @@ import {
 } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { TranscriptRepository } from '../../session/transcript/transcript-repository'
+import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 
 // TurnOutcomes builds exhausted and stuck as the same chat failure, so the panel
@@ -24,14 +24,14 @@ import { TurnEndingKind } from '../../model/history/turn-ending-kind'
 // transcript that could not tell them apart would be read as the wrong failure.
 describe('ConversationTurnRunner endings', () => {
   let complete: Mock<ChatProvider['complete']>
-  let transcript: TranscriptRepository
+  let transcript: FakeTranscriptWriter
   let engine: EditEngine
   let sessions: ReturnType<typeof aSession>
 
   beforeEach(() => {
     vi.clearAllMocks()
     complete = vi.fn()
-    transcript = new TranscriptRepository()
+    transcript = new FakeTranscriptWriter()
     const vault = new FakeVault()
     sessions = aSession()
     engine = anEngine(
@@ -50,7 +50,7 @@ describe('ConversationTurnRunner endings', () => {
     )
   })
 
-  const endings = () => transcript.recordedEndings().map((ending) => ending.kind)
+  const endings = () => transcript.endings.map((ending) => ending.kind)
 
   // An append rather than a replace: an anchor found once is not found again,
   // and the turn would end stuck before it ran out of steps.
@@ -77,8 +77,8 @@ describe('ConversationTurnRunner endings', () => {
       await engine.processUtterance('archive the done items')
       await engine.processUtterance('go ahead')
 
-      const [, secondTurn] = transcript.recordedSteps()
-      expect(sessions.chatHistory()[secondTurn.history.first].content).toBe('go ahead')
+      const [firstEnding] = transcript.endings
+      expect(sessions.chatHistory()[firstEnding.historyLength].content).toBe('go ahead')
     })
   })
 
@@ -127,7 +127,7 @@ describe('ConversationTurnRunner endings', () => {
 
       await engine.processUtterance('rename it')
 
-      expect(transcript.recordedEndings()[0].step).toBe(19)
+      expect(transcript.endings[0].callsBefore).toBe(20)
     })
 
     it('sets the ending on the turn the utterance opened, so a save keeps it', async () => {

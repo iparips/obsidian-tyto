@@ -16,7 +16,7 @@ import { PathsReturnedByVaultRepository } from './paths-returned-by-vault-reposi
 import { NotesOpenedCounter } from './notes-opened-counter'
 import { UserQuestionService } from '../waiting/user-question-service'
 import { SessionRepository } from '../session-repository'
-import { TranscriptRepository } from '../../session/transcript/transcript-repository'
+import { TranscriptWriter } from '../transcript-writing/transcript-writer'
 import { Attempt, Outcomes } from '../../shared/models/outcome'
 import { ChatProvider } from '../../model/providers/types'
 import { TurnEndingService } from '../turn-ending-service'
@@ -54,7 +54,7 @@ export class TurnRunnerFactory {
     ) => UserQuestionService = () => UserQuestionService.unanswered(),
     // Session-scoped like the history it indexes into, so a turn records into
     // the store the panel reads.
-    private transcriptRepository: TranscriptRepository,
+    private transcriptRepository: TranscriptWriter,
     // Read per turn rather than snapshotted, so an edit in settings reaches the
     // next turn of a session already open.
     private readMaxIterationsFn: () => number | undefined = () => undefined,

@@ -24,7 +24,8 @@ import { FakeNoteLocator } from './fake-note-locator'
 import { FakeWorkspace } from './fake-workspace'
 import { TFile } from 'obsidian'
 import { SessionRepository } from '../engine/session-repository'
-import { TranscriptRepository } from '../session/transcript/transcript-repository'
+import { TranscriptWriter } from '../engine/transcript-writing/transcript-writer'
+import { FakeTranscriptWriter } from './transcript-writing/fake-transcript-writer'
 import { ToolNoteOpening } from '../session/tool-note-opening'
 import { AgentsMdRepository } from '../agents/agents-md-repository'
 import { SkillRepository } from '../skills/skill-repository'
@@ -81,7 +82,7 @@ export interface EnginePartsOptions {
     notesChosenByUser: NotesChosenByUserRepository,
   ) => NoteChoiceService
   userQuestionService?: (cancellationController: TurnCancellationController) => UserQuestionService
-  transcript?: TranscriptRepository
+  transcript?: TranscriptWriter
   toolNoteOpening?: ToolNoteOpening
   // Where a read and a write land when the editor's text does not match the
   // file. Every open note is mirrored into it, so a test that says nothing
@@ -130,7 +131,7 @@ export const anEngine = (modelProvider: ChatProvider, options: EnginePartsOption
       ((_cancellationController, notesChosenByUser) =>
         NoteChoiceService.unasked(notesChosenByUser)),
     options.userQuestionService ?? (() => UserQuestionService.unanswered()),
-    options.transcript ?? new TranscriptRepository(),
+    options.transcript ?? new FakeTranscriptWriter(),
     undefined,
     options.nowMsFn,
     options.dailyNoteFormatReader ?? null,
