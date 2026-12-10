@@ -28,14 +28,19 @@ export class TagReader {
     return new TagListResult(matching.slice(0, MAX_TAG_RESULTS), matching.length)
   }
 
-  // Tags whose name, without its #, the grep's pattern matches case-insensitively. Compiled
-  // without g, so test() carries no lastIndex from one tag to the next.
+  // Tags whose name, with or without its #, the grep's pattern matches case-insensitively.
+  // Compiled without g, so test() carries no lastIndex from one tag to the next.
   findTagsMatching(pattern: string): TagListResult {
     const expression = TagReader.compiled(pattern)
     if (expression === null) return new TagListResult([], 0)
     const sorted = TagReader.sorted(this.tallyNotesPerTag())
-    const matching = sorted.filter((row) => expression.test(row.tag.replace(/^#/, '')))
+    const matching = sorted.filter((row) => TagReader.isTagMatchedBy(expression, row.tag))
     return new TagListResult(matching.slice(0, MAX_GREP_TAGS), matching.length)
+  }
+
+  private static isTagMatchedBy(expression: RegExp, tag: string): boolean {
+    const bare = tag.replace(/^#/, '')
+    return expression.test(bare) || expression.test(`#${bare}`)
   }
 
   // The grep has already refused a pattern that will not compile, so null only guards the call.

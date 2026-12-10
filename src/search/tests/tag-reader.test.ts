@@ -184,6 +184,21 @@ describe('TagReader', () => {
         expect(findTagsMatching('^walk').tags).toEqual([new TagCount('#walk', 1)])
       })
 
+      it('matches a tag and every tag beneath it when the pattern begins with #', () => {
+        vault.withTags(JOURNAL, ['#reflection', '#reflection/gratitude'])
+
+        expect(findTagsMatching('#reflection').tags).toEqual([
+          new TagCount('#reflection', 1),
+          new TagCount('#reflection/gratitude', 1),
+        ])
+      })
+
+      it('matches a pattern anchored before the #', () => {
+        vault.withTags(JOURNAL, ['#reflection'])
+
+        expect(findTagsMatching('^#reflection').tags).toEqual([new TagCount('#reflection', 1)])
+      })
+
       it('matches every tag in a row, not every other one', () => {
         vault.withTags(JOURNAL, ['#walk/a', '#walk/b', '#walk/c'])
 
