@@ -191,5 +191,5 @@ CurrentTurnRepository, renamed from TurnRepository, so it reads apart from the s
 
 ### Assumptions
 
-- Mistral accepts two assistant messages in a row. Dropping refusals can leave a batch's words as a model message straight before the next batch. If Mistral rejects it, a batch emptied of its calls is dropped whole, words included, and the dropping-refusals tests change with it.
+- Changed in the build, 2026-12-10: dropping a refused call could leave a batch's words as a model message straight before the next batch, two assistant messages in a row, which the API was never shown to accept. A finished turn now keeps its refused calls and cuts each refusal to Refused., so the roles alternate as stored. The user.
 - The clip thresholds, 500 characters of a result and 300 of an argument, keep what a follow-up two turns on needs. They are first guesses; the clipping level's eval run judges them, and a failing follow-up case moves them before the level lands.

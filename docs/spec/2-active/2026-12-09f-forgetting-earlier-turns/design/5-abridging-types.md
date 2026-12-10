@@ -34,7 +34,7 @@ export class AbridgedText {
 src/model/history/history-turn.ts, the class 3-turns.md adds: three methods, one per level, each landing in its level's commit.
 
 ```ts
-  withoutRefusals(): HistoryTurn
+  withRefusalsShortened(): HistoryTurn
   withLongContentClipped(): HistoryTurn
   withOnlyUtteranceAndReply(): HistoryTurn
 ```
@@ -89,4 +89,4 @@ ModelRequest, PromptFactory and ModelRequestParts are unchanged: the request's c
 
 ## Landing It A Level At A Time
 
-Each level is one commit, per [../7-tasks.md](../7-tasks.md). Until the clip commit, every finished turn takes withoutRefusals; the clip commit adds level two, the reduce commit level three, and the cap commit the size check. A test pinning what a turn two or more back sends is rewritten by the commit that changes that turn's level, and says so in its message.
+Each level is one commit, per [../7-tasks.md](../7-tasks.md). Until the clip commit, every finished turn takes withRefusalsShortened; the clip commit adds level two, the reduce commit level three, and the cap commit the size check. A test pinning what a turn two or more back sends is rewritten by the commit that changes that turn's level, and says so in its message.

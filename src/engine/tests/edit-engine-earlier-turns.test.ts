@@ -63,10 +63,12 @@ describe('ModelService earlier turns', () => {
     message.content.includes('You sent this call already this turn')
 
   describe('when a second turn follows a turn with a refusal', () => {
-    it('sends the first turn without the refused call', async () => {
+    it('sends the first turn with its refusal cut to Refused.', async () => {
       await twoTurnsAfterARefusal()
 
-      expect(sentInSecondTurn().filter(isRefusalText)).toEqual([])
+      expect(sentInSecondTurn().filter((message) => message.isRefusal())).toEqual([
+        ChatMessage.toolCallRefusal(expect.any(String), 'Refused.'),
+      ])
     })
 
     it('stores the first turn whole', async () => {
@@ -88,6 +90,8 @@ describe('ModelService earlier turns', () => {
         'what were my highlights',
         '',
         expect.any(String),
+        '',
+        'Refused.',
         'Nothing found',
       ])
     })

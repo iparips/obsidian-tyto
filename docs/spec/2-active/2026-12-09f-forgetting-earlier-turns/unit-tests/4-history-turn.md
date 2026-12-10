@@ -11,26 +11,19 @@ Each test lands in the commit for its level, per [../7-tasks.md](../7-tasks.md).
 
 In src/model/history/tests/history-turn.test.ts.
 
-### withoutRefusals
+### withRefusalsShortened
 
 ```text
-refusedIds = ids of results that are refusals
-drop those results; drop those calls from each batch
-batch with no calls left: words -> ChatMessage.model(words); none -> dropped
-untouched messages keep their instance
+no refusal -> this
+each refusal -> toolCallRefusal(id, Refused.); every other message keeps its instance
 ```
 
 ```text
 a turn with no refusal
   returns every message as the same instance
 a batch of a refused call beside an accepted one
-  keeps the accepted call and its result
-  drops the refused call and its refusal
-a batch whose only call was refused
-  is dropped when it carried no words
-  becomes a model message of its words when it carried some
-every sent call
-  has a result
+  keeps both calls, the words and the accepted result
+  cuts the refusal to Refused.
 ```
 
 ### withLongContentClipped

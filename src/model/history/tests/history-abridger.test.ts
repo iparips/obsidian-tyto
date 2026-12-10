@@ -41,7 +41,7 @@ describe('HistoryAbridger', () => {
       expect(HistoryAbridger.abridge(history).currentTurn).toEqual(refusedTurn('now'))
     })
 
-    it('sends the last finished turn less its refusals', () => {
+    it('sends the last finished turn with its refusals shortened', () => {
       const history = SessionHistory.of(
         [],
         [finished('first'), HistoryTurn.of(refusedTurn('now'), null)],
@@ -49,6 +49,8 @@ describe('HistoryAbridger', () => {
 
       expect(HistoryAbridger.abridge(history).getEarlierTurnsIfCut()).toEqual([
         ChatMessage.user('first'),
+        ChatMessage.modelToolCalls([new ToolCall('first-1', 'glob_notes', { pattern: 'a' })]),
+        ChatMessage.toolCallRefusal('first-1', 'Refused.'),
         ChatMessage.model('done'),
       ])
     })

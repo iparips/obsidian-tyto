@@ -14,7 +14,7 @@ Each request stops resending what earlier turns no longer need: refusals go once
 | Concern                          | Today                                         | New                                                                                                                         |
 | -------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | History in a request             | Every stored message, verbatim                | HistoryAbridger's projection: unmarked prefix whole, current and last turn whole, then clipped, then reduced                |
-| Refused calls of a finished turn | Resent on every request                       | Dropped with their call                                                                                                     |
+| Refused calls of a finished turn | Resent on every request                       | Kept, each refusal cut to Refused.                                                                                          |
 | session.json message             | role, content, toolCalls, toolCallId          | The same four, plus refused, startsTurn and turnEnding when set                                                             |
 | A restored refusal               | Rebuilt as a plain tool result                | Rebuilt through toolCallRefusal                                                                                             |
 | The user's utterance             | appendChatMessage(ChatMessage.user)           | SessionRepository.startTurn, which opens a turn                                                                             |

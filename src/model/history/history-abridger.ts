@@ -26,14 +26,14 @@ export class HistoryAbridger {
     )
   }
 
-  // One back is the last finished turn, sent whole less its refusals. A turn
+  // One back is the last finished turn, sent whole with its refusals shortened. A turn
   // past the cap is sent as if one further back.
   private static atLevel(turn: HistoryTurn, turnsBack: number): HistoryTurn {
     const level = turnsBack + (turn.getStoredSize() > TURN_SIZE_CAP ? 1 : 0)
     if (level >= 3) return turn.withOnlyUtteranceAndReply()
-    const withoutRefusals = turn.withoutRefusals()
-    if (level === 1) return withoutRefusals
-    return withoutRefusals.withLongContentClipped()
+    const shortened = turn.withRefusalsShortened()
+    if (level === 1) return shortened
+    return shortened.withLongContentClipped()
   }
 
   // By instance, since every level keeps the message it leaves unchanged.

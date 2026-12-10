@@ -9,7 +9,7 @@ const GLOB = new ToolCall('c2', 'glob_notes', { pattern: '**/*.md' })
 const UTTERANCE = ChatMessage.user('what was hard')
 
 describe('HistoryTurn', () => {
-  describe('withoutRefusals', () => {
+  describe('withRefusalsShortened', () => {
     it('returns every message as the same instance when nothing was refused', () => {
       const messages = [
         UTTERANCE,
@@ -17,57 +17,25 @@ describe('HistoryTurn', () => {
         ChatMessage.toolCallResult('c1', 'found'),
       ]
 
-      const sent = HistoryTurn.of(messages, TurnEndingKind.Replied).withoutRefusals().messages
+      const sent = HistoryTurn.of(messages, TurnEndingKind.Replied).withRefusalsShortened().messages
 
       expect(sent.every((message, at) => message === messages[at])).toBe(true)
     })
 
-    it('drops a refused call and its refusal, keeping the accepted call beside it', () => {
+    it('cuts a refusal to Refused., keeping its call and the words beside it', () => {
+      const batch = ChatMessage.modelToolCalls([GREP, GLOB], 'looking')
+      const result = ChatMessage.toolCallResult('c1', 'found')
       const turn = HistoryTurn.of(
-        [
-          UTTERANCE,
-          ChatMessage.modelToolCalls([GREP, GLOB], 'looking'),
-          ChatMessage.toolCallResult('c1', 'found'),
-          ChatMessage.toolCallRefusal('c2', 'load the skill'),
-        ],
+        [UTTERANCE, batch, result, ChatMessage.toolCallRefusal('c2', 'load the skill')],
         TurnEndingKind.Replied,
       )
 
-      expect(turn.withoutRefusals()).toEqual(
+      expect(turn.withRefusalsShortened()).toEqual(
         HistoryTurn.of(
-          [
-            UTTERANCE,
-            ChatMessage.modelToolCalls([GREP], 'looking'),
-            ChatMessage.toolCallResult('c1', 'found'),
-          ],
+          [UTTERANCE, batch, result, ChatMessage.toolCallRefusal('c2', 'Refused.')],
           TurnEndingKind.Replied,
         ),
       )
-    })
-
-    it('drops a batch whose only call was refused when it carried no words', () => {
-      const turn = HistoryTurn.of(
-        [UTTERANCE, ChatMessage.modelToolCalls([GLOB]), ChatMessage.toolCallRefusal('c2', 'no')],
-        null,
-      )
-
-      expect(turn.withoutRefusals().messages).toEqual([UTTERANCE])
-    })
-
-    it('keeps the words of a batch whose only call was refused as a model message', () => {
-      const turn = HistoryTurn.of(
-        [
-          UTTERANCE,
-          ChatMessage.modelToolCalls([GLOB], 'checking the folder'),
-          ChatMessage.toolCallRefusal('c2', 'no'),
-        ],
-        null,
-      )
-
-      expect(turn.withoutRefusals().messages).toEqual([
-        UTTERANCE,
-        ChatMessage.model('checking the folder'),
-      ])
     })
   })
 

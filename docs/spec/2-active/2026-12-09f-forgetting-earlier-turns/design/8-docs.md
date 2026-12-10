@@ -29,7 +29,7 @@ with the participant `participant Abridger as HistoryAbridger [Model History]` a
 ```markdown
 ## What Earlier Turns Send
 
-The stored history is whole; what a request sends is HistoryAbridger's projection of it. The current turn and the last finished turn go whole, the turn before is clipped, and older turns keep the user's words and the reply, with an answer's sources or a line naming how the turn ended. A finished turn past 20,000 characters is treated as one level older. Refusals go once their turn ends.
+The stored history is whole; what a request sends is HistoryAbridger's projection of it. The current turn and the last finished turn go whole, the turn before is clipped, and older turns keep the user's words and the reply, with an answer's sources or a line naming how the turn ended. A finished turn past 20,000 characters is treated as one level older. A refusal is cut to Refused. once its turn ends.
 
 SessionRepository holds the history as turns: startTurn opens one on the utterance, so a correction appended mid-turn stays inside its turn. Messages restored from a record saved before turns were marked sit ahead of the first turn and go whole.
 

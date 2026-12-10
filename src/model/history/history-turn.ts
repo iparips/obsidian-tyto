@@ -3,6 +3,8 @@ import { ToolCall } from '../providers/models/tool-call'
 import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
 import { AbridgedText, CLIPPED_ARGUMENT_LENGTH, CLIPPED_RESULT_LENGTH } from './abridged-text'
 
+const REFUSED = 'Refused.'
+
 const ENDINGS_WITH_REPLY: readonly TurnEndingKind[] = [
   TurnEndingKind.Replied,
   TurnEndingKind.Answered,
@@ -32,24 +34,14 @@ export class HistoryTurn {
     return new HistoryTurn(this.messages, ending)
   }
 
-  // A refused call and its refusal go together, so no call id goes unanswered.
-  withoutRefusals(): HistoryTurn {
-    const refusedIds = new Set(
-      this.messages.filter((message) => message.isRefusal()).map((message) => message.toolCallId),
+  // The refused call stays and its refusal is cut to one word, so no call goes
+  // unanswered and the roles alternate as stored. The reason mattered only that turn.
+  withRefusalsShortened(): HistoryTurn {
+    if (!this.messages.some((message) => message.isRefusal())) return this
+    const messages = this.messages.map((message) =>
+      message.isRefusal() ? ChatMessage.toolCallRefusal(message.toolCallId, REFUSED) : message,
     )
-    if (refusedIds.size === 0) return this
-    const messages = this.messages
-      .filter((message) => !message.isRefusal())
-      .flatMap((message) => HistoryTurn.withoutCalls(message, refusedIds))
     return new HistoryTurn(messages, this.ending)
-  }
-
-  // A batch emptied of its calls keeps its words as a plain reply, or goes whole.
-  private static withoutCalls(message: ChatMessage, ids: ReadonlySet<string>): ChatMessage[] {
-    if (!message.toolCalls.some((call) => ids.has(call.id))) return [message]
-    const kept = message.toolCalls.filter((call) => !ids.has(call.id))
-    if (kept.length > 0) return [ChatMessage.modelToolCalls(kept, message.content)]
-    return message.content === '' ? [] : [ChatMessage.model(message.content)]
   }
 
   // Long results cut short and long string arguments replaced by their length.

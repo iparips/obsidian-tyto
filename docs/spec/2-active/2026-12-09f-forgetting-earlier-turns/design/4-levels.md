@@ -13,16 +13,16 @@ Turns back counts finished turns from the current one: the last finished turn is
 | ------------------- | --------- | ----------------------------------------------------------------------------------------- |
 | The unmarked prefix | as stored | Every message, refusals included                                                          |
 | The current turn    | whole     | Every message, refusals included                                                          |
-| One back            | whole     | Every message but refused calls and their refusals                                        |
+| One back            | whole     | Every message, each refusal cut to Refused.                                               |
 | Two back            | clipped   | As one back, with long results clipped and long string arguments replaced by their length |
 | Three or more back  | reduced   | The utterance, then the reply or a line naming the ending                                 |
 
-A finished turn whose stored size passes 20,000 characters is treated as one level older (D4). Stored size is every message's content plus every call's arguments as JSON, measured before refusals are dropped.
+A finished turn whose stored size passes 20,000 characters is treated as one level older (D4). Stored size is every message's content plus every call's arguments as JSON, measured before refusals are cut.
 
-### Dropping refusals
+### Cutting refusals
 
-- A refused result goes with the call it answers, so no call id goes unanswered.
-- A batch left with no calls and no words goes whole. One left with words is sent as a plain model message carrying them.
+- A refused call stays, and its refusal's text becomes Refused. Every call keeps its answer and the roles alternate as stored.
+- The reason mattered only within the turn that was refused.
 
 ### Clipping
 

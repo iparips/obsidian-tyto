@@ -43,7 +43,7 @@ In src/model/history/tests/history-abridger.test.ts.
 ```text
 unmarked prefix as stored; last turn whole as current
 current = last turn; each finished turn at turnsBack + (size > cap ? 1 : 0):
-  1 -> withoutRefusals; 2 -> clipped; 3+ -> utterance and reply
+  1 -> withRefusalsShortened; 2 -> clipped; 3+ -> utterance and reply
 ```
 
 ```text
@@ -54,7 +54,7 @@ an unmarked prefix before marked turns
 the current turn
   is sent whole, refusals included
 the last finished turn
-  is sent whole less its refusals
+  is sent whole with its refusals cut to Refused.
 the turn before it
   is clipped
 a turn three back

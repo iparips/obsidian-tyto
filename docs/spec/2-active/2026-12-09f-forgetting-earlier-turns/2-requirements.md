@@ -42,7 +42,7 @@ Two more were dropped in the build, 2026-12-10: "tell me more about the swim" an
   - The turn before that keeps its calls and results, with long tool results clipped and long call arguments, such as write_note content, replaced by their length. The applied result already names where an edit landed.
   - Older turns keep the user's words and the turn's final reply. An answer from search keeps its sources (D3). A turn that ended exhausted, stuck or failed has no reply, and keeps a line saying how it ended (D7). An empty reply already ends as failed. The stored history marks each turn's ending once it is known, and a turn restored without the mark gets a generic "Not done" line (D8).
 - History stored before the first turn-start mark is sent whole; turns from that mark on are projected. A session last saved by an older plugin has lost its marks, so it is sent whole (D6).
-- A refused call and its refusal are dropped once their turn has ended, at every level. The stored history marks which results were refusals (D6). A batch message left with no calls and no words is dropped whole.
+- A refused call stays once its turn has ended, but its refusal is cut to Refused., at every level. The stored history marks which results were refusals (D6).
 - A finished turn whose stored size passes a cap is treated as one level older (D4). The current turn always goes whole.
 - Every call that is sent keeps a result, clipped or not, so no call id goes unanswered.
 - The projection cuts only between turns, never within one, so a turn's requests share their prefix.
@@ -85,7 +85,7 @@ Two more were dropped in the build, 2026-12-10: "tell me more about the swim" an
 
 - Given a finished turn in which grep_notes was refused for a missing applicable_skills
 - When the next turn's first request is sent
-- Then neither the refused call nor its refusal is in it
+- Then the refused call is in it, and its refusal reads Refused.
 
 ### An old whole-note write is not resent
 

@@ -18,7 +18,7 @@ complete(parts around history.getMessages())
 
 ```text
 a second turn after a turn with a refusal
-  sends the first turn without the refused call
+  sends the first turn with its refusal cut to Refused.
   stores the first turn whole
 the transcript's step
   indexes the stored history, whose length the projection does not change
