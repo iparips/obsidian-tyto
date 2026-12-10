@@ -19,8 +19,8 @@ import { FakeEditor } from '../../testUtils/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 
-// TurnOutcomes builds exhausted and stuck as the same chat failure, so the panel
-// shows one message for both. Only the runner knows which it was, and a
+// TurnOutcomes builds exhausted and stuck as the same chat failure, and an
+// exhausted turn's summary rides beside it. Only the runner knows which it was, and a
 // transcript that could not tell them apart would be read as the wrong failure.
 describe('ConversationTurnRunner endings', () => {
   let complete: Mock<ChatProvider['complete']>

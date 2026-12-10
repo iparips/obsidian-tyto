@@ -1,6 +1,7 @@
 import { TurnEndingKind } from './turn-ending-kind'
 
-// The endings that store no reply of their own, so a reduced turn says how it ended (D7).
+// The endings that may store no reply of their own, so a reduced turn says how it ended (D7).
+// Exhausted stores one when its summary landed, and reads this line when it failed.
 const ENDING_LINES: Partial<Record<TurnEndingKind, string>> = {
   [TurnEndingKind.Exhausted]: 'Not done: the turn ran out of steps.',
   [TurnEndingKind.Stuck]: 'Not done: the turn was refused the same way twice.',

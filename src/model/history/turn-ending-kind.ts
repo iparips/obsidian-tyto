@@ -1,9 +1,8 @@
 // How a turn ended, as the harness decided it. One value per way the loop can
 // stop, so a transcript reads the ending rather than inferring it: TurnOutcomes
-// builds exhausted and stuck as the same chat failure, and the panel shows one
-// message for both.
+// builds exhausted and stuck as the same chat failure.
 export enum TurnEndingKind {
-  // The step budget ran out. The steps list is where the turn went.
+  // The step budget ran out. The model's summary, when it gave one, is the turn's reply.
   Exhausted = 'exhausted',
   // The same refusal twice, so a third way of being refused is next.
   Stuck = 'stuck',

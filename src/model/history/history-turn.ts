@@ -9,6 +9,7 @@ const ENDINGS_WITH_REPLY: readonly TurnEndingKind[] = [
   TurnEndingKind.Replied,
   TurnEndingKind.Answered,
   TurnEndingKind.Cancelled,
+  TurnEndingKind.Exhausted,
 ]
 
 // One turn as stored: the user's utterance and everything the harness did for
