@@ -1,13 +1,14 @@
 import { EditorPosition } from 'obsidian'
 import { ChatMessage } from '../model/providers/models/chat-message'
 import { ChatTurn } from '../model/providers/models/chat-turn'
-import { Cancelled, Failure, Outcomes } from '../shared/models/outcome'
+import { Cancelled, Failure, Outcome, Outcomes } from '../shared/models/outcome'
 import { TargetNoteWriter } from './note-editing/target-note-writer'
 import { OpenNote } from './note-editing/open-note'
 import { TurnOutcomes } from './turn/ending/turn-outcomes'
 import { TurnEndingKind } from '../model'
 import { EndedTurn, TurnStepOutcomes } from './turn/ending/turn-step-outcome'
 import { SessionRepository } from './session-repository'
+import { SpokenToolCall } from './turn/ending/spoken-tool-call'
 
 // The ways a turn ends that write what happened to the history before
 // returning, so the next turn reads how the last one finished rather than
@@ -71,6 +72,33 @@ export class TurnEndingService {
       TurnEndingKind.Cancelled,
       Outcomes.cancelled('chat', notesWritten),
     )
+  }
+
+  // The model's report on a spent turn, asked with tools off. Anything but words
+  // for the user leaves the harness line to stand alone, and the history untouched.
+  endTurnAsExhausted(
+    answer: Outcome<ChatTurn>,
+    maxIterations: number,
+    notesWritten: readonly string[],
+  ): EndedTurn {
+    if (TurnEndingService.wasCancelled(answer)) return this.endTurnAsCancelled(notesWritten)
+    const summary = TurnEndingService.getSummary(answer)
+    if (summary === null) return TurnOutcomes.exhausted(maxIterations)
+    this.sessionRepository.appendChatMessage(ChatMessage.model(summary))
+    return TurnOutcomes.exhaustedAfterSummary(maxIterations, summary)
+  }
+
+  private static wasCancelled(answer: Outcome<ChatTurn>): boolean {
+    return !answer.succeeded() && !answer.hasFailed()
+  }
+
+  // A cheap model with tools off may write the call it wanted as text, which
+  // must not reach the user as the summary.
+  private static getSummary(answer: Outcome<ChatTurn>): string | null {
+    if (!answer.succeeded() || !answer.value.isText()) return null
+    const content = answer.value.content
+    if (content.trim() === '' || SpokenToolCall.inReply(content).wasSpoken()) return null
+    return content
   }
 
   // An aborted request is the user's cancel arriving mid-flight, so the turn

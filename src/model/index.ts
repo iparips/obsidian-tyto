@@ -16,6 +16,7 @@ export {
   ChatStreamListener,
   MistralProvider,
   StreamChunkKind,
+  ToolChoice,
   ToolParameters,
   ToolSchema,
 } from './providers'

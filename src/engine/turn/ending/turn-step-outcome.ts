@@ -13,6 +13,8 @@ export class EndedTurn {
   constructor(
     readonly kind: TurnEndingKind,
     readonly outcome: Outcome<string>,
+    // The model's words above the harness line, on an exhausted turn that got them.
+    readonly closingSummary: string | null = null,
   ) {}
 
   turnEnded(): this is EndedTurn {
@@ -30,8 +32,12 @@ export class TurnContinues {
 // Built here rather than at the call sites, so a step reads as the decision it
 // made rather than as the class it constructs.
 export class TurnStepOutcomes {
-  static endedTurn(kind: TurnEndingKind, outcome: Outcome<string>): EndedTurn {
-    return new EndedTurn(kind, outcome)
+  static endedTurn(
+    kind: TurnEndingKind,
+    outcome: Outcome<string>,
+    closingSummary: string | null = null,
+  ): EndedTurn {
+    return new EndedTurn(kind, outcome, closingSummary)
   }
 
   static keepGoing(): TurnStepOutcome {

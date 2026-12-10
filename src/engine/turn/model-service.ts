@@ -3,6 +3,7 @@ import { ChatTurn } from '../../model/providers/models/chat-turn'
 import { Outcome } from '../../shared/models/outcome'
 import {
   ChatProvider,
+  ToolChoice,
   ModelRequest,
   ModelRequestParts,
   PromptFactory,
@@ -38,6 +39,29 @@ export class ModelService {
   ) {}
 
   async askModel(budget: TurnBudget): Promise<Outcome<ChatTurn>> {
+    return this.ask(budget, 'auto')
+  }
+
+  // The summary on exhaustion: the tools stay listed, so the request matches the
+  // turn's others, and none may be called.
+  async askModelWithToolsOff(budget: TurnBudget): Promise<Outcome<ChatTurn>> {
+    return this.ask(budget, 'none')
+  }
+
+  // The rejected reply and the correction both go into the history, because a
+  // model shown only the correction cannot see which reply drew it. The
+  // correction is a user message rather than a tool result: no call was made,
+  // so there is no id to answer.
+  correctAnswer(rejectedReply: string, correction: string): void {
+    this.sessionRepository.appendChatMessage(ChatMessage.model(rejectedReply))
+    this.sessionRepository.appendChatMessage(ChatMessage.user(correction))
+  }
+
+  getHistoryLength(): number {
+    return this.sessionRepository.chatHistory().length
+  }
+
+  private async ask(budget: TurnBudget, toolChoice: ToolChoice): Promise<Outcome<ChatTurn>> {
     const history = HistoryAbridger.abridge(this.sessionRepository.sessionHistory())
     const request = await this.requestForModel(budget, history.getMessages())
     const parts = PromptFactory.build(request)
@@ -53,25 +77,13 @@ export class ModelService {
       this.harnessToolsService.getToolCallSchemas(this.currentTurnRepository.definesSkills()),
       this.turnCancellationController.signal(),
       stopwatch,
+      toolChoice,
     )
     const durationMs = this.nowMsFn() - startedAtMs
     this.recordCallEnded(durationMs, answer, stopwatch.getTiming())
     this.turnProgressPublisher.modelCallEndedFn(durationMs)
 
     return answer
-  }
-
-  // The rejected reply and the correction both go into the history, because a
-  // model shown only the correction cannot see which reply drew it. The
-  // correction is a user message rather than a tool result: no call was made,
-  // so there is no id to answer.
-  correctAnswer(rejectedReply: string, correction: string): void {
-    this.sessionRepository.appendChatMessage(ChatMessage.model(rejectedReply))
-    this.sessionRepository.appendChatMessage(ChatMessage.user(correction))
-  }
-
-  getHistoryLength(): number {
-    return this.sessionRepository.chatHistory().length
   }
 
   // The reach is read here rather than deeper down, so every message the turn

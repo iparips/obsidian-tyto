@@ -24,9 +24,22 @@ export class TurnOutcomes {
       TurnEndingKind.Exhausted,
       Outcomes.failure(
         'chat',
-        `Tyto ran out of steps for this turn after ${maxIterations}. The steps list shows where they went. Try a smaller instruction, or say which note to use.`,
+        `${TurnOutcomes.ranOutLine(maxIterations)} The steps list shows where they went.`,
       ),
     )
+  }
+
+  // The summary is the record of the turn, so the line states only the fact.
+  static exhaustedAfterSummary(maxIterations: number, summary: string): EndedTurn {
+    return TurnStepOutcomes.endedTurn(
+      TurnEndingKind.Exhausted,
+      Outcomes.failure('chat', TurnOutcomes.ranOutLine(maxIterations)),
+      summary,
+    )
+  }
+
+  private static ranOutLine(maxIterations: number): string {
+    return `Tyto ran out of steps for this turn after ${maxIterations}.`
   }
 
   // The history keeps the fact rather than the partial results, so the next turn

@@ -524,14 +524,16 @@ describe('EditEngine', () => {
       expect(warnings).toEqual([])
     })
 
-    it('suggests a way forward when the iteration cap is reached', async () => {
+    it('points at the steps list when the iteration cap is reached and no summary came', async () => {
       complete.mockResolvedValue(
         Outcomes.success(aToolTurn(aToolCall('insert_at', { location: 'note_end', content: 'x' }))),
       )
 
       const { outcome } = await engine.processUtterance('edit')
 
-      expect(outcome.hasFailed() && outcome.message).toContain('Try a smaller instruction')
+      expect(outcome.hasFailed() && outcome.message).toContain(
+        'The steps list shows where they went.',
+      )
     })
   })
 

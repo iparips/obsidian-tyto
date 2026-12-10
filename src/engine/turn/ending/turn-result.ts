@@ -9,14 +9,19 @@ export class TurnResult {
   private constructor(
     readonly kind: TurnEndingKind,
     readonly outcome: Outcome<string>,
+    readonly closingSummary: string | null,
   ) {}
 
-  static of(kind: TurnEndingKind, outcome: Outcome<string>): TurnResult {
-    return new TurnResult(kind, outcome)
+  static of(
+    kind: TurnEndingKind,
+    outcome: Outcome<string>,
+    closingSummary: string | null = null,
+  ): TurnResult {
+    return new TurnResult(kind, outcome, closingSummary)
   }
 
   static ofEndedTurn(endedTurn: EndedTurn): TurnResult {
-    return new TurnResult(endedTurn.kind, endedTurn.outcome)
+    return new TurnResult(endedTurn.kind, endedTurn.outcome, endedTurn.closingSummary)
   }
 
   answered(): boolean {

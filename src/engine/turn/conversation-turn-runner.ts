@@ -39,7 +39,19 @@ export class ConversationTurnRunner {
       const turnStepOutcome = await this.runTurnStep(spend)
       if (turnStepOutcome.turnEnded()) return this.recordEndingAndGetResult(turnStepOutcome)
     }
-    return this.recordEndingAndGetResult(TurnOutcomes.exhausted(spend.iterationCounter.max()))
+    return this.recordEndingAndGetResult(await this.endExhaustedTurn(spend))
+  }
+
+  // After the loop rather than inside it, so the summary request spends nothing.
+  private async endExhaustedTurn(spend: TurnSpend): Promise<EndedTurn> {
+    if (this.cancellationController.isCancelled())
+      return this.turnEndingService.endTurnAsCancelled(this.repository.notesWritten())
+    const answer = await this.modelService.askModelWithToolsOff(spend.iterationCounter.budget())
+    return this.turnEndingService.endTurnAsExhausted(
+      answer,
+      spend.iterationCounter.max(),
+      this.repository.notesWritten(),
+    )
   }
 
   private recordEndingAndGetResult(endedTurn: EndedTurn): TurnResult {
