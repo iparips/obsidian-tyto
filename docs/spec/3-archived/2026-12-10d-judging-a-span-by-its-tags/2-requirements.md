@@ -84,7 +84,7 @@ The release-3 prompt fixture is untouched: the search section appears only where
 
 ### Project
 
-- [2026-12-09g-answering-when-i-last](../../3-archived/2026-12-09g-answering-when-i-last/1-index.md) - open when changing the matching-tags line or the tag-alone rule: both came from it
+- [2026-12-09g-answering-when-i-last](../2026-12-09g-answering-when-i-last/1-index.md) - open when changing the matching-tags line or the tag-alone rule: both came from it
 
 ### Architecture
 
