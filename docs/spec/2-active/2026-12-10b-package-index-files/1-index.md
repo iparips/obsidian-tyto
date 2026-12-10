@@ -1,0 +1,12 @@
+---
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+# Package Index Files: Spec
+
+Gives each main package an index.ts of re-exports, so its public classes show at the top of the file tree.
+
+- [2-requirements.md](2-requirements.md) - why the tree does not explain itself today, which folders get an index, and the prerequisite
+- [3-decisions.md](3-decisions.md) - D1, D2, D3, D5 and D6, all resolved
+- [4-acceptance-criteria.md](4-acceptance-criteria.md) - the plugin loads, the settings tab opens, the lint rule bites and the bundle holds its size
