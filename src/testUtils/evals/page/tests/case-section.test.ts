@@ -69,6 +69,22 @@ describe('CaseSection', () => {
       ])
     })
 
+    it('prints a single utterance as a quote', () => {
+      const html = CaseSection.build(tallyOf(new RunPassed([])))
+
+      expect(linesOf(html, '<blockquote>')).toEqual(['<blockquote>do the thing</blockquote>'])
+    })
+
+    it('numbers each utterance of a several-utterance case', () => {
+      const evalCase = anEvalCase({ ...CASE, utterances: ['What was hard', 'Tell me more'] })
+
+      const html = CaseSection.build(CaseTally.of(evalCase, [new RunPassed([])], [aRunRecord()]))
+
+      expect(linesOf(html, '<blockquote>')).toEqual([
+        '<blockquote><ol><li>What was hard</li><li>Tell me more</li></ol></blockquote>',
+      ])
+    })
+
     it('counts errored runs apart from the pass count', () => {
       const html = CaseSection.build(tallyOf(new RunPassed([]), new RunErrored('timed out')))
 

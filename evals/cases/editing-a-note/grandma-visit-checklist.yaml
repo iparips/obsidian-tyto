@@ -10,7 +10,8 @@ given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
 when:
-  utterance: 'Add a heading Grandma visit to my daily note with a checklist: bring milk, do the conditions report, unpack bedroom'
+  utterances:
+    - 'Add a heading Grandma visit to my daily note with a checklist: bring milk, do the conditions report, unpack bedroom'
 then:
   vault:
     note:

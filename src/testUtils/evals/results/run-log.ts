@@ -30,12 +30,18 @@ export class RunLog {
       ...RunLog.section('Test intent', [evalCase.testIntent]),
       ...RunLog.section('Rationale', [evalCase.rationale]),
       ...RunLog.section('Given', GivenSection.build(evalCase)),
-      ...RunLog.section('When', [`> ${evalCase.utterance}`]),
+      ...RunLog.section('When', RunLog.buildWhen(evalCase.utterances)),
       ...RunLog.section('Then', RunLog.buildThen(outcome)),
       ...RunLog.section('Spend', [RunLog.describeSpend(suiteRun, record)]),
       ...RunLog.section('Vault diff', RunLog.buildDiff(record)),
       ...RunLog.section('Transcript', [RunLog.describeTranscript(runNumber, transcriptKept)]),
     ].join('\n')
+  }
+
+  // Several utterances are numbered, in the order they run.
+  private static buildWhen(utterances: readonly string[]): string[] {
+    if (utterances.length === 1) return [`> ${utterances[0]}`]
+    return utterances.map((utterance, at) => `> ${at + 1}. ${utterance}`)
   }
 
   private static describeSpend(suiteRun: SuiteRun, record: RunRecord): string {

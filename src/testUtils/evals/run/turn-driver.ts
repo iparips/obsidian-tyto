@@ -11,15 +11,19 @@ import { EvalCase } from '../case/eval-case'
 import { EvalSettings } from './eval-settings'
 import { FakeApp } from './fake-app'
 import { PanelRecorder } from './panel-recorder'
-import { RunRecord } from './run-record'
+import { RunRecord, TurnRecord } from './run-record'
 import { SampleVault } from '../vault/sample-vault'
 import { ScriptedAnswerer } from './scripted-answerer'
 import { TrajectoryReader } from './trajectory-reader'
 import { RunTimeLimit } from './run-time-limit'
+import { TurnEndingKind } from '../../../engine/turn/ending/turn-ending-kind'
 import { EVAL_MODEL, EVAL_REASONING_EFFORT, RUN_TIMEOUT_MS } from '../eval-config'
 
+type Run = ReturnType<TurnDriver['buildRun']>
+
 // One run of a case against a fresh copy of the vault, through the shipped
-// wiring: EngineFactory over a FakeApp, with only the user scripted.
+// wiring: EngineFactory over a FakeApp, with only the user scripted. Each
+// utterance is a turn in the same session.
 export class TurnDriver {
   constructor(
     private sampleVault: SampleVault,
@@ -42,26 +46,60 @@ export class TurnDriver {
     )
     const notesBefore = TurnDriver.getNotesAsShown(app, evalCase)
     const run = this.buildRun(app, evalCase, nowFn)
-    const limit = new RunTimeLimit(this.runTimeoutMs, () => run.engine.cancelTurn())
-    const result = await run.engine.processUtterance(evalCase.utterance)
-    limit.clear()
-    run.panel.recordResult(result)
+    const { turns, timedOut } = await this.driveTurns(run, evalCase.utterances)
     await app.saveOpenEditors()
     return {
-      calls: TrajectoryReader.read(run.sessions.chatHistory()),
+      calls: turns.flatMap((turn) => turn.calls),
       turnSteps: run.transcript.recordedSteps().length,
-      result,
+      result: turns[turns.length - 1].result,
+      turns,
       notesBefore,
       notesAfter: app.getNotes(),
       createdByCommands: app.getNotesCreatedByCommands(),
       unscriptedAsks: run.answerer.getUnscriptedAsks(),
       answers: run.panel.getAnswers(),
       transcript: Transcript.build(run.sourceBuilder.build(run.panel.getItems())),
-      timedOut: limit.hasPassed(),
+      timedOut,
       providerCalls: run.transcript
         .recordedSteps()
         .flatMap((step) => (step.providerCall ? [step.providerCall] : [])),
     }
+  }
+
+  // Stops after a turn that failed or timed out: a later utterance would run on a broken session.
+  private async driveTurns(
+    run: Run,
+    utterances: readonly string[],
+  ): Promise<{ turns: TurnRecord[]; timedOut: boolean }> {
+    const turns: TurnRecord[] = []
+    for (const [at, utterance] of utterances.entries()) {
+      if (at > 0) run.panel.recordUtterance(utterance)
+      const { turn, timedOut } = await this.driveTurn(run, utterance)
+      turns.push(turn)
+      if (timedOut || turn.result.kind === TurnEndingKind.Failed) return { turns, timedOut }
+    }
+    return { turns, timedOut: false }
+  }
+
+  // A turn's record is what it appended to the session, the transcript and the panel.
+  private async driveTurn(
+    run: Run,
+    utterance: string,
+  ): Promise<{ turn: TurnRecord; timedOut: boolean }> {
+    const messagesBefore = run.sessions.chatHistory().length
+    const stepsBefore = run.transcript.recordedSteps().length
+    const answersBefore = run.panel.getAnswers().length
+    const limit = new RunTimeLimit(this.runTimeoutMs, () => run.engine.cancelTurn())
+    const result = await run.engine.processUtterance(utterance)
+    limit.clear()
+    run.panel.recordResult(result)
+    const turn = {
+      calls: TrajectoryReader.read(run.sessions.chatHistory().slice(messagesBefore)),
+      turnSteps: run.transcript.recordedSteps().length - stepsBefore,
+      result,
+      answers: run.panel.getAnswers().slice(answersBefore),
+    }
+    return { turn, timedOut: limit.hasPassed() }
   }
 
   private buildRun(app: FakeApp, evalCase: EvalCase, nowFn: () => Date) {
@@ -69,7 +107,7 @@ export class TurnDriver {
     const target = evalCase.target === null ? null : app.vault.getFileByPath(evalCase.target)
     const sessions = new SessionRepository(target)
     const transcript = new TranscriptRepository()
-    const panel = new PanelRecorder(evalCase.utterance, evalCase.target, transcript)
+    const panel = new PanelRecorder(evalCase.utterances[0], evalCase.target, transcript)
     const answerer = new ScriptedAnswerer(evalCase.answers, evalCase.openMode, panel)
     const engine = new EngineFactory(new PluginScope(app.asApp(), () => settings), nowFn).build(
       this.provider,

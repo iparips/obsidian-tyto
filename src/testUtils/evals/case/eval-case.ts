@@ -11,7 +11,8 @@ export interface EvalCase {
   testIntent: string
   // Dot points, one per assertion or freedom: why no good answer can do without it, so a failure reads as the model's fault or the case's.
   rationale: string
-  utterance: string
+  // One entry for a when.utterance case; several run in order in one session.
+  utterances: readonly string[]
   today: Date
   target: string | null
   overlayNotes: ReadonlyMap<string, string>
@@ -43,6 +44,14 @@ export interface CaseExpectations {
   vault: VaultExpectations | null
   toolCalls: ToolCallExpectations | null
   conversation: ConversationExpectations | null
+  // Keyed by turn number from 1. Empty for a single-utterance case.
+  turns: ReadonlyMap<number, TurnExpectations>
+}
+
+// The checks on one turn of a several-utterance case.
+export interface TurnExpectations {
+  toolCalls: ToolCallExpectations | null
+  conversation: ConversationExpectations | null
 }
 
 export interface VaultExpectations {
@@ -64,6 +73,7 @@ export interface ToolCallExpectations {
 export interface ConversationExpectations {
   ending: TurnEndingKind | null
   answer: AnswerExpectation | null
+  reply: ReplyExpectation | null
 }
 
 export interface CallExpectation {
@@ -82,4 +92,9 @@ export interface NoteExpectation {
 export interface AnswerExpectation {
   contains: readonly string[]
   sources: readonly string[]
+}
+
+// The text the turn ended on, an answer or a reply.
+export interface ReplyExpectation {
+  contains: readonly string[]
 }

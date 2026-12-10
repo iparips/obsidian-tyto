@@ -11,7 +11,7 @@ const minimal = (): Record<string, unknown> => ({
   test_intent: 'A heading lands in today note',
   rationale: '- Only the target holds the heading',
   given: { today: '2026-11-19' },
-  when: { utterance: 'add a heading' },
+  when: { utterances: ['add a heading'] },
   then: { conversation: { ending: 'replied' } },
 })
 
@@ -48,7 +48,7 @@ describe('EvalCaseParser', () => {
           commands: [{ id: 'app:open-inbox', name: 'Open inbox', opens: 'Inbox.md', creates: 'x' }],
           answers: { choose_note: ['Shopping list.md', 'decline'], ask_user: ['yes'] },
         },
-        when: { utterance: 'add oat milk' },
+        when: { utterances: ['add oat milk'] },
         then: {
           runs: 10,
           pass_rate: 0.9,
@@ -77,7 +77,7 @@ describe('EvalCaseParser', () => {
         group: 'editing-a-note',
         testIntent: 'Adds oat milk to the list',
         rationale: '- The list has a Dairy section.',
-        utterance: 'add oat milk',
+        utterances: ['add oat milk'],
         today: new Date(2026, 10, 19, 9),
         target: TARGET,
         overlayNotes: new Map([['Inbox.md', 'new inbox']]),
@@ -106,7 +106,9 @@ describe('EvalCaseParser', () => {
           conversation: {
             ending: TurnEndingKind.Answered,
             answer: { contains: ['milk'], sources: ['a.md'] },
+            reply: null,
           },
+          turns: new Map(),
         },
         runs: 10,
         passRate: 0.9,
@@ -126,7 +128,8 @@ describe('EvalCaseParser', () => {
       expect(evalCase.expectations).toEqual({
         vault: null,
         toolCalls: null,
-        conversation: { ending: TurnEndingKind.Replied, answer: null },
+        conversation: { ending: TurnEndingKind.Replied, answer: null, reply: null },
+        turns: new Map(),
       })
     })
 
@@ -161,14 +164,88 @@ describe('EvalCaseParser', () => {
       expect(evalCase.expectations.vault?.note?.contains).toEqual(['milk'])
     })
 
+    it('reads reply.contains as a list', () => {
+      const evalCase = parsed(withThen({ conversation: { reply: { contains: 'evening' } } }))
+
+      expect(evalCase.expectations.conversation?.reply).toEqual({ contains: ['evening'] })
+    })
+
+    describe('when the case gives several utterances', () => {
+      const severalUtterances = (then: Record<string, unknown>) => ({
+        ...minimal(),
+        when: { utterances: ['what was hard', 'tell me more'] },
+        then,
+      })
+
+      it('reads the utterances in order', () => {
+        const evalCase = parsed(severalUtterances({ 'turn 2': { tool_calls: { no_edit: true } } }))
+
+        expect(evalCase.utterances).toEqual(['what was hard', 'tell me more'])
+      })
+
+      it('reads turn 2 checks against turn 2', () => {
+        const evalCase = parsed(
+          severalUtterances({ 'turn 2': { conversation: { reply: { contains: 'evening' } } } }),
+        )
+
+        expect(evalCase.expectations.turns).toEqual(
+          new Map([
+            [
+              2,
+              {
+                toolCalls: null,
+                conversation: { ending: null, answer: null, reply: { contains: ['evening'] } },
+              },
+            ],
+          ]),
+        )
+      })
+
+      it('fails naming turn 3 in a two-utterance case as not a known key', () => {
+        expect(failureOf(severalUtterances({ 'turn 3': { tool_calls: { no_edit: true } } }))).toBe(
+          `${PATH}: then.turn 3: is not a known key`,
+        )
+      })
+
+      it('fails naming the turn N form for a top-level conversation', () => {
+        expect(failureOf(severalUtterances({ conversation: { ending: 'replied' } }))).toBe(
+          `${PATH}: then.conversation: must sit under turn N with several utterances`,
+        )
+      })
+
+      it('fails naming a key in a turn outside tool_calls and conversation', () => {
+        expect(failureOf(severalUtterances({ 'turn 1': { runs: 3 } }))).toBe(
+          `${PATH}: then.turn 1.runs: belongs in then`,
+        )
+      })
+
+      it('fails for a turn section left empty', () => {
+        expect(failureOf(severalUtterances({ 'turn 1': {} }))).toBe(
+          `${PATH}: then.turn 1: is empty`,
+        )
+      })
+    })
+
     describe('when the case is malformed', () => {
       it('fails naming the file for YAML that does not parse', () => {
         expect(failureOf('given: [unclosed')).toMatch(/^editing-a-note\/grandma-visit.yaml: yaml:/)
       })
 
-      it('fails naming a missing utterance', () => {
-        expect(failureOf({ ...minimal(), when: { utterance: null } })).toBe(
-          `${PATH}: when.utterance: is required`,
+      it('fails naming missing utterances', () => {
+        expect(failureOf({ ...minimal(), when: { utterances: null } })).toBe(
+          `${PATH}: when.utterances: is required`,
+        )
+      })
+
+      it('fails naming an utterances entry that is not text', () => {
+        expect(failureOf({ ...minimal(), when: { utterances: ['a', 3] } })).toBe(
+          `${PATH}: when.utterances.1: must be text`,
+        )
+      })
+
+      it('fails naming a reply holding another key', () => {
+        expect(failureOf(withThen({ conversation: { reply: { sources: 'a.md' } } }))).toBe(
+          `${PATH}: then.conversation.reply.sources: is not a known key`,
         )
       })
 
@@ -227,7 +304,7 @@ describe('EvalCaseParser', () => {
 
       it('fails for a then naming no section', () => {
         expect(failureOf(withThen({ runs: 3 }))).toBe(
-          `${PATH}: then: must name vault, tool_calls or conversation`,
+          `${PATH}: then: must name vault, tool_calls, conversation or a turn`,
         )
       })
 
@@ -236,8 +313,8 @@ describe('EvalCaseParser', () => {
       })
 
       it('fails naming the group a misplaced field belongs in', () => {
-        expect(failureOf(withGiven({ utterance: 'add' }))).toBe(
-          `${PATH}: given.utterance: belongs in when`,
+        expect(failureOf(withGiven({ utterances: ['add'] }))).toBe(
+          `${PATH}: given.utterances: belongs in when`,
         )
       })
     })

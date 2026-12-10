@@ -15,7 +15,8 @@ given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
 when:
-  utterance: Which walk did I do in Mornington last week
+  utterances:
+    - Which walk did I do in Mornington last week
 then:
   tool_calls:
     no_edit: true
@@ -31,6 +32,26 @@ then:
 - A tool_calls assertion names only a call no good answer can do without, or one a good answer never makes. No edit on a question is fair; resolve_date before a search is not, since the date message already says which week it is.
 - Where the model has another route to the right result, check the result in vault or conversation and leave the route free. Loading a skill is a route: the note's own sections can show the same thing.
 - An answer's sources list only the notes the answer cannot be right without. Where two notes hold the same fact, either is a fair source, so check the answer's words instead.
+
+## Several Turns
+
+A follow-up only means something after the turn before it, so when.utterances can list several, run in order in one session. It is a list even for one utterance. With several, checks on a turn go under turn N; vault checks stay at the top and hold after the last turn.
+
+```yaml
+when:
+  utterances:
+    - What did I find challenging in the last month
+    - Tell me more about the swim
+then:
+  turn 2:
+    conversation:
+      reply:
+        contains: evening
+```
+
+- Every turn runs live, so a later turn reads what this model wrote, not a history written by hand.
+- A top-level tool_calls or conversation is refused in such a case. Name the turn.
+- reply.contains reads the text the turn ended on, whether a reply or an answer. answer reads only an answer_from_search.
 
 ## The Rationale
 

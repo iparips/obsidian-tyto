@@ -18,7 +18,8 @@ export class PanelRecorder {
 
   constructor(
     utterance: string,
-    target: string | null,
+    // Moves with the session, so a later utterance opens its turn where the last left off.
+    private target: string | null,
     // The run's own, since a published progress line advances its step range.
     private transcriptRepository: TranscriptRepository,
   ) {
@@ -28,6 +29,11 @@ export class PanelRecorder {
       target,
     })
     this.subscribeAsThePanelDoes()
+  }
+
+  // Opens the next turn of the run, as the constructor opens the first.
+  recordUtterance(utterance: string): void {
+    this.dispatch({ type: 'transcript', text: utterance, target: this.target })
   }
 
   buildPublisher(): TurnProgressPublisher {
@@ -81,6 +87,7 @@ export class PanelRecorder {
     this.listeners.spends.subscribe((spend) => this.dispatch({ type: 'turnSpent', ...spend }))
     this.listeners.answers.subscribe((answer) => this.dispatch({ type: 'answer', ...answer }))
     this.listeners.retargets.subscribe((report) => {
+      this.target = report.path
       if (!report.byUser) this.dispatch({ type: 'targetMoved', path: report.path })
     })
   }

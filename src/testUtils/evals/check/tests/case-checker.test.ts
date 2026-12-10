@@ -3,7 +3,7 @@ import { CaseChecker } from '../case-checker'
 import { CheckedAssertion } from '../checked-assertion'
 import { RunErrored, RunFailed, RunPassed } from '../run-outcome'
 import { anEvalCase } from '../../eval-case-builder'
-import { aRecordedCall, aRunRecord } from '../../run-record-builder'
+import { aRecordedCall, aRunRecord, aTurnRecord } from '../../run-record-builder'
 import { TurnResult } from '../../../../engine/turn/ending/turn-result'
 import { TurnEndingKind } from '../../../../engine/turn/ending/turn-ending-kind'
 import { Outcomes } from '../../../../shared/models/outcome'
@@ -75,7 +75,8 @@ describe('CaseChecker', () => {
             noEdit: false,
             maxTurnSteps: null,
           },
-          conversation: { ending: TurnEndingKind.Replied, answer: null },
+          conversation: { ending: TurnEndingKind.Replied, answer: null, reply: null },
+          turns: new Map(),
         },
       })
 
@@ -89,6 +90,82 @@ describe('CaseChecker', () => {
           CheckedAssertion.held('conversation', 'ending', 'replied', 'replied'),
         ]),
       )
+    })
+
+    describe('when the case gives several utterances', () => {
+      const REPLIED = aTurnRecord()
+      const expectingTurn2Ending = () =>
+        anEvalCase({
+          utterances: ['what was hard', 'tell me more'],
+          expectations: {
+            vault: null,
+            toolCalls: null,
+            conversation: null,
+            turns: new Map([
+              [
+                2,
+                {
+                  toolCalls: null,
+                  conversation: { ending: TurnEndingKind.Replied, answer: null, reply: null },
+                },
+              ],
+            ]),
+          },
+        })
+
+      it('errors a run whose first turn failed', () => {
+        const failed = aTurnRecord({
+          result: TurnResult.of(
+            TurnEndingKind.Failed,
+            Outcomes.failure('chat', 'API responded 500'),
+          ),
+        })
+
+        expect(
+          CaseChecker.check(expectingTurn2Ending(), aRunRecord({ turns: [failed, REPLIED] })),
+        ).toEqual(new RunErrored('API responded 500'))
+      })
+
+      it('holds a passing turn 2 check, labelled turn 2', () => {
+        const outcome = CaseChecker.check(
+          expectingTurn2Ending(),
+          aRunRecord({ turns: [REPLIED, REPLIED] }),
+        )
+
+        expect(outcome).toEqual(
+          new RunPassed([
+            SCRIPTED,
+            NOTHING_CHANGED,
+            CheckedAssertion.held('turn 2 conversation', 'ending', 'replied', 'replied'),
+          ]),
+        )
+      })
+
+      it('breaks a check on a turn that never ran', () => {
+        const outcome = CaseChecker.check(expectingTurn2Ending(), aRunRecord({ turns: [REPLIED] }))
+
+        expect(outcome).toEqual(
+          new RunFailed([
+            SCRIPTED,
+            NOTHING_CHANGED,
+            CheckedAssertion.broken('turn 2 conversation', 'ran', 'turn 2 ran', 'did not run'),
+          ]),
+        )
+      })
+    })
+  })
+
+  describe('CheckedAssertion.inTurn', () => {
+    const assertion = CheckedAssertion.broken('conversation', 'reply.contains', 'evening', 'x')
+
+    it('keeps the verdict and reads its section as the turn', () => {
+      expect(assertion.inTurn(2)).toEqual(
+        CheckedAssertion.broken('turn 2 conversation', 'reply.contains', 'evening', 'x'),
+      )
+    })
+
+    it('keys apart from the same assertion in another turn', () => {
+      expect(assertion.inTurn(2).getKey()).not.toBe(assertion.inTurn(3).getKey())
     })
   })
 })

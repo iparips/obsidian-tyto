@@ -215,5 +215,68 @@ describe('TurnDriver', () => {
 
       expect(second.notesBefore.get(DAILY_TODAY)).toBe('# 11-19-Thu\n\n## Log\n')
     })
+
+    it('records one turn equal to the run for a single utterance', async () => {
+      respondsWith(aToolTurn(aToolCall('resolve_date', { phrase: 'yesterday' })))
+
+      const record = await drive()
+
+      expect(record.turns).toEqual([
+        {
+          calls: record.calls,
+          turnSteps: record.turnSteps,
+          result: record.result,
+          answers: record.answers,
+        },
+      ])
+    })
+
+    describe('when the case gives two utterances', () => {
+      const TWO = { utterances: ['what day was yesterday', 'and the day before'] }
+
+      it('sends the second in the same session, seeing the first reply', async () => {
+        respondsWith(aTextTurn('It was Wednesday.'))
+
+        await drive(TWO)
+
+        expect(sentAt(1).some((message) => message.content === 'It was Wednesday.')).toBe(true)
+      })
+
+      it('records each turn apart and the run over both', async () => {
+        respondsWith(
+          aToolTurn(aToolCall('resolve_date', { phrase: 'yesterday' })),
+          aTextTurn('It was Wednesday.'),
+        )
+
+        const record = await drive(TWO)
+
+        expect({
+          turns: record.turns.map((turn) => ({
+            calls: turn.calls.map((call) => call.name),
+            turnSteps: turn.turnSteps,
+            reply: turn.result.outcome.succeeded() && turn.result.outcome.value,
+          })),
+          calls: record.calls.map((call) => call.name),
+          turnSteps: record.turnSteps,
+          result: record.result,
+        }).toEqual({
+          turns: [
+            { calls: ['resolve_date'], turnSteps: 2, reply: 'It was Wednesday.' },
+            { calls: [], turnSteps: 1, reply: 'done' },
+          ],
+          calls: ['resolve_date'],
+          turnSteps: 3,
+          result: record.turns[1].result,
+        })
+      })
+
+      it('runs no second turn after a first that fails', async () => {
+        complete.mockResolvedValueOnce(Outcomes.failure('chat', 'API responded 500'))
+
+        const record = await drive(TWO)
+
+        expect([complete.mock.calls.length, record.turns.length]).toEqual([1, 1])
+      })
+    })
   })
 })

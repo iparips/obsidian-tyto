@@ -70,6 +70,8 @@ updated: 2026-12-10
 - src/testUtils/evals/eval-config.ts:21 - EVAL_GROUP_ORDER
 - src/testUtils/evals/eval-case-builder.ts:10 - the builder's default utterance
 - src/testUtils/evals/case/tests/eval-case-parser.test.ts:80, results/tests/run-log.test.ts:24 and report/tests/failure-report.test.ts:13 - test literals setting utterance, each becoming utterances
+- src/testUtils/evals/case/tests/eval-case-parser.test.ts and run/tests/eval-settings.test.ts - YAML documents with when: { utterance }, each becoming a list
+- evals/cases, every group - the ten when.utterance cases, each becoming a list of one
 - src/testUtils/evals/eval-case-builder.ts:17 - the expectations literal, gaining turns: new Map()
 - src/testUtils/evals/run-record-builder.ts:7-20 - aRunRecord, gaining turns, defaulted to one turn built from its own calls, turnSteps, result and answers
 - src/testUtils/evals/check/tests/conversation-check.test.ts:19, 27, 42 and 52, case-checker.test.ts:67 and 78, case/tests/eval-case-parser.test.ts:87 and 129, results/tests/results-folder.test.ts:254 and check/tests/vault-check.test.ts:31 - test literals of CaseExpectations or ConversationExpectations, each gaining turns or reply: null

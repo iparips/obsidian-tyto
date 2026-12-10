@@ -1,5 +1,7 @@
 // given holds the one assertion no case writes: every question the model asked had a scripted answer.
-export type AssertionSection = 'given' | 'vault' | 'tool_calls' | 'conversation'
+export type AssertionSection = 'given' | 'vault' | TurnSection | `turn ${number} ${TurnSection}`
+
+type TurnSection = 'tool_calls' | 'conversation'
 
 // One assertion a check made, held or broken, in words a log and an issue line print.
 export class CheckedAssertion {
@@ -37,6 +39,18 @@ export class CheckedAssertion {
     actual: string,
   ): CheckedAssertion {
     return new CheckedAssertion(section, assertion, expected, actual, held)
+  }
+
+  // The same assertion, labelled with the turn of a several-utterance case it checked.
+  inTurn(turn: number): CheckedAssertion {
+    const section = this.section.replace(/^turn \d+ /, '') as TurnSection
+    return new CheckedAssertion(
+      `turn ${turn} ${section}`,
+      this.assertion,
+      this.expected,
+      this.actual,
+      this.held,
+    )
   }
 
   // What two runs breaking the same assertion share, so the tally can count them together.

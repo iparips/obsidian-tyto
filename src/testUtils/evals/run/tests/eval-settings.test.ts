@@ -11,7 +11,7 @@ const aCase = (given: Record<string, unknown> = {}): EvalCase => {
       test_intent: 'd',
       rationale: '- r',
       given: { today: '2026-11-19', ...given },
-      when: { utterance: 'u' },
+      when: { utterances: ['u'] },
       then: { tool_calls: { no_edit: true } },
     }),
   )

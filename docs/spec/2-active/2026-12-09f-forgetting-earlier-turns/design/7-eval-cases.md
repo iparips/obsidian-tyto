@@ -5,7 +5,7 @@ updated: 2026-12-10
 
 # Eval Cases Over Several Turns
 
-A case may give when.utterances, a list run live in order in one session (D1). Checks on a turn sit under turn N, which holds the same tool_calls and conversation sections a single-utterance case holds at the top of then.
+when.utterances is a list, run live in order in one session (D1). It is the only spelling, and a list even for one utterance. Checks on a turn sit under turn N, which holds the same tool_calls and conversation sections a single-utterance case holds at the top of then.
 
 ## The Syntax
 
@@ -28,11 +28,11 @@ then:
     changed_only: []
 ```
 
-- when takes utterance or utterances, never both. utterances is a list of at least two: one utterance is when.utterance, so there is one way to write it.
-- then allows turn 1 to turn N, where N is the number of utterances. Each is a mapping of tool_calls and conversation, read by the existing ToolCallsParser and ConversationParser, the latter gaining reply.
+- when takes utterances alone: a list of at least one string. when.utterance is gone, and the ten cases that used it move to a list of one, so a case has one way to write it.
+- With several utterances, then allows turn 1 to turn N, where N is the number of utterances. A single-utterance case keeps its checks at the top of then and has no turn N sections. Each is a mapping of tool_calls and conversation, read by the existing ToolCallsParser and ConversationParser, the latter gaining reply.
 - In a several-utterance case, a top-level tool_calls or conversation fails, naming the turn N form. Which turn it meant would be a guess.
 - vault, runs and pass_rate stay at the top of then. Vault checks hold after the last turn.
-- A single-utterance case is unchanged, so no existing case is edited.
+- A single-utterance case is checked as before; only its when changes, to a list of one.
 
 ## The Reply Check
 
@@ -41,10 +41,10 @@ Requirements ask what a turn's answer contains, but a follow-up such as "which n
 ## Running And Checking A Case
 
 - TurnDriver sends each utterance through processUtterance in turn, each under its own RunTimeLimit, and records a TurnRecord per turn.
-- A turn's calls are TrajectoryReader over that turn's messages in sessionHistory(), its steps the transcript steps it added, its answers the panel answers it added.
+- A turn's calls are TrajectoryReader over the messages it appended to chatHistory(), its steps the transcript steps it added, its answers the panel answers it added. Slicing chatHistory needs nothing from commit 3, and nothing is appended between turns.
 - The driver stops after a turn that failed or timed out, since later utterances would run on a broken session.
 - RunRecord keeps its fields: calls, turnSteps and answers over the whole run, result the last turn's. A single-utterance run is therefore read as today.
-- CaseChecker errors the run where any turn failed or timed out, checks vault once, and checks each turn N against record.turns[N - 1]. A turn that never ran gives one broken assertion, "turn N ran".
+- CaseChecker errors the run where any turn failed or timed out, checks vault once, and checks each turn N against record.turns[N - 1]. A turn that never ran gives one broken assertion, "turn N ran", in turn N conversation.
 - Each per-turn assertion is labelled turn N tool_calls or turn N conversation, so every printer of a section names the turn without changing.
 
 ## New Interfaces
@@ -53,7 +53,7 @@ src/testUtils/evals/case/eval-case.ts, existing types.
 
 ```ts
 export interface EvalCase {
-  // Replaces utterance: string. One entry for a when.utterance case.
+  // Replaces utterance: string. At least one entry.
   utterances: readonly string[]
 }
 export interface CaseExpectations {
@@ -74,7 +74,7 @@ export interface ReplyExpectation {
 
 The readers of utterance move to utterances: TurnDriver, PanelRecorder's construction, CaseSection, RunLog and FailureReport, which number them where there are several. EvalCaseBuilder defaults utterances to ['do the thing'].
 
-src/testUtils/evals/case/case-groups.ts: WHEN_KEYS gains 'utterances'. ThenParser.parse gains a last parameter, utteranceCount: number, and allows THEN_KEYS plus turn 1 to turn utteranceCount.
+src/testUtils/evals/case/case-groups.ts: WHEN_KEYS becomes ['utterances']. ThenParser.parse gains a last parameter, utteranceCount: number, and allows THEN_KEYS plus, when utteranceCount is above one, turn 1 to turn utteranceCount.
 
 src/testUtils/evals/run/run-record.ts, existing types.
 

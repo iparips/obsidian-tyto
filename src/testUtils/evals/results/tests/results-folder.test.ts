@@ -255,6 +255,7 @@ describe('ResultsFolder', () => {
           vault: { note: null, changedOnly: [] },
           toolCalls: null,
           conversation: null,
+          turns: new Map(),
         },
         runs: 1,
       })

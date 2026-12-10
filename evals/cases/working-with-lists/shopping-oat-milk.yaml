@@ -12,7 +12,8 @@ given:
   answers:
     choose_note: [Shopping list.md]
 when:
-  utterance: Add oat milk to my shopping list
+  utterances:
+    - Add oat milk to my shopping list
 then:
   vault:
     note:

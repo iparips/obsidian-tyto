@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ConversationCheck } from '../conversation-check'
 import { CheckedAssertion } from '../checked-assertion'
-import { aRunRecord } from '../../run-record-builder'
+import { aRunRecord, aTurnRecord } from '../../run-record-builder'
 import { TurnEndingKind } from '../../../../engine/turn/ending/turn-ending-kind'
 import { TurnResult } from '../../../../engine/turn/ending/turn-result'
 import { Outcomes } from '../../../../shared/models/outcome'
@@ -16,7 +16,10 @@ describe('ConversationCheck', () => {
     })
 
     expect(
-      ConversationCheck.check({ ending: TurnEndingKind.Replied, answer: null }, record),
+      ConversationCheck.check(
+        { ending: TurnEndingKind.Replied, answer: null, reply: null },
+        record,
+      ),
     ).toEqual([CheckedAssertion.broken('conversation', 'ending', 'replied', 'exhausted')])
   })
 
@@ -24,7 +27,7 @@ describe('ConversationCheck', () => {
     it('breaks when no answer reached the panel', () => {
       expect(
         ConversationCheck.check(
-          { ending: null, answer: { contains: ['x'], sources: [] } },
+          { ending: null, answer: { contains: ['x'], sources: [] }, reply: null },
           aRunRecord(),
         ),
       ).toEqual([
@@ -39,7 +42,7 @@ describe('ConversationCheck', () => {
 
     it('holds each contains entry without regard to case', () => {
       const [contains] = ConversationCheck.check(
-        { ending: null, answer: { contains: ['saltmarsh point'], sources: [] } },
+        { ending: null, answer: { contains: ['saltmarsh point'], sources: [] }, reply: null },
         answering('You walked the Saltmarsh Point loop.', [WALK]),
       )
 
@@ -49,10 +52,38 @@ describe('ConversationCheck', () => {
     it('breaks a source missing from the published sources', () => {
       expect(
         ConversationCheck.check(
-          { ending: null, answer: { contains: [], sources: [WALK] } },
+          { ending: null, answer: { contains: [], sources: [WALK] }, reply: null },
           answering('x', ['other.md']),
         ),
       ).toEqual([CheckedAssertion.broken('conversation', 'answer.sources', WALK, 'other.md')])
+    })
+  })
+
+  describe('reply', () => {
+    const expectingReply = (contains: string[]) => ({
+      ending: null,
+      answer: null,
+      reply: { contains },
+    })
+
+    it('holds a replied turn containing the text without regard to case', () => {
+      const record = aTurnRecord({
+        result: TurnResult.of(TurnEndingKind.Replied, Outcomes.success('An Evening swim.')),
+      })
+
+      expect(ConversationCheck.check(expectingReply(['evening']), record)).toEqual([
+        CheckedAssertion.held('conversation', 'reply.contains', 'evening', 'An Evening swim.'),
+      ])
+    })
+
+    it('breaks a turn that ended on no text', () => {
+      const record = aTurnRecord({
+        result: TurnResult.of(TurnEndingKind.Cancelled, Outcomes.cancelled('chat', [])),
+      })
+
+      expect(ConversationCheck.check(expectingReply(['evening']), record)).toEqual([
+        CheckedAssertion.broken('conversation', 'reply', 'the turn ended on text', 'no text'),
+      ])
     })
   })
 

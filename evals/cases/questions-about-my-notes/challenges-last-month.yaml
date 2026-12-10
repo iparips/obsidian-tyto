@@ -20,7 +20,8 @@ given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
 when:
-  utterance: What did I find challenging in the last month
+  utterances:
+    - What did I find challenging in the last month
 then:
   tool_calls:
     no_edit: true

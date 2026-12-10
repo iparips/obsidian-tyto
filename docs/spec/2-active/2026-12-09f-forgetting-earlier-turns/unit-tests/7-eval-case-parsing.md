@@ -10,23 +10,20 @@ updated: 2026-12-10
 In src/testUtils/evals/case/tests/eval-case-parser.test.ts.
 
 ```text
-when: utterance xor utterances; utterances a list of at least two strings
-utterances = [utterance] or the list
+when.utterances: a list of at least one string, the only spelling
 then = ThenParser.parse(top, target, utterances.length)
 ```
 
 ```text
-a when.utterance case
-  reads one utterance and no turn expectations
-a when.utterances case
-  reads the utterances in order
-both utterance and utterances
-  fails naming when
-utterances of one entry
-  fails, pointing at when.utterance
+a complete single-utterance case
+  reads a list of one and no turn expectations
+several utterances
+  reads them in order
+utterances missing or empty
+  fails as required
 utterances holding something other than text
   fails naming the entry
-every case under evals/cases
+every case under evals/cases, migrated to a list
   still parses, through seed-cases.test.ts
 ```
 
@@ -35,7 +32,7 @@ every case under evals/cases
 In src/testUtils/evals/case/tests/eval-case-parser.test.ts.
 
 ```text
-allowed = THEN_KEYS + (count > 1 ? turn 1..turn count : [])
+allowed = THEN_KEYS + (count > 1 ? turn 1..turn count : []), so a single utterance has no turn N
 count > 1 and top-level tool_calls or conversation -> fail
 turns: each turn N -> {ToolCallsParser.parse(section), ConversationParser.parse(section)}
 at least one of vault, tool_calls, conversation or a turn

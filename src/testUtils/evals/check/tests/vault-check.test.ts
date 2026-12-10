@@ -32,6 +32,7 @@ const checkAfter = (
         vault: vault ? { note: null, changedOnly: null, ...vault } : null,
         toolCalls: null,
         conversation: null,
+        turns: new Map(),
       },
     }),
     aRunRecord({

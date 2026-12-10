@@ -30,7 +30,7 @@ sequenceDiagram
     participant Runner as ConversationTurnRunner [Engine Turn]
     participant Counter as IterationCounter [Engine Turn Spending]
     participant Model as ModelService [Engine Turn]
-    participant TurnRepo as CurrentTurnRepository [Engine Turn]
+    participant CurrentTurn as CurrentTurnRepository [Engine Turn]
     participant Session as SessionRepository [Session]
     participant Cancel as TurnCancellationController [Engine Turn]
     participant Prompt as PromptFactory [Model Prompt]
@@ -45,9 +45,9 @@ sequenceDiagram
     Runner->>Model: askModel(TurnBudget)
 
     Note over Model,Harness: GATHER THE INPUTS INTO ONE VALUE
-    Model->>TurnRepo: targetNote
-    Model->>TurnRepo: skills
-    Model->>TurnRepo: agentMdChain
+    Model->>CurrentTurn: targetNote
+    Model->>CurrentTurn: skills
+    Model->>CurrentTurn: agentMdChain
     Model->>Session: chatHistory
     Model->>Harness: allowedCommands
     Note over Model: They travel as one ModelRequest with the budget, not as seven arguments

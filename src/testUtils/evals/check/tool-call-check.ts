@@ -1,12 +1,12 @@
 import { CallExpectation, ToolCallExpectations } from '../case/eval-case'
 import { ToolNames } from '../case/tool-names'
-import { RecordedToolCall, RunRecord } from '../run/run-record'
+import { RecordedToolCall, TurnRecord } from '../run/run-record'
 import { CheckedAssertion } from './checked-assertion'
 import { ArgumentMatch } from './argument-match'
 
-// The tool_calls section, read from the recorded calls in order.
+// The tool_calls section, read from the recorded calls in order: a whole run's, or one turn's.
 export class ToolCallCheck {
-  static check(expected: ToolCallExpectations | null, record: RunRecord): CheckedAssertion[] {
+  static check(expected: ToolCallExpectations | null, record: TurnRecord): CheckedAssertion[] {
     if (expected === null) return []
     const calls = record.calls
     return [

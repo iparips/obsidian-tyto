@@ -15,13 +15,19 @@ export class FailureReport {
       `${evalCase.group}/${evalCase.id}: ${evalCase.testIntent}`,
       'Rationale:',
       ...evalCase.rationale.split('\n').map((line) => `  ${line}`),
-      `Utterance: ${evalCase.utterance}`,
+      ...FailureReport.describeUtterances(evalCase.utterances),
       FailureReport.describeTally(tally),
       `Issue: ${tally.getIssue()}`,
       ...tally.outcomes.flatMap((outcome, at) =>
         FailureReport.describeRun(tally, outcome, at + 1, resultsPath),
       ),
     ].join('\n')
+  }
+
+  // Several utterances are numbered, in the order they run.
+  private static describeUtterances(utterances: readonly string[]): string[] {
+    if (utterances.length === 1) return [`Utterance: ${utterances[0]}`]
+    return ['Utterances:', ...utterances.map((utterance, at) => `  ${at + 1}. ${utterance}`)]
   }
 
   private static describeTally(tally: CaseTally): string {

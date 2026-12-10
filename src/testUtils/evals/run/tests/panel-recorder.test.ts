@@ -54,4 +54,20 @@ describe('PanelRecorder', () => {
       'question',
     ])
   })
+
+  it('opens a second turn on a second utterance, holding the answers published after it', () => {
+    const recorder = new PanelRecorder('which walk', NOTE, new TranscriptRepository())
+
+    recorder.recordUtterance('tell me more')
+    recorder.buildPublisher().publishModelAnswerFn('Saltmarsh Point', ['a.md'])
+
+    expect(recorder.getItems()[1]).toEqual({
+      kind: 'turn',
+      target: NOTE,
+      entries: [
+        { kind: 'user', text: 'tell me more' },
+        { kind: 'answer', text: 'Saltmarsh Point', sources: ['a.md'] },
+      ],
+    })
+  })
 })

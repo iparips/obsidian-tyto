@@ -11,21 +11,21 @@ Each request stops resending what earlier turns no longer need: refusals go once
 
 ## Behaviour Change
 
-| Concern                          | Today                                         | New                                                                                                          |
-| -------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| History in a request             | Every stored message, verbatim                | HistoryAbridger's projection: unmarked prefix whole, current and last turn whole, then clipped, then reduced |
-| Refused calls of a finished turn | Resent on every request                       | Dropped with their call                                                                                      |
-| session.json message             | role, content, toolCalls, toolCallId          | The same four, plus refused, startsTurn and turnEnding when set                                              |
-| A restored refusal               | Rebuilt as a plain tool result                | Rebuilt through toolCallRefusal                                                                              |
-| The user's utterance             | appendChatMessage(ChatMessage.user)           | SessionRepository.startTurn, which opens a turn                                                              |
-| How a turn ended, after restore  | Lost: only the unsaved transcript held it     | Held by SessionRepository, saved on the turn's utterance                                                     |
-| System prompt                    | Release 3 text and its sections               | One fixed statement of how earlier turns are abridged, after the dictation rules                             |
-| Transcript                       | Each step's slice of the stored history       | Also each turn's earlier turns as sent, once per turn                                                        |
-| Transcript step ranges           | request.chatHistory.length, the stored length | The stored length, read from SessionRepository, since the request now carries the projection                 |
-| Turn number after a correction    | One higher: the correction counted as a turn    | Unchanged: SessionRepository counts turns, so the prompt's "This is turn N" and "turn N, edit M" stay with the user's turns |
-| The running turn's state         | TurnRepository                                 | CurrentTurnRepository, renamed only                                                 |
-| Eval case                        | One when.utterance, checks on that turn       | Also when.utterances, with checks under turn N                                                               |
-| SESSION_SNAPSHOT_VERSION         | 4                                             | 4                                                                                                            |
+| Concern                          | Today                                         | New                                                                                                                         |
+| -------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| History in a request             | Every stored message, verbatim                | HistoryAbridger's projection: unmarked prefix whole, current and last turn whole, then clipped, then reduced                |
+| Refused calls of a finished turn | Resent on every request                       | Dropped with their call                                                                                                     |
+| session.json message             | role, content, toolCalls, toolCallId          | The same four, plus refused, startsTurn and turnEnding when set                                                             |
+| A restored refusal               | Rebuilt as a plain tool result                | Rebuilt through toolCallRefusal                                                                                             |
+| The user's utterance             | appendChatMessage(ChatMessage.user)           | SessionRepository.startTurn, which opens a turn                                                                             |
+| How a turn ended, after restore  | Lost: only the unsaved transcript held it     | Held by SessionRepository, saved on the turn's utterance                                                                    |
+| System prompt                    | Release 3 text and its sections               | One fixed statement of how earlier turns are abridged, after the dictation rules                                            |
+| Transcript                       | Each step's slice of the stored history       | Also each turn's earlier turns as sent, once per turn                                                                       |
+| Transcript step ranges           | request.chatHistory.length, the stored length | The stored length, read from SessionRepository, since the request now carries the projection                                |
+| Turn number after a correction   | One higher: the correction counted as a turn  | Unchanged: SessionRepository counts turns, so the prompt's "This is turn N" and "turn N, edit M" stay with the user's turns |
+| The running turn's state         | TurnRepository                                | CurrentTurnRepository, renamed only                                                                                         |
+| Eval case                        | One when.utterance, checks on that turn       | when.utterances only, a list even of one; with several, checks under turn N                                                 |
+| SESSION_SNAPSHOT_VERSION         | 4                                             | 4                                                                                                                           |
 
 ## One Ask, Before And After
 

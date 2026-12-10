@@ -1,10 +1,11 @@
-import { AnswerExpectation, ConversationExpectations } from '../case/eval-case'
-import { PublishedAnswer, RunRecord } from '../run/run-record'
+import { AnswerExpectation, ConversationExpectations, ReplyExpectation } from '../case/eval-case'
+import { PublishedAnswer, TurnRecord } from '../run/run-record'
+import { TurnResult } from '../../../engine/turn/ending/turn-result'
 import { CheckedAssertion } from './checked-assertion'
 
-// The conversation section: how the turn ended, and what its answer said. Never the wording.
+// The conversation section: how the turn ended, and what its answer or reply said. Never the wording.
 export class ConversationCheck {
-  static check(expected: ConversationExpectations | null, record: RunRecord): CheckedAssertion[] {
+  static check(expected: ConversationExpectations | null, record: TurnRecord): CheckedAssertion[] {
     if (expected === null) return []
     return [
       ...(expected.ending === null
@@ -13,6 +14,9 @@ export class ConversationCheck {
       ...(expected.answer === null
         ? []
         : ConversationCheck.checkAnswer(expected.answer, record.answers)),
+      ...(expected.reply === null
+        ? []
+        : ConversationCheck.checkReply(expected.reply, record.result)),
     ]
   }
 
@@ -42,9 +46,23 @@ export class ConversationCheck {
     ]
   }
 
-  private static checkContains(entry: string, text: string): CheckedAssertion {
+  // The text the turn ended on: an answer's or a reply's, since a follow-up may end either way.
+  private static checkReply(expected: ReplyExpectation, result: TurnResult): CheckedAssertion[] {
+    const outcome = result.outcome
+    if (!outcome.succeeded())
+      return [CheckedAssertion.broken('conversation', 'reply', 'the turn ended on text', 'no text')]
+    return expected.contains.map((entry) =>
+      ConversationCheck.checkContains(entry, outcome.value, 'reply.contains'),
+    )
+  }
+
+  private static checkContains(
+    entry: string,
+    text: string,
+    assertion = 'answer.contains',
+  ): CheckedAssertion {
     const held = text.toLowerCase().includes(entry.toLowerCase())
-    return CheckedAssertion.of(held, 'conversation', 'answer.contains', entry, text)
+    return CheckedAssertion.of(held, 'conversation', assertion, entry, text)
   }
 
   private static checkSource(source: string, sources: readonly string[]): CheckedAssertion {

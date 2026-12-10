@@ -56,7 +56,7 @@ Restoring rebuilds the turns from those marks through StoredMessages.toHistory. 
 
 ## The Rename (D13)
 
-docs/developer/architecture/4-the-turn.md and 5-asking-the-model.md, and docs/spec/1-upcoming/2026-12-09b-harness-review/4-ideas-6-to-10.md, name TurnRepository. Each becomes CurrentTurnRepository in the rename commit, with the diagram alias TurnRepo becoming CurrentTurn.
+docs/developer/architecture/4-the-turn.md and 5-asking-the-model.md, and docs/spec/1-upcoming/2026-12-09b-harness-review/4-ideas-6-to-10.md, name TurnRepository. Each becomes CurrentTurnRepository in the rename commit, with the diagram alias TurnRepo becoming CurrentTurn. The alias landed in commit 1, missed by commit 0.
 
 ## docs/developer/architecture/1-overview.md
 
@@ -80,7 +80,7 @@ Under Prompt Changes Are Behaviour Changes, "must produce the release 3 prompt b
 The opening sentence becomes "A run is one utterance, or several in one session, sent through the shipped engine to the real model, over a fresh copy of the sample vault." Step 4 becomes:
 
 ```markdown
-4. It sends each utterance to EditEngine.processUtterance (Engine) in turn, in the one session, stopping after a turn that failed or timed out. Every model call goes to Mistral through the provider wrappers below.
+4. It sends each of the case's utterances to EditEngine.processUtterance (Engine) in turn, in the one session, stopping after a turn that failed or timed out. Every model call goes to Mistral through the provider wrappers below.
 ```
 
 Step 6 opens "When each turn ends, the driver records that turn's tool calls", and step 7 adds "Checks under turn N read that turn alone; vault checks read the vault after the last."
@@ -91,12 +91,12 @@ In each, "the utterance" in the run log's list of contents becomes "the utteranc
 
 ## docs/developer/evals/5-writing-a-case.md
 
-A new section before The Rationale:
+In Shape, the example's when becomes `utterances:` with the utterance as its one entry. A new section before The Rationale:
 
 ````markdown
 ## Several Turns
 
-A follow-up only means something after the turn before it, so a case can run several utterances in one session. Checks on a turn go under turn N; vault checks hold after the last turn.
+A follow-up only means something after the turn before it, so when.utterances can list several, run in order in one session. It is a list even for one utterance. With several, checks on a turn go under turn N; vault checks stay at the top and hold after the last turn.
 
 ```yaml
 when:

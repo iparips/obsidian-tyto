@@ -10,7 +10,8 @@ given:
   today: 2026-11-19
   target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
 when:
-  utterance: Add a Reflection to my daily note saying The walk in the Dandenongs was fabulous today
+  utterances:
+    - Add a Reflection to my daily note saying The walk in the Dandenongs was fabulous today
 then:
   vault:
     note:

@@ -52,12 +52,13 @@ export class EvalCaseParser {
   private static build(path: string, document: unknown): EvalCase {
     const top = CaseFields.of(document, '', [...TOP_KEYS])
     const given = GivenParser.parse(top)
-    const then = ThenParser.parse(top, given.target)
+    const utterances = EvalCaseParser.parseUtterances(top)
+    const then = ThenParser.parse(top, given.target, utterances.length)
     return {
       ...EvalCaseParser.identify(path),
       testIntent: top.readRequiredString('test_intent'),
       rationale: EvalCaseParser.parseRationale(top),
-      utterance: EvalCaseParser.parseUtterance(top),
+      utterances,
       ...given,
       ...then,
     }
@@ -78,9 +79,13 @@ export class EvalCaseParser {
     return rationale
   }
 
-  private static parseUtterance(top: CaseFields): string {
+  // Always a list, even of one, so a case has one way to write it.
+  private static parseUtterances(top: CaseFields): string[] {
     const when = top.readMapping('when', WHEN_KEYS)
-    if (!when) throw new CaseFieldError('when.utterance', 'is required')
-    return when.readRequiredString('utterance')
+    const list = when?.readList('utterances') ?? []
+    if (list.length === 0) throw new CaseFieldError('when.utterances', 'is required')
+    const at = list.findIndex((entry) => typeof entry !== 'string')
+    if (at !== -1) throw new CaseFieldError(`when.utterances.${at}`, 'must be text')
+    return list as string[]
   }
 }

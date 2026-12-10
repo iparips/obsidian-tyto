@@ -22,7 +22,7 @@ The cost of one question is a different problem, inside one turn, and 2026-12-09
 - A case can give a list of utterances, run in order in one session, with scripted answers available to any of them (D1).
 - Its checks can name a turn: what that turn's answer or reply contains, how it ended, and which tools it called or did not call. Vault checks hold after the last turn. A reply needs its own check, since the existing answer check reads only an answer_from_search.
 - The YAML in D1 is illustrative. The design picks the syntax, fitting the conversation parser's existing shape.
-- The single-utterance form keeps working unchanged, so no existing case is edited.
+- A single-utterance case keeps its checks at the top of then. when.utterances is the only spelling, a list even of one, so the existing cases move to it (changed in the build, 2026-12-10).
 
 ### Follow-up cases
 

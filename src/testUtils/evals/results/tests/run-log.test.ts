@@ -21,7 +21,7 @@ const CASE = anEvalCase({
   testIntent: 'Finds the walk',
   rationale: '- Only Week-46 holds it',
   target: '1 - Journal/Weekly/Week-47/11-19-Thu.md',
-  utterance: 'Which walk did I do in Mornington last week',
+  utterances: ['Which walk did I do in Mornington last week'],
   runs: 5,
 })
 const HELD = CheckedAssertion.held('conversation', 'ending', 'answered', 'answered')
@@ -90,6 +90,14 @@ describe('RunLog', () => {
           '| yes | conversation | ending | answered | answered |',
         ].join('\n'),
       )
+    })
+
+    it('numbers each utterance of a several-utterance case under When', () => {
+      const evalCase = anEvalCase({ ...CASE, utterances: ['What was hard', 'Tell me more'] })
+
+      const log = RunLog.build(SUITE_RUN, evalCase, 3, aRunRecord(), new RunFailed([BROKEN]), true)
+
+      expect(log).toContain('## When\n\n> 1. What was hard\n> 2. Tell me more\n')
     })
 
     it('says the transcript was not kept when the run was printed', () => {

@@ -12,7 +12,8 @@ given:
   answers:
     choose_note: [1 - Journal/Weekly/Week-47/Plan.md]
 when:
-  utterance: Add call grandma to my plan for this week
+  utterances:
+    - Add call grandma to my plan for this week
 then:
   vault:
     note:

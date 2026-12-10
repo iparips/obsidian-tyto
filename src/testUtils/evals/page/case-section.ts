@@ -31,8 +31,15 @@ export class CaseSection {
       '<h3>Given</h3>',
       GivenHtml.build(evalCase),
       '<h3>When</h3>',
-      `<blockquote>${HtmlText.escape(evalCase.utterance)}</blockquote>`,
+      CaseSection.buildWhen(evalCase.utterances),
     ]
+  }
+
+  // Several utterances are numbered, in the order they run.
+  private static buildWhen(utterances: readonly string[]): string {
+    if (utterances.length === 1) return `<blockquote>${HtmlText.escape(utterances[0])}</blockquote>`
+    const items = utterances.map((utterance) => `<li>${HtmlText.escape(utterance)}</li>`)
+    return `<blockquote><ol>${items.join('')}</ol></blockquote>`
   }
 
   static getAnchor(tally: CaseTally): string {

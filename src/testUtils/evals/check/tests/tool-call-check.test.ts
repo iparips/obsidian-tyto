@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ToolCallCheck } from '../tool-call-check'
 import { CheckedAssertion } from '../checked-assertion'
 import { ToolCallExpectations } from '../../case/eval-case'
-import { aRecordedCall, aRunRecord } from '../../run-record-builder'
+import { aRecordedCall, aTurnRecord } from '../../run-record-builder'
 import { RecordedToolCall } from '../../run/run-record'
 
 const expecting = (fields: Partial<ToolCallExpectations>): ToolCallExpectations => ({
@@ -17,7 +17,7 @@ const expecting = (fields: Partial<ToolCallExpectations>): ToolCallExpectations 
 })
 
 const check = (fields: Partial<ToolCallExpectations>, calls: RecordedToolCall[], turnSteps = 1) =>
-  ToolCallCheck.check(expecting(fields), aRunRecord({ calls, turnSteps }))
+  ToolCallCheck.check(expecting(fields), aTurnRecord({ calls, turnSteps }))
 
 describe('ToolCallCheck', () => {
   it('breaks called naming a listed tool that is absent', () => {
@@ -132,7 +132,7 @@ describe('ToolCallCheck', () => {
   })
 
   it('passes any run for a null section', () => {
-    expect(ToolCallCheck.check(null, aRunRecord({ calls: [aRecordedCall('ask_user')] }))).toEqual(
+    expect(ToolCallCheck.check(null, aTurnRecord({ calls: [aRecordedCall('ask_user')] }))).toEqual(
       [],
     )
   })
