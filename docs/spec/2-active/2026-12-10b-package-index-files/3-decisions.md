@@ -32,7 +32,7 @@ The aim is a file tree that explains itself. An index can serve that as document
 Scenario: a developer adds a class to engine that session needs, and imports it by file path.
 
 - Documentation only: the import works, and engine's index does not list the class. The index drifts from what the package really offers, and nothing says so.
-- Enforced: lint fails the import until the class is added to engine's index. The index stays a true list, at the cost of rewriting every cross-package import once: 87 production files, 190 test files outside testUtils.
+- Enforced: lint fails the import until the class is added to engine's index. The index stays a true list, at the cost of rewriting every cross-package import once: 466 imports in 134 files, 68 of them production and 66 tests.
 
 | Option                  | Cost                                          |
 | ----------------------- | --------------------------------------------- |
@@ -83,10 +83,10 @@ Scenario: session needs a class from src/engine/turn.
 - One entry per package: session imports it from ../engine. engine/index.ts re-exports what engine/turn/index.ts lists. The lint rule allows a package's index and nothing below it, apart from models and views.
 - Subfolder entries too: session imports it from ../engine/turn. engine/index.ts lists only what sits at engine's root. The lint rule allows any folder's index and rejects a path past one.
 
-| Option                 | Cost                                                                     |
-|------------------------|--------------------------------------------------------------------------|
-| One entry per package  | The package index lists everything public, so it grows longest            |
-| Subfolder entries too  | A reader browsing a package opens several indexes to see what it offers   |
+| Option                | Cost                                                                    |
+| --------------------- | ----------------------------------------------------------------------- |
+| One entry per package | The package index lists everything public, so it grows longest          |
+| Subfolder entries too | A reader browsing a package opens several indexes to see what it offers |
 
 Blocks writing the indexes and the lint rule.
 
@@ -95,5 +95,40 @@ Recommend one entry per package. The aim is a package that makes sense from the 
 ### Assumptions
 
 - testUtils gets no index and is not checked by the lint rule. Only tests import it, and the overview leaves its status open. If it is later made a second wiring package, it falls under D3's answer.
-- bun build tree-shakes re-exports, so the release bundle does not grow. A scratch barrel with an unused re-export bundled to the same size as a direct import. If main.js grows noticeably, the barrels need sideEffects marked, or the bundle is checked per package.
-- No test calls vi.mock with a path across packages today, so routing imports through an index breaks no mock. A mock added later must name the index, not the file.
+
+## Design
+
+### Decisions
+
+### D7: Does an index.ts count against the 10-file folder limit? [open]
+
+The overview limits a folder to 10 files and exempts tests. Adding an index puts engine/tools at 11 files, the one folder the change pushes over.
+
+Scenario: a developer adds a tool service to engine/tools after this change.
+
+- Exempt: the folder reads as 10 files plus its index, and the developer can add one more file before splitting.
+- Counted: engine/tools is over the limit the moment the index lands, and the next tool forces a split of the folder first.
+
+| Option  | Cost                                                               |
+| ------- | ------------------------------------------------------------------ |
+| Exempt  | One more exemption in the Size rule                                |
+| Counted | engine/tools needs splitting, a change this spec puts out of scope |
+
+Does not block the build: the answer changes one sentence in the overview's Size section, which the design writes as for exempt. Recommend exempt: an index lists the folder rather than adding to it, as a test checks the folder rather than adding to it.
+
+### D8: Which rule carries the import ban? [resolved 2026-12-10]
+
+ESLint's base no-restricted-imports, which obsidianmd's config turns off. The design: obsidianmd sets the typescript-eslint version of the rule with its own bans, and a second block for it replaces them. The base rule has its own options, so it bans past-index imports with no copy of obsidianmd's list. [design/3-lint-rule.md](design/3-lint-rule.md) has the comparison and the probe that confirmed both rules fire on one file.
+
+### D9: Where do ChatMessage, ChatTurn and ToolCall come from once types.ts is not an entry? [resolved 2026-12-10]
+
+From their models files by path. The design, following D1. src/model/providers/types.ts re-exports the three models, and 60 files outside model import them through it. The model index does not list them, since D1 keeps models off every index, so the sweep sends each importer to the models file. types.ts keeps its re-export for model's own files.
+
+### D10: Does the sweep merge a file's imports from one package? [resolved 2026-12-10]
+
+Yes, into one statement per entry. The design: no lint rule requires it, and one statement per package reads as the file's dependencies at a glance. Its cost is a longer line, which prettier wraps.
+
+### Assumptions
+
+- An index never reaches back into a package that is loading it, so no class is read before it is defined. Both package cycles are closed, and the only file-level cycle in production code, types.ts with chat-message.ts and chat-turn.ts, carries types alone, which the bundler drops. If a "Cannot access X before initialization" error appears at load, an index or a file imports its own package's index, which the lint rule's second pattern exists to stop.
+- The script's list is the index content to commit. It was run on 2026-12-10 against the tree the prerequisite left. If imports move before the build, the list moves with them, and the table in design/2-indexes.md goes stale rather than wrong.

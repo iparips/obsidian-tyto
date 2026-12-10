@@ -11,7 +11,7 @@ The main packages should make sense from browsing the file tree. Today they do n
 
 An index.ts at the top of each package, holding re-exports only, is the first file a reader sees there. It lists what the package offers, so the rest of the folder reads as its internals.
 
-It also gives the overview's rule something to check against. The overview says code outside wiring "codes against what its own package already exposes", but nothing records what a package exposes. 87 production files, and 244 counting tests, reach across packages straight to a file path, such as ../../model/providers/types.
+It also gives the overview's rule something to check against. The overview says code outside wiring "codes against what its own package already exposes", but nothing records what a package exposes. 86 production files, and 159 counting tests, reach across packages straight to a file path, such as ../../model/providers/types.
 
 ## Prerequisites
 

@@ -45,7 +45,7 @@ A judgement, not an assertion: an index listing most of its folder means the pac
 
 ```gherkin
 Given a session file importing a class by path from inside src/engine/turn
-When  the developer runs bun run verify
+When  the developer runs bun run lint
 Then  lint fails on that import, naming the rule
 ```
 
