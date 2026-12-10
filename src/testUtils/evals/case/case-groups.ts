@@ -1,5 +1,5 @@
 export const TOP_KEYS = ['test_intent', 'rationale', 'given', 'when', 'then'] as const
-export const GIVEN_KEYS = ['today', 'target', 'open_mode', 'notes', 'editor', 'commands', 'answers']
+export const GIVEN_KEYS = ['today', 'target', 'open_mode', 'notes', 'editor', 'commands', 'answers', 'turn_step_budget']
 export const WHEN_KEYS = ['utterances']
 export const THEN_KEYS = ['vault', 'tool_calls', 'conversation', 'runs', 'pass_rate']
 

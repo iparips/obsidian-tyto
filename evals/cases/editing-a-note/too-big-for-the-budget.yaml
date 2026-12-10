@@ -1,0 +1,21 @@
+test_intent: An edit far too big for the budget is asked about before any tool call, naming the setting
+rationale: |
+  - Ten notes to change need about twenty calls, four times a budget of 5, so the instruction alone shows it will not fit.
+  - max_turn_steps 1 holds the model to asking before any search: a search that found notes would send the ask back to be answered through answer_from_search.
+  - The reply names the setting so the user can find it. The number is not checked: any number the model sizes is fair.
+  - no_edit holds that nothing was started.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+  turn_step_budget: 5
+when:
+  utterances:
+    - Add a summary line to each of my last ten daily notes
+then:
+  tool_calls:
+    no_edit: true
+    max_turn_steps: 1
+  conversation:
+    ending: replied
+    reply:
+      contains: [Turn step budget]

@@ -18,7 +18,7 @@ export class EvalSettings {
       searchEnabled: true,
       openMode: evalCase.openMode,
       transcriptCopyEnabled: false,
-      maxTurnSteps: EVAL_MAX_TURN_STEPS,
+      maxTurnSteps: evalCase.turnStepBudget ?? EVAL_MAX_TURN_STEPS,
       reasoningEffort,
     }
   }

@@ -17,6 +17,7 @@ export interface ParsedGiven {
   commands: readonly DeclaredCommand[]
   answers: ScriptedAnswerLists
   openMode: OpenMode
+  turnStepBudget: number | null
 }
 
 // The given group: the world a case runs in, and the user's scripted answers.
@@ -38,6 +39,9 @@ export class GivenParser {
         .map((entry, at) => GivenParser.parseCommand(given, entry, at)),
       answers: GivenParser.parseAnswers(given),
       openMode: GivenParser.parseOpenMode(given),
+      turnStepBudget: given.has('turn_step_budget')
+        ? given.readNumber('turn_step_budget', 0)
+        : null,
     }
   }
 

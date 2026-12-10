@@ -47,6 +47,7 @@ describe('EvalCaseParser', () => {
           editor: 'unsaved text',
           commands: [{ id: 'app:open-inbox', name: 'Open inbox', opens: 'Inbox.md', creates: 'x' }],
           answers: { choose_note: ['Shopping list.md', 'decline'], ask_user: ['yes'] },
+          turn_step_budget: 5,
         },
         when: { utterances: ['add oat milk'] },
         then: {
@@ -113,18 +114,20 @@ describe('EvalCaseParser', () => {
         runs: 10,
         passRate: 0.9,
         openMode: 'auto',
+        turnStepBudget: 5,
       })
     })
 
     it('takes every default for a case giving only the required fields', () => {
       const evalCase = parsed(minimal())
 
-      expect([evalCase.runs, evalCase.passRate, evalCase.openMode, evalCase.target]).toEqual([
-        5,
-        0.8,
-        'confirm',
-        null,
-      ])
+      expect([
+        evalCase.runs,
+        evalCase.passRate,
+        evalCase.openMode,
+        evalCase.target,
+        evalCase.turnStepBudget,
+      ]).toEqual([5, 0.8, 'confirm', null, null])
       expect(evalCase.expectations).toEqual({
         vault: null,
         toolCalls: null,
@@ -251,6 +254,12 @@ describe('EvalCaseParser', () => {
 
       it('fails naming a rationale that is blank', () => {
         expect(failureOf({ ...minimal(), rationale: '  \n' })).toBe(`${PATH}: rationale: is blank`)
+      })
+
+      it('fails naming a turn_step_budget that is not a number', () => {
+        expect(failureOf(withGiven({ turn_step_budget: 'five' }))).toBe(
+          `${PATH}: given.turn_step_budget: must be a number`,
+        )
       })
 
       it('fails naming a today that is not a date', () => {

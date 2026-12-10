@@ -36,6 +36,10 @@ describe('EvalSettings', () => {
       })
     })
 
+    it('takes the turn step budget from the case when it sets one', () => {
+      expect(EvalSettings.build(aCase({ turn_step_budget: 5 }), 'some-model').maxTurnSteps).toBe(5)
+    })
+
     it('takes open mode from the case', () => {
       expect(EvalSettings.build(aCase({ open_mode: 'auto' }), 'some-model').openMode).toBe('auto')
     })

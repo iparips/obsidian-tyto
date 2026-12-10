@@ -23,6 +23,8 @@ export interface EvalCase {
   runs: number
   passRate: number
   openMode: OpenMode
+  // Null runs the case at EVAL_MAX_TURN_STEPS.
+  turnStepBudget: number | null
 }
 
 export interface DeclaredCommand {

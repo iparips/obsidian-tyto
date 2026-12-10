@@ -41,6 +41,7 @@ describe('the seed cases', () => {
       'recovery-by-tag',
       'reflections-summary',
       'shopping-oat-milk',
+      'too-big-for-the-budget',
       'walk-reflection',
       'which-notes-swim',
     ])
