@@ -3,10 +3,11 @@ created: 2026-12-10
 updated: 2026-12-10
 ---
 
-# Closing The Model-Engine Cycle: Spec
+# Closing The Package Cycles: Spec
 
-Moves NoteDetails and TurnEndingKind out of engine so model imports nothing from it, closing the cycle 2026-12-09f-forgetting-earlier-turns widened.
+Closes the model-engine and engine-session cycles by moving values, adding one port and removing ToolNoteOpening, so dependencies point one way with no behaviour change.
 
-- [2-requirements.md](2-requirements.md) - why the cycle is open, what moves, and the prerequisite
-- [3-decisions.md](3-decisions.md) - D1, where the two values move to, open and blocking
-- [4-acceptance-criteria.md](4-acceptance-criteria.md) - a turn still runs in a real vault
+- [0-prompt-design.md](0-prompt-design.md) - hands the design stage to a fresh session
+- [2-requirements.md](2-requirements.md) - why each cycle is open, what moves, and the prerequisite
+- [3-decisions.md](3-decisions.md) - D1 to D4: where each value and repository goes, and two accepted retarget edge cases, all resolved
+- [4-acceptance-criteria.md](4-acceptance-criteria.md) - a turn still runs, and the panel labels a tool's move and the user's move as today
