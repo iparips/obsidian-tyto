@@ -32,7 +32,7 @@ The aim is a file tree that explains itself. An index can serve that as document
 Scenario: a developer adds a class to engine that session needs, and imports it by file path.
 
 - Documentation only: the import works, and engine's index does not list the class. The index drifts from what the package really offers, and nothing says so.
-- Enforced: lint fails the import until the class is added to engine's index. The index stays a true list, at the cost of rewriting every cross-package import once: 84 production files, 240 with tests.
+- Enforced: lint fails the import until the class is added to engine's index. The index stays a true list, at the cost of rewriting every cross-package import once: 87 production files, 190 test files outside testUtils.
 
 | Option                  | Cost                                          |
 | ----------------------- | --------------------------------------------- |

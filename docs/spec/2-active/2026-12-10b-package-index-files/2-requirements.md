@@ -11,11 +11,11 @@ The main packages should make sense from browsing the file tree. Today they do n
 
 An index.ts at the top of each package, holding re-exports only, is the first file a reader sees there. It lists what the package offers, so the rest of the folder reads as its internals.
 
-It also gives the overview's rule something to check against. The overview says code outside wiring "codes against what its own package already exposes", but nothing records what a package exposes. 84 production files, 240 with tests, reach across packages straight to a file path, such as ../../model/providers/types.
+It also gives the overview's rule something to check against. The overview says code outside wiring "codes against what its own package already exposes", but nothing records what a package exposes. 87 production files, and 244 counting tests, reach across packages straight to a file path, such as ../../model/providers/types.
 
 ## Prerequisites
 
-- 2026-12-10-closing-the-package-cycles, in docs/spec/2-active. It closes the model-engine and engine-session cycles. Not built: src/model still imports from src/engine, and src/engine from src/session. A barrel over an open cycle can load a class before it is defined, so this spec starts once both cycles are closed.
+- 2026-12-10-closing-the-package-cycles, in docs/spec/2-active. It closes the model-engine and engine-session cycles. Half built: model-engine closed in 2a7a05d, and engine-session is being closed now. Check both with a grep before starting. A barrel over an open cycle can load a class before it is defined, so this spec starts once both cycles are closed.
 
 ## In Scope
 
@@ -23,6 +23,8 @@ It also gives the overview's rule something to check against. The overview says 
 - An index.ts in each subfolder that code outside its top-level package imports from, other than the excluded folders below.
 - Excluded folders get no index: tests, models and everything under testUtils/evals. Code outside a package keeps importing models by file path (D1).
 - A views folder that code outside its package imports from gets an index listing its top-level view, and the package index does not re-export it (D1).
+- Test files fall under the sweep and the lint rule like any other file. Imports into src/testUtils stay by path, since it has no index.
+- main.ts sits at the src root, in no package, and imports through the indexes like wiring.
 - An index.ts holds re-exports only. The two that hold code today move it into named files: Recorder and Utterance (Recorder) out of src/recorder/index.ts, PromptFactory (Model Prompt) out of src/model/prompt/index.ts (D5).
 - Every import that crosses a top-level package goes through an index rather than a file path (D2), wiring included (D3). Only the package's own index is an entry point (D6): it re-exports what its subfolders' indexes list. Imports within a package stay direct, so a package never imports its own index.
 - A lint rule that fails an import reaching past another package's index (D2), allowing models by path and the views index. eslint-plugin-obsidianmd's recommended config already sets @typescript-eslint/no-restricted-imports with its own bans; a second block for that rule replaces them rather than adding to them, so the new rule merges with those options or uses another rule.
@@ -44,7 +46,7 @@ See [3-decisions.md](3-decisions.md).
 
 - src/model/prompt/index.ts - open first: the existing index that mixes a class with a re-export, and its comment on why a caller should enter through one file
 - src/recorder/index.ts - the other existing index, holding code
-- eslint.config.mjs - where the import rule goes; its no-restricted-imports override at lines 74-83 shows how the obsidianmd config's rule is set today
+- eslint.config.mjs - where the import rule goes. The obsidianmd recommended config sets no-restricted-imports; `eslint --print-config` on any source file shows its bans
 
 ### Project
 

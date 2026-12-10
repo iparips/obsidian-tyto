@@ -14,7 +14,7 @@ updated: 2026-12-10
 
 ```gherkin
 Given the plugin built after the indexes are in
-When  the user enables the plugin, opens a note and says "add a line saying hello to this note"
+When  the user enables the plugin, opens a note, starts a session from the ribbon icon and says "add a line saying hello to this note"
 Then  the session panel opens with no error in the developer console
 And   the line is written to the note
 ```
