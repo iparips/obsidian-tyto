@@ -98,5 +98,23 @@ describe('HistoryAbridger', () => {
         ChatMessage.toolCallResult('c', `${'x'.repeat(500)}\n[clipped: 19,501 more characters]`),
       )
     })
+
+    it('sends the current turn whole when it is past the cap', () => {
+      const large = [ChatMessage.user('now'), ChatMessage.toolCallResult('c', 'x'.repeat(20_001))]
+      const history = SessionHistory.of([], [finished('first'), HistoryTurn.of(large, null)])
+
+      expect(HistoryAbridger.abridge(history).currentTurn).toEqual(large)
+    })
+
+    it('sends the same earlier turns to every ask of one turn', () => {
+      const current = HistoryTurn.of(refusedTurn('now'), null)
+      const turns = [finished('first'), finished('second'), finished('third')]
+      const firstAsk = HistoryAbridger.abridge(SessionHistory.of([], [...turns, current]))
+      const later = current.withMessage(ChatMessage.toolCallResult('x', 'y'.repeat(600)))
+
+      const laterAsk = HistoryAbridger.abridge(SessionHistory.of([], [...turns, later]))
+
+      expect(laterAsk.earlierTurns).toEqual(firstAsk.earlierTurns)
+    })
   })
 })

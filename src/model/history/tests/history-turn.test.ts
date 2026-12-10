@@ -152,6 +152,21 @@ describe('HistoryTurn', () => {
       ])
     })
 
+    it('keeps the reply alone when the accepted answer named no sources', () => {
+      const answer = new ToolCall('a1', 'answer_from_search', { answer: 'x', sources: [] })
+      const turn = HistoryTurn.of(
+        [
+          UTTERANCE,
+          ChatMessage.modelToolCalls([answer]),
+          ChatMessage.toolCallResult('a1', 'ok'),
+          REPLY,
+        ],
+        TurnEndingKind.Answered,
+      )
+
+      expect(turn.withOnlyUtteranceAndReply().messages).toEqual([UTTERANCE, REPLY])
+    })
+
     it('keeps a line naming the ending of a turn that stored no reply', () => {
       const turn = HistoryTurn.of(
         [UTTERANCE, ChatMessage.modelToolCalls([GREP]), ChatMessage.toolCallResult('c1', 'x')],

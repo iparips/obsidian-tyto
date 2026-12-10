@@ -120,9 +120,9 @@ export class HistoryTurn {
       .flatMap((message) => message.toolCalls)
       .filter((call) => call.isAnswerFromSearch() && !refusedIds.includes(call.id))
       .at(-1)
-    if (!answer) return reply
-    const sources = AbridgedText.buildSourcesLine(answer.stringsArgument('sources'))
-    return ChatMessage.model(`${reply.content}\n\n${sources}`)
+    const sources = answer?.stringsArgument('sources') ?? []
+    if (sources.length === 0) return reply
+    return ChatMessage.model(`${reply.content}\n\n${AbridgedText.buildSourcesLine(sources)}`)
   }
 
   // Characters as stored: every message's text and every call's arguments as JSON.

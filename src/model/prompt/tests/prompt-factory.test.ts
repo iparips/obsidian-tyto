@@ -8,6 +8,7 @@ import { BudgetMessage } from '../budget-message'
 import { ChatMessage } from '../../providers/types'
 import { TurnBudget } from '../../turn-budget'
 import { aTurnBudget } from '../../../testUtils/builders'
+import { EarlierTurnsSection } from '../system-prompt-sections/earlier-turns-section'
 
 const aRequest = (today?: Today, budget: TurnBudget = aTurnBudget()): ModelRequest =>
   new ModelRequest(null, [], new AgentsMdChain([]), [], [], false, 1, today, budget)
@@ -34,6 +35,12 @@ describe('PromptFactory', () => {
       const parts = PromptFactory.build(aRequest(undefined, budget))
 
       expect(parts.budgetMessage).toEqual(BudgetMessage.build(budget))
+    })
+
+    it('carries the earlier-turns statement in the system prompt of a request with no earlier turn', () => {
+      const parts = PromptFactory.build(aRequest())
+
+      expect(parts.systemPrompt.content).toContain(EarlierTurnsSection.build())
     })
 
     it('leaves the date message as the day alone, with no count in it', () => {
