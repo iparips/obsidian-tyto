@@ -4,6 +4,8 @@ Continues the ranking from [3-ideas-1-to-5.md](3-ideas-1-to-5.md).
 
 ## 6. Undo a turn's vault writes
 
+Status: open.
+
 What and where
 
 - Vault Operator snapshots before a task's first write and restores on undo: vault-operator/src/core/checkpoints/GitCheckpointService.ts. Cline does the same per turn with git stash: cline/sdk/packages/core/src/hooks/checkpoint-hooks.ts. Both need Node.
@@ -22,6 +24,8 @@ Effort: M. Engine, session and a view all change.
 
 ## 7. Re-resolve AGENTS.md when the target note changes mid-turn
 
+Status: not needed. Tyto already does this: a mid-turn retarget goes through TargetNoteResolver.resolveFor (Engine), which loads the new note's chain, and ModelService (Engine) reads CurrentTurnRepository.agentMdChain each request. The "Tyto today" line below was wrong.
+
 What and where
 
 - OpenCode discovers instruction files from every file the agent reads: opencode/packages/core/src/tool/plugin/read.ts.
@@ -39,6 +43,8 @@ How it fits
 Effort: S.
 
 ## 8. Say more when an anchor fails
+
+Status: open.
 
 What and where
 
@@ -66,6 +72,8 @@ Effort: S.
 
 ## 9. Tolerate typographic drift in anchors
 
+Status: open.
+
 What and where
 
 - Pi retries a failed match after normalising curly quotes, Unicode dashes, odd spaces and trailing whitespace: pi-mono/packages/coding-agent/src/core/tools/edit-diff.ts, normalizeForFuzzyMatch and fuzzyFindText. OpenCode and Vault Operator do the same in their edit tools.
@@ -91,6 +99,8 @@ Evidence so far
 Effort: S.
 
 ## 10. Repair or explain malformed tool arguments
+
+Status: open.
 
 What and where
 

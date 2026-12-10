@@ -4,6 +4,8 @@ Ranked by value to Tyto against effort. Effort sizes are defined in [1-index.md]
 
 ## 1. Stop resending what earlier turns did
 
+Status: done, in 2026-12-09f-forgetting-earlier-turns.
+
 What and where
 
 - OpenCode bounds history in levels before it ever summarises: clip tool outputs to 2,000 characters, then remove them, then keep user messages only. opencode/packages/core/src/session/compaction.ts, TRANSCRIPT_LEVELS.
@@ -39,6 +41,8 @@ Effort: M. The projection is small; the multi-turn eval cases and a run per leve
 
 ## 2. Have resolve_date name the daily note
 
+Status: done, in 2026-12-09e-searching-by-date.
+
 What and where
 
 - Vault Operator reads the core daily-notes plugin's folder and format to compute a note path: vault-operator/src/core/tools/vault/GetDailyNoteTool.ts. Its hand-rolled formatter has token bugs and no week tokens, so take the idea, not the code.
@@ -59,26 +63,48 @@ Caveat: the settings are read through app.internalPlugins, which is not public A
 
 Effort: M. A prompt change, so it needs an eval run.
 
-## 3. Let the model write the summary when the budget runs out
+## 3. Plan within the budget, and say when it is too small
+
+Status: specced in 2026-12-10c-sizing-a-task-to-the-budget.
 
 What and where
 
 - OpenCode's last step sets tool choice to none and asks for what was done, what remains and what to do next: opencode/packages/core/src/session/runner/max-steps.ts and runner/llm.ts.
-- Tyto today: TurnOutcomes.exhausted (Engine) at src/engine/turn/ending/turn-outcomes.ts returns a fixed message pointing at the steps list.
+- Tyto today: BudgetMessage (Model) at src/model/prompt/budget-message.ts tells the model its calls left on every request. Its advice is about searching only: search what fits, then answer.
+- On exhaustion, TurnOutcomes.exhausted (Engine) at src/engine/turn/ending/turn-outcomes.ts returns a fixed message pointing at the steps list.
+- The budget is the user's to set: Turn step budget in settings, maxTurnSteps (Settings), default 20. Nothing tells the user when to raise it.
 
 Why it fits
 
 - A voice user wants to hear what landed and what did not. The steps list is a desktop affordance.
-- Tyto already warns the model at three calls left, so this is the same idea made certain.
+- A model that sizes the task first can choose what to leave out, rather than running dry halfway through an edit.
+- A turn that ran out tells the user to try a smaller instruction. When the instruction was reasonable, raising the budget is the better advice, and only the setting's name makes it actionable.
 
 How it fits
 
-- ChatProvider.complete (Model) gains a tool choice argument; MistralProvider already sends tool_choice.
-- ConversationTurnRunner.run (Engine) makes one extra request on exhaustion with tools off, and the exhausted ending carries the model's words above the harness line.
+- Plan: the budget message on the first request asks the model to size the task against its calls, for edits as well as search.
+- Ask before starting: when the task clearly will not fit, the model makes no calls. It tells the user, names the budget the task needs, and points at the Turn step budget setting. The prompt gives the setting's name, since the model cannot know it.
+- Suggest near the end: when the running-low warning fires and the work left will not fit, the model says what it did, what remains, and the budget the whole task needed.
+- Report: on exhaustion, ConversationTurnRunner.run (Engine) makes one extra request with tools off. The exhausted ending carries the model's words, including the budget suggestion, above the harness line. ChatProvider.complete (Model) gains a tool choice argument; MistralProvider already sends tool_choice.
 
-Effort: M. It touches the provider interface, the runner and the ending.
+Decisions
+
+- 20 calls suits most turns, so the default stays. A suggestion should be rare; if it is not, the prompt is over-cautious.
+- A task that clearly will not fit is asked about, not started. A half-done edit is worse than one more utterance.
+- The model, not the harness, gives the suggestion. Only the model can size the work left.
+- The suggestion appears at most at those two points: before the first call, or once the running-low warning has fired. Never mid-turn otherwise, and never on a turn that fits.
+
+Evidence to gather first
+
+- How many eval runs end exhausted, and which cases. Idea 4's counters give the per-case calls.
+- Whether a model asked to size a task names a sensible count. One eval case with a deliberately large instruction checks it.
+- Whether ordinary turns stay quiet. The existing cases should pass with no budget suggestion in any reply.
+
+Effort: M. It touches the provider interface, the runner, the ending and the prompt, so it needs an eval run.
 
 ## 4. Measure cost, refusals and reliability in the evals
+
+Status: partly done. Cost, tokens and refusal counts per case landed in 2026-12-09d-counting-what-a-case-costs. pass^5 and paired runs are open.
 
 What and where
 
@@ -104,6 +130,8 @@ Evidence so far
 Effort: S for the counters and cost, M with paired runs.
 
 ## 5. Retry a throttled or failed request in the plugin
+
+Status: open.
 
 What and where
 

@@ -1,13 +1,15 @@
 ---
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Harness Review
 
 Tyto compared with five open source agent harnesses: Pi, OpenCode, Aider, Cline and Vault Operator. It ranks ten ideas worth taking and records the ones rejected. Nothing here is decided: each idea that goes ahead gets its own spec.
 
-Tyto's loop control, skill gating and instruction fencing are ahead of the field. Its gaps are in what surrounds the loop: history that never shrinks, anchor failures that say little, no retry of a failed request, and no undo for a write that bypasses the editor.
+Tyto's loop control, skill gating and instruction fencing are ahead of the field. Its gaps are in what surrounds the loop: anchor failures that say little, no retry of a failed request, and no undo for a write that bypasses the editor.
+
+Each idea carries a status line. Ideas 1 and 2 are done, idea 4 is partly done, and idea 7 turned out to hold already.
 
 - [2-feature-matrix.md](2-feature-matrix.md) - the ten areas compared, Tyto beside each harness
 - [3-ideas-1-to-5.md](3-ideas-1-to-5.md) - the five ideas ranked highest, each with its source, fit, sketch and effort
