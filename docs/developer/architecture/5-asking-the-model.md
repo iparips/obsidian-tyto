@@ -118,7 +118,7 @@ unbound one what it may still reach.
 
 ## What Earlier Turns Send
 
-The stored history is whole; what a request sends is HistoryAbridger's projection of it. The current turn goes whole, and each finished turn goes whole less its refused calls and their refusals.
+The stored history is whole; what a request sends is HistoryAbridger's projection of it. The current turn goes whole, and the last finished turn whole less its refused calls and their refusals. Turns before that are clipped as well: a tool result past 500 characters keeps its first 500, and a string argument past 300 is replaced by its length.
 
 SessionRepository holds the history as turns: startTurn opens one on the utterance, so a correction appended mid-turn stays inside its turn. Messages restored from a record saved before turns were marked sit ahead of the first turn and go whole.
 

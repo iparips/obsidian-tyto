@@ -52,5 +52,17 @@ describe('HistoryAbridger', () => {
         ChatMessage.model('done'),
       ])
     })
+
+    it('clips the turn before the last finished one', () => {
+      const long = HistoryTurn.of(
+        [ChatMessage.user('first'), ChatMessage.toolCallResult('c', 'x'.repeat(600))],
+        TurnEndingKind.Replied,
+      )
+      const history = SessionHistory.of([], [long, finished('second'), HistoryTurn.of([], null)])
+
+      expect(HistoryAbridger.abridge(history).earlierTurns[1]).toEqual(
+        ChatMessage.toolCallResult('c', `${'x'.repeat(500)}\n[clipped: 100 more characters]`),
+      )
+    })
   })
 })

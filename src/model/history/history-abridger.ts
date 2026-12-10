@@ -1,6 +1,7 @@
 import { ChatMessage } from '../providers/models/chat-message'
 import { AbridgedHistory } from './abridged-history'
 import { SessionHistory } from './session-history'
+import { HistoryTurn } from './history-turn'
 
 // What a request sends of the stored history. It cuts only between turns, so
 // every request of a turn sends the same earlier turns and shares their prefix.
@@ -11,13 +12,22 @@ export class HistoryAbridger {
     const stored = [...history.unmarked, ...finished.flatMap((turn) => turn.messages)]
     const earlier = [
       ...history.unmarked,
-      ...finished.flatMap((turn) => turn.withoutRefusals().messages),
+      ...finished.flatMap(
+        (turn, at) => HistoryAbridger.atLevel(turn, finished.length - at).messages,
+      ),
     ]
     return new AbridgedHistory(
       earlier,
       history.turns.at(-1)?.messages ?? [],
       HistoryAbridger.differ(earlier, stored),
     )
+  }
+
+  // One back is the last finished turn, sent whole less its refusals.
+  private static atLevel(turn: HistoryTurn, turnsBack: number): HistoryTurn {
+    const withoutRefusals = turn.withoutRefusals()
+    if (turnsBack === 1) return withoutRefusals
+    return withoutRefusals.withLongContentClipped()
   }
 
   // By instance, since every level keeps the message it leaves unchanged.

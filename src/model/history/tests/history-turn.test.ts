@@ -70,4 +70,44 @@ describe('HistoryTurn', () => {
       ])
     })
   })
+
+  describe('withLongContentClipped', () => {
+    const clipped = (message: ChatMessage) =>
+      HistoryTurn.of([UTTERANCE, message], null).withLongContentClipped().messages[1]
+
+    it('clips a long tool result', () => {
+      const result = ChatMessage.toolCallResult('c1', 'x'.repeat(600))
+
+      expect(clipped(result)).toEqual(
+        ChatMessage.toolCallResult('c1', `${'x'.repeat(500)}\n[clipped: 100 more characters]`),
+      )
+    })
+
+    it('replaces a long string argument with its length, keeping the rest of the call', () => {
+      const write = new ToolCall('c3', 'write_note', {
+        content: 'y'.repeat(400),
+        applicable_skills: [],
+      })
+
+      expect(clipped(ChatMessage.modelToolCalls([write], 'writing'))).toEqual(
+        ChatMessage.modelToolCalls(
+          [
+            new ToolCall('c3', 'write_note', {
+              content: '[400 characters, not resent]',
+              applicable_skills: [],
+            }),
+          ],
+          'writing',
+        ),
+      )
+    })
+
+    it('keeps a call with no long string argument as the same instance', () => {
+      const answer = ChatMessage.modelToolCalls([
+        new ToolCall('c4', 'answer_from_search', { answer: 'the swim', sources: ['a.md', 'b.md'] }),
+      ])
+
+      expect(clipped(answer)).toBe(answer)
+    })
+  })
 })

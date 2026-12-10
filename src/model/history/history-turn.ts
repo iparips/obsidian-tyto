@@ -1,5 +1,7 @@
 import { ChatMessage } from '../providers/models/chat-message'
+import { ToolCall } from '../providers/models/tool-call'
 import { TurnEndingKind } from '../../engine/turn/ending/turn-ending-kind'
+import { AbridgedText, CLIPPED_ARGUMENT_LENGTH, CLIPPED_RESULT_LENGTH } from './abridged-text'
 
 // One turn as stored: the user's utterance and everything the harness did for
 // it. Here rather than in session, since both the store and what a request
@@ -42,6 +44,47 @@ export class HistoryTurn {
     const kept = message.toolCalls.filter((call) => !ids.has(call.id))
     if (kept.length > 0) return [ChatMessage.modelToolCalls(kept, message.content)]
     return message.content === '' ? [] : [ChatMessage.model(message.content)]
+  }
+
+  // Long results cut short and long string arguments replaced by their length.
+  // Lists, such as an answer's sources, are kept: the applied result already
+  // names where an edit landed.
+  withLongContentClipped(): HistoryTurn {
+    return new HistoryTurn(
+      this.messages.map((message) => HistoryTurn.clip(message)),
+      this.ending,
+    )
+  }
+
+  private static clip(message: ChatMessage): ChatMessage {
+    if (message.isToolResult() && message.content.length > CLIPPED_RESULT_LENGTH)
+      return ChatMessage.toolCallResult(
+        message.toolCallId,
+        AbridgedText.clipResult(message.content),
+      )
+    if (!message.toolCalls.some((call) => HistoryTurn.hasLongArgument(call))) return message
+    return ChatMessage.modelToolCalls(
+      message.toolCalls.map((call) => HistoryTurn.withArgumentsDescribed(call)),
+      message.content,
+    )
+  }
+
+  private static hasLongArgument(call: ToolCall): boolean {
+    return Object.values(call.args).some(HistoryTurn.isLongString)
+  }
+
+  private static withArgumentsDescribed(call: ToolCall): ToolCall {
+    const args = Object.fromEntries(
+      Object.entries(call.args).map(([name, value]) => [
+        name,
+        HistoryTurn.isLongString(value) ? AbridgedText.describeArgument(value) : value,
+      ]),
+    )
+    return new ToolCall(call.id, call.name, args)
+  }
+
+  private static isLongString(value: unknown): value is string {
+    return typeof value === 'string' && value.length > CLIPPED_ARGUMENT_LENGTH
   }
 
   // Characters as stored: every message's text and every call's arguments as JSON.
