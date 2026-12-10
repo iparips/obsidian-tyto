@@ -18,11 +18,11 @@ Scenario: at the default of 20, the user says "summarise my reflections from las
 - Twice the calls left: the summary. Seven notes need about 14 calls, under 40.
 - Anything that will not fit: the same here, but a twelve-note task asks where it could have done most of the work and reported the rest.
 
-| Option                      | Cost                                                                      |
-| --------------------------- | ------------------------------------------------------------------------- |
-| More than twice, no search  | A task one and a half times over starts, and ends on the summary          |
-| Will not fit, no search     | A close call asks, and the model's estimate is rough                      |
-| May search first to size it | A search that finds notes makes the ask a reply the harness sends back    |
+| Option                      | Cost                                                                   |
+| --------------------------- | ---------------------------------------------------------------------- |
+| More than twice, no search  | A task one and a half times over starts, and ends on the summary       |
+| Will not fit, no search     | A close call asks, and the model's estimate is rough                   |
+| May search first to size it | A search that finds notes makes the ask a reply the harness sends back |
 
 The exact text is in [../design/2-prompt-text.md](../design/2-prompt-text.md).
 
@@ -30,9 +30,9 @@ The exact text is in [../design/2-prompt-text.md](../design/2-prompt-text.md).
 
 Tools listed, tool_choice none. The design session, after a live check on 2026-12-10: deepseek-v4-1-flash-1017 and mistral-medium-latest each accepted both forms after a history holding a tool call and its result, and returned text with no calls.
 
-| Option                         | Cost                                                                    |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| Tools listed, tool_choice none | ChatProvider.complete (Model) gains an optional parameter               |
+| Option                         | Cost                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| Tools listed, tool_choice none | ChatProvider.complete (Model) gains an optional parameter                             |
 | No tools sent                  | The request's prefix differs from the turn's, and the prompt names tools nobody lists |
 
 A model that returns tool calls anyway ends the turn on the harness line alone.
@@ -46,10 +46,10 @@ Scenario: a turn of 20 runs out with three of five notes edited. The user sees:
 - Two entries: the model's words styled as a reply, then "Tyto ran out of steps for this turn after 20." styled as an error. The notice carries the error line alone.
 - One error entry: both in the error box, and the whole summary in the notice.
 
-| Option                  | Cost                                                         |
-| ----------------------- | ------------------------------------------------------------ |
-| Two entries             | One new panel action, dispatched by the panel and the eval recorder |
-| One error entry         | The model's report reads as a fault, and the notice is a paragraph |
+| Option          | Cost                                                                |
+| --------------- | ------------------------------------------------------------------- |
+| Two entries     | One new panel action, dispatched by the panel and the eval recorder |
+| One error entry | The model's report reads as a fault, and the notice is a paragraph  |
 
 ### D9: What if the user cancels at the summary request? [resolved 2026-12-10]
 
