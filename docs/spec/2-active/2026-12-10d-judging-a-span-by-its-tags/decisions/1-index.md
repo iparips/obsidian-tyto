@@ -8,8 +8,9 @@ updated: 2026-12-10
 Every decision this spec raised, and the assumptions it proceeds on.
 
 - [2-resolved.md](2-resolved.md) - D1 to D8, all resolved by the user
+- [3-design.md](3-design.md) - no open design decision, and the assumptions the design proceeds on
 
-## Assumptions
+## Requirements Assumptions
 
 - One read_note call reading up to 30 notes fits the default budget of 20 calls with room for the setup step, both greps and the answer. If a turn at the threshold still runs out, the threshold drops or the default budget rises.
 - The span grep's hit cap is also 30. A span with more matches returns 30 and says more exist, so past the threshold the summary covers the 30 shown. If that misses too much, the cap rises for this kind of grep.

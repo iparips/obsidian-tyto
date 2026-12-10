@@ -5,7 +5,7 @@ updated: 2026-12-10
 
 # Judging A Span By Its Tags: Acceptance Criteria
 
-Each check needs the real model, since what is judged is what the model chose to call and how it wrote the answer.
+Each check needs the real model, since what is judged is what the model chose to call and how it wrote the answer. What the tools return, such as matching tags listing a tag's children or a long note named as skipped, is in the unit-test plan.
 
 ## Setup
 
@@ -32,7 +32,6 @@ If the mixed note is missing, check that the model read it: its row may show bot
 Given the same turn
 When  the user reads its transcript
 Then  no grep's pattern names reflection/gratitude, reflection/wins or any other child of reflection
-And   the reflection grep's matching tags list reflection and its children
 ```
 
 ### The answer says how much of the span went unread
@@ -56,8 +55,7 @@ Then  it refers to the user as you throughout, and to people in the notes by nam
 ```gherkin
 Given a daily note in the span over 20,000 characters that the greps return
 When  the user asks the highlights question
-Then  the read_note result names that note as skipped for its length
-And   the model either reads it in a read_note call of its own or says the answer leaves it out
+Then  the model either reads that note in a read_note call of its own or says the answer leaves it out
 ```
 
 ### A span of 30 or more notes is summarised from excerpts

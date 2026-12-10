@@ -54,7 +54,7 @@ The prompt gives two rules that pull apart here. "Answer from what that grep fou
 - A path that does not resolve, or a note over 20,000 characters, is named as unread in the result with the reason, and the other notes still arrive (D8). One path read on its own returns its note whole, however long.
 - At most 30 paths per call.
 - Each note a multi-path read returns is recorded as read, as a one-path read records it today, so write_note and the edit tools accept it. A note skipped for its length is not recorded, and an edit that needs it reads it on its own first.
-- The panel and the transcript show one step line per note read, as today.
+- The panel and the transcript show one progress line per note read, as today.
 - The prompt tells the model to read a judgement question's notes in one read_note call.
 
 ### An answer addresses the user as you
