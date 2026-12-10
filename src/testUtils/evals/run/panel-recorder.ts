@@ -1,5 +1,6 @@
 import { TurnProgressPublisher } from '../../../engine/turn-progress-publisher'
 import { TurnResult } from '../../../engine/turn/ending/turn-result'
+import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
 import { ChoiceRequest } from '../../../engine/waiting/choice-request'
 import { AnswerRequest } from '../../../engine/waiting/answer-request'
 import { PanelReducer } from '../../../session/models/panel-reducer'
@@ -65,6 +66,12 @@ export class PanelRecorder {
     if (outcome.succeeded()) return this.dispatch({ type: 'summary', text: outcome.value })
     if (outcome.wasCancelled())
       return this.dispatch({ type: 'turnCancelled', notesWritten: outcome.notesWritten })
+    if (result.kind === TurnEndingKind.Exhausted)
+      return this.dispatch({
+        type: 'turnExhausted',
+        summary: result.closingSummary,
+        message: outcome.message,
+      })
     this.dispatch({ type: 'failed', step: outcome.step, message: outcome.message })
   }
 

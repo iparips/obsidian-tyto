@@ -34,6 +34,8 @@ export class PanelReducer {
           retryable: action.retryable,
           transcriptionMs: action.transcriptionMs,
         })
+      case 'turnExhausted':
+        return PanelReducer.withExhaustedEnding(state, action.summary, action.message)
       case 'instructions':
         return state.withEntry(state.phase, { kind: 'instructions', text: action.text })
       case 'warned':
@@ -90,6 +92,19 @@ export class PanelReducer {
       case 'questionAnswered':
         return AskedEntries.questionAnswered(state, 'thinking')
     }
+  }
+
+  // The summary reads as the model's reply, and the harness line below it as
+  // the error it is: the turn was stopped, not finished.
+  private static withExhaustedEnding(
+    state: PanelState,
+    summary: string | null,
+    message: string,
+  ): PanelState {
+    const ended = AskedEntries.turnEnded(state)
+    const summarised =
+      summary === null ? ended : ended.withEntry('idle', { kind: 'assistant', text: summary })
+    return summarised.withEntry('idle', { kind: 'error', step: 'chat', text: message })
   }
 
   // Both callers are moments the panel stops holding the audio: a transcript

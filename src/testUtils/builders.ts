@@ -158,7 +158,8 @@ export const aTurnState = (
 export const aTurnResult = (
   outcome: Outcome<string>,
   kind: TurnEndingKind = TurnEndingKind.Replied,
-): TurnResult => TurnResult.of(kind, outcome)
+  closingSummary: string | null = null,
+): TurnResult => TurnResult.of(kind, outcome, closingSummary)
 
 export const aSession = (path = 'note.md'): SessionRepository =>
   new SessionRepository({ path, basename: path.replace(/\.md$/, '') } as TFile)

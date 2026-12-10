@@ -11,6 +11,9 @@ export type PanelAction =
   // transcriptionMs is how long the transcription call ran. Absent on a typed utterance.
   | { type: 'transcript'; text: string; target: string | null; transcriptionMs?: number }
   | { type: 'summary'; text: string }
+  // An exhausted turn: the model's summary when the request for one succeeded,
+  // then the harness line.
+  | { type: 'turnExhausted'; summary: string | null; message: string }
   // retryable is the hook saying it is still holding the audio, which only a
   // transcription failure has behind it.
   | {

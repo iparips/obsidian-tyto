@@ -18,6 +18,7 @@ import { ModelCallPorts, useModelCalls } from './hooks/useModelCalls'
 import { InputRow } from './InputRow'
 import { RecordingStrip } from './RecordingStrip'
 import { TytoSettings } from '../../settings'
+import { TurnEndingKind } from '../../model'
 import { TranscriptSource } from '../transcript/models/transcript-source'
 import { Transcript } from '../transcript/transcript'
 import { MarkdownRenderFn } from './markdown-render'
@@ -92,6 +93,9 @@ export const SessionPanel = (props: SessionPanelProps) => {
       props.notifySucceeded?.(outcome.value)
     } else if (outcome.wasCancelled()) {
       dispatch({ type: 'turnCancelled', notesWritten: outcome.notesWritten })
+    } else if (result.kind === TurnEndingKind.Exhausted) {
+      dispatch({ type: 'turnExhausted', summary: result.closingSummary, message: outcome.message })
+      props.notifyFailed?.(outcome.message)
     } else {
       dispatch({ type: 'failed', step: outcome.step, message: outcome.message })
       props.notifyFailed?.(outcome.message)

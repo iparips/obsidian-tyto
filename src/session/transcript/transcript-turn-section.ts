@@ -116,8 +116,8 @@ export class TranscriptTurnSection {
 
   // The last step has no step after it, so its answer sits in the tail. On four
   // of the six endings TurnEndingService closes that tail with the turn's own
-  // note, which is the harness speaking rather than the model. Replied and
-  // Answered both close it with the model's own words, so both keep it whole.
+  // note, which is the harness speaking rather than the model. Replied, Answered
+  // and an exhausted turn's summary close it with the model's own words, so all keep it whole.
   private answered(
     step: RecordedTurnStep,
     next: RecordedTurnStep | undefined,
@@ -130,7 +130,11 @@ export class TranscriptTurnSection {
   }
 
   private static closesWithTheModelsOwnWords(ending: RecordedEnding): boolean {
-    return ending.kind === TurnEndingKind.Replied || ending.kind === TurnEndingKind.Answered
+    return (
+      ending.kind === TurnEndingKind.Replied ||
+      ending.kind === TurnEndingKind.Answered ||
+      ending.kind === TurnEndingKind.Exhausted
+    )
   }
 
   private static lastModelNoteAt(tail: readonly ChatMessage[]): number {

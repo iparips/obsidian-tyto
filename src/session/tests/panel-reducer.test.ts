@@ -92,6 +92,43 @@ describe('PanelReducer', () => {
     })
   })
 
+  describe('when the turn runs out of steps', () => {
+    const RAN_OUT = 'Tyto ran out of steps for this turn after 20.'
+
+    describe('with a summary', () => {
+      let state: PanelState
+
+      beforeEach(() => {
+        state = PanelReducer.reduce(thinking, {
+          type: 'turnExhausted',
+          summary: 'Changed three notes.',
+          message: RAN_OUT,
+        })
+      })
+
+      it('adds an assistant entry with the summary, then an error entry with the message', () => {
+        expect(state.flattened().slice(-2)).toEqual([
+          { kind: 'assistant', text: 'Changed three notes.' },
+          { kind: 'error', step: 'chat', text: RAN_OUT },
+        ])
+      })
+
+      it('leaves the panel idle', () => {
+        expect(state.phase).toBe('idle')
+      })
+    })
+
+    it('adds the error entry alone without a summary', () => {
+      const state = PanelReducer.reduce(thinking, {
+        type: 'turnExhausted',
+        summary: null,
+        message: RAN_OUT,
+      })
+
+      expect(state.flattened().slice(1)).toEqual([{ kind: 'error', step: 'chat', text: RAN_OUT }])
+    })
+  })
+
   describe('when a recording is cancelled', () => {
     it('returns to idle without an entry, as it does today', () => {
       const recording = PanelReducer.reduce(INITIAL_PANEL_STATE, { type: 'recordingStarted' })

@@ -4,6 +4,7 @@ import { ChatMessage } from '../../../../model/providers/models/chat-message'
 import { RecordedEnding, StepRange } from '../../models/transcript-record'
 import { StepCharge } from '../../../../engine'
 import { aGlob, aStep, documentOf } from '../../../../testUtils/transcript-documents'
+import { ProviderCall } from '../../models/transcript-record'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -112,6 +113,51 @@ describe('Transcript', () => {
       })
 
       expect(document).toContain('- nothing recorded')
+    })
+  })
+
+  describe('the turn ran out and the summary request', () => {
+    const SUMMARY = 'Changed a.md. Raise Turn step budget to 30 to finish.'
+
+    it('writes the summary as the last step text when the request answered', () => {
+      const document = documentOf({
+        entries: [{ kind: 'user', text: 'tidy them' }],
+        history: [
+          ChatMessage.user('tidy them'),
+          ChatMessage.modelToolCalls([aGlob('**/a.md')]),
+          ChatMessage.toolCallResult('c1', 'a.md'),
+          ChatMessage.model(SUMMARY),
+        ],
+        steps: [
+          aStep(0, new StepRange(0, 0), new StepRange(0, -1)),
+          aStep(1, new StepRange(1, 2), new StepRange(0, -1)),
+        ],
+        endings: [new RecordedEnding(0, TurnEndingKind.Exhausted, 1)],
+      })
+
+      expect(document).toContain(`- text: ${SUMMARY}`)
+    })
+
+    it('writes no reply recorded after the wait when the request failed', () => {
+      const document = documentOf({
+        entries: [{ kind: 'user', text: 'tidy them' }],
+        history: [
+          ChatMessage.user('tidy them'),
+          ChatMessage.modelToolCalls([aGlob('**/a.md')]),
+          ChatMessage.toolCallResult('c1', 'a.md'),
+        ],
+        steps: [
+          aStep(0, new StepRange(0, 0), new StepRange(0, -1)),
+          aStep(1, new StepRange(3, 3), new StepRange(0, -1)).withProviderCall(
+            new ProviderCall(12000, null),
+          ),
+        ],
+        endings: [new RecordedEnding(0, TurnEndingKind.Exhausted, 1)],
+      })
+
+      expect(document).toContain(
+        '- no reply recorded: the provider call did not return after 12.0 s',
+      )
     })
   })
 })

@@ -3,6 +3,9 @@ import { PanelRecorder } from '../panel-recorder'
 import { ProgressLine } from '../../../../engine/progress-line'
 import { TranscriptRepository } from '../../../../session/transcript/transcript-repository'
 import { AnswerRequest } from '../../../../engine/waiting/answer-request'
+import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
+import { Outcomes } from '../../../../shared/models/outcome'
+import { aTurnResult } from '../../../builders'
 
 const NOTE = 'note.md'
 
@@ -68,6 +71,26 @@ describe('PanelRecorder', () => {
         { kind: 'user', text: 'tell me more' },
         { kind: 'answer', text: 'Saltmarsh Point', sources: ['a.md'] },
       ],
+    })
+  })
+
+  describe('when the turn comes back exhausted with a summary', () => {
+    it('records the assistant entry and the error entry, as the panel does', () => {
+      const recorder = new PanelRecorder('tidy them all', NOTE, new TranscriptRepository())
+
+      recorder.recordResult(
+        aTurnResult(
+          Outcomes.failure('chat', 'Tyto ran out of steps for this turn after 20.'),
+          TurnEndingKind.Exhausted,
+          'Changed three notes.',
+        ),
+      )
+
+      const [turn] = recorder.getItems()
+      expect(turn.kind === 'turn' && turn.entries.slice(1)).toEqual([
+        { kind: 'assistant', text: 'Changed three notes.' },
+        { kind: 'error', step: 'chat', text: 'Tyto ran out of steps for this turn after 20.' },
+      ])
     })
   })
 

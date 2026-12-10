@@ -756,6 +756,36 @@ describe('SessionPanel', () => {
     })
   })
 
+  describe('when the turn comes back exhausted with a summary', () => {
+    const RAN_OUT = 'Tyto ran out of steps for this turn after 20.'
+    const SUMMARY = 'Changed three of five notes. Raise Turn step budget to 30.'
+
+    beforeEach(() => {
+      processUtterance.mockResolvedValue(
+        aTurnResult(Outcomes.failure('chat', RAN_OUT), TurnEndingKind.Exhausted, SUMMARY),
+      )
+    })
+
+    it('shows the summary above the ran-out line', async () => {
+      renderPanel()
+
+      await userEvent.type(screen.getByLabelText('Instruction'), 'do it{Enter}')
+
+      const summary = await screen.findByText(SUMMARY)
+      const ranOut = screen.getByText(`chat failed: ${RAN_OUT}`)
+      expect(summary.compareDocumentPosition(ranOut)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    })
+
+    it('sends the notice the ran-out line alone', async () => {
+      const notifyFailed = vi.fn()
+      renderPanel({ notifyFailed })
+
+      await userEvent.type(screen.getByLabelText('Instruction'), 'do it{Enter}')
+
+      expect(notifyFailed.mock.calls).toEqual([[RAN_OUT]])
+    })
+  })
+
   describe('when a turn ends with the panel closed', () => {
     it('reports the summary when a turn finishes', async () => {
       const notifySucceeded = vi.fn()
