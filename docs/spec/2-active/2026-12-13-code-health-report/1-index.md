@@ -9,7 +9,7 @@ updated: 2026-12-13
 | ------------ | ---------- | ------------------------- |
 | Requirements | 2026-12-13 | 5: 4 fixed, 1 parked (D7) |
 | Design       | 2026-12-13 | 3: 1 fixed, 2 rejected    |
-| Build        | no         |                           |
+| Build        | 2026-12-13 | 6: 4 fixed, 2 open        |
 
 Wire up existing free tools into one bun run report command, coverage, fallow, an ESLint report config and CodeCharta, then judge what they produce on Tyto before deciding whether to build anything custom. The research behind it is 2026-12-10e-code-health-report in 1-upcoming.
 
@@ -19,4 +19,5 @@ Wire up existing free tools into one bun run report command, coverage, fallow, a
 - [4-acceptance-criteria.md](4-acceptance-criteria.md) - the checks a person runs: offline, clean tree, the two maps, measured coverage, missing Java, a failing tool, the evaluation
 - [design/1-index.md](design/1-index.md) - the report script, its exit-code rule and churn windows, every config change, and what each tool did on Tyto
 - [0-prompt-build.md](0-prompt-build.md) - the prompt handing the build to a fresh session
-- [9-reviews.md](9-reviews.md) - what each stage review found and what became of it
+- [5-test-coverage.md](5-test-coverage.md) - what exercised each branch of the report script, since no unit test does
+- [9-reviews-requirements.md](9-reviews-requirements.md), [9-reviews-design.md](9-reviews-design.md) and [9-reviews-build.md](9-reviews-build.md) - what each stage review found and what became of it
