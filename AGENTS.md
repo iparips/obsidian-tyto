@@ -90,6 +90,7 @@ bun run test      # unit suite
 bun run verify    # typecheck, test, lint, format, then bundle for development
 bun run build     # the release bundle, minified
 bun run build:dev # the same bundle unminified, which is what verify runs
+bun run report    # coverage, fallow, the report lint and the code city, into reports/
 ```
 
 `build` is the bundle alone because the community directory's scan calls it to
