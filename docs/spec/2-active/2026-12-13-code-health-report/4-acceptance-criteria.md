@@ -42,10 +42,10 @@ Then  it shows Tyto's source tree with its Health, Duplication and Unused lenses
 Given a finished report
 When  the developer reads the summary in reports/fallow/health.json
 Then  istanbul_files_matched equals istanbul_files_total
-And   no finding outside tests folders and src/testUtils has a coverage_source of estimated
+And   no finding under src, outside tests folders and src/testUtils, has a coverage_source of estimated
 ```
 
-A mismatch means fallow did not match Vitest's coverage-final.json paths to the source files. Findings in tests folders and src/testUtils are always estimated, since coverage leaves them out.
+A mismatch means fallow did not match Vitest's coverage-final.json paths to the source files. Findings outside the coverage scope are always estimated, since coverage leaves them out: tests folders, src/testUtils, and files outside src such as scripts/report.mjs.
 
 ### The city shows size, complexity, coverage and churn
 

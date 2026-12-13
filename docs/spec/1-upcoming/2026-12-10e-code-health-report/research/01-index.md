@@ -19,3 +19,4 @@ Tools for a free, local code health report on Tyto, gathered on 2026-12-10.
 - [11-unified-tool.md](11-unified-tool.md) - a tool of Tyto's own that merges every check into one model and one report
 - [12-treemap-view.md](12-treemap-view.md) - the HTML view: a flat treemap of packages, sizing modes, file overlays and the drawing library
 - [13-bugs-and-security.md](13-bugs-and-security.md) - where bugs and security issues come from, and how they show on the map
+- [14-tool-evaluation.md](14-tool-evaluation.md) - each tool judged on one full run of bun run report, and the gaps a custom tool would fill
