@@ -19,6 +19,10 @@ data.json
 # test output
 coverage
 
+# Code health report output, rewritten by every bun run report.
+reports/
+.fallow/
+
 # logs
 *.log
 
