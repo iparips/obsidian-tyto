@@ -40,11 +40,12 @@ Then  it shows Tyto's source tree with its Health, Duplication and Unused lenses
 
 ```gherkin
 Given a finished report
-When  the developer reads fallow's health output
-Then  its change-risk (CRAP) figures carry no "estimated coverage" note
+When  the developer reads the summary in reports/fallow/health.json
+Then  istanbul_files_matched equals istanbul_files_total
+And   no finding outside tests folders and src/testUtils has a coverage_source of estimated
 ```
 
-An estimated note means fallow did not match Vitest's coverage-final.json paths to the source files.
+A mismatch means fallow did not match Vitest's coverage-final.json paths to the source files. Findings in tests folders and src/testUtils are always estimated, since coverage leaves them out.
 
 ### The city shows size, complexity, coverage and churn
 
@@ -64,6 +65,16 @@ Given a machine with no Java on the path
 When  the developer runs bun run report
 Then  it writes every other tool's output and says the city was skipped because Java is missing
 ```
+
+### A failing tool is named and the rest still run
+
+```gherkin
+Given eslint.report.config.mjs with a syntax error typed into it by hand
+When  the developer runs bun run report
+Then  it exits 1, the summary shows eslint as failed with its log tail, and the fallow and coverage outputs are written
+```
+
+Revert the config afterwards. Findings alone never cause this: a fallow or ESLint run that finds something shows as ran with findings.
 
 ### The evaluation answers the build question
 

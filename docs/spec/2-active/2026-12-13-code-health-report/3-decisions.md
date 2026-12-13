@@ -9,22 +9,6 @@ updated: 2026-12-13
 
 ### Decisions
 
-### D7: Does the report config lint test files, and exempt declaration-only files? [open]
-
-The skill's limits are for production code. Tests follow the code-unit-tests skill, and declaration-only files (schemas, config, constants) are exempt from the file limit. ESLint cannot tell a declaration-only file from its contents.
-
-Scenario: a 300-line test file, and a 200-line constants file.
-
-- src only, no exemption: the test file is not flagged; the constants file is, and the evaluation notes it as an expected false flag.
-- src and tests, with a path-based exemption list: both are checked, against a list of exempt files someone keeps by hand.
-
-| Option                   | Cost                                                            |
-| ------------------------ | --------------------------------------------------------------- |
-| src only, no exemption   | A few known false flags on declaration-only files               |
-| Tests and an exempt list | Test findings against limits not meant for them; a list to keep |
-
-Recommend src only, tests folders and src/testUtils excluded, and no exemption list.
-
 ### D1: Does coverage also run in verify? [resolved 2026-12-13]
 
 Report only. The user took the recommendation.
@@ -133,9 +117,24 @@ Scenario: an API key committed to the history months ago.
 
 Recommend fallow only in this round, so the evaluation judges the core toolchain first, with the rest as a follow-up.
 
-### Assumptions
+### D7: Does the report config lint test files, and exempt declaration-only files? [resolved 2026-12-13]
 
-- fallow analyses a bun-installed TypeScript and Preact repo without extra config. Its README claims JS and TS support with framework plugins; it has not been run on Tyto. If it cannot, the design needs its config file, or the evaluation records it as a failure.
-- fallow reads Vitest's v8 output as Istanbul coverage-final.json. Its docs name that format; if the paths do not match, CRAP falls back to its estimate, which the report must say.
-- ccsh's unifiedparser reads Tyto's .tsx files, as its README lists. If it fails on some, the city has gaps, which the evaluation records.
-- ESLint 9 can run a second flat config with --config without the main config's settings leaking in. If it cannot, the report config imports the main one and overrides the rules.
+src only, with tests folders and src/testUtils excluded, and no exemption list. Taken by default: the design went ahead on the recommendation with no answer from the user.
+
+The skill's limits are for production code. Tests follow the code-unit-tests skill, and declaration-only files (schemas, config, constants) are exempt from the file limit. ESLint cannot tell a declaration-only file from its contents.
+
+Scenario: a 300-line test file, and a 200-line constants file.
+
+- src only, no exemption: the test file is not flagged; the constants file is, and the evaluation notes it as an expected false flag.
+- src and tests, with a path-based exemption list: both are checked, against a list of exempt files someone keeps by hand.
+
+| Option                   | Cost                                                            |
+| ------------------------ | --------------------------------------------------------------- |
+| src only, no exemption   | A few known false flags on declaration-only files               |
+| Tests and an exempt list | Test findings against limits not meant for them; a list to keep |
+
+Recommend src only, tests folders and src/testUtils excluded, and no exemption list.
+
+## Design
+
+No open decisions. The four requirements assumptions were checked by running each tool on 2026-12-13 and all held, so they are gone; [design/5-tool-runs.md](design/5-tool-runs.md) records what each run showed.

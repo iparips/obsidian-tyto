@@ -8,13 +8,15 @@ updated: 2026-12-13
 | Stage        | Reviewed   | Findings                  |
 | ------------ | ---------- | ------------------------- |
 | Requirements | 2026-12-13 | 5: 4 fixed, 1 parked (D7) |
-| Design       | no         |                           |
+| Design       | 2026-12-13 | 3: 1 fixed, 2 rejected    |
 | Build        | no         |                           |
 
 Wire up existing free tools into one bun run report command, coverage, fallow, an ESLint report config and CodeCharta, then judge what they produce on Tyto before deciding whether to build anything custom. The research behind it is 2026-12-10e-code-health-report in 1-upcoming.
 
-- [0-prompt-design.md](0-prompt-design.md) - the prompt handing the design to a fresh session
+- [0-prompt-design.md](0-prompt-design.md) - the prompt that handed the design to a fresh session; spent
 - [2-requirements.md](2-requirements.md) - what the report runs, what it writes, and what waits for the evaluation
-- [3-decisions.md](3-decisions.md) - seven decisions: six resolved, on coverage in verify, churn windows, CI, installing ccsh, lint limits and security tools; D7, on linting tests, open and non-blocking
-- [4-acceptance-criteria.md](4-acceptance-criteria.md) - the checks a person runs: offline, clean tree, the two maps, missing Java, the evaluation
+- [3-decisions.md](3-decisions.md) - seven decisions, all resolved: coverage in verify, churn windows, CI, installing ccsh, lint limits, security tools, and D7 on linting tests, taken by default
+- [4-acceptance-criteria.md](4-acceptance-criteria.md) - the checks a person runs: offline, clean tree, the two maps, measured coverage, missing Java, a failing tool, the evaluation
+- [design/1-index.md](design/1-index.md) - the report script, its exit-code rule and churn windows, every config change, and what each tool did on Tyto
+- [0-prompt-build.md](0-prompt-build.md) - the prompt handing the build to a fresh session
 - [9-reviews.md](9-reviews.md) - what each stage review found and what became of it

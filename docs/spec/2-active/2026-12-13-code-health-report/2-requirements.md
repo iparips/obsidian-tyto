@@ -48,7 +48,9 @@ The research in 2026-12-10e-code-health-report found free, local tools for each 
 
 ### Code city
 
-- CodeCharta's ccsh, per D4: unifiedparser over src, coverageimport of the lcov file, and gitlogparser log-scan over a git log cut to each churn window in D2.
+- CodeCharta's ccsh, per D4: unifiedparser over the coverage scope, coverageimport of the lcov file, and gitlogparser log-scan over a git log cut to each churn window in D2 and to the same scope.
+- The coverage scope is the coverage block's: src, less tests folders, src/testUtils and declaration files. Over all of src, every test file would be a building with no coverage.
+- ccsh modify re-roots each churn map at src, since git paths start at the repo root and the other maps at src.
 - ccsh merge into one .cc.json.gz map per churn window.
 - When Java or ccsh is missing, the report skips the city, says why, and runs the rest.
 
