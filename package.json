@@ -15,7 +15,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write . --log-level warn",
     "test": "vitest run --reporter=verbose --no-watch",
-    "evals": "bun scripts/evals.mjs"
+    "evals": "bun scripts/evals.mjs",
+    "report": "bun scripts/report.mjs"
   },
   "keywords": [],
   "author": "Ilya Paripsa",
@@ -30,6 +31,7 @@
     "diff": "^9.0.0",
     "eslint": "^9",
     "eslint-plugin-obsidianmd": "^0.6.0",
+    "fallow": "3.57.0",
     "happy-dom": "^21.0.4",
     "moment": "2.31.0",
     "obsidian": ">=1.14.4",
