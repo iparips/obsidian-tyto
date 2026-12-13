@@ -16,6 +16,14 @@ export default defineConfig({
     teardownTimeout: 5000,
     globals: true,
     passWithNoTests: true,
+    // Off for bun run test. The report turns it on with --coverage.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['**/tests/**', 'src/testUtils/**', '**/*.d.ts'],
+      reporter: ['json', 'lcov', 'html', 'text-summary'],
+      reportsDirectory: 'reports/coverage',
+    },
   },
   optimizeDeps: {
     exclude: ['obsidian'],
