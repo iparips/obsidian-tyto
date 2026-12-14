@@ -2,7 +2,6 @@ import { TranscriptSource } from '../models/transcript-source'
 import { LocalTimestamp } from '../../models/local-timestamp'
 import { Seconds } from '../models/seconds'
 import { StreamMedians } from '../models/stream-medians'
-import { TokenRate } from '../models/token-rate'
 
 // The table opening the transcript. The settings are here because they decide
 // which sections the system prompt carries, so a transcript read months later
@@ -60,20 +59,14 @@ export class TranscriptMetadata {
 
   // Each piece left out where no call reached its figure, so a session that never streamed reads as before.
   private static streamMedians(source: TranscriptSource): string {
-    const medians = StreamMedians.of(
+    return StreamMedians.of(
       source.record.steps.flatMap((step) =>
         step.response.providerCall ? [step.response.providerCall] : [],
       ),
     )
-    const firstAnswer =
-      medians.firstAnswerMs === null
-        ? []
-        : [`first answer ${Seconds.of(medians.firstAnswerMs)} median`]
-    const rate =
-      medians.outputTokensPerSecond === null
-        ? []
-        : [`${TokenRate.of(medians.outputTokensPerSecond)} median`]
-    return [...firstAnswer, ...rate].map((piece) => `, ${piece}`).join('')
+      .describeFigures()
+      .map((piece) => `, ${piece}`)
+      .join('')
   }
 
   // Of an even count, the mean of the middle two.

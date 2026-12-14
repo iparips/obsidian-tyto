@@ -50,4 +50,28 @@ describe('StreamMedians', () => {
       expect([medians.firstAnswerMs, medians.outputTokensPerSecond]).toEqual([null, null])
     })
   })
+
+  describe('describeFigures', () => {
+    it('phrases both medians when calls reached both', () => {
+      const medians = StreamMedians.of([answeredAt(2000, new TokenUsage(100, 150))])
+
+      expect(medians.describeFigures()).toEqual(['first answer 2.0 s median', '150 tok/s median'])
+    })
+
+    it('leaves out the first answer when no call answered', () => {
+      const thinkingOnly = new ProviderCall(
+        5000,
+        new TokenUsage(100, 150),
+        new NoAnswerArrived(0, 1000),
+      )
+
+      expect(StreamMedians.of([thinkingOnly]).describeFigures()).toEqual(['150 tok/s median'])
+    })
+
+    it('returns nothing when no call streamed', () => {
+      const buffered = new ProviderCall(5000, null)
+
+      expect(StreamMedians.of([buffered]).describeFigures()).toEqual([])
+    })
+  })
 })
