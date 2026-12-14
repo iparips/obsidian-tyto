@@ -9,7 +9,7 @@ updated: 2026-12-15
 | ------------ | ---------- | ----------------------------------- |
 | Requirements | 2026-12-15 | 7: 6 fixed, 1 parked (D6), resolved |
 | Design       | 2026-12-15 | 7: 6 fixed, 1 rejected              |
-| Build        | no         |                                     |
+| Build        | 2026-12-15 | 3: 3 fixed                          |
 
 Takes the report's source and test split from project configuration, measures the eval harness as source, and makes the details panel explain every cell's colour, worst first. It amends 2026-12-14-health-report-page and prepares the report for extraction into a library.
 
@@ -23,3 +23,5 @@ Takes the report's source and test split from project configuration, measures th
 - [7-tasks.md](7-tasks.md) - the build order, seven commits
 - [9-reviews-requirements.md](9-reviews-requirements.md) - what the requirements review found and what became of each finding
 - [9-reviews-design.md](9-reviews-design.md) - what the design review found, and what sub-spec 5's redesign must know
+- [9-reviews-build.md](9-reviews-build.md) - the build's self-review: findings and checks
+- [test-coverage/1-index.md](test-coverage/1-index.md) - which branches the unit tests reach, and the gaps left to the acceptance checks

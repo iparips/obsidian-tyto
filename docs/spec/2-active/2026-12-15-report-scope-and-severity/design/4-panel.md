@@ -5,7 +5,7 @@ updated: 2026-12-15
 
 # Panel
 
-Two pure classes under scripts/report-page/page rank what the panel shows; DetailsPane draws their output. Both read Band (scripts/report-page/band.mjs), which the page bundle already reaches, as CoverageSection reaches CoverageSummary.
+Two pure classes under scripts/report-page/page rank what the panel shows; DetailsPane draws their output. Both read Band (scripts/report-page/band.mjs), which the page bundle already reaches, as CoverageSection reaches CoverageSummary. Band gains compareWorstFirst, a sort comparator putting red before ochre before grey, which both share.
 
 ## What Worst Means
 
@@ -33,18 +33,18 @@ Within a group, findings run by over-limit ratio, highest first, then by line.
 
 ## A Group's Own Band
 
-| Category                    | Band of a group                                         |
-| --------------------------- | ------------------------------------------------------- |
-| Complexity and coverage     | high: any health finding is at a limit                  |
-| Security                    | Band.ofSecurity of its one severity                     |
-| Duplication, Unused, ESLint | Band.ofValue of the category at the group's size        |
-| Hotspots                    | the file's band: a file has one hotspot finding         |
+| Category                    | Band of a group                                  |
+| --------------------------- | ------------------------------------------------ |
+| Complexity and coverage     | high: any health finding is at a limit           |
+| Security                    | Band.ofSecurity of its one severity              |
+| Duplication, Unused, ESLint | Band.ofValue of the category at the group's size |
+| Hotspots                    | the file's band: a file has one hotspot finding  |
 
 So 3 max-lines-per-function warnings read ochre, since 3 alone pass ESLint's 2, and a lone naming warning reads grey, since it alone would colour nothing.
 
 ## How Far Past The Limit
 
-FileFindings (scripts/report-page/file-findings.mjs) gives every finding an overLimitRatio: its value over its limit, or null.
+FileFindings (scripts/report-page/file-findings.mjs) gives every finding an overLimitRatio: its value over its limit, or null. OverLimitRatio (scripts/report-page/over-limit-ratio.mjs, new) computes it for health findings and ESLint messages, so file-findings.mjs stays near the file limit.
 
 - fromHealth: the largest of value over limit across the limits the finding exceeded; a large function's line_count over the size limit.
 - fromEslint: parsed from the message, whose number and "Maximum allowed is N" every limit rule writes, such as "has a complexity of 12. Maximum allowed is 10."; null for a message without them.
@@ -63,7 +63,7 @@ export class FileRanking {
 }
 ```
 
-Figures per category: complexity gives "N findings" and, where the file has a CRAP, "highest CRAP X"; hotspots "score X"; changes "N commits in the window"; the rest "N findings". The findings figure alone gives Band.ofComplexity(N, null) for complexity and the cell's band elsewhere; highest CRAP alone gives Band.ofComplexity(0, X).
+Figures per category: complexity gives "N findings", "1 finding" for one, and, where the file has a CRAP, "highest CRAP X"; hotspots "score X"; changes "N commits in the window"; the rest "N findings". The findings figure alone gives Band.ofComplexity(N, null) for complexity and the cell's band elsewhere; highest CRAP alone gives Band.ofComplexity(0, X).
 
 scripts/report-page/page/violation-ranking.mjs (new): a file's findings for one category worst first, each with its group's band.
 
