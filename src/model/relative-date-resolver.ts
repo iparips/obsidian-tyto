@@ -3,22 +3,10 @@ import { ParsedResult } from 'chrono-node'
 import { CalendarSpan } from './calendar-span'
 import { ResolvedDate } from './resolved-date'
 import { SpanPhraseReader } from './span-phrase-reader'
+import { UnresolvedDate } from './unresolved-date'
 
-// What a phrase could not be read as, in the model's terms. It says what to do
-// next rather than only that it failed, because a model told only "no date"
-// tries a variant of the same phrase.
-export class UnresolvedDate {
-  readonly kind = 'unresolved' as const
-
-  constructor(readonly reason: string) {}
-
-  hasFailed(): this is UnresolvedDate {
-    return true
-  }
-}
-
-// A union of classes rather than a nullable: hasFailed narrows, so a refusal has
-// no date to read by mistake and a resolve has no reason. A span is an answer (D10).
+// A union of classes rather than a nullable: a switch on kind narrows, so a refusal
+// has no date to read by mistake and a resolve has no reason. A span is an answer (D10).
 export type DateResolution = ResolvedDate | CalendarSpan | UnresolvedDate
 
 // A phrase in the user's own words, read as a date. chrono does the

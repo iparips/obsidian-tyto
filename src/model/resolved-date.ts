@@ -13,12 +13,6 @@ export class ResolvedDate {
     readonly date: Date,
   ) {}
 
-  // Typed as the other side of the union rather than boolean, so a caller that
-  // checks it reads the date without a cast.
-  hasFailed(): this is never {
-    return false
-  }
-
   // DateMessage's shape for today, with the week's Sunday too: "last week"
   // resolves to one day, and a model given only that asked for the week again.
   describe(): string {

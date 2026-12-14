@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { RelativeDateResolver, UnresolvedDate } from '../relative-date-resolver'
+import { RelativeDateResolver } from '../relative-date-resolver'
+import { UnresolvedDate } from '../unresolved-date'
 import { CalendarSpan } from '../calendar-span'
 
 const FRIDAY = new Date(2026, 8, 11)
@@ -23,7 +24,7 @@ const spanOf = (phrase: string, now: Date = FRIDAY): CalendarSpan => {
 
 const reasonOf = (phrase: string, now: Date = FRIDAY): string => {
   const resolution = resolve(phrase, now)
-  if (!resolution.hasFailed()) throw new Error(`expected "${phrase}" to refuse`)
+  if (resolution.kind !== 'unresolved') throw new Error(`expected "${phrase}" to refuse`)
   return resolution.reason
 }
 
