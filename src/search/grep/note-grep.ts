@@ -6,6 +6,7 @@ import { GrepHits } from './grep-hits'
 import { ResultOrder, SortKeys } from '../models/result-order'
 import { SearchHit } from './search-hit'
 import { NoteExcerpt } from './note-excerpt'
+import { MatchTally } from './match-tally'
 import { NoteDate } from '../daily-notes/note-date'
 
 // Ten with excerpts, because a row carries a 200-character one; fifty without,
@@ -25,7 +26,7 @@ interface DatedHit {
 const SORT_KEYS: SortKeys<DatedHit> = {
   path: (dated) => dated.hit.path,
   modified: (dated) => dated.modified,
-  matches: (dated) => dated.hit.score,
+  matches: (dated) => dated.hit.tally.count,
   noteNameDate: (dated) => dated.hit.date?.isoDate ?? null,
 }
 
@@ -100,7 +101,7 @@ export class NoteGrep {
     if (matches.length === 0) return null
     const excerpt = NoteGrep.excerpt(content, matches, request)
     const outside = request.pathsOnly ? 0 : NoteExcerpt.countMatchesOutside(content, matches)
-    const hit = new SearchHit(file.path, matches.length, excerpt, date, outside)
+    const hit = new SearchHit(file.path, new MatchTally(matches.length, outside), excerpt, date)
     return { hit, modified: file.stat.mtime }
   }
 

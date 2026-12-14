@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { PathsReturnedByVaultRepository } from '../paths-returned-by-vault-repository'
-import { SearchHit } from '../../../../search'
+import { MatchTally, SearchHit } from '../../../../search'
 
-const aHit = (path: string): SearchHit => new SearchHit(path, 1, 'excerpt')
+const aHit = (path: string): SearchHit => new SearchHit(path, new MatchTally(1), 'excerpt')
 
 describe('PathsReturnedByVaultRepository', () => {
   let pathsReturnedByVault: PathsReturnedByVaultRepository

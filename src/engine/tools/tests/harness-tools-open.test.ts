@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { HarnessToolsService } from '../harness-tools-service'
 import { HarnessToolOutcome, TurnState } from '../outcomes/harness-tool-outcome'
 import { HarnessToolOutcomeKind } from '../outcomes/harness-tool-outcome-kind'
-import { SearchHit } from '../../../search'
+import { MatchTally, SearchHit } from '../../../search'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../../testUtils/builders'
 import { aTurnState } from '../../../testUtils/engine/engine-builders'
@@ -53,7 +53,7 @@ describe('HarnessToolsService', () => {
     })
 
     it('refuses the open when no note exists at the path', async () => {
-      turn.pathsReturnedByVault.record([new SearchHit('Gone/away.md', 1, '')])
+      turn.pathsReturnedByVault.record([new SearchHit('Gone/away.md', new MatchTally(1), '')])
 
       const harnessToolOutcome = await openNote('Gone/away.md')
 
@@ -61,7 +61,7 @@ describe('HarnessToolsService', () => {
     })
 
     it('offers no path when no note exists at the path', async () => {
-      turn.pathsReturnedByVault.record([new SearchHit('Gone/away.md', 1, '')])
+      turn.pathsReturnedByVault.record([new SearchHit('Gone/away.md', new MatchTally(1), '')])
 
       const harnessToolOutcome = await openNote('Gone/away.md')
 

@@ -1,5 +1,6 @@
 export { GrepNarrowing } from './grep-narrowing'
 export { GrepRequest } from './grep-request'
 export { GrepHits } from './grep-hits'
+export { MatchTally } from './match-tally'
 export { NoteGrep } from './note-grep'
 export { SearchHit } from './search-hit'

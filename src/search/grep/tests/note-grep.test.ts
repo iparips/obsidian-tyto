@@ -55,7 +55,7 @@ describe('NoteGrep', () => {
     it('counts every match in a note, not only the first', async () => {
       const result = valueOf(await find(aRequest('roofing')))
 
-      expect(result.hits.find((hit) => hit.path === JOURNAL)?.score).toBe(2)
+      expect(result.hits.find((hit) => hit.path === JOURNAL)?.tally.count).toBe(2)
     })
 
     it('matches whatever the case, so an upper-case pattern finds lower-case prose', async () => {
@@ -99,13 +99,13 @@ describe('NoteGrep', () => {
     it('carries one match outside the excerpt on its hit', async () => {
       const result = valueOf(await find(aRequest('grateful')))
 
-      expect(result.hits[0].matchesOutsideExcerpt).toBe(1)
+      expect(result.hits[0].tally.outsideExcerpt).toBe(1)
     })
 
     it('carries none outside for a paths_only grep', async () => {
       const result = valueOf(await find(aRequest('grateful', null, [], true)))
 
-      expect(result.hits[0].matchesOutsideExcerpt).toBe(0)
+      expect(result.hits[0].tally.outsideExcerpt).toBe(0)
     })
   })
 
@@ -113,7 +113,7 @@ describe('NoteGrep', () => {
     it('carries none outside', async () => {
       const result = valueOf(await find(aRequest('roofing')))
 
-      expect(result.hits.find((hit) => hit.path === JOURNAL)?.matchesOutsideExcerpt).toBe(0)
+      expect(result.hits.find((hit) => hit.path === JOURNAL)?.tally.outsideExcerpt).toBe(0)
     })
   })
 

@@ -3,6 +3,7 @@ import { SearchReport } from '../search-report'
 import { GlobMatches } from '../models/glob-matches'
 import { GrepHits } from '../grep/grep-hits'
 import { SearchHit } from '../grep/search-hit'
+import { MatchTally } from '../grep/match-tally'
 import { NoteDate } from '../daily-notes/note-date'
 
 const NOTHING = new GlobMatches([], 0)
@@ -73,7 +74,11 @@ describe('SearchReport', () => {
 
   describe('ofSpanGrep', () => {
     const SPAN = '2026-10-19 to 2026-11-19'
-    const HIT = new SearchHit('1 - Journal/Weekly/Week-47/11-18-Wed.md', 1, 'a hard week')
+    const HIT = new SearchHit(
+      '1 - Journal/Weekly/Week-47/11-18-Wed.md',
+      new MatchTally(1),
+      'a hard week',
+    )
     const found = (yearAssumed = false) => new GrepHits([HIT], 1, false, false, 31, yearAssumed)
 
     it('leads with the span and the dated notes searched, then the hits', () => {
@@ -110,7 +115,7 @@ describe('SearchReport', () => {
     const ENTRY = '1 - Journal/Weekly/Week-46/11-14-Sat.md'
     const DATED = new SearchHit(
       ENTRY,
-      2,
+      new MatchTally(2),
       'walked Saltmarsh Point',
       new NoteDate(ENTRY, '2026-11-14', false),
     )
@@ -134,7 +139,11 @@ describe('SearchReport', () => {
       })
 
       it("writes an undated hit's row as today", () => {
-        const result = new GrepHits([new SearchHit('Reference/Walks.md', 1, 'a walk')], 1, false)
+        const result = new GrepHits(
+          [new SearchHit('Reference/Walks.md', new MatchTally(1), 'a walk')],
+          1,
+          false,
+        )
 
         expect(SearchReport.ofGrep('walk', result)).toBe('Reference/Walks.md (1 match): a walk')
       })
