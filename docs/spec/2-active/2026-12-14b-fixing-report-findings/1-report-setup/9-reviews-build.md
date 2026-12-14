@@ -19,32 +19,31 @@ bun run report against the commit before this sub-spec, then after its last comm
 | Test files listed   | 115    | 86    |
 | Source unused       | 59     | 11    |
 | Test unused         | 31     | 0     |
-| Source complexity   | 2      | 8     |
+| Source complexity   | 2      | 2     |
 | Test eslint         | 207    | 153   |
 
 The nine files hold only what task 11 expects: anEngine's CRAP, length and complexity in builders.ts, and twoSteps's length in transcript-documents.ts. The seven fakes, their tests and the obsidian mock are off the list.
 
 ### Findings Gained Outside This Sub-spec
 
-- Six source functions gained a large-function finding, per D1.6: search-section.ts's rules, SessionPanel, reduce in panel-reducer.ts, useRecording, useRecordingLevel and useEngineEvents. Each already carries the ESLint length finding for the same function.
-- None other. Two coverage findings vary between full runs of one tree; see Pre-existing below.
+None. Two coverage findings vary between full runs of one tree; see Pre-existing below.
 
 ### Where The Build Left The Design
 
 - Type-aware mode reads tsconfig.type-aware.json at best effort, not tsconfig.json at complete: D1.5.
-- The config lifts fallow's large-function limit for tests: D1.6.
+- fallow reports no function length, since ESLint owns it: D1.6.
 - The mock split showed five members nothing calls, which were deleted with Modal: design/4-obsidian-mock.md.
 - Type-aware mode clears 4 of D14's 21 fake members, and the new getFolderByPath test a fifth, so the D14 comments cover 16.
 
 ## Build Review
 
-2026-12-14. Verdict: ready, with one finding parked for the user (D1.6). Test coverage: [8-test-coverage.md](8-test-coverage.md).
+2026-12-14. Verdict: ready. Test coverage: [8-test-coverage.md](8-test-coverage.md).
 
-### Build-1: D1.6 changes a report limit the parent fixes [parked]
+### Build-1: The config turned on fallow's large-function check [fixed]
 
-The parent's Out of Scope keeps the report's limits as they are, beyond D7 and D11. .fallowrc.jsonc line 18 lifts fallow's maxUnitSize for the test globs, which is such a change, made so the 218 describe blocks the config surfaced stay off the report as they always were.
+ignorePatterns makes fallow 3.57.0 list 226 large functions, 218 of them test describe blocks, which the report had never ranked. The first fix lifted the limit for tests only, which changed a report limit the parent fixes.
 
-Parked: D1.6 in [3-decisions.md](3-decisions.md). The alternative is to keep them, and let the test sub-specs suppress or split 218 describe callbacks.
+Fixed: the user settled D1.6. Length is ESLint's, so .fallowrc.jsonc sets health.maxUnitSize past any function, and the report lists no large function.
 
 ### Build-2: The design's fake member counts went stale [fixed]
 
@@ -60,12 +59,12 @@ Rejected: no Obsidian path starts with a slash and no test builds one, so a test
 
 ### Checks
 
-| Check             | Result                                                                                                                      |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Design delta      | Three departures, each recorded: D1.5's tsconfig and best effort, D1.6's test override, and the mock's five deleted members |
-| Unrequested edits | One whitespace commit from verify's prettier; the 63 test files the move touched change import lines only                   |
-| New branch tests  | ancestorsOf has three new tests; its empty-prefix filter is Build-3                                                         |
-| Leftovers         | None: the only TODO hits are a note-path constant in edit-engine-model-chosen.test.ts                                       |
+| Check             | Result                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Design delta      | Three departures, each recorded: D1.5's tsconfig and best effort, D1.6's length check, and the mock's five deleted members |
+| Unrequested edits | One whitespace commit from verify's prettier; the 63 test files the move touched change import lines only                  |
+| New branch tests  | ancestorsOf has three new tests; its empty-prefix filter is Build-3                                                        |
+| Leftovers         | None: the only TODO hits are a note-path constant in edit-engine-model-chosen.test.ts                                      |
 
 ### Open Questions
 

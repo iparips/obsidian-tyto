@@ -24,13 +24,9 @@ One file, .fallowrc.jsonc at the repo root (new). fallow discovers it from the p
     "unlisted-dependencies": "off",
     "unlisted-binaries": "off",
   },
-  // A describe only groups tests, and the ESLint report holds every it, hook and helper to 20 lines.
-  // Without this, ignorePatterns surfaces 218 describe blocks as large functions (D1.6).
-  "health": {
-    "thresholdOverrides": [
-      { "files": ["src/**/tests/**", "src/testUtils/**"], "maxUnitSize": 100000 },
-    ],
-  },
+  // ESLint owns file and function length, with its own rule for describe blocks (D1.6).
+  // fallow has no switch for the check, so the limit sits past any function's length.
+  "health": { "maxUnitSize": 100000 },
   // Sees a call through a union's type (D5). TypeScript 7 drops the node resolution tsconfig.json uses.
   // Best effort, since coupling and the fakes' dynamic access never resolve completely (D1.5).
   "typeAware": { "enabled": true, "projects": ["tsconfig.type-aware.json"] },

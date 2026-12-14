@@ -53,7 +53,7 @@ reports/
 ```
 
 - Coverage covers src less tests folders, src/testUtils and declaration files. bun run test leaves coverage off.
-- fallow health takes the measured coverage, so its change risk (CRAP) uses real figures. Every fallow command reads .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, keeps tests' describe blocks out of the large-function check, and turns on type-aware analysis. It still analyses tests.
+- fallow health takes the measured coverage, so its change risk (CRAP) uses real figures. Every fallow command reads .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, leaves function length to ESLint, and turns on type-aware analysis. It still analyses tests.
 - viz.html is fallow's self-contained map of the module graph. Open it in a browser.
 - eslint.report.config.mjs checks the code-generation skill's limits: 120 lines a file, 20 a function, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix, other than on-prefixed props and a ref's current. Every rule is a warning. It lints test files too, at 240 lines a file, twice the source limit. There the function-length limit skips describe callbacks, which only group tests, and holds every it, hook and helper to 20 lines; scripts/eslint/function-length-outside-describe.mjs wraps ESLint's own rule to do it.
 

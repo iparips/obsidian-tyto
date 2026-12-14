@@ -8,7 +8,7 @@ updated: 2026-12-14
 | Stage  | Reviewed   | Findings                                     |
 | ------ | ---------- | -------------------------------------------- |
 | Design | 2026-12-14 | 8: 8 fixed, the type-aware run left to build |
-| Build  | 2026-12-14 | 3: 1 fixed, 1 rejected, 1 parked (D1.6)      |
+| Build  | 2026-12-14 | 3: 2 fixed, 1 rejected                       |
 
 Requirements, decisions and acceptance criteria are the parent's: [../1-index.md](../1-index.md).
 
