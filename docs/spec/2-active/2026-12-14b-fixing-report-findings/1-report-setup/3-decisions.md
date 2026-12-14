@@ -99,6 +99,10 @@ With tsconfig.json as the design wrote it, the companion resolved nothing: TypeS
 | Change tsconfig.json     | The repo's compiler and editor change resolution for an analysis tool  |
 | Drop the mode            | 32 member findings stay and take D5's suppressions in sub-specs 2 to 4 |
 
+### D1.6: Does fallow's large-function check reach tests? [resolved 2026-12-14, build]
+
+Not their describe blocks. fallow 3.57.0 lists no large function at all while scripts/ is analysed; ignorePatterns removes it, and the check then reports 226, 218 of them describe callbacks. The ESLint report skips those for the reason it states, so a health thresholdOverride lifts maxUnitSize for the TESTS globs. The six source functions it reports stay: each is already over ESLint's 20-line limit, so the fix that clears one clears both. Owners: search-section.ts is sub-spec 4's; SessionPanel, panel-reducer and the three hooks are sub-spec 3's.
+
 ### Assumptions
 
 Checked in the build, 2026-12-14, with fallow-type-aware 3.57.0 installed:
