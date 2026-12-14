@@ -13,7 +13,7 @@ Clears the findings in the 37 harness files reports/priorities.md lists, by fixi
 - [5-findings-ledger.md](5-findings-ledger.md) - every one of the 37 files and where each finding goes
 - [6-suppressions.md](6-suppressions.md) - the ESLint suppressions handed to sub-spec 6, by file, line and rule
 - [../6-unit-tests.md](../6-unit-tests.md) - the unit-test plan, method by method
-- [../7-tasks.md](../7-tasks.md) - the build order, and the commit that waits on sub-spec 3
+- [../7-tasks.md](../7-tasks.md) - the build order, after sub-specs 1 and 3 merge
 
 ## How A Fix Is Judged
 
@@ -25,13 +25,13 @@ A finding that only a line-moving fix would clear goes to [../3-decisions.md](..
 
 ## What Other Sub-specs Change Here
 
-| Sub-spec | What lands in the harness                                                                   | Effect on this build                                         |
-| -------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 1        | The 240-line test limit over src/testUtils, type-aware fallow, the eval entry files (D15)   | Clears 9 findings with no edit here; the build starts after it |
-| 2, 3     | Moved files under engine/turn and session/transcript, reshaped constructors                 | Import paths and construction sites in run/ change under them |
-| 3        | A public phrasing of stream medians                                                         | The one commit that waits: [../7-tasks.md](../7-tasks.md) C13  |
-| 4        | ChatProvider.complete's parameters, if it reshapes them for MistralProvider                 | Clears max-params in both provider wrappers                    |
-| 6        | The ESLint suppressions this sub-spec proposes, applied with the rules' promotion           | The harness reaches zero only once sub-spec 6 lands            |
+| Sub-spec | What lands in the harness                                                                             | Effect on this build                                                                    |
+| -------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1        | The 240-line test limit over src/testUtils, type-aware fallow, the eval entry files (D15)             | Clears 9 findings with no edit here; the build starts after it                          |
+| 2, 3     | Moved files under engine/turn and session/transcript, reshaped constructors                           | Import paths and construction sites in run/ change under them                           |
+| 3        | StreamMedians.describeFigures, and import lines in eight files for ProviderCall and the panel reducer | Merges first; C13 calls describeFigures, and the build takes the import lines from main |
+| 4        | ChatProvider.complete's parameters, if it reshapes them for MistralProvider                           | Clears max-params in both provider wrappers                                             |
+| 6        | The ESLint suppressions this sub-spec proposes, applied with the rules' promotion                     | The harness reaches zero only once sub-spec 6 lands                                     |
 
 The parent's 3-session/1-index.md promises TranscriptMetadata's streamMedians through session's index. That shape does not fit: the method takes a TranscriptSource the harness has none of, and returns comma-led text. Sub-spec 3's design instead adds StreamMedians.describeFigures at the model's current path, which is what C13 calls.
 

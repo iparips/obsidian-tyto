@@ -13,15 +13,15 @@ TurnDriver's private methods driveTurn and buildRun, and the record drive assemb
 
 TurnDriver also stops taking model, effort and transcript version apart from the suite run they come from (change). suite.eval.ts reads all three off the same values it hands SuiteRunReader, so a fourth fact about the run today means editing both call sites.
 
-| Part                      | Today                                                                    | New                                                                     |
-| ------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| TurnDriver constructor    | sampleVault, provider, transcriptVersion, runTimeoutMs, model, effort    | sampleVault, provider, suiteRun, runTimeoutMs = RUN_TIMEOUT_MS          |
-| TurnDriver.drive          | 30 lines: builds app, run and record                                     | Builds the app and a RunSession, drives, saves editors, asks the record |
-| TurnDriver.driveTurns     | (run: Run, utterances), the loop and its stop rule                       | (session: RunSession, utterances); the loop is D5-1's                   |
-| driveTurn, buildRun       | Private on TurnDriver, taking `run`                                      | RunSession.driveTurn, and RunSession's constructor                      |
-| followOpens, notes shown  | Private statics on TurnDriver                                            | Private statics on RunSession                                           |
-| Transcript version string | Built in suite.eval.ts                                                   | Built by RunSession from suiteRun's pluginVersion and commit            |
-| Files                     | run/turn-driver.ts                                                       | run/turn-driver.ts, run/run-session.ts (new)                            |
+| Part                      | Today                                                                 | New                                                                     |
+| ------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| TurnDriver constructor    | sampleVault, provider, transcriptVersion, runTimeoutMs, model, effort | sampleVault, provider, suiteRun, runTimeoutMs = RUN_TIMEOUT_MS          |
+| TurnDriver.drive          | 30 lines: builds app, run and record                                  | Builds the app and a RunSession, drives, saves editors, asks the record |
+| TurnDriver.driveTurns     | (run: Run, utterances), the loop and its stop rule                    | (session: RunSession, utterances); the loop is D5-1's                   |
+| driveTurn, buildRun       | Private on TurnDriver, taking `run`                                   | RunSession.driveTurn, and RunSession's constructor                      |
+| followOpens, notes shown  | Private statics on TurnDriver                                         | Private statics on RunSession                                           |
+| Transcript version string | Built in suite.eval.ts                                                | Built by RunSession from suiteRun's pluginVersion and commit            |
+| Files                     | run/turn-driver.ts                                                    | run/turn-driver.ts, run/run-session.ts (new)                            |
 
 suite.eval.ts's runnerOf passes suiteRun in place of transcriptVersion, model and effort. The two tests constructing TurnDriver pass a SuiteRun whose model and effort are EVAL_MODEL and EVAL_REASONING_EFFORT, so every engine is built as before.
 
@@ -51,11 +51,11 @@ If the constructor passes 20 lines, the EngineFactory call moves into `private b
 
 report.html and summary.md each build the same totals sentence and the same commit, model and plugin sentence (change: one edit, not two). fallow reports them as the clone at summary-markdown.ts 43 to 50 and report-page.ts 37 to 44.
 
-| Part                    | Today                                          | New                                                         |
-| ----------------------- | ---------------------------------------------- | ----------------------------------------------------------- |
-| describeTotals          | Private static on ReportPage and SummaryMarkdown | CaseTotals.describe                                        |
-| Commit, model, plugin   | Inline in each describeRun                     | SuiteRunLabel.describe; each describeRun adds its own ending |
-| Files                   | page/report-page.ts, page/summary-markdown.ts  | plus report/case-totals.ts, suite-run/suite-run-label.ts (new) |
+| Part                  | Today                                            | New                                                            |
+| --------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
+| describeTotals        | Private static on ReportPage and SummaryMarkdown | CaseTotals.describe                                            |
+| Commit, model, plugin | Inline in each describeRun                       | SuiteRunLabel.describe; each describeRun adds its own ending   |
+| Files                 | page/report-page.ts, page/summary-markdown.ts    | plus report/case-totals.ts, suite-run/suite-run-label.ts (new) |
 
 ```typescript
 // report/case-totals.ts (new): the sentence report.html and summary.md open with.
@@ -85,15 +85,15 @@ describeStreamTimes then keeps only its "Over N calls" sentence. If sub-spec 3 s
 
 ## Smaller Reshapes
 
-| File                             | Today                                                                    | New                                                                         | Gain   |
-| -------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- | ------ |
-| suite-run/suite-run-reader.ts    | read takes env and runGitFn only to forward them to GitState             | read(provider, model, reasoningEffort, git: GitFacts = GitState.read())     | change |
-| results/run-log.ts               | static build(suiteRun, evalCase, runNumber, record, outcome, transcriptKept) | constructor(suiteRun, transcriptKept); build(evalCase, runNumber, record, outcome) | find |
-| results/console-reporter.ts      | Passes suiteRun and false on every run                                   | Holds a RunLog built in its constructor                                     | find   |
-| results/results-folder.ts        | Passes suiteRun and true on every run                                    | create builds the RunLog; the private constructor gains it, appended last   | find   |
-| results/results-json.ts          | buildCase holds a 22-line failedRuns callback                            | Private buildFailedRun(outcome, run, evalCase): object names results.json's failed-run entry | find |
-| case/parse/given-parser.ts       | parse checks the editor needs a target inline                            | Private parseEditorText(given, target), returning the text or null, names the rule | find |
-| case/parse/eval-case-parser.ts   | parseAll pushes into an array inside a loop, returning from inside it    | Parses every file with map, then returns the first failure                  | find   |
+| File                           | Today                                                                        | New                                                                                          | Gain   |
+| ------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------ |
+| suite-run/suite-run-reader.ts  | read takes env and runGitFn only to forward them to GitState                 | read(provider, model, reasoningEffort, git: GitFacts = GitState.read())                      | change |
+| results/run-log.ts             | static build(suiteRun, evalCase, runNumber, record, outcome, transcriptKept) | constructor(suiteRun, transcriptKept); build(evalCase, runNumber, record, outcome)           | find   |
+| results/console-reporter.ts    | Passes suiteRun and false on every run                                       | Holds a RunLog built in its constructor                                                      | find   |
+| results/results-folder.ts      | Passes suiteRun and true on every run                                        | create builds the RunLog; the private constructor gains it, appended last                    | find   |
+| results/results-json.ts        | buildCase holds a 22-line failedRuns callback                                | Private buildFailedRun(outcome, run, evalCase): object names results.json's failed-run entry | find   |
+| case/parse/given-parser.ts     | parse checks the editor needs a target inline                                | Private parseEditorText(given, target), returning the text or null, names the rule           | find   |
+| case/parse/eval-case-parser.ts | parseAll pushes into an array inside a loop, returning from inside it        | Parses every file with map, then returns the first failure                                   | find   |
 
 GitFacts becomes SuiteRunReader's parameter type, which clears its unused finding. A run log's two facts fixed for the reporter's life, its suite run and whether transcripts are kept, are said once where the reporter is made; today `true` and `false` stand bare at each call.
 
@@ -101,10 +101,10 @@ parseAll still returns the first failing file's message, since parse is pure and
 
 ## Unused Exports And Names
 
-| File                        | Finding                                  | Fix                                             |
-| --------------------------- | ---------------------------------------- | ----------------------------------------------- |
-| check/checked-assertion.ts  | AssertionSection exported, read in file  | Drop the export                                 |
-| case/parse/given-parser.ts  | ParsedGiven exported, read in file       | Drop the export                                 |
-| case/parse/then-parser.ts   | ParsedThen exported, read in file        | Drop the export                                 |
-| report/case-tally.ts        | CaseVerdict: Verdict suffix, and unused  | CaseVerdictKind, not exported: the repo names a literal union ...Kind |
-| provider/retrying-chat-provider.ts | Promise executor's `resolve`      | resolveFn, as D7 settles                         |
+| File                               | Finding                                 | Fix                                                                   |
+| ---------------------------------- | --------------------------------------- | --------------------------------------------------------------------- |
+| check/checked-assertion.ts         | AssertionSection exported, read in file | Drop the export                                                       |
+| case/parse/given-parser.ts         | ParsedGiven exported, read in file      | Drop the export                                                       |
+| case/parse/then-parser.ts          | ParsedThen exported, read in file       | Drop the export                                                       |
+| report/case-tally.ts               | CaseVerdict: Verdict suffix, and unused | CaseVerdictKind, not exported: the repo names a literal union ...Kind |
+| provider/retrying-chat-provider.ts | Promise executor's `resolve`            | resolveFn, as D7 settles                                              |

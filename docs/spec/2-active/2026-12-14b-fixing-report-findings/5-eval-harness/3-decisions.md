@@ -20,10 +20,10 @@ Scenario: a case with five runs, read by someone checking the runs never compete
 - Keep and suppress: the loop reads as one run after another, with a comment saying forEach would start them together. The ifs inside the driver's and the retry's loops take a max-depth suppression too.
 - Recurse: runCase calls a private runFrom(run) that awaits one run and calls itself for the next; no loop, no depth.
 
-| Option        | Cost                                                                   |
-| ------------- | ---------------------------------------------------------------------- |
-| Keep          | Seven suppression comments                                             |
-| Recurse       | Four recursions where a reader expects a loop; no gain to find or change |
+| Option  | Cost                                                                     |
+| ------- | ------------------------------------------------------------------------ |
+| Keep    | Seven suppression comments                                               |
+| Recurse | Four recursions where a reader expects a loop; no gain to find or change |
 
 Recommend keeping them: the loop is the plainest statement of one after another.
 
@@ -36,10 +36,10 @@ Scenario: a check records `CheckedAssertion.of(held, 'vault', 'note.equals', exp
 - Keep and suppress: the 55 call sites stay as they read.
 - Bundle section and assertion into an AssertionName: the call becomes `of(held, AssertionName.of('vault', 'note.equals'), expected, text)`, and the `section.assertion` label printed in four files moves into the name.
 
-| Option | Cost                                                                     |
-| ------ | ------------------------------------------------------------------------ |
-| Keep   | Two suppression comments                                                 |
-| Bundle | 55 call sites, most in tests, each longer; a new file in check/          |
+| Option | Cost                                                            |
+| ------ | --------------------------------------------------------------- |
+| Keep   | Two suppression comments                                        |
+| Bundle | 55 call sites, most in tests, each longer; a new file in check/ |
 
 Recommend keeping: the label is the only gain, and no finding names it.
 
@@ -50,10 +50,10 @@ RunSpend is one run's tokens, calls, model time and refusals. Its private constr
 - Keep and suppress: the constructor stays private, behind its two factories.
 - Bundle tokens with the count of calls carrying no usage: readers of `tokens` in case-spend.ts, spend-json.ts and spend-markdown.ts reach through a new value.
 
-| Option | Cost                                               |
-| ------ | -------------------------------------------------- |
-| Keep   | One suppression comment                            |
-| Bundle | A new value, and every reader of tokens changes    |
+| Option | Cost                                            |
+| ------ | ----------------------------------------------- |
+| Keep   | One suppression comment                         |
+| Bundle | A new value, and every reader of tokens changes |
 
 Recommend keeping: the named factories already guard the order max-params worries about.
 
@@ -64,10 +64,10 @@ check/run-outcome.ts holds the RunOutcome union and its three states, 23 lines. 
 - Keep and suppress: a reader sees the union and its states at once.
 - Split into four files: 23 importers change, and check/ passes 10 files, so it gains a sub-folder too.
 
-| Option | Cost                                                          |
-| ------ | ------------------------------------------------------------- |
-| Keep   | One suppression comment                                       |
-| Split  | Four files and a folder for 23 lines, with no reader gain     |
+| Option | Cost                                                      |
+| ------ | --------------------------------------------------------- |
+| Keep   | One suppression comment                                   |
+| Split  | Four files and a folder for 23 lines, with no reader gain |
 
 Recommend keeping.
 
@@ -80,10 +80,10 @@ Scenario: someone reads the results.json test to see what a failed case writes.
 - Keep and suppress: the expected shape sits under the act that produced it.
 - Hoist: the literal becomes a named constant above the describe; the it is six lines, and the reader scrolls up to compare.
 
-| Option | Cost                                             |
-| ------ | ------------------------------------------------ |
-| Keep   | Ten suppression comments                         |
-| Hoist  | Expected values separated from their assertions  |
+| Option | Cost                                            |
+| ------ | ----------------------------------------------- |
+| Keep   | Ten suppression comments                        |
+| Hoist  | Expected values separated from their assertions |
 
 Recommend keeping: hoisting moves lines to meet the count.
 
@@ -108,10 +108,10 @@ forCase takes the notes, the case, the clock, the daily notes settings and the c
 - Keep and suppress: fake-app.test.ts's two calls and engine-factory.test.ts's one pass each part as a literal.
 - Take the SampleVault: TurnDriver passes one value, and those three test setups build a SampleVault from files and a modified-times source.
 
-| Option        | Cost                                                  |
-| ------------- | ----------------------------------------------------- |
-| Keep          | One suppression comment                               |
-| SampleVault   | Three test setups grow, one in wiring, to save one call site |
+| Option      | Cost                                                         |
+| ----------- | ------------------------------------------------------------ |
+| Keep        | One suppression comment                                      |
+| SampleVault | Three test setups grow, one in wiring, to save one call site |
 
 Recommend keeping.
 

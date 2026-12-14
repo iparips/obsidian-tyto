@@ -23,12 +23,12 @@ export const aToolCallExpectations = (fields: Partial<ToolCallExpectations> = {}
 
 aToolCallExpectations is tool-call-check.test.ts's `expecting`, moved with its defaults unchanged. Builders appear in arrange only, never in an expected value.
 
-| Test file                        | Finding today                      | New                                                                  |
-| -------------------------------- | ---------------------------------- | -------------------------------------------------------------------- |
-| check/tests/tool-call-check.test.ts | none                            | Calls aToolCallExpectations; its local `expecting` goes               |
-| check/tests/case-checker.test.ts | line 65: it of 28 lines            | Both builders; the it keeps called and ending, the fields it asserts |
-| check/tests/vault-check.test.ts  | line 23: checkAfter of 21 lines    | aCaseExpectations({ vault }) in checkAfter                           |
-| results/tests/results-folder.test.ts | line 246: it of 34 lines       | aCaseExpectations({ vault }), with the helpers below                 |
+| Test file                            | Finding today                   | New                                                                  |
+| ------------------------------------ | ------------------------------- | -------------------------------------------------------------------- |
+| check/tests/tool-call-check.test.ts  | none                            | Calls aToolCallExpectations; its local `expecting` goes              |
+| check/tests/case-checker.test.ts     | line 65: it of 28 lines         | Both builders; the it keeps called and ending, the fields it asserts |
+| check/tests/vault-check.test.ts      | line 23: checkAfter of 21 lines | aCaseExpectations({ vault }) in checkAfter                           |
+| results/tests/results-folder.test.ts | line 246: it of 34 lines        | aCaseExpectations({ vault }), with the helpers below                 |
 
 ## run-record-builder.ts: The Comment Becomes A Name
 
@@ -36,13 +36,13 @@ aRunRecord, 21 lines, opens by picking its one turn's calls, steps, result and a
 
 ## results-folder.test.ts: Two Helpers, Then Two Files
 
-| Part                   | Today                                                            | New                                                                     |
-| ---------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Reading a written file | readFileSync(join(folder.getResultsPath(), path)) at lines 93 and 278 | readUnder(folder, path), beside filesUnder (change: one place)        |
-| The API key test       | 34 lines: stubs the key, loads the vault, drives, writes, reads  | driveRealRun(evalCase, complete) names the run through shipped wiring (find) |
-| The file               | 257 lines, past D11's 240                                        | results-folder.test.ts: create, reportRun, reportCase                    |
-|                        |                                                                  | results-folder-suite.test.ts (new): reportSuite's two tests              |
-| Shared fixtures        | In the one file                                                  | results/tests/results-folder-fixtures.ts (new): CASE, BROKEN, SUITE_RUN, filesUnder, readUnder |
+| Part                   | Today                                                                 | New                                                                                            |
+| ---------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Reading a written file | readFileSync(join(folder.getResultsPath(), path)) at lines 93 and 278 | readUnder(folder, path), beside filesUnder (change: one place)                                 |
+| The API key test       | 34 lines: stubs the key, loads the vault, drives, writes, reads       | driveRealRun(evalCase, complete) names the run through shipped wiring (find)                   |
+| The file               | 257 lines, past D11's 240                                             | results-folder.test.ts: create, reportRun, reportCase                                          |
+|                        |                                                                       | results-folder-suite.test.ts (new): reportSuite's two tests                                    |
+| Shared fixtures        | In the one file                                                       | results/tests/results-folder-fixtures.ts (new): CASE, BROKEN, SUITE_RUN, filesUnder, readUnder |
 
 Each test file keeps its own temporary root, made in beforeEach and removed in afterEach as today. The it at line 149 is long for its expected results.json alone: D5-5.
 
@@ -50,11 +50,11 @@ Each test file keeps its own temporary root, made in beforeEach and removed in a
 
 300 lines, past D11's 240 (find: malformed cases, a third of the file, get their own).
 
-| File in case/parse/tests                 | Holds                                                          |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| eval-case-parser.test.ts                 | parse, its several-utterances describe, parseAll               |
-| eval-case-parser-malformed.test.ts (new) | parse's "when the case is malformed" describe, whole           |
-| case-documents.ts (new)                  | PATH, TARGET, minimal, parsed, failureOf, withThen, withGiven  |
+| File in case/parse/tests                 | Holds                                                         |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| eval-case-parser.test.ts                 | parse, its several-utterances describe, parseAll              |
+| eval-case-parser-malformed.test.ts (new) | parse's "when the case is malformed" describe, whole          |
+| case-documents.ts (new)                  | PATH, TARGET, minimal, parsed, failureOf, withThen, withGiven |
 
 parseAll gains one test, for a set holding a malformed file, before C9 rewrites its loop: [../6-unit-tests.md](../6-unit-tests.md).
 

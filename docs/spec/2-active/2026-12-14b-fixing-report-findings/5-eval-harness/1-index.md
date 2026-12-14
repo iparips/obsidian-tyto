@@ -16,7 +16,7 @@ Requirements, decisions and acceptance criteria are the parent's: [../1-index.md
 - [3-decisions.md](3-decisions.md) - D5-1 to D5-7, each a finding to reshape or suppress, all non-blocking
 - [design/1-index.md](design/1-index.md) - the design: how a fix is judged, what other sub-specs change here, and its five files
 - [6-unit-tests.md](6-unit-tests.md) - the unit-test plan, method by method
-- [7-tasks.md](7-tasks.md) - the build order, and the one commit waiting on sub-spec 3
+- [7-tasks.md](7-tasks.md) - the build order, after sub-specs 1 and 3 merge
 - [9-reviews.md](9-reviews.md) - the design review, and notes on the parent spec
 - [0-prompt-build.md](0-prompt-build.md) - the prompt handing the build to a fresh session
 
@@ -30,7 +30,7 @@ Fixes src/testUtils/evals, the eval harness and its own tests: 37 test files wit
 ## Waits On
 
 - Sub-spec 1, before the build starts: its 240-line limit and type-aware fallow clear findings this design does not touch
-- Sub-spec 3, for one commit: the clone in summary-markdown.ts goes once stream medians have a public phrasing
+- Sub-spec 3, merged first: its step 1 changes eight harness files' import lines, and C13 calls its StreamMedians.describeFigures
 
 ## Hands On
 
