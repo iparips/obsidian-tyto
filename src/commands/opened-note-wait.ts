@@ -17,13 +17,13 @@ export class OpenedNoteWait {
   // The path of a note showing an editor, or nothing once the wait runs out. A
   // command that opens no note always spends the timeout, so it stays short
   // enough not to be felt.
-  forOpen(run: () => void): Promise<string | null> {
-    const opened = new Promise<string | null>((resolve) => this.resolveOnOpen(resolve))
-    run()
+  forOpen(runFn: () => void): Promise<string | null> {
+    const opened = new Promise<string | null>((resolveFn) => this.resolveOnOpen(resolveFn))
+    runFn()
     return opened
   }
 
-  private resolveOnOpen(resolve: (path: string | null) => void): void {
+  private resolveOnOpen(resolveFn: (path: string | null) => void): void {
     let reference: EventRef | null = null
     let settled = false
     const timer = window.setTimeout(() => finishFn(null), this.timeoutMs)
@@ -33,7 +33,7 @@ export class OpenedNoteWait {
       settled = true
       window.clearTimeout(timer)
       if (reference) this.app.workspace.offref(reference)
-      resolve(path)
+      resolveFn(path)
     }
 
     reference = this.app.workspace.on('file-open', (file: TFile | null) =>

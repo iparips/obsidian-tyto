@@ -20,11 +20,11 @@ export class Recorder {
   }
 
   stop(): Promise<Utterance> {
-    return new Promise((resolve) => {
+    return new Promise((resolveFn) => {
       const recorder = this.recorder
       if (!recorder)
-        return resolve(new Utterance(new Blob([], { type: this.mimeType }), this.mimeType))
-      recorder.onstop = () => resolve(this.takeUtterance(recorder))
+        return resolveFn(new Utterance(new Blob([], { type: this.mimeType }), this.mimeType))
+      recorder.onstop = () => resolveFn(this.takeUtterance(recorder))
       recorder.stop()
     })
   }
