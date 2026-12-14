@@ -30,17 +30,20 @@ describe('EditEngine model call reports', () => {
         sessions: aSession(),
         noteLocator: new FakeNoteLocator().withOpenNote('note.md', new FakeEditor('# Budget')),
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
-        progress: aProgressPublisher({
-          publishModelCallStarted: () => events.push('started'),
-          publishModelCallEnded: (durationMs) => {
-            events.push('ended')
-            endedMs(durationMs)
-          },
-        }),
+        progress: recordingCallReports(),
         nowMsFn: aClock(1000, 4500),
       },
     )
   })
+
+  const recordingCallReports = () =>
+    aProgressPublisher({
+      publishModelCallStarted: () => events.push('started'),
+      publishModelCallEnded: (durationMs) => {
+        events.push('ended')
+        endedMs(durationMs)
+      },
+    })
 
   const completesWith = (answer: Outcome<ChatTurn>) =>
     complete.mockImplementation(async () => {

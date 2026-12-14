@@ -29,13 +29,16 @@ describe('ConversationTurnRunner answer correction', () => {
   const aSearchingHarness = (vault: FakeVault): HarnessToolsService =>
     aHarness({ vault, skillsPathFn: () => SKILLS })
 
+  const aVaultWithTheFoundNotes = () =>
+    new FakeVault()
+      .withNote(FOUND, 'the roofing quote came to 12k')
+      .withNote(SKILL_REFERENCE, 'one line per entry')
+
   beforeEach(() => {
     vi.clearAllMocks()
     complete = vi.fn()
     transcript = new FakeTranscriptWriter()
-    const vault = new FakeVault()
-      .withNote(FOUND, 'the roofing quote came to 12k')
-      .withNote(SKILL_REFERENCE, 'one line per entry')
+    const vault = aVaultWithTheFoundNotes()
     sessions = aSession()
     engine = anEngine(
       { complete },
