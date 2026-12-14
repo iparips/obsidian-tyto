@@ -1,3 +1,5 @@
+// fallow-ignore-file unused-class-member
+// Production calls these members through the Vault this fake is cast to (D14).
 import {
   CachedMetadata,
   DataAdapter,

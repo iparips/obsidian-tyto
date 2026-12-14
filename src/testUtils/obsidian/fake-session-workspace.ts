@@ -1,3 +1,5 @@
+// fallow-ignore-file unused-class-member
+// Production calls these members through the Workspace this fake is cast to (D14).
 import { App } from 'obsidian'
 import { SessionView } from '../../session/views/obsidian/session-view'
 

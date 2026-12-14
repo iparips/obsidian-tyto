@@ -1,3 +1,5 @@
+// fallow-ignore-file unused-class-member
+// Production calls these members through the DataAdapter this fake is cast to (D14).
 import { DataAdapter } from 'obsidian'
 
 // Mirrors the adapter contract SessionFileStore relies on: read() throws on a

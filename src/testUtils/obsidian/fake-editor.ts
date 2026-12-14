@@ -1,3 +1,5 @@
+// fallow-ignore-file unused-class-member
+// Production calls these members through the Editor this fake is cast to (D14).
 import { Editor, EditorPosition } from 'obsidian'
 import { PositionConverter } from '../../engine/note-editing/position-converter'
 

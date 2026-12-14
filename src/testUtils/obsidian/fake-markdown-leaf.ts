@@ -1,3 +1,5 @@
+// fallow-ignore-file unused-class-member
+// Production calls these members through the WorkspaceLeaf this fake is cast to (D14).
 import { Editor, MarkdownView, TFile } from 'obsidian'
 
 // One markdown tab, in the two states Obsidian 1.7.2 puts it in. A deferred
