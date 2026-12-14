@@ -1,12 +1,12 @@
 import { TFile, Vault } from 'obsidian'
-import { Attempt, Outcomes } from '../shared/models/outcome'
-import { AdmittedPaths } from './models/admitted-paths'
-import { GrepRequest } from './models/grep-request'
-import { GrepResult } from './models/grep-result'
-import { ResultOrder, SortKeys } from './models/result-order'
-import { SearchHit } from './models/search-hit'
+import { Attempt, Outcomes } from '../../shared/models/outcome'
+import { AdmittedPaths } from './admitted-paths'
+import { GrepRequest } from './grep-request'
+import { GrepResult } from './grep-result'
+import { ResultOrder, SortKeys } from '../models/result-order'
+import { SearchHit } from './search-hit'
 import { NoteExcerpt } from './note-excerpt'
-import { NoteDate } from './daily-notes/note-date'
+import { NoteDate } from '../daily-notes/note-date'
 
 // Ten with excerpts, because a row carries a 200-character one; fifty without,
 // because the rows are paths again.

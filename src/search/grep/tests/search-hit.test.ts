@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { SearchHit } from '../models/search-hit'
-import { NoteDate } from '../daily-notes/note-date'
+import { SearchHit } from '../search-hit'
+import { NoteDate } from '../../daily-notes/note-date'
 
 const PATH = 'Notes/a.md'
 const DAILY = 'Week-43/10-22-Thu.md'

@@ -9,7 +9,7 @@ import { ObsidianCommandCatalogue } from '../../commands/obsidian-command-catalo
 import { ObsidianCommandRegistry } from '../../commands/obsidian-command-registry'
 import { AllowList } from '../../commands/allow-list'
 import { NoteGlob } from '../../search/note-glob'
-import { NoteGrep } from '../../search/note-grep'
+import { NoteGrep } from '../../search'
 import { TagReader } from '../../search/tag-reader'
 import { NoteReader } from '../../search/note-reader'
 import { DailyNoteFinder } from '../../search/daily-notes/daily-note-finder'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AdmittedPaths } from '../models/admitted-paths'
-import { NoteDate } from '../daily-notes/note-date'
+import { AdmittedPaths } from '../admitted-paths'
+import { NoteDate } from '../../daily-notes/note-date'
 
 const DATED = 'Daily/2026-11-18.md'
 const UNDATED = 'Reference/Hiking gear.md'

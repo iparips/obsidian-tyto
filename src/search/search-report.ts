@@ -1,5 +1,5 @@
 import { GlobResult } from './models/glob-result'
-import { GrepResult } from './models/grep-result'
+import { GrepResult } from './grep/grep-result'
 
 const ASSUMED_YEAR =
   "These daily notes' names carry no year, so each was given the latest such day up to a " +

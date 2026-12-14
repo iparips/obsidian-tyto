@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { SearchReport } from '../search-report'
 import { GlobResult } from '../models/glob-result'
-import { GrepResult } from '../models/grep-result'
-import { SearchHit } from '../models/search-hit'
+import { GrepResult } from '../grep/grep-result'
+import { SearchHit } from '../grep/search-hit'
 import { NoteDate } from '../daily-notes/note-date'
 
 const NOTHING = new GlobResult([], 0)

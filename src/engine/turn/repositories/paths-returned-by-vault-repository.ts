@@ -1,4 +1,4 @@
-import { SearchHit } from '../../../search/models/search-hit'
+import { SearchHit } from '../../../search'
 
 // The holder states the scope. The session's copy makes an opened note one the
 // vault returned rather than one the model recalled (FR3), and finding a note

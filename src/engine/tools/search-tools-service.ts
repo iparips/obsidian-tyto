@@ -8,9 +8,9 @@ import {
   TagReport,
   DailyNoteSpan,
   DailyNoteDating,
+  GrepRequest,
+  GrepResult,
 } from '../../search'
-import { GrepRequest } from '../../search/models/grep-request'
-import { GrepResult } from '../../search/models/grep-result'
 import { ResultOrder } from '../../search/models/result-order'
 import { TagListResult } from '../../search/models/tag-list-result'
 import { HarnessToolOutcome, Refusal, TurnState } from './outcomes/harness-tool-outcome'

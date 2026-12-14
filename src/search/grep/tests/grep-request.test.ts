@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { GrepRequest } from '../models/grep-request'
-import { aDailyNoteDating, aDailyNoteSpan } from '../../testUtils/builders'
-import { NoteDate } from '../daily-notes/note-date'
-import { DailyNoteSpan } from '../daily-notes/daily-note-span'
+import { GrepRequest } from '../grep-request'
+import { aDailyNoteDating, aDailyNoteSpan } from '../../../testUtils/builders'
+import { NoteDate } from '../../daily-notes/note-date'
+import { DailyNoteSpan } from '../../daily-notes/daily-note-span'
 
 const WEEK = '1 - Journal/Weekly/Week-35'
 const FRIDAY = `${WEEK}/04-09-Fri.md`

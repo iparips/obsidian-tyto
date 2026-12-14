@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { PathsReturnedByVaultRepository } from '../paths-returned-by-vault-repository'
-import { SearchHit } from '../../../../search/models/search-hit'
+import { SearchHit } from '../../../../search'
 
 const aHit = (path: string): SearchHit => new SearchHit(path, 1, 'excerpt')
 

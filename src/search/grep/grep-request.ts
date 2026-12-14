@@ -1,4 +1,4 @@
-import { PathPattern } from './path-pattern'
+import { PathPattern } from '../models/path-pattern'
 import { DailyNoteSpan } from '../daily-notes/daily-note-span'
 import { AdmittedPaths } from './admitted-paths'
 import { DailyNoteDating } from '../daily-notes/daily-note-dating'
