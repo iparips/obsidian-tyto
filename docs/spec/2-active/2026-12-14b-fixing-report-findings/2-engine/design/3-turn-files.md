@@ -69,9 +69,9 @@ ask keeps: abridge the history, build the request and parts, record the call, ca
 
 ## turn/ending/turn-result.ts
 
-| Concern | Today      | New                                                         | Test |
-| ------- | ---------- | ----------------------------------------------------------- | ---- |
-| Name    | TurnResult | TurnEnding, in turn-ending.ts; here or in sub-spec 6 per E2 | find |
+| Concern | Today      | New                                    | Test |
+| ------- | ---------- | -------------------------------------- | ---- |
+| Name    | TurnResult | TurnEnding, renamed by sub-spec 6 (E2) | find |
 
 ## turn/ending/turn-step-outcome.ts
 

@@ -83,6 +83,5 @@ Renames, each a whole-repo rename per the skill's Completing A Rename:
 | HarnessResultKind        | HarnessToolOutcomeKind | tools/outcomes/harness-tool-outcome-kind.ts |
 | SearchAnswerVerdict      | ReplyCorrection        | turn/ending/reply-correction.ts             |
 | ApplyResult              | WriteOutcome           | note-editing/target-note-writer.ts          |
-| TurnResult (E2)          | TurnEnding             | turn/ending/turn-ending.ts                  |
 
 ToolCallExecutor gains a private runOrRefuse, NoteEditTool a private static refusalOf, ConversationTurnRunner a private runUntilEnded, and SearchToolsService a private recordFoundPaths. Being private, their signatures are the builder's, within four parameters.

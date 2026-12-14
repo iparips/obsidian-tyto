@@ -33,7 +33,7 @@ engine/tests stays as it is (see 3-decisions.md's assumptions). tools/tests move
 
 | Index                                   | Adds                                     | Changes                                         |
 | --------------------------------------- | ---------------------------------------- | ----------------------------------------------- |
-| engine/index.ts                         | ModelCaller, SilentTurnProgressPublisher | TurnResult to TurnEnding if E2 lands here       |
+| engine/index.ts                         | ModelCaller, SilentTurnProgressPublisher | None for TurnResult: sub-spec 6 renames it (E2) |
 | engine/turn/index.ts                    | ModelCaller                              | NotesChosenByUserRepository from ./repositories |
 | engine/turn/repositories/index.ts (new) | NotesChosenByUserRepository              |                                                 |
 
@@ -53,7 +53,7 @@ In the same file, "Everything under turn dies with the turn. The one repository 
 
 > Every repository under turn/repositories dies with the turn. TurnRunnerFactory, TurnOpener and ModelCaller in turn are session-scoped: they build or serve each turn. PathsReturnedByVaultRepository, the one repository that outlives a turn, lives in TurnOpener.
 
-Line 10, "The turn's return type is TurnResult", changes only if E2 lands here.
+Line 10, "The turn's return type is TurnResult", is sub-spec 6's to change with the rename (E2).
 
 AGENTS.md line 59 (CLAUDE.md links to it): "lives in TurnRunnerFactory" becomes "lives in TurnOpener".
 
@@ -84,6 +84,5 @@ getToolCallSchemas moves to Request, since ModelRequestFactory.getToolSchemas re
 | src/session/tests/session-progress.test.ts           | sub-spec 3 | 25-135                   | E1: calls the methods on the SessionProgress, no publisher(): `skillLoadedFn(...)` becomes `publishSkillLoaded(...)` |
 | src/testUtils/evals/run/tests/panel-recorder.test.ts | sub-spec 5 | 23, 36, 50, 65, 101, 110 | E1: the same renames on what buildPublisher returns                                                                  |
 | src/testUtils/evals/case/tool-names.ts               | sub-spec 5 | 1                        | Imports TOOL_SCHEMAS from tools/schemas/tool-schemas                                                                 |
-| TurnResult's 12 readers outside engine               | 3, 5       | various                  | Only if E2 lands here                                                                                                |
 
 Six are E1's, so E1 decides whether they land. Each is a call-site or import edit. EngineFactory.build's signature and EngineAskers do not change, so session-panel-props-builder.ts's engine call, turn-driver.ts and scripted-answerer.ts are untouched.

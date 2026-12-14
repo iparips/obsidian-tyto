@@ -7,7 +7,7 @@ updated: 2026-12-14
 
 ## Design Review
 
-2026-12-14. Verdict: not ready. Not ready after fixes: E1 is blocking and E1 to E10 wait on the user.
+2026-12-14. Verdict: not ready. Ready after fixes, once the user settled E1 and E2 and left E3 to E10 to their recommendations.
 
 ### Des-1: Commit 7 misses two test files and miscounts the publisher sites [fixed]
 
@@ -43,7 +43,7 @@ Fixed: aHarness takes choiceOffered, commandWaitMs and dailyNoteFinder, with sta
 
 E1 is blocking and E2 to E9 are open; "engine/tests stays one folder" was an assumption resting on a reading of D9.
 
-Parked: E1 to E10 in 3-decisions.md, the folder question as E10. An unanswered non-blocking one takes its recommendation.
+Parked: E1 to E10 in 3-decisions.md, the folder question as E10. Settled 2026-12-14: E1 and E2 by the user, E3 to E10 by default.
 
 ### Des-7: Checked assumptions are still listed [fixed]
 
@@ -75,4 +75,4 @@ It is 251 physical lines, 208 by the report's count. Fixed in unit-tests/4-test-
 
 ## For The Parent Spec
 
-This session may not edit the parent's files. If the user accepts E2, 6-wiring-and-gate/1-index.md needs a line adding the TurnResult to TurnEnding rename to sub-spec 6's scope, and the parent's D4 table one for TurnResult. If E1 lands here, sub-specs 3 and 5 should know their session-progress.ts, panel-recorder.ts and both tests change under them.
+This session may not edit the parent's files. E2 is settled for sub-spec 6, so 6-wiring-and-gate/1-index.md needs a line adding the TurnResult to TurnEnding rename to sub-spec 6's scope, and the parent's D4 table one for TurnResult. E1 lands here, so sub-specs 3 and 5 should know their session-progress.ts, panel-recorder.ts and both tests change under them.

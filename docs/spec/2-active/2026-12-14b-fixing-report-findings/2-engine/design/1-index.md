@@ -36,7 +36,7 @@ A row with none of the three is a suppression, and names its decision in 3-decis
 
 ## Out Of Scope
 
-- The TurnResult rename, if E2 sends it to sub-spec 6.
+- The TurnResult rename, which E2 sends to sub-spec 6.
 - wiring's own findings, including engine-factory.ts's, which stay with sub-spec 6. This sub-spec edits engine-factory.ts only where a constructor it reshapes is called.
 - Moving engine/tests beside each class it tests (see the assumptions in 3-decisions.md).
 - Splitting HarnessToolsService into a tool offer and a router. Its offering methods and its execute share searchEnabled, and the split adds a parameter to every reader of the offer while clearing nothing E3 does not.
