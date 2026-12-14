@@ -1,10 +1,10 @@
-import { useState } from 'preact/hooks'
 import { PanelEntry } from '../../models/panel-state'
 import { EntryWeights } from '../../models/entry-weight'
 import { EntryChoice } from './EntryChoice'
 import { EntrySuggestions } from './EntrySuggestions'
 import { EntryText } from './EntryText'
 import { MarkdownRenderFn } from '../markdown-render'
+import { CopyButton } from '../CopyButton'
 
 const ENTRY_CLASSES = {
   user: 'tyto-entry-user',
@@ -43,21 +43,8 @@ interface HistoryEntryProps {
 }
 
 export const HistoryEntry = ({ entry, ports = {} }: HistoryEntryProps) => {
-  const [copied, setCopied] = useState(false)
   const text = entryText(entry)
   const weight = EntryWeights.of(entry.kind)
-
-  // A clipboard the vault has not granted rejects, and the label stays put:
-  // saying Copied when nothing was copied is the one wrong answer here.
-  const copy = () => {
-    navigator.clipboard.writeText(text).then(
-      () => {
-        setCopied(true)
-        window.setTimeout(() => setCopied(false), 1500)
-      },
-      () => {},
-    )
-  }
 
   return (
     <div className={`tyto-entry tyto-entry-${weight} ${ENTRY_CLASSES[entry.kind]}`}>
@@ -80,13 +67,7 @@ export const HistoryEntry = ({ entry, ports = {} }: HistoryEntryProps) => {
         )}
       </div>
       {weight === 'reply' && (
-        <button
-          className="tyto-entry-copy"
-          aria-label={copied ? 'Copied' : 'Copy entry'}
-          onClick={copy}
-        >
-          {copied ? 'Copied' : 'Copy'}
-        </button>
+        <CopyButton className="tyto-entry-copy" label="Copy entry" textFn={() => text} />
       )}
     </div>
   )
