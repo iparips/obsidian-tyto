@@ -1,6 +1,7 @@
 import { normalizePath, TFolder, Vault } from 'obsidian'
+import { VaultFiles } from '../shared'
 import { Skill } from './skill'
-import { SkillFrontmatterParser } from './skill-frontmatter'
+import { SkillFrontmatterParser } from './skill-frontmatter-parser'
 
 const SKILL_FILE = 'SKILL.md'
 
@@ -22,7 +23,7 @@ export class SkillRepository {
   // Bodies are read on demand, for the one skill an utterance matched, so the
   // per-turn prompt cost stays tied to that skill rather than the whole vault.
   async readBody(skill: Skill): Promise<string | null> {
-    return this.readFile(skill.path)
+    return VaultFiles.readCached(this.vault, skill.path)
   }
 
   private skillFolders(): string[] {
@@ -35,22 +36,10 @@ export class SkillRepository {
 
   private async read(folder: string): Promise<Skill | null> {
     const path = `${folder}/${SKILL_FILE}`
-    const source = await this.readFile(path)
+    const source = await VaultFiles.readCached(this.vault, path)
     if (source === null) return null
     const frontmatter = SkillFrontmatterParser.parse(source)
     if (!frontmatter) return null
     return new Skill(frontmatter.name, frontmatter.description, path)
-  }
-
-  // cachedRead rather than read: a skill is read for its content and never
-  // written back, which is the case the cache exists for.
-  private async readFile(path: string): Promise<string | null> {
-    const file = this.vault.getFileByPath(normalizePath(path))
-    if (!file) return null
-    try {
-      return await this.vault.cachedRead(file)
-    } catch {
-      return null
-    }
   }
 }

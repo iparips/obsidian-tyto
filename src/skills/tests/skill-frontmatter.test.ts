@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SkillFrontmatterParser } from '../skill-frontmatter'
+import { SkillFrontmatterParser } from '../skill-frontmatter-parser'
 
 describe('SkillFrontmatterParser', () => {
   describe('when the frontmatter is well formed', () => {

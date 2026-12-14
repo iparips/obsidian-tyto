@@ -1,10 +1,12 @@
-import { normalizePath, Vault } from 'obsidian'
+import { Vault } from 'obsidian'
+import { VaultFiles } from '../shared'
 import { AgentsMdFile } from './agents-md-file'
 import { AgentsMdChain } from './agents-md-chain'
 import { AncestorFolders } from './ancestor-folders'
 import { AgentsMdChainFactory } from './agents-md-chain-factory'
 
-const FILE_NAMES = ['AGENTS.md', 'CLAUDE.md']
+const AGENTS_MD = 'AGENTS.md'
+const CLAUDE_MD = 'CLAUDE.md'
 
 // Any root-level path resolves the root chain, since only its folder is read.
 const ROOT_NOTE = 'note.md'
@@ -43,11 +45,10 @@ export class AgentsMdRepository {
   // One file per folder: an AGENTS.md that reads at all suppresses the
   // CLAUDE.md, so a symlinked pair never duplicates instructions (FR2).
   private async readFolder(folder: string): Promise<AgentsMdFile | null> {
-    for (const fileName of FILE_NAMES) {
-      const contents = await this.readFile(AgentsMdRepository.pathOf(folder, fileName))
-      if (contents !== null) return AgentsMdRepository.fileOf(folder, fileName, contents)
-    }
-    return null
+    const agents = await this.readFile(folder, AGENTS_MD)
+    if (agents !== null) return AgentsMdRepository.fileOf(folder, AGENTS_MD, agents)
+    const claude = await this.readFile(folder, CLAUDE_MD)
+    return claude === null ? null : AgentsMdRepository.fileOf(folder, CLAUDE_MD, claude)
   }
 
   // Blank contents drop the file rather than emitting a labelled empty block,
@@ -60,16 +61,8 @@ export class AgentsMdRepository {
     return folder === '' ? fileName : `${folder}/${fileName}`
   }
 
-  // cachedRead rather than read: an instruction file is read for its content
-  // and never written back, which is the case the cache exists for.
-  private async readFile(path: string): Promise<string | null> {
-    const file = this.vault.getFileByPath(normalizePath(path))
-    if (!file) return null
-    try {
-      return await this.vault.cachedRead(file)
-    } catch {
-      return null
-    }
+  private readFile(folder: string, fileName: string): Promise<string | null> {
+    return VaultFiles.readCached(this.vault, AgentsMdRepository.pathOf(folder, fileName))
   }
 
   private static folderOf(notePath: string): string {

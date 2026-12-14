@@ -19,20 +19,20 @@ line. The three nest, and the middle one never reaches the screen.
 
 ## Packages
 
-| Package   | Owns                                                                               | Depends on                                        |
-| --------- | ---------------------------------------------------------------------------------- | ------------------------------------------------- |
-| shared    | Outcome, the result type every package returns                                     | nothing                                           |
-| recorder  | The microphone: one utterance per start-stop cycle                                 | shared                                            |
-| model     | Talking to the model: prompt assembly, the history a request sends, and API access | agents, commands, shared, skills                  |
-| skills    | Skill discovery and reading from the vault                                         | nothing                                           |
-| agents    | AGENTS.md discovery and the instruction chain                                      | nothing                                           |
-| search    | Reading, globbing and grepping notes                                               | shared                                            |
-| commands  | The Obsidian commands the plugin registers                                         | shared                                            |
-| engine    | The agent loop and note editing                                                    | agents, commands, model, search, shared, skills   |
-| session   | The Obsidian sidebar: Preact views and panel state                                 | agents, engine, model, recorder, settings, shared |
-| settings  | Settings storage and its settings tab                                              | commands                                          |
-| wiring    | Construction knowledge: how the packages fit together                              | every package                                     |
-| testUtils | Fakes and builders. Test-only, never imported by src                               | any                                               |
+| Package   | Owns                                                                                                      | Depends on                                        |
+| --------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| shared    | Outcome, the result type every package returns, and reading an instruction file through the vault's cache | nothing                                           |
+| recorder  | The microphone: one utterance per start-stop cycle                                                        | shared                                            |
+| model     | Talking to the model: prompt assembly, the history a request sends, and API access                        | agents, commands, shared, skills                  |
+| skills    | Skill discovery and reading from the vault                                                                | shared                                            |
+| agents    | AGENTS.md discovery and the instruction chain                                                             | shared                                            |
+| search    | Reading, globbing and grepping notes                                                                      | shared                                            |
+| commands  | The Obsidian commands the plugin registers                                                                | shared                                            |
+| engine    | The agent loop and note editing                                                                           | agents, commands, model, search, shared, skills   |
+| session   | The Obsidian sidebar: Preact views and panel state                                                        | agents, engine, model, recorder, settings, shared |
+| settings  | Settings storage and its settings tab                                                                     | commands                                          |
+| wiring    | Construction knowledge: how the packages fit together                                                     | every package                                     |
+| testUtils | Fakes and builders. Test-only, never imported by src                                                      | any                                               |
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ flowchart LR
     Search["search [Search]<br/>Responsibility: owns reading and searching notes"]
     Commands["commands [Commands]<br/>Responsibility: owns the allowed Obsidian commands"]
     Settings["settings [Settings]<br/>Responsibility: owns stored settings and the settings tab"]
-    Shared["shared [Shared]<br/>Responsibility: owns Outcome, the result type every package returns"]
+    Shared["shared [Shared]<br/>Responsibility: owns Outcome, the result type every package returns, and reading an instruction file through the vault's cache"]
 
     Wiring --> Session
     Wiring --> Engine
@@ -70,6 +70,8 @@ flowchart LR
     Model --> Commands
     Model --> Shared
     Recorder --> Shared
+    Skills --> Shared
+    Agents --> Shared
     Search --> Shared
     Commands --> Shared
     Settings --> Commands
@@ -120,8 +122,9 @@ stay direct, and nothing imports its own package's index.
 - A views folder that main.ts or wiring reads has an index of its own, and the
   package index does not re-export it. Importing the package then never loads
   Preact.
-- shared holds only models, so it has no index. testUtils has none either:
-  tests import it by path, and its own imports are not checked.
+- shared's index exports VaultFiles, and its models are imported by path, as
+  any models folder's are. testUtils has no index: tests import it by path, and
+  its own imports are not checked.
 - A subfolder that other packages reach has an index too. The package index
   re-exports it, naming every name, so the package's index alone shows what the
   package offers.
