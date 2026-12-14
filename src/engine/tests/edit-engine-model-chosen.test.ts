@@ -28,14 +28,8 @@ import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
 import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import {
-  aSession,
-  aTextTurn,
-  aToolCall,
-  aToolTurn,
-  anEngine,
-  stepTextOf,
-} from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn, stepTextOf } from '../../testUtils/builders'
+import { anEngine } from '../../testUtils/engine/engine-builders'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 const SHOPPING = 'Journal/Weekly/Week-36/shopping.md'

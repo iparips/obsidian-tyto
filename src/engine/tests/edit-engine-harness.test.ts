@@ -22,15 +22,9 @@ import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
 import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import {
-  aSession,
-  aTextTurn,
-  aToolCall,
-  aToolTurn,
-  anEngine,
-  stepTextOf,
-} from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn, stepTextOf } from '../../testUtils/builders'
 import { EditEngine } from '../edit-engine'
+import { anEngine } from '../../testUtils/engine/engine-builders'
 
 const DAILY = 'Journal/2026-09-02.md'
 const SHOPPING = 'Lists/shopping.md'

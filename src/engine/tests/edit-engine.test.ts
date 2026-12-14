@@ -13,7 +13,6 @@ import {
   aTextTurn,
   aToolCall,
   aToolTurn,
-  anEngine,
 } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
@@ -21,6 +20,7 @@ import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 import { SessionRepository } from '../session-repository'
 import { TurnRunnerFactory } from '../turn/turn-runner-factory'
+import { anEngine } from '../../testUtils/engine/engine-builders'
 
 describe('EditEngine', () => {
   let editor: FakeEditor

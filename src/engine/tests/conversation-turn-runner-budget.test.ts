@@ -7,7 +7,7 @@ import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider } from '../../model'
-import { aSession, aTextTurn, aToolCall, aToolTurn, anEngine } from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { HarnessToolsService } from '../tools/harness-tools-service'
@@ -21,6 +21,7 @@ import {
 import { NoteReader, NoteGlob, NoteGrep, TagReader } from '../../search'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
+import { anEngine } from '../../testUtils/engine/engine-builders'
 
 const FOUND = 'Quotes/roofing.md'
 

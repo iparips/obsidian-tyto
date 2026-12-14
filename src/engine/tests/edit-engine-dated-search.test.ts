@@ -7,17 +7,11 @@ import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider } from '../../model'
 import { DailyNoteFormatReader } from '../../search'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import {
-  aSearchingHarness,
-  aSession,
-  aTextTurn,
-  aToolCall,
-  aToolTurn,
-  anEngine,
-  noHarness,
-} from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
+import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aSearchingHarness, noHarness } from '../../testUtils/engine/harness-builder'
 
 const SETTINGS = ['.obsidian/core-plugins.json', '.obsidian/daily-notes.json']
 const DAY = 'Daily/2026-11-18.md'

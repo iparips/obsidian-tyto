@@ -5,15 +5,7 @@ import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider, TurnEndingKind } from '../../model'
 import { ToolCall } from '../../model/providers/models/tool-call'
-import {
-  aSearchingHarness,
-  aSession,
-  aTextTurn,
-  aToolCall,
-  aToolTurn,
-  anEngine,
-  noHarness,
-} from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
@@ -21,6 +13,8 @@ import { HarnessToolsService } from '../tools/harness-tools-service'
 import { SkillRepository } from '../../skills'
 import { SessionRepository } from '../session-repository'
 import { ProgressLine } from '../progress-line'
+import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aSearchingHarness, noHarness } from '../../testUtils/engine/harness-builder'
 
 const MISSING_PATTERN_REASON =
   'grep_notes was not run: pattern is missing. Send it again with every required argument.'

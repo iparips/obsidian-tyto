@@ -7,16 +7,10 @@ import { AgentsMdRepository } from '../../agents'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import {
-  aSearchingHarness,
-  aSession,
-  aTextTurn,
-  aToolCall,
-  aToolTurn,
-  anEngine,
-  stepTextOf,
-} from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn, stepTextOf } from '../../testUtils/builders'
 import { ToolCall } from '../../model/providers/models/tool-call'
+import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aSearchingHarness } from '../../testUtils/engine/harness-builder'
 
 const THU = 'Journal/10-22-Thu.md'
 const FRI = 'Journal/10-23-Fri.md'

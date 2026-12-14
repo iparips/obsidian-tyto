@@ -4,10 +4,11 @@ import { ChatProvider } from '../../model'
 import { AgentsMdChain, AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
-import { aSession, aTextTurn, anEngine } from '../../testUtils/builders'
+import { aSession, aTextTurn } from '../../testUtils/builders'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { SessionRepository } from '../session-repository'
+import { anEngine } from '../../testUtils/engine/engine-builders'
 
 const NOTE = 'Journal/2026/today.md'
 

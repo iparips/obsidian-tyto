@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { aTurnState } from '../../testUtils/builders'
 import { App } from 'obsidian'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
@@ -23,6 +22,7 @@ import { SearchToolsService } from '../tools/search-tools-service'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { ToolCall } from '../../model/providers/models/tool-call'
+import { aTurnState } from '../../testUtils/engine/engine-builders'
 
 // Friday 2026-09-11, the day of the reported turn.
 const FRIDAY = new Date(2026, 8, 11)

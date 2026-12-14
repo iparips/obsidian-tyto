@@ -7,19 +7,13 @@ import { ChatProvider, ChatStreamListener, StreamChunkKind } from '../../model'
 import { AnswerArrived, NoAnswerArrived } from '../../model/providers/models/stream-timing'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
 import { TokenUsage } from '../../model/providers/models/token-usage'
-import {
-  aClock,
-  aSession,
-  aTextTurn,
-  aToolCall,
-  aToolTurn,
-  anEngine,
-} from '../../testUtils/builders'
+import { aClock, aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 import { WrittenCallEnd } from '../../testUtils/transcript-writing/written-call-end'
 import { EditEngine } from '../edit-engine'
+import { anEngine } from '../../testUtils/engine/engine-builders'
 
 // ModelService is built only inside TurnRunnerFactory, so its clock is driven
 // through the engine and read back off the transcript.

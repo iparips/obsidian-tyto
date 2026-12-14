@@ -7,10 +7,11 @@ import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider } from '../../model'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
-import { aSession, aTextTurn, aToolCall, aToolTurn, anEngine } from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { SessionRepository } from '../session-repository'
+import { anEngine } from '../../testUtils/engine/engine-builders'
 
 describe('EditEngine cancellation', () => {
   let editor: FakeEditor

@@ -5,10 +5,11 @@ import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider } from '../../model'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
-import { aClock, aSession, aTextTurn, anEngine } from '../../testUtils/builders'
+import { aClock, aSession, aTextTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { EditEngine } from '../edit-engine'
+import { anEngine } from '../../testUtils/engine/engine-builders'
 
 // ModelService is built only inside TurnRunnerFactory, so its reports are
 // driven through the engine and read back off the publisher.

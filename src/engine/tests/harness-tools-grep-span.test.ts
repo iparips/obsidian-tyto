@@ -13,7 +13,8 @@ import { NoteGlob, NoteGrep, TagReader, NoteReader, DailyNoteFormat } from '../.
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
-import { aToolCall, aTurnState } from '../../testUtils/builders'
+import { aToolCall } from '../../testUtils/builders'
+import { aTurnState } from '../../testUtils/engine/engine-builders'
 
 const FORMAT = new DailyNoteFormat('[Week-]WW/MM-DD-ddd')
 const CURRENT = '1 - Journal/Weekly/Week-47/11-18-Wed.md'

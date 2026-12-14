@@ -18,7 +18,8 @@ import { Outcomes } from '../../shared/models/outcome'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { aSession, aTextTurn, anEngine } from '../../testUtils/builders'
+import { aSession, aTextTurn } from '../../testUtils/builders'
+import { anEngine } from '../../testUtils/engine/engine-builders'
 
 const harnessClockedAt = (now: Date): HarnessToolsService => {
   const app = {} as App
