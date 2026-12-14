@@ -33,6 +33,7 @@ export class TranscriptTurnSection {
     const repeats = RepeatedCalls.of(
       steps.map((step, index) => this.callsOf(step, steps[index + 1])),
     )
+    const turnStep = new TranscriptTurnStep(this.skills, repeats)
     return [
       `## Conversation turn ${turn.index + 1}`,
       '',
@@ -41,7 +42,7 @@ export class TranscriptTurnSection {
       '',
       ...TranscriptEarlierTurns.build(turn.index, steps[0]),
       ...this.setup(turn.index, steps),
-      ...steps.flatMap((step, index) => [...this.step(step, steps, index, repeats), '']),
+      ...steps.flatMap((step, index) => [...this.step(step, steps, index, turnStep), '']),
       ...turn.entriesBesideSteps().flatMap((entry) => [...TranscriptEntryLines.of(entry), '']),
     ]
   }
@@ -77,11 +78,11 @@ export class TranscriptTurnSection {
     step: RecordedTurnStep,
     steps: readonly RecordedTurnStep[],
     at: number,
-    repeats: RepeatedCalls,
+    turnStep: TranscriptTurnStep,
   ): string[] {
     const last = at === steps.length - 1
     const ending = last ? this.source.record.endingOfTurn(step.position.turn) : null
-    return TranscriptTurnStep.build(
+    return turnStep.build(
       step,
       {
         sent: this.slice(step),
@@ -90,8 +91,6 @@ export class TranscriptTurnSection {
       },
       this.progressLinesOf(step),
       ending,
-      this.skills,
-      repeats,
     )
   }
 
