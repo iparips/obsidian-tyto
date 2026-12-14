@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { Outcome, Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider, ChatStreamListener, StreamChunkKind } from '../../model'
@@ -14,6 +13,7 @@ import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-tr
 import { WrittenCallEnd } from '../../testUtils/transcript-writing/written-call-end'
 import { EditEngine } from '../edit-engine'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 // ModelService is built only inside TurnRunnerFactory, so its clock is driven
 // through the engine and read back off the transcript.
@@ -34,7 +34,7 @@ describe('EditEngine call timing', () => {
         sessions: aSession(),
         noteLocator: new FakeNoteLocator().withOpenNote('note.md', new FakeEditor('# Budget')),
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
-        progress: TurnProgressPublisher.silent(),
+        progress: new SilentTurnProgressPublisher(),
         transcript,
         nowMsFn,
       },

@@ -96,7 +96,7 @@ export class ToolCallExecutor {
   }
 
   private refuse(call: ToolCall, reason: string): void {
-    this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refused(call.name, reason))
+    this.turnProgressPublisher.publishProgressLine(ProgressLine.refused(call.name, reason))
     this.sessionRepository.appendChatMessage(ChatMessage.toolCallRefusal(call.id, reason))
   }
 

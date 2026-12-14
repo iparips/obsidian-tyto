@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider, TurnEndingKind } from '../../model'
@@ -15,6 +14,7 @@ import { SessionRepository } from '../session-repository'
 import { ProgressLine } from '../progress-line'
 import { anEngine } from '../../testUtils/engine/engine-builders'
 import { aSearchingHarness, noHarness } from '../../testUtils/engine/harness-builder'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
 
 const MISSING_PATTERN_REASON =
   'grep_notes was not run: pattern is missing. Send it again with every required argument.'
@@ -49,15 +49,7 @@ describe('EditEngine with a call missing a required argument', () => {
         skillRepository,
         vault,
         transcript,
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (step) => steps.push(step),
-        ),
+        progress: aProgressPublisher({ publishProgressLine: (step) => steps.push(step) }),
       },
     )
 

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { Outcome, Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider } from '../../model'
@@ -10,6 +9,7 @@ import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { EditEngine } from '../edit-engine'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
 
 // ModelService is built only inside TurnRunnerFactory, so its reports are
 // driven through the engine and read back off the publisher.
@@ -30,21 +30,13 @@ describe('EditEngine model call reports', () => {
         sessions: aSession(),
         noteLocator: new FakeNoteLocator().withOpenNote('note.md', new FakeEditor('# Budget')),
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => events.push('started'),
-          (durationMs) => {
+        progress: aProgressPublisher({
+          publishModelCallStarted: () => events.push('started'),
+          publishModelCallEnded: (durationMs) => {
             events.push('ended')
             endedMs(durationMs)
           },
-        ),
+        }),
         nowMsFn: aClock(1000, 4500),
       },
     )

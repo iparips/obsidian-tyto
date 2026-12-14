@@ -3,13 +3,13 @@ import { SessionRepository } from '../session-repository'
 import { Outcomes } from '../../shared/models/outcome'
 import { ChatProvider } from '../../model'
 import { AgentsMdRepository } from '../../agents'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ProgressLine } from '../progress-line'
 import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
 
 const TARGET = 'shopping-list.md'
 const SAVED = '- milk'
@@ -47,15 +47,10 @@ describe('EditEngine', () => {
         noteLocator,
         vault,
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (text) => warnings.push(text),
-          (step) => steps.push(step),
-        ),
+        progress: aProgressPublisher({
+          publishRunningLow: (text) => warnings.push(text),
+          publishProgressLine: (step) => steps.push(step),
+        }),
       },
     )
 

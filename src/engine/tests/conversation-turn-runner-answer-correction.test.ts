@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider, TurnEndingKind } from '../../model'
@@ -12,6 +11,7 @@ import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-tr
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { anEngine } from '../../testUtils/engine/engine-builders'
 import { aHarness } from '../../testUtils/engine/harness-builder'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 const FOUND = 'Quotes/roofing.md'
 const SKILLS = 'Meta/Skills'
@@ -45,7 +45,7 @@ describe('ConversationTurnRunner answer correction', () => {
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
         harnessToolsService: aSearchingHarness(vault),
         vault,
-        progress: TurnProgressPublisher.silent(),
+        progress: new SilentTurnProgressPublisher(),
         transcript,
       },
     )

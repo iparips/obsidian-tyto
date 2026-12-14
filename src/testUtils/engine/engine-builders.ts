@@ -28,6 +28,7 @@ import { FakeVault } from '../obsidian/fake-vault'
 import { FakeWorkspace } from '../obsidian/fake-workspace'
 import { FakeTranscriptWriter } from '../transcript-writing/fake-transcript-writer'
 import { noHarness } from './harness-builder'
+import { SilentTurnProgressPublisher } from '../../engine/silent-turn-progress-publisher'
 
 interface EnginePartsOptions {
   sessions: SessionRepository
@@ -82,7 +83,7 @@ const engineDefaults = (): Omit<
 > => ({
   skillRepository: new SkillRepository(new FakeVault().asVault(), ''),
   harnessToolsService: noHarness(),
-  progress: TurnProgressPublisher.silent(),
+  progress: new SilentTurnProgressPublisher(),
   noteOpener: null,
   noteChoiceService: (_cancellationController, notesChosenByUser) =>
     NoteChoiceService.unasked(notesChosenByUser),

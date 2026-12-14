@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcome, Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider } from '../../model'
@@ -12,6 +11,7 @@ import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { SessionRepository } from '../session-repository'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 describe('EditEngine cancellation', () => {
   let editor: FakeEditor
@@ -30,7 +30,7 @@ describe('EditEngine cancellation', () => {
         sessions,
         noteLocator: new FakeNoteLocator().withOpenNote('note.md', editor),
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
-        progress: TurnProgressPublisher.silent(),
+        progress: new SilentTurnProgressPublisher(),
       },
     )
   })

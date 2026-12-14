@@ -91,7 +91,7 @@ export class ToolDispatcher {
   private refuseWhenNameIsNotOffered(call: ToolCall): ToolCallOutcome | null {
     if (ToolDispatcher.definedToolNames().includes(call.name)) return null
     const reason = `no tool named ${ToolDispatcher.quotedName(call.name)}; the tools you may call are ${this.offeredToolNames().join(', ')}`
-    this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refusedByUnnamedTool(reason))
+    this.turnProgressPublisher.publishProgressLine(ProgressLine.refusedByUnnamedTool(reason))
     return ToolCallOutcome.refused(reason)
   }
 
@@ -122,7 +122,7 @@ export class ToolDispatcher {
   private refuseWhenRequiredArgumentIsMissingOrMistyped(call: ToolCall): ToolCallOutcome | null {
     const reason = new RequiredArgumentsChecker(this.offeredToolNames()).findRefusalReason(call)
     if (!reason) return null
-    this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refused(call.name, reason))
+    this.turnProgressPublisher.publishProgressLine(ProgressLine.refused(call.name, reason))
     return ToolCallOutcome.refused(reason)
   }
 
@@ -147,7 +147,7 @@ export class ToolDispatcher {
   // Published as a step, since a refusal the panel does not show reads as a
   // turn that stalled for no reason.
   private refuseDeclaration(call: ToolCall, reason: string): ToolCallOutcome {
-    this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refused(call.name, reason))
+    this.turnProgressPublisher.publishProgressLine(ProgressLine.refused(call.name, reason))
     return ToolCallOutcome.refused(reason)
   }
 
@@ -155,7 +155,7 @@ export class ToolDispatcher {
   // show them or a loop of failed anchors reads as a turn doing nothing.
   private recordEdit(call: ToolCall, outcome: ToolCallOutcome): ToolCallOutcome {
     if (outcome.editEndPosition) {
-      this.turnProgressPublisher.publishProgressLineFn(
+      this.turnProgressPublisher.publishProgressLine(
         ProgressLine.edited(
           outcome.descriptionForUser(),
           this.currentTurnRepository.targetNote()?.path ?? null,
@@ -164,9 +164,7 @@ export class ToolDispatcher {
       )
       return outcome
     }
-    this.turnProgressPublisher.publishProgressLineFn(
-      ProgressLine.refused(call.name, outcome.result),
-    )
+    this.turnProgressPublisher.publishProgressLine(ProgressLine.refused(call.name, outcome.result))
     return outcome.asRefusal()
   }
 
@@ -183,7 +181,7 @@ export class ToolDispatcher {
     const body = await this.skillRepository.readBody(skill)
     if (body === null) return `skill ${skill.name} could not be read`
     this.currentTurnRepository.recordSkillLoaded(skill.name)
-    this.turnProgressPublisher.skillLoadedFn(skill.name)
+    this.turnProgressPublisher.publishSkillLoaded(skill.name)
     return body
   }
 
@@ -205,13 +203,13 @@ export class ToolDispatcher {
   private publishStepSummary(call: ToolCall, harnessResult: HarnessResult): void {
     const step = harnessResult.publishStepSummary
     if (!step) return
-    this.turnProgressPublisher.publishProgressLineFn(step.refused ? step.byTool(call.name) : step)
+    this.turnProgressPublisher.publishProgressLine(step.refused ? step.byTool(call.name) : step)
   }
 
   private publishFurtherProgressLines(harnessResult: HarnessResult): void {
     if (harnessResult.kind !== HarnessResultKind.Text) return
     harnessResult.publishFurtherProgressLines.forEach((line) =>
-      this.turnProgressPublisher.publishProgressLineFn(line),
+      this.turnProgressPublisher.publishProgressLine(line),
     )
   }
 
@@ -241,7 +239,7 @@ export class ToolDispatcher {
   // gets no step in which to restate it. The text rides back on the outcome,
   // which is how the ending gets it without this knowing about the turn.
   private publishModelAnswer(modelAnswer: ModelAnswer): ToolCallOutcome {
-    this.turnProgressPublisher.publishModelAnswerFn(modelAnswer.text, modelAnswer.sources)
+    this.turnProgressPublisher.publishModelAnswer(modelAnswer.text, modelAnswer.sources)
     return ToolCallOutcome.answered('the answer reached the panel', modelAnswer.text)
   }
 
@@ -270,7 +268,7 @@ export class ToolDispatcher {
   // The answer is the tool result, so the model reads it in the same turn
   // rather than the user restating the instruction (FR15, FR16).
   private async askUser(request: AnswerRequest): Promise<ToolCallOutcome> {
-    this.turnProgressPublisher.publishProgressLineFn(ProgressLine.asked(request.question))
+    this.turnProgressPublisher.publishProgressLine(ProgressLine.asked(request.question))
     const answer = await this.userQuestionService.answerTo(request)
     return ToolCallOutcome.of(answer === '' ? NO_ANSWER_RESULT : `the user answered: ${answer}`)
   }
@@ -292,7 +290,7 @@ export class ToolDispatcher {
     // Opened before the target moves, because retargeting resolves against an
     // editor: a note the user has never had on screen has none until this runs.
     await this.noteOpener?.open(path)
-    this.turnProgressPublisher.publishProgressLineFn(ProgressLine.opened(path))
+    this.turnProgressPublisher.publishProgressLine(ProgressLine.opened(path))
     const moved = await this.moveSessionTargetNoteTo(path)
     return ToolCallOutcome.of(
       moved ? `opened ${path}` : `opened ${path}, but it is not editable yet`,
@@ -308,7 +306,7 @@ export class ToolDispatcher {
     // refused here once wrote to the previous turn's note and reported success.
     this.currentTurnRepository.cannotOpen(path)
     const reason = `${path} was not chosen by the user this turn; call choose_note with it now, then open it. Do not ask the user in prose`
-    this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refused(OPEN_NOTE, reason))
+    this.turnProgressPublisher.publishProgressLine(ProgressLine.refused(OPEN_NOTE, reason))
     return ToolCallOutcome.refused(reason)
   }
 
@@ -329,7 +327,7 @@ export class ToolDispatcher {
   private async publishCommandAndUpdateSessionTargetNote(
     noteOpenedByObsidianCommand: NoteOpenedByObsidianCommand,
   ): Promise<string> {
-    this.turnProgressPublisher.publishProgressLineFn(
+    this.turnProgressPublisher.publishProgressLine(
       ProgressLine.commandRan(noteOpenedByObsidianCommand.descriptionForUser()),
     )
     const moved = await this.moveTargetNote(noteOpenedByObsidianCommand.openedPath)
@@ -350,7 +348,7 @@ export class ToolDispatcher {
   private async moveSessionTargetNoteTo(path: string): Promise<boolean> {
     const target = WorkspaceNoteLocator.isMarkdown(path) ? path : null
     this.sessionRepository.bindTo(target)
-    this.turnProgressPublisher.turnRetargetedFn(target)
+    this.turnProgressPublisher.publishTurnRetargeted(target)
     // Resolved for the path the tool opened, not the session's: the user moving
     // tabs while this runs rebinds the session, and reading it back would hand
     // the turn an editor showing the note they moved to.

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcome, Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider, TurnEndingKind } from '../../model'
@@ -13,6 +12,7 @@ import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 import { anEngine } from '../../testUtils/engine/engine-builders'
 import { aSearchingHarness } from '../../testUtils/engine/harness-builder'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 // TurnOutcomes builds exhausted and stuck as the same chat failure, and an
 // exhausted turn's summary rides beside it. Only the runner knows which it was, and a
@@ -39,7 +39,7 @@ describe('ConversationTurnRunner endings', () => {
         // now records is what these read.
         harnessToolsService: aSearchingHarness(vault),
         vault,
-        progress: TurnProgressPublisher.silent(),
+        progress: new SilentTurnProgressPublisher(),
         transcript,
       },
     )

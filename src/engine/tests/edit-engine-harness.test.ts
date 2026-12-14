@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { App } from 'obsidian'
 import { SessionRepository } from '../session-repository'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { Outcomes } from '../../shared/models/outcome'
 import { ChatMessage } from '../../model/providers/models/chat-message'
@@ -16,6 +15,7 @@ import { aSession, aTextTurn, aToolCall, aToolTurn, stepTextOf } from '../../tes
 import { EditEngine } from '../edit-engine'
 import { anEngine } from '../../testUtils/engine/engine-builders'
 import { aHarness } from '../../testUtils/engine/harness-builder'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
 
 const DAILY = 'Journal/2026-09-02.md'
 const SHOPPING = 'Lists/shopping.md'
@@ -102,15 +102,13 @@ describe('EditEngine', () => {
         vault,
         agentsMdRepository: new AgentsMdRepository(instructionVault.asVault()),
         harnessToolsService: harnessOf(allowed, searchEnabled),
-        progress: new TurnProgressPublisher(
-          (text, sources) => answers.push({ text, sources }),
-          (path) => sessionMoves.push(path),
-          () => undefined,
-          (name) => steps.push(`Loaded skill: ${name}`),
-          (path) => turnMoves.push(path),
-          () => undefined,
-          (step) => steps.push(stepTextOf(step)),
-        ),
+        progress: aProgressPublisher({
+          publishModelAnswer: (text, sources) => answers.push({ text, sources }),
+          publishSessionRetargeted: (path) => sessionMoves.push(path),
+          publishSkillLoaded: (name) => steps.push(`Loaded skill: ${name}`),
+          publishTurnRetargeted: (path) => turnMoves.push(path),
+          publishProgressLine: (step) => steps.push(stepTextOf(step)),
+        }),
       },
     )
 

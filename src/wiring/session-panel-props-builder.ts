@@ -220,7 +220,7 @@ export class SessionPanelPropsBuilder {
       // The factory reads the file only to default the repository it is handed
       // below, and a restored session has a path rather than a file.
       null,
-      new SessionProgress(session, transcript).publisher(),
+      new SessionProgress(session, transcript),
       {
         noteChoiceService: (cancellation, chosen) => askers.noteChoiceService(cancellation, chosen),
         userQuestionService: (cancellation) => askers.userQuestionService(cancellation),

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { App } from 'obsidian'
 import { SessionRepository } from '../session-repository'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { Outcomes } from '../../shared/models/outcome'
 import { ChatMessage } from '../../model/providers/models/chat-message'
@@ -16,6 +15,7 @@ import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { anEngine } from '../../testUtils/engine/engine-builders'
 import { aHarness } from '../../testUtils/engine/harness-builder'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
 
 const DAILY = 'Journal/2026-09-02.md'
 const SKILLS_PATH = '0 - Meta/Skills'
@@ -71,13 +71,11 @@ describe('EditEngine', () => {
         agentsMdRepository: new AgentsMdRepository(instructionVault.asVault()),
         skillRepository: new SkillRepository(instructionVault.asVault(), SKILLS_PATH),
         harnessToolsService: harnessOf(allowed),
-        progress: new TurnProgressPublisher(
-          (text, sources) => answers.push({ text, sources }),
-          (path) => retargets.push(path),
-          () => undefined,
-          (name) => skills.push(name),
-          () => undefined,
-        ),
+        progress: aProgressPublisher({
+          publishModelAnswer: (text, sources) => answers.push({ text, sources }),
+          publishSessionRetargeted: (path) => retargets.push(path),
+          publishSkillLoaded: (name) => skills.push(name),
+        }),
       },
     )
 

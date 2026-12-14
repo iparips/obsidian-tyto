@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { App } from 'obsidian'
 import { SessionRepository } from '../session-repository'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { NoteChoiceService } from '../waiting/note-choice-service'
 import { NoteOpener } from '../note-binding/note-opener'
@@ -21,6 +20,7 @@ import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aSession, aTextTurn, aToolCall, aToolTurn, stepTextOf } from '../../testUtils/builders'
 import { anEngine } from '../../testUtils/engine/engine-builders'
 import { aHarness } from '../../testUtils/engine/harness-builder'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 const SHOPPING = 'Journal/Weekly/Week-36/shopping.md'
@@ -87,15 +87,10 @@ describe('EditEngine', () => {
             questions.push(request)
             return Promise.resolve(answer)
           }),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (path) => retargets.push(path),
-          () => undefined,
-          (step) => steps.push(stepTextOf(step)),
-        ),
+        progress: aProgressPublisher({
+          publishTurnRetargeted: (path) => retargets.push(path),
+          publishProgressLine: (step) => steps.push(stepTextOf(step)),
+        }),
       },
     )
 

@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcomes } from '../../shared/models/outcome'
 import { SkillRepository } from '../../skills'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { ChatProvider, HistoryTurn, TurnEndingKind } from '../../model'
 import { ChatMessage } from '../../model/providers/models/chat-message'
@@ -21,6 +20,8 @@ import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 import { SessionRepository } from '../session-repository'
 import { TurnRunnerFactory } from '../turn/turn-runner-factory'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 describe('EditEngine', () => {
   let editor: FakeEditor
@@ -65,7 +66,7 @@ describe('EditEngine', () => {
       const failingFactory = {
         build: vi.fn().mockResolvedValue(Outcomes.failure('apply', 'no editor')),
       } as unknown as TurnRunnerFactory
-      const failing = new EditEngine(sessions, failingFactory, TurnProgressPublisher.silent())
+      const failing = new EditEngine(sessions, failingFactory, new SilentTurnProgressPublisher())
 
       await failing.processUtterance('add a line')
 
@@ -95,16 +96,9 @@ describe('EditEngine', () => {
         noteLocator,
         vault,
         agentsMdRepository: noInstructions(),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (used, budget) => spends.push({ used, budget }),
-        ),
+        progress: aProgressPublisher({
+          publishSpend: (used, budget) => spends.push({ used, budget }),
+        }),
       })
       complete
         .mockResolvedValueOnce(Outcomes.success(turn))
@@ -484,14 +478,7 @@ describe('EditEngine', () => {
         sessions,
         noteLocator,
         agentsMdRepository: noInstructions(),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (text) => warnings.push(text),
-        ),
+        progress: aProgressPublisher({ publishRunningLow: (text) => warnings.push(text) }),
       })
       complete.mockResolvedValue(
         Outcomes.success(aToolTurn(aToolCall('insert_at', { location: 'note_end', content: 'x' }))),
@@ -508,14 +495,7 @@ describe('EditEngine', () => {
         sessions,
         noteLocator,
         agentsMdRepository: noInstructions(),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (text) => warnings.push(text),
-        ),
+        progress: aProgressPublisher({ publishRunningLow: (text) => warnings.push(text) }),
       })
       complete.mockResolvedValue(Outcomes.success(aTextTurn('done')))
 
@@ -892,13 +872,7 @@ describe('EditEngine', () => {
           new FakeVault().withSkill(`${SKILLS_PATH}/todo`, todoSource).asVault(),
           SKILLS_PATH,
         ),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (name) => loaded.push(name),
-          () => undefined,
-        ),
+        progress: aProgressPublisher({ publishSkillLoaded: (name) => loaded.push(name) }),
       })
       complete
         .mockResolvedValueOnce(
@@ -921,13 +895,7 @@ describe('EditEngine', () => {
           new FakeVault().withSkill(`${SKILLS_PATH}/todo`, todoSource).asVault(),
           SKILLS_PATH,
         ),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (name) => loaded.push(name),
-          () => undefined,
-        ),
+        progress: aProgressPublisher({ publishSkillLoaded: (name) => loaded.push(name) }),
       })
       complete
         .mockResolvedValueOnce(
@@ -950,13 +918,7 @@ describe('EditEngine', () => {
           new FakeVault().withSkillDeletedAfterListing(`${SKILLS_PATH}/todo`, todoSource).asVault(),
           SKILLS_PATH,
         ),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (name) => loaded.push(name),
-          () => undefined,
-        ),
+        progress: aProgressPublisher({ publishSkillLoaded: (name) => loaded.push(name) }),
       })
       complete
         .mockResolvedValueOnce(

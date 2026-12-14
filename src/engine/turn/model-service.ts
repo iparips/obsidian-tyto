@@ -69,7 +69,7 @@ export class ModelService {
     // failed on still says what it was sent.
     this.recordCall(parts, history, request.budget)
 
-    this.turnProgressPublisher.modelCallStartedFn()
+    this.turnProgressPublisher.publishModelCallStarted()
     const startedAtMs = this.nowMsFn()
     const stopwatch = new ReplyStopwatch(this.nowMsFn)
     const answer = await this.modelProvider.complete(
@@ -81,7 +81,7 @@ export class ModelService {
     )
     const durationMs = this.nowMsFn() - startedAtMs
     this.recordCallEnded(durationMs, answer, stopwatch.getTiming())
-    this.turnProgressPublisher.modelCallEndedFn(durationMs)
+    this.turnProgressPublisher.publishModelCallEnded(durationMs)
 
     return answer
   }

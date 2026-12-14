@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { TargetNoteResolver } from '../note-binding/target-note-resolver'
 import { NoNoteBound, ResolutionFailed, TargetResolved } from '../note-binding/target-resolution'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { SessionRepository } from '../session-repository'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aSession } from '../../testUtils/builders'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 describe('TargetNoteResolver', () => {
   let noteLocator: FakeNoteLocator
@@ -23,7 +23,7 @@ describe('TargetNoteResolver', () => {
       sessions,
       noteLocator,
       new AgentsMdRepository(vault.asVault()),
-      TurnProgressPublisher.silent(),
+      new SilentTurnProgressPublisher(),
     )
 
   // The user clicking around rebinds the session, and a tool that opened a note

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { SessionRepository } from '../session-repository'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { Outcomes } from '../../shared/models/outcome'
 import { ChatProvider } from '../../model'
 import { AgentsMdRepository } from '../../agents'
@@ -11,6 +10,7 @@ import { aSession, aTextTurn, aToolCall, aToolTurn, stepTextOf } from '../../tes
 import { ToolCall } from '../../model/providers/models/tool-call'
 import { anEngine } from '../../testUtils/engine/engine-builders'
 import { aSearchingHarness } from '../../testUtils/engine/harness-builder'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
 
 const THU = 'Journal/10-22-Thu.md'
 const FRI = 'Journal/10-23-Fri.md'
@@ -44,15 +44,9 @@ describe('EditEngine', () => {
         vault,
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
         harnessToolsService: aSearchingHarness(vault),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          (step) => steps.push(stepTextOf(step)),
-        ),
+        progress: aProgressPublisher({
+          publishProgressLine: (step) => steps.push(stepTextOf(step)),
+        }),
       },
     ).processUtterance('what were my highlights')
   }

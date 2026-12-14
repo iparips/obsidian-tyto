@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { App } from 'obsidian'
 import { SessionRepository } from '../session-repository'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { NoteChoiceService } from '../waiting/note-choice-service'
 import { NotesChosenByUserRepository } from '../turn/repositories/notes-chosen-by-user-repository'
@@ -18,6 +17,7 @@ import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { anEngine } from '../../testUtils/engine/engine-builders'
 import { aHarness } from '../../testUtils/engine/harness-builder'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 const FRIDAY = '1 - Journal/Weekly/Week-35/08-28-Fri.md'
 const TODAY = '1 - Journal/Weekly/Week-36/09-03-Thu.md'
@@ -94,7 +94,7 @@ describe('EditEngine', () => {
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
         harnessToolsService: harnessOf(),
         noteChoiceService: picking(pick),
-        progress: TurnProgressPublisher.silent(),
+        progress: new SilentTurnProgressPublisher(),
       },
     )
 

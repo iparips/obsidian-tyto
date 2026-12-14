@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatMessage } from '../../model/providers/models/chat-message'
@@ -11,6 +10,7 @@ import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { anEngine } from '../../testUtils/engine/engine-builders'
 import { aSearchingHarness } from '../../testUtils/engine/harness-builder'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
 
 const FOUND = 'Quotes/roofing.md'
 
@@ -35,14 +35,7 @@ describe('ConversationTurnRunner budget', () => {
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
         harnessToolsService: aSearchingHarness(vault),
         vault,
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          () => undefined,
-          runningLow,
-        ),
+        progress: aProgressPublisher({ publishRunningLow: runningLow }),
       },
     )
   })

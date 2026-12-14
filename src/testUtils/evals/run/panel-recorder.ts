@@ -38,7 +38,7 @@ export class PanelRecorder {
   }
 
   buildPublisher(): TurnProgressPublisher {
-    return new SessionProgress(this.listeners, this.transcriptRepository).publisher()
+    return new SessionProgress(this.listeners, this.transcriptRepository)
   }
 
   recordChoice(request: ChoiceRequest, chosen: string | null): void {
