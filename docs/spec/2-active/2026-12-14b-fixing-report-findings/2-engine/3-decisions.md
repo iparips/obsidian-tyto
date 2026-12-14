@@ -27,9 +27,7 @@ The interface edits six files other sub-specs own, listed in [design/5-layout.md
 
 Blocks commit 7 of [7-tasks.md](7-tasks.md), and the test fixes that use aProgressPublisher.
 
-Recommend the interface, built here as its own commit, with the user merging this sub-spec before sub-specs 3 and 5 reach those files, or telling their builds to take the interface as given.
-
-Resolved 2026-12-14: the recommendation, an interface built here as its own commit.
+Recommend the interface, built here as its own commit, with the user merging this sub-spec before sub-specs 3 and 5 reach those files, or telling their builds to take the interface as given. Resolved 2026-12-14: the recommendation.
 
 ### E2: Is TurnResult renamed here or by sub-spec 6? [resolved]
 
@@ -38,9 +36,7 @@ The naming rule forbids a type ending Result. TurnResult, what EditEngine.proces
 - Here: 7 engine files and 12 outside it, 5 in session and 7 in the evals, which sub-specs 3 and 5 edit concurrently. Each merge fixes imports by hand.
 - Sub-spec 6: the same rename once 2 to 5 have merged, with nobody else editing. The finding stays listed until then.
 
-Recommend sub-spec 6. Its index needs a line saying so, which this session may not write; [9-reviews.md](9-reviews.md) records it for the user.
-
-Resolved 2026-12-14: the recommendation, sub-spec 6.
+Recommend sub-spec 6. Its index needs a line saying so, which this session may not write; [9-reviews.md](9-reviews.md) records it for the user. Resolved 2026-12-14: the recommendation.
 
 ### E3: Are the composition roots and routers suppressed for max-params? [resolved by default]
 
