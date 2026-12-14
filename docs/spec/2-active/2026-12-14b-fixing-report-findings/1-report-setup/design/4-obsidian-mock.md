@@ -20,14 +20,17 @@ The folder is src/testUtils/\_\_mocks\_\_/obsidian (new). Files import only thei
 | Plugin                                                                                                                    | plugin.ts             |
 | ItemView                                                                                                                  | item-view.ts          |
 | PluginSettingTab                                                                                                          | plugin-setting-tab.ts |
-| Modal                                                                                                                     | modal.ts              |
 | Notice, NOTICES                                                                                                           | notice.ts             |
 | Setting                                                                                                                   | setting.ts            |
 | Loc, Pos, TagCache, FrontMatterCache, CachedMetadata, MetadataCache, getAllTags, parseFrontMatterTags and its two helpers | metadata-cache.ts     |
 | ListedFiles, DataAdapter, App, WorkspaceLeaf, Command, Workspace, Vault                                                   | app.ts                |
 | moment, REGISTERED_ICONS, addIcon                                                                                         | stay in obsidian.ts   |
 
-Ten files, at the folder limit. moment and the icons stay in the entry since they are a re-export and a two-line registry, and an eleventh file would pass the limit. Each type, class and function keeps its name and its comment, moved verbatim.
+Nine files. moment and the icons stay in the entry since they are a re-export and a two-line registry. Each type, class and function keeps its name and its comment, moved verbatim.
+
+## What The Split Showed Unused
+
+Once the classes sat in files of their own, fallow reported five members nothing calls: Modal's three, PluginSettingTab.containerEl and Setting.addButton. In the one file they had been hidden. Modal has no reference anywhere, per fallow's --trace, and grep finds no caller for the other two, so all five are deleted, modal.ts with Modal.
 
 The entry then reads:
 
@@ -40,7 +43,6 @@ export * from './obsidian/markdown-view'
 export * from './obsidian/plugin'
 export * from './obsidian/item-view'
 export * from './obsidian/plugin-setting-tab'
-export * from './obsidian/modal'
 export * from './obsidian/notice'
 export * from './obsidian/setting'
 export * from './obsidian/metadata-cache'
@@ -50,7 +52,7 @@ export * from './obsidian/app'
 
 ## The Lint Override Follows The Files
 
-eslint.config.mjs line 109 turns two obsidianmd rules off for the mock alone: it creates elements the way Obsidian's own code is mocked, and imports moment. Its files glob widens from src/testUtils/\_\_mocks\_\_/obsidian.ts to src/testUtils/\_\_mocks\_\_/\*\*/\*.ts, comment unchanged, so the five classes that call document.createElement keep the exemption.
+eslint.config.mjs line 109 turns two obsidianmd rules off for the mock alone: it creates elements the way Obsidian's own code is mocked, and imports moment. Its files glob widens from src/testUtils/\_\_mocks\_\_/obsidian.ts to src/testUtils/\_\_mocks\_\_/\*\*/\*.ts, comment unchanged, so the three classes that call document.createElement keep the exemption.
 
 ## What Checks It
 

@@ -5,9 +5,6 @@ export class Setting {
   })
 
   constructor(public containerEl: HTMLElement) {}
-  addButton(): this {
-    return this
-  }
   setClass(cls: string): this {
     this.settingEl.classList.add(cls)
     return this
