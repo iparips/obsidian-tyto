@@ -1,0 +1,26 @@
+import { DetailsPane } from './details-pane.mjs'
+import { MapPane } from './map-pane.mjs'
+import { PageStateRepository } from './page-state-repository.mjs'
+import { PaneDividers } from './pane-dividers.mjs'
+import { Toolbar } from './toolbar.mjs'
+import { TreePane } from './tree-pane.mjs'
+
+const data = JSON.parse(document.getElementById('report-data').textContent)
+const stateRepository = new PageStateRepository({
+  colourBy: 'complexity',
+  hatchBy: null,
+  window: 'month',
+  excludeTests: true,
+  selected: 'src',
+  zoom: 'src',
+  sortByValue: false,
+  expanded: new Set(['src']),
+})
+const panes = [
+  ['toolbar', Toolbar],
+  ['tree', TreePane],
+  ['map', MapPane],
+  ['details', DetailsPane],
+  ['panes', PaneDividers],
+]
+panes.forEach(([id, pane]) => pane.mount(document.getElementById(id), data, stateRepository))
