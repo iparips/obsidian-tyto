@@ -15,11 +15,11 @@ updated: 2026-12-13
 
 Open: move the two step tables into a declaration-only scripts/report-steps.mjs, which the file limit exempts, leaving the runner near 130 lines. That moves the design's one-file layout, so it waits for the user.
 
-### Build-2: The Java version parse has no test [open]
+### Build-2: The Java version parse has no test [resolved]
 
 findCityBlocker reads the major version out of java -version, which is parsing a tool's output, the case design/6-build.md says to test. No run had a Java older than 22.
 
-Open: either add scripts/tests/report.test.mjs with the include widened as 6-build.md describes, or accept the preflight as untested since every other branch was exercised by a real run.
+Resolved 2026-12-14: the code city and its Java preflight were removed, so the parse is gone.
 
 ### Build-3: A month back from the 31st overshot into the next month [fixed]
 
@@ -57,7 +57,6 @@ Fixed: empty lines are dropped before the tail is taken.
 ### Open questions
 
 - Build-1: split the step tables out of scripts/report.mjs, or keep one file as designed.
-- Build-2: add a test for the Java version parse, or accept it untested.
 - The fallow viz check was verified from the file only: the browser could not load a local copy, so the lenses were not seen rendered.
 
 ### Pre-existing

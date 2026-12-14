@@ -1,17 +1,19 @@
 ---
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Code Health Report
 
-| Stage        | Reviewed   | Findings                  |
-| ------------ | ---------- | ------------------------- |
-| Requirements | 2026-12-13 | 5: 4 fixed, 1 parked (D7) |
-| Design       | 2026-12-13 | 3: 1 fixed, 2 rejected    |
-| Build        | 2026-12-13 | 6: 4 fixed, 2 open        |
+| Stage        | Reviewed   | Findings                       |
+| ------------ | ---------- | ------------------------------ |
+| Requirements | 2026-12-13 | 5: 4 fixed, 1 parked (D7)      |
+| Design       | 2026-12-13 | 3: 1 fixed, 2 rejected         |
+| Build        | 2026-12-13 | 6: 4 fixed, 1 resolved, 1 open |
 
 Wire up existing free tools into one bun run report command, coverage, fallow, an ESLint report config and CodeCharta, then judge what they produce on Tyto before deciding whether to build anything custom. The research behind it is 2026-12-10e-code-health-report in 1-upcoming.
+
+The CodeCharta code city was built and later removed: the health report page replaced it on 2026-12-14, and nothing read its maps. Requirements and design no longer describe it. D4, the acceptance checks for the city and Java, the tool runs, the test coverage and the reviews are left as they were, as a record.
 
 - [0-prompt-design.md](0-prompt-design.md) - the prompt that handed the design to a fresh session; spent
 - [2-requirements.md](2-requirements.md) - what the report runs, what it writes, and what waits for the evaluation

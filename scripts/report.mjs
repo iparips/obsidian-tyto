@@ -5,23 +5,12 @@ import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } f
 import { ReportPageWriter } from './report-page/report-page-writer.mjs'
 
 const OUT = 'reports'
-const WORK = `${OUT}/city/work`
-const CCSH_INSTALL = 'npm i -g codecharta-analysis@2.4.0'
 const MINUTE = 60_000
 const WINDOWS = ['week', 'month', 'quarter', 'year', 'all']
-// The coverage scope: src less tests, testUtils and declarations, as a pathspec and as regexes.
-const SCOPE = [
-  'src',
-  ':(exclude,glob)src/**/tests/**',
-  ':(exclude)src/testUtils',
-  ':(exclude,glob)src/**/*.d.ts',
-]
-const SCOPE_REGEXES = '/tests/,testUtils/,\\.d\\.ts$'
 // fallow and ESLint exit 1 for findings and 2 for an error; the rest exit non-zero only on failure.
 const FINDINGS_TOOLS = new Set(['fallow', 'eslint'])
 
 const dates = getWindowDates()
-const cityBlocker = findCityBlocker()
 const results = new Map()
 let running = null
 
@@ -30,9 +19,7 @@ process.on('SIGINT', () => {
   process.exit(130)
 })
 rmSync(OUT, { recursive: true, force: true })
-;['logs', 'fallow', 'eslint', ...(cityBlocker ? [] : ['city/work'])].forEach((dir) =>
-  mkdirSync(`${OUT}/${dir}`, { recursive: true }),
-)
+;['logs', 'fallow', 'eslint'].forEach((dir) => mkdirSync(`${OUT}/${dir}`, { recursive: true }))
 await buildSteps().reduce((previous, step) => previous.then(() => runStep(step)), Promise.resolve())
 printSummary()
 process.exit([...results.values()].some((result) => result.fatal) ? 1 : 0)
@@ -57,15 +44,6 @@ function dateAgo(months, days) {
   const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
   date.setDate(Math.min(day, lastDay))
   return date.toLocaleDateString('sv-SE')
-}
-
-// macOS ships a java stub that exits 1 with no JDK, so presence on the path is not enough.
-function findCityBlocker() {
-  const java = spawnSync('java', ['-version'], { encoding: 'utf8' })
-  const major = Number(/version "(\d+)/.exec(java.stderr ?? '')?.[1])
-  if (java.status !== 0 || !(major >= 22)) return 'Java 22 or newer not found'
-  const ccsh = spawnSync('ccsh', ['--version'], { stdio: 'ignore' })
-  return ccsh.status === 0 ? null : `ccsh not installed: ${CCSH_INSTALL}`
 }
 
 function buildSteps() {
@@ -117,7 +95,6 @@ function buildSteps() {
           root: process.cwd(),
         }),
     },
-    ...buildCitySteps(),
   ]
 }
 
@@ -138,112 +115,8 @@ function fallow(name, file, args, needs) {
   return { name, tool: 'fallow', args: [...args, ...output, '--quiet'], needs }
 }
 
-function buildCitySteps() {
-  const city = (name, tool, args, needs, stdout) => ({
-    name,
-    tool,
-    args,
-    needs,
-    stdout,
-    city: true,
-  })
-  return [
-    city('city-source', 'ccsh', [
-      'unifiedparser',
-      'src',
-      '-e',
-      SCOPE_REGEXES,
-      '-o',
-      `${WORK}/source.cc.json`,
-    ]),
-    city(
-      'city-coverage',
-      'ccsh',
-      [
-        'coverageimport',
-        '--format=lcov',
-        `${OUT}/coverage/lcov.info`,
-        '-o',
-        `${WORK}/coverage.cc.json`,
-      ],
-      ['coverage'],
-    ),
-    city(
-      'city-files',
-      'git',
-      ['-c', 'core.quotepath=off', 'ls-files', '--', ...SCOPE],
-      [],
-      `${WORK}/files.txt`,
-    ),
-    ...WINDOWS.flatMap((w) => [
-      city(
-        `city-gitlog-${w}`,
-        'git',
-        [
-          '-c',
-          'core.quotepath=off',
-          'log',
-          '--numstat',
-          '--raw',
-          '--topo-order',
-          '--reverse',
-          '-m',
-          `--since=${dates[w]}`,
-          '--',
-          ...SCOPE,
-        ],
-        [],
-        `${WORK}/gitlog-${w}.txt`,
-      ),
-      city(
-        `city-churn-${w}`,
-        'ccsh',
-        [
-          'gitlogparser',
-          'log-scan',
-          '--git-log',
-          `${WORK}/gitlog-${w}.txt`,
-          '--repo-files',
-          `${WORK}/files.txt`,
-          '-o',
-          `${WORK}/churn-${w}.cc.json`,
-          '--silent',
-        ],
-        ['city-files', `city-gitlog-${w}`],
-      ),
-      // git paths start at the repo root and the other maps at src. Unaligned, merge asks on the terminal and hangs.
-      city(
-        `city-reroot-${w}`,
-        'ccsh',
-        [
-          'modify',
-          `${WORK}/churn-${w}.cc.json.gz`,
-          '--set-root=/root/src',
-          '-o',
-          `${WORK}/rerooted-${w}.cc.json`,
-        ],
-        [`city-churn-${w}`],
-      ),
-      city(
-        `city-map-${w}`,
-        'ccsh',
-        [
-          'merge',
-          `${WORK}/source.cc.json.gz`,
-          `${WORK}/coverage.cc.json.gz`,
-          `${WORK}/rerooted-${w}.cc.json`,
-          '-o',
-          `${OUT}/city/${w}.cc.json`,
-        ],
-        ['city-source', 'city-coverage', `city-reroot-${w}`],
-      ),
-    ]),
-  ]
-}
-
 async function runStep(step) {
   const blocker = (step.needs ?? []).find((need) => !results.get(need).ran)
-  if (step.city && cityBlocker) return record(step, { outcome: 'skipped', note: cityBlocker })
   if (blocker)
     return record(step, {
       outcome: 'skipped',
@@ -279,13 +152,12 @@ async function runInProcess(step) {
   }
 }
 
-// Detached, so a timeout kills the whole group: ccsh is a shim that starts Java.
+// Detached, so a timeout kills the whole group, not only a shim that started the real tool.
 function runProcess(step) {
   const log = openSync(`${OUT}/logs/${step.name}.log`, 'w')
-  const stdout = step.stdout ? openSync(step.stdout, 'w') : log
   const timeout = step.timeout ?? 2 * MINUTE
   return new Promise((resolve) => {
-    const child = spawn(step.tool, step.args, { stdio: ['ignore', stdout, log], detached: true })
+    const child = spawn(step.tool, step.args, { stdio: ['ignore', log, log], detached: true })
     let timedOut = false
     const timer = setTimeout(() => {
       timedOut = true
@@ -298,7 +170,7 @@ function runProcess(step) {
       finished = true
       running = null
       clearTimeout(timer)
-      ;[...new Set([log, stdout])].forEach((fd) => closeSync(fd))
+      closeSync(log)
       resolve(exit)
     }
     child.once('error', (error) => finish({ code: null, note: error.message }))
