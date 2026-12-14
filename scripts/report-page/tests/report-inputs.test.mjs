@@ -1,0 +1,74 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { ReportInputs } from '../report-inputs.mjs'
+
+const INPUT_FILES = [
+  'coverage/coverage-final.json',
+  'fallow/health.json',
+  'fallow/dupes.json',
+  'fallow/dead-code.json',
+  'fallow/security.json',
+  'fallow/hotspots-week.json',
+  'eslint/report.json',
+]
+const STEPS = [
+  'coverage',
+  'fallow-health',
+  'fallow-dupes',
+  'fallow-dead-code',
+  'fallow-security',
+  'fallow-hotspots-week',
+  'eslint',
+]
+const ran = { ran: true, outcome: 'ran', note: '' }
+
+describe('ReportInputs', () => {
+  describe('read', () => {
+    let root
+
+    beforeEach(() => {
+      root = mkdtempSync(join(tmpdir(), 'report-inputs-'))
+      mkdirSync(join(root, 'src'))
+      INPUT_FILES.forEach((file) => {
+        mkdirSync(dirname(join(root, 'reports', file)), { recursive: true })
+        writeFileSync(join(root, 'reports', file), JSON.stringify({ file }))
+      })
+    })
+
+    afterEach(() => {
+      rmSync(root, { recursive: true, force: true })
+    })
+
+    it('reads each input whose step ran', () => {
+      const outcomes = new Map(STEPS.map((step) => [step, ran]))
+
+      const inputs = ReportInputs.read(outcomes, ['week'], 'reports', root)
+
+      expect(inputs).toEqual({
+        scope: [],
+        coverage: { file: 'coverage/coverage-final.json' },
+        health: { file: 'fallow/health.json' },
+        dupes: { file: 'fallow/dupes.json' },
+        deadCode: { file: 'fallow/dead-code.json' },
+        security: { file: 'fallow/security.json' },
+        eslint: { file: 'eslint/report.json' },
+        hotspots: { week: { file: 'fallow/hotspots-week.json' } },
+        statuses: Object.fromEntries(STEPS.map((step) => [step, { ...ran, step }])),
+      })
+    })
+
+    it('returns null for an input whose step failed or was skipped, even when its file exists', () => {
+      const outcomes = new Map([
+        ...STEPS.map((step) => [step, ran]),
+        ['eslint', { ran: false, outcome: 'failed', note: 'exit 2' }],
+        ['fallow-health', { ran: false, outcome: 'skipped', note: 'coverage did not run' }],
+      ])
+
+      const inputs = ReportInputs.read(outcomes, ['week'], 'reports', root)
+
+      expect([inputs.eslint, inputs.health]).toEqual([null, null])
+    })
+  })
+})
