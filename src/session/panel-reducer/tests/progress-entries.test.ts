@@ -1,16 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { INITIAL_PANEL_STATE, PanelState } from '../../models/panel-state'
 import { PanelReducer } from '../panel-reducer'
+import { aProgressLine } from '../../../testUtils/panel-entries'
 
 const TARGET = 'Lists/todo.md'
-
-const aProgressLine = (
-  label: string,
-  detail: string,
-  refused = false,
-  note: string | null = null,
-  wroteDirect = false,
-) => ({ type: 'progressLine', label, detail, refused, note, wroteDirect }) as const
 
 describe('PanelReducer, progress actions', () => {
   let thinking: PanelState
@@ -25,7 +18,10 @@ describe('PanelReducer, progress actions', () => {
 
   describe('when the turn publishes progress lines', () => {
     it('adds a progress entry when the first line is published', () => {
-      const state = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk — 3 matches'))
+      const state = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk — 3 matches'),
+      })
 
       expect(state.flattened().at(-1)).toEqual({
         kind: 'progress',
@@ -44,7 +40,10 @@ describe('PanelReducer, progress actions', () => {
     // Stored rather than compared here: the comparison against the turn's
     // target is the view's, so a restored session shows what it showed.
     it('keeps the note a line acted on', () => {
-      const state = PanelReducer.reduce(thinking, aProgressLine('Read', '', false, 'Lists/todo.md'))
+      const state = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Read', '', { note: 'Lists/todo.md' }),
+      })
 
       expect(state.flattened().at(-1)).toEqual({
         kind: 'progress',
@@ -55,9 +54,15 @@ describe('PanelReducer, progress actions', () => {
     })
 
     it('appends to the open entry when a second line is published', () => {
-      const first = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk — 3 matches'))
+      const first = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk — 3 matches'),
+      })
 
-      const state = PanelReducer.reduce(first, aProgressLine('Read', 'Lists/todo.md'))
+      const state = PanelReducer.reduce(first, {
+        type: 'progressLine',
+        ...aProgressLine('Read', 'Lists/todo.md'),
+      })
 
       expect(state.flattened().at(-1)).toMatchObject({
         lines: [{ label: 'Searched' }, { label: 'Read' }],
@@ -65,35 +70,53 @@ describe('PanelReducer, progress actions', () => {
     })
 
     it('gains one entry rather than one per step, so the list stays short', () => {
-      const first = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk — 3 matches'))
+      const first = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk — 3 matches'),
+      })
 
-      const state = PanelReducer.reduce(first, aProgressLine('Read', 'Lists/todo.md'))
+      const state = PanelReducer.reduce(first, {
+        type: 'progressLine',
+        ...aProgressLine('Read', 'Lists/todo.md'),
+      })
 
       expect(state.flattened().filter((entry) => entry.kind === 'progress')).toHaveLength(1)
     })
 
     it('keeps one entry when another entry came between the steps', () => {
-      const first = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk — 3 matches'))
+      const first = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk — 3 matches'),
+      })
       const interrupted = PanelReducer.reduce(first, {
         type: 'answer',
         text: 'an answer',
         sources: [],
       })
 
-      const state = PanelReducer.reduce(interrupted, aProgressLine('Read', 'Lists/todo.md'))
+      const state = PanelReducer.reduce(interrupted, {
+        type: 'progressLine',
+        ...aProgressLine('Read', 'Lists/todo.md'),
+      })
 
       expect(state.flattened().filter((entry) => entry.kind === 'progress')).toHaveLength(1)
     })
 
     it('appends to the entry that an interleaved entry displaced', () => {
-      const first = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk — 3 matches'))
+      const first = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk — 3 matches'),
+      })
       const interrupted = PanelReducer.reduce(first, {
         type: 'answer',
         text: 'an answer',
         sources: [],
       })
 
-      const state = PanelReducer.reduce(interrupted, aProgressLine('Read', 'Lists/todo.md'))
+      const state = PanelReducer.reduce(interrupted, {
+        type: 'progressLine',
+        ...aProgressLine('Read', 'Lists/todo.md'),
+      })
 
       expect(state.flattened().find((entry) => entry.kind === 'progress')).toMatchObject({
         lines: [{ label: 'Searched' }, { label: 'Read' }],
@@ -101,26 +124,38 @@ describe('PanelReducer, progress actions', () => {
     })
 
     it('starts a fresh entry for the next turn, so one turn is one list', () => {
-      const first = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk — 3 matches'))
+      const first = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk — 3 matches'),
+      })
       const nextTurn = PanelReducer.reduce(first, {
         type: 'transcript',
         text: 'do more',
         target: TARGET,
       })
 
-      const state = PanelReducer.reduce(nextTurn, aProgressLine('Read', 'Lists/todo.md'))
+      const state = PanelReducer.reduce(nextTurn, {
+        type: 'progressLine',
+        ...aProgressLine('Read', 'Lists/todo.md'),
+      })
 
       expect(state.flattened().filter((entry) => entry.kind === 'progress')).toHaveLength(2)
     })
 
     it('keeps the phase when a step is taken, since the turn is still running', () => {
-      const state = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk — 3 matches'))
+      const state = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk — 3 matches'),
+      })
 
       expect(state.phase).toBe('thinking')
     })
 
     it('carries the refused flag when a call was refused', () => {
-      const state = PanelReducer.reduce(thinking, aProgressLine('Refused', 'cap reached', true))
+      const state = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Refused', 'cap reached', { refused: true }),
+      })
 
       expect(state.flattened().at(-1)).toMatchObject({ lines: [{ refused: true }] })
     })
@@ -132,7 +167,10 @@ describe('PanelReducer, progress actions', () => {
     const aSpend = (used: number, budget = 20) => ({ type: 'turnSpent', used, budget }) as const
 
     it('names the spend on the open turns progress entry', () => {
-      const lined = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk'))
+      const lined = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk'),
+      })
 
       const state = PanelReducer.reduce(lined, aSpend(1))
 
@@ -140,7 +178,10 @@ describe('PanelReducer, progress actions', () => {
     })
 
     it('replaces the spend as the turn climbs, rather than appending one', () => {
-      const lined = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk'))
+      const lined = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk'),
+      })
       const once = PanelReducer.reduce(lined, aSpend(1))
 
       const state = PanelReducer.reduce(once, aSpend(3))
@@ -163,7 +204,10 @@ describe('PanelReducer, progress actions', () => {
     })
 
     it('keeps the lines the turn had already published', () => {
-      const lined = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk'))
+      const lined = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk'),
+      })
 
       const state = PanelReducer.reduce(lined, aSpend(1))
 
@@ -197,7 +241,10 @@ describe('PanelReducer, progress actions', () => {
     })
 
     it('keeps the lines and the spend when a call ends after them', () => {
-      const lined = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk'))
+      const lined = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk'),
+      })
       const spent = PanelReducer.reduce(lined, { type: 'turnSpent', used: 1, budget: 20 })
 
       const state = PanelReducer.reduce(spent, aCallEnded(4000))
@@ -217,7 +264,10 @@ describe('PanelReducer, progress actions', () => {
     it('keeps the wait when a line is published after the call ends', () => {
       const waited = PanelReducer.reduce(thinking, aCallEnded(4000))
 
-      const state = PanelReducer.reduce(waited, aProgressLine('Searched', 'milk'))
+      const state = PanelReducer.reduce(waited, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk'),
+      })
 
       expect(state.flattened().at(-1)).toEqual({
         kind: 'progress',
@@ -231,7 +281,10 @@ describe('PanelReducer, progress actions', () => {
 
   describe('when a turn publishes a progress line', () => {
     it('joins the open turn rather than sitting beside it', () => {
-      const state = PanelReducer.reduce(thinking, aProgressLine('Searched', 'milk'))
+      const state = PanelReducer.reduce(thinking, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk'),
+      })
 
       expect(state.entries).toHaveLength(1)
       expect(state.entries.at(-1)).toMatchObject({
@@ -261,7 +314,10 @@ describe('PanelReducer, progress actions', () => {
         target: TARGET,
       })
 
-      const state = PanelReducer.reduce(spoke, aProgressLine('Searched', 'milk'))
+      const state = PanelReducer.reduce(spoke, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk'),
+      })
 
       expect(state.entries.at(-1)).toMatchObject({
         entries: [
@@ -278,7 +334,10 @@ describe('PanelReducer, progress actions', () => {
         target: TARGET,
       })
 
-      const state = PanelReducer.reduce(spoke, aProgressLine('Searched', 'milk'))
+      const state = PanelReducer.reduce(spoke, {
+        type: 'progressLine',
+        ...aProgressLine('Searched', 'milk'),
+      })
 
       expect(state.entries.at(0)).toMatchObject({
         entries: [{ kind: 'user', text: 'an older turn' }],

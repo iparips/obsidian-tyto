@@ -8,6 +8,7 @@ import {
   lineOrderIn,
   twoSteps,
 } from '../../../../testUtils/transcript-documents'
+import { aProgressEntry, aProgressLine } from '../../../../testUtils/panel-entries'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -32,18 +33,7 @@ describe('Transcript', () => {
       const document = documentOf({
         entries: [
           { kind: 'user', text: 'read it' },
-          {
-            kind: 'progress',
-            lines: [
-              {
-                label: 'Read',
-                detail: '',
-                refused: false,
-                note: 'Lists/todo.md',
-                wroteDirect: false,
-              },
-            ],
-          },
+          aProgressEntry(aProgressLine('Read', '', { note: 'Lists/todo.md' })),
         ],
         steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 0))],
         endings: [new RecordedEnding(0, TurnEndingKind.Replied, 0)],
@@ -58,18 +48,7 @@ describe('Transcript', () => {
       const document = documentOf({
         entries: [
           { kind: 'user', text: 'add milk' },
-          {
-            kind: 'progress',
-            lines: [
-              {
-                label: 'Edit',
-                detail: 'applied',
-                refused: false,
-                note: 'todo.md',
-                wroteDirect: true,
-              },
-            ],
-          },
+          aProgressEntry(aProgressLine('Edit', 'applied', { note: 'todo.md', wroteDirect: true })),
         ],
         steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 0))],
         endings: [new RecordedEnding(0, TurnEndingKind.Replied, 0)],
@@ -84,19 +63,7 @@ describe('Transcript', () => {
       const document = documentOf({
         entries: [
           { kind: 'user', text: 'do both' },
-          {
-            kind: 'progress',
-            lines: [
-              { label: 'Edit', detail: 'applied', refused: false, note: null, wroteDirect: false },
-              {
-                label: 'Edit',
-                detail: 'applied again',
-                refused: false,
-                note: null,
-                wroteDirect: false,
-              },
-            ],
-          },
+          aProgressEntry(aProgressLine('Edit', 'applied'), aProgressLine('Edit', 'applied again')),
         ],
         steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 1))],
         endings: [new RecordedEnding(0, TurnEndingKind.Replied, 0)],

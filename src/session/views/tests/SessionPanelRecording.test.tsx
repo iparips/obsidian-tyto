@@ -7,6 +7,7 @@ import { PanelItem } from '../../models/panel-state'
 import { TurnResult } from '../../../engine'
 import { aTurnResult } from '../../../testUtils/builders'
 import { SessionPanelHarness } from '../../../testUtils/session-panel-harness'
+import { aChoiceEntry, aPanelTurn, aUserEntry } from '../../../testUtils/panel-entries'
 
 describe('SessionPanel', () => {
   let harness: SessionPanelHarness
@@ -214,19 +215,10 @@ describe('SessionPanel', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
       expect(lastRecorded()).toEqual([
-        {
-          kind: 'turn',
-          target: null,
-          entries: [
-            { kind: 'user', text: 'add a heading' },
-            {
-              kind: 'choice',
-              candidates: ['a.md'],
-              pending: false,
-              text: 'Declined every note offered',
-            },
-          ],
-        },
+        aPanelTurn([
+          aUserEntry('add a heading'),
+          aChoiceEntry(['a.md'], 'Declined every note offered'),
+        ]),
       ])
     })
   })

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ToolCall } from '../../model/providers/models/tool-call'
 import { PanelEntry } from '../models/panel-state'
+import { oneOfEachPanelEntry } from '../../testUtils/panel-entries'
 import {
   SESSION_SNAPSHOT_VERSION,
   StoredMessage,
@@ -268,30 +269,7 @@ describe('SessionSnapshot', () => {
 
   describe('when the panel entries are written and read back', () => {
     it('keeps all twelve kinds when the panel held one of each', () => {
-      const entries: PanelEntry[] = [
-        { kind: 'user', text: 'add a heading' },
-        { kind: 'assistant', text: 'added it' },
-        { kind: 'error', step: 'chat', text: 'the provider failed' },
-        { kind: 'instructions', text: 'loaded the journal skill' },
-        { kind: 'warning', text: 'the note moved' },
-        {
-          kind: 'progress',
-          lines: [
-            {
-              label: 'read_note',
-              detail: 'day.md',
-              refused: false,
-              note: null,
-              wroteDirect: false,
-            },
-          ],
-        },
-        { kind: 'answer', text: 'three notes', sources: ['day.md'] },
-        { kind: 'cancelled', text: 'Stopped. Nothing was changed.' },
-        { kind: 'choice', candidates: ['a.md', 'b.md'], pending: true, text: 'which note' },
-        { kind: 'question', pending: true, suggestions: ['yes'], text: 'go ahead?' },
-        { kind: 'restored', text: 'Session restored.' },
-      ]
+      const entries = oneOfEachPanelEntry()
 
       expect(roundTripped(sessionHoldingEntries(entries)).entries).toEqual(entries)
     })

@@ -2,24 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
 import { ToolCall } from '../../../../model/providers/models/tool-call'
 import { StepRange } from '../../models/record/step-range'
-import { aGlob, aStep, documentOf, twoSteps } from '../../../../testUtils/transcript-documents'
+import {
+  aGlob,
+  aRepeatedGrep,
+  aStep,
+  documentOf,
+  twoSteps,
+} from '../../../../testUtils/transcript-documents'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
 describe('Transcript', () => {
   describe('the turn steps a turn spent', () => {
     it('marks the recurrence and not the first when a turn looped on one call', () => {
-      const first = new ToolCall('c1', 'grep_notes', { pattern: 'jon' })
-      const second = new ToolCall('c2', 'grep_notes', { pattern: 'jon' })
       const document = documentOf({
         entries: [{ kind: 'user', text: 'find jon' }],
-        history: [
-          ChatMessage.user('find jon'),
-          ChatMessage.modelToolCalls([first]),
-          ChatMessage.toolCallResult('c1', 'nothing matched'),
-          ChatMessage.modelToolCalls([second]),
-          ChatMessage.toolCallResult('c2', 'nothing matched'),
-        ],
+        history: aRepeatedGrep('jon'),
         steps: [
           aStep(0, new StepRange(0, 0), new StepRange(0, -1)),
           aStep(1, new StepRange(1, 2), new StepRange(0, -1)),

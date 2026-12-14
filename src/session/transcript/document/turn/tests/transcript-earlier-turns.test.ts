@@ -3,8 +3,7 @@ import { TranscriptEarlierTurns } from '../transcript-earlier-turns'
 import { RecordedTurnStep } from '../../../models/record/recorded-turn-step'
 import { StepRange } from '../../../models/record/step-range'
 import { ChatMessage } from '../../../../../model/providers/models/chat-message'
-import { ToolCall } from '../../../../../model/providers/models/tool-call'
-import { aPart } from '../../../../../testUtils/transcript-documents'
+import { aGrepExchange, aPart } from '../../../../../testUtils/transcript-documents'
 import { StepPosition } from '../../../models/record/step-position'
 import { StepRanges } from '../../../models/record/step-ranges'
 import { RecordedRequest } from '../../../models/record/recorded-request'
@@ -34,15 +33,7 @@ describe('TranscriptEarlierTurns', () => {
     })
 
     it('writes each message as sent where the earlier turns were cut', () => {
-      const sent = [
-        ChatMessage.user('what was hard'),
-        ChatMessage.modelToolCalls(
-          [new ToolCall('c1', 'grep_notes', { pattern: 'swim' })],
-          'looking',
-        ),
-        ChatMessage.toolCallResult('c1', 'found'),
-        ChatMessage.model('the swim'),
-      ]
+      const sent = aGrepExchange('swim', 'found')
 
       expect(TranscriptEarlierTurns.build(1, aStepSent(sent))).toEqual([
         '### Earlier turns as sent',

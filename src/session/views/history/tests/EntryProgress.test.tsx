@@ -1,21 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/preact'
 import { EntryProgress } from '../EntryProgress'
-import { ProgressLine, TurnSpendReport, TurnWaitReport } from '../../../models/panel-state'
-
-const aStep = (
-  label: string,
-  detail: string,
-  refused = false,
-  note: string | null = null,
-  wroteDirect = false,
-): ProgressLine => ({
-  label,
-  detail,
-  refused,
-  note,
-  wroteDirect,
-})
+import { TurnSpendReport, TurnWaitReport } from '../../../models/panel-state'
+import { aProgressLine } from '../../../../testUtils/panel-entries'
 
 const aSpend = (used: number, budget = 20): TurnSpendReport => ({ used, budget })
 
@@ -27,7 +14,7 @@ describe('EntryProgress', () => {
     it('names what the turn spent and what the budget is', () => {
       render(
         <EntryProgress
-          lines={[aStep('Searched', 'milk'), aStep('Read', '')]}
+          lines={[aProgressLine('Searched', 'milk'), aProgressLine('Read', '')]}
           target={null}
           spend={aSpend(1)}
         />,
@@ -42,10 +29,10 @@ describe('EntryProgress', () => {
       render(
         <EntryProgress
           lines={[
-            aStep('Grepped', 'a'),
-            aStep('Grepped', 'b'),
-            aStep('Grepped', 'c'),
-            aStep('Grepped', 'd'),
+            aProgressLine('Grepped', 'a'),
+            aProgressLine('Grepped', 'b'),
+            aProgressLine('Grepped', 'c'),
+            aProgressLine('Grepped', 'd'),
           ]}
           target={null}
           spend={aSpend(3)}
@@ -56,7 +43,9 @@ describe('EntryProgress', () => {
     })
 
     it('names the budget the user set rather than the default', () => {
-      render(<EntryProgress lines={[aStep('Read', '')]} target={null} spend={aSpend(2, 40)} />)
+      render(
+        <EntryProgress lines={[aProgressLine('Read', '')]} target={null} spend={aSpend(2, 40)} />,
+      )
 
       expect(screen.getByText('2 of 40 steps used')).toBeTruthy()
     })
@@ -69,13 +58,18 @@ describe('EntryProgress', () => {
     // showed for a moment and was then replaced by the budget, which read as
     // the number correcting itself.
     it('says it is working rather than counting rows the budget will replace', () => {
-      render(<EntryProgress lines={[aStep('Searched', 'milk'), aStep('Read', '')]} target={null} />)
+      render(
+        <EntryProgress
+          lines={[aProgressLine('Searched', 'milk'), aProgressLine('Read', '')]}
+          target={null}
+        />,
+      )
 
       expect(screen.getByText('working')).toBeTruthy()
     })
 
     it('counts no rows, whatever the list holds', () => {
-      render(<EntryProgress lines={[aStep('Searched', 'milk')]} target={null} />)
+      render(<EntryProgress lines={[aProgressLine('Searched', 'milk')]} target={null} />)
 
       expect(screen.queryByText(/line/)).toBeNull()
     })
@@ -87,7 +81,7 @@ describe('EntryProgress', () => {
     const headerOf = (wait?: TurnWaitReport, transcriptionMs?: number, refused = false) =>
       render(
         <EntryProgress
-          lines={[aStep('Searched', 'milk', refused)]}
+          lines={[aProgressLine('Searched', 'milk', { refused })]}
           target={null}
           spend={aSpend(4)}
           wait={wait}
@@ -137,7 +131,10 @@ describe('EntryProgress', () => {
     it('counts the refusals beside the spend, since that is why the list is opened', () => {
       render(
         <EntryProgress
-          lines={[aStep('Searched', 'milk'), aStep('Refused', 'cap', true)]}
+          lines={[
+            aProgressLine('Searched', 'milk'),
+            aProgressLine('Refused', 'cap', { refused: true }),
+          ]}
           target={null}
           spend={aSpend(2)}
         />,
@@ -148,7 +145,10 @@ describe('EntryProgress', () => {
 
     it('marks the refused row so it stands out from the muted rest', () => {
       const { container } = render(
-        <EntryProgress lines={[aStep('Refused', 'cap', true)]} target={null} />,
+        <EntryProgress
+          lines={[aProgressLine('Refused', 'cap', { refused: true })]}
+          target={null}
+        />,
       )
 
       expect(container.querySelector('.tyto-progress-refused')).not.toBeNull()
@@ -156,7 +156,7 @@ describe('EntryProgress', () => {
 
     it('leaves an ordinary row unmarked', () => {
       const { container } = render(
-        <EntryProgress lines={[aStep('Searched', 'milk')]} target={null} />,
+        <EntryProgress lines={[aProgressLine('Searched', 'milk')]} target={null} />,
       )
 
       expect(container.querySelector('.tyto-progress-refused')).toBeNull()
@@ -167,7 +167,7 @@ describe('EntryProgress', () => {
     it('renders a row per step in the order they ran', () => {
       const { container } = render(
         <EntryProgress
-          lines={[aStep('Searched', 'milk'), aStep('Grepped', 'eggs')]}
+          lines={[aProgressLine('Searched', 'milk'), aProgressLine('Grepped', 'eggs')]}
           target={null}
         />,
       )
@@ -182,7 +182,7 @@ describe('EntryProgress', () => {
     // budget of twenty read as arithmetic that does not add up.
     it('leaves the rows unnumbered, since a row is not a turn step', () => {
       const { container } = render(
-        <EntryProgress lines={[aStep('Searched', 'milk')]} target={null} />,
+        <EntryProgress lines={[aProgressLine('Searched', 'milk')]} target={null} />,
       )
 
       expect(container.querySelector('.tyto-entry-progress-lines')?.tagName).toBe('UL')
@@ -198,7 +198,7 @@ describe('EntryProgress', () => {
     it('names no note when the line acted on the turns target', () => {
       const { container } = render(
         <EntryProgress
-          lines={[aStep('Read', '', false, 'Lists/shopping.md')]}
+          lines={[aProgressLine('Read', '', { note: 'Lists/shopping.md' })]}
           target="Lists/shopping.md"
         />,
       )
@@ -209,7 +209,7 @@ describe('EntryProgress', () => {
     it('names the note when the line acted on another', () => {
       const { container } = render(
         <EntryProgress
-          lines={[aStep('Read', '', false, 'Lists/todo.md')]}
+          lines={[aProgressLine('Read', '', { note: 'Lists/todo.md' })]}
           target="Lists/shopping.md"
         />,
       )
@@ -220,7 +220,7 @@ describe('EntryProgress', () => {
     it('names none when the line touched no note at all', () => {
       const { container } = render(
         <EntryProgress
-          lines={[aStep('Globbed', 'Lists/* — 2 notes')]}
+          lines={[aProgressLine('Globbed', 'Lists/* — 2 notes')]}
           target="Lists/shopping.md"
         />,
       )
@@ -232,7 +232,10 @@ describe('EntryProgress', () => {
     // has news and says it.
     it('names every line that carries a note when the turn is on none', () => {
       const { container } = render(
-        <EntryProgress lines={[aStep('Read', '', false, 'Lists/todo.md')]} target={null} />,
+        <EntryProgress
+          lines={[aProgressLine('Read', '', { note: 'Lists/todo.md' })]}
+          target={null}
+        />,
       )
 
       expect(noteIn(container)).toBe('Lists/todo.md')
@@ -243,7 +246,8 @@ describe('EntryProgress', () => {
   // user needs to know which edit and which note rather than reading a warning
   // below the list that names neither.
   describe('when an edit went straight to the file', () => {
-    const directEdit = () => aStep('Edit', 'applied', false, 'Lists/shopping.md', true)
+    const directEdit = () =>
+      aProgressLine('Edit', 'applied', { note: 'Lists/shopping.md', wroteDirect: true })
 
     it('says the write did not go through the editor', () => {
       const { container } = render(
@@ -290,7 +294,7 @@ describe('EntryProgress', () => {
     it('leaves an edit through the editor unmarked', () => {
       const { container } = render(
         <EntryProgress
-          lines={[aStep('Edit', 'applied', false, 'Lists/shopping.md')]}
+          lines={[aProgressLine('Edit', 'applied', { note: 'Lists/shopping.md' })]}
           target="Lists/shopping.md"
         />,
       )

@@ -3,6 +3,7 @@ import { TurnEndingKind } from '../../../../model'
 import { RecordedEnding } from '../../models/record/recorded-ending'
 import { StepRange } from '../../models/record/step-range'
 import { aStep, documentOf, lineOrderIn } from '../../../../testUtils/transcript-documents'
+import { aProgressEntry, aProgressLine } from '../../../../testUtils/panel-entries'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -12,18 +13,7 @@ describe('Transcript', () => {
       const document = documentOf({
         entries: [
           { kind: 'user', text: 'rename it' },
-          {
-            kind: 'progress',
-            lines: [
-              {
-                label: 'Globbed',
-                detail: '**/*.md',
-                refused: false,
-                note: null,
-                wroteDirect: false,
-              },
-            ],
-          },
+          aProgressEntry(aProgressLine('Globbed', '**/*.md')),
           { kind: 'error', step: 'chat', text: 'Tyto ran out of steps' },
         ],
         steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 0))],
@@ -101,18 +91,7 @@ describe('Transcript', () => {
       const document = documentOf({
         entries: [
           { kind: 'user', text: 'open it' },
-          {
-            kind: 'progress',
-            lines: [
-              {
-                label: 'Refused',
-                detail: 'not chosen by the user',
-                refused: true,
-                note: null,
-                wroteDirect: false,
-              },
-            ],
-          },
+          aProgressEntry(aProgressLine('Refused', 'not chosen by the user', { refused: true })),
         ],
         steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 0))],
       })

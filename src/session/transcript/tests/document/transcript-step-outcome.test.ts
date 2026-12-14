@@ -8,6 +8,7 @@ import {
   aStep,
   documentOf,
   turnSectionOf,
+  twoRepliedTurns,
   twoSteps,
 } from '../../../../testUtils/transcript-documents'
 
@@ -20,24 +21,13 @@ describe('Transcript', () => {
     // step. The transcript then showed a stalled turn calling five tools.
     it('leaves the next turns work out of a turn that ended on a reply', () => {
       const document = documentOf({
-        items: [
-          { kind: 'turn', target: 'todo.md', entries: [{ kind: 'user', text: 'add milk' }] },
-          { kind: 'turn', target: 'todo.md', entries: [{ kind: 'user', text: 'ok' }] },
-        ],
+        ...twoRepliedTurns(),
         history: [
           ChatMessage.user('add milk'),
           ChatMessage.model('I need to load the skill first.'),
           ChatMessage.user('ok'),
           ChatMessage.modelToolCalls([aGlob('**/todo.md')]),
           ChatMessage.toolCallResult('c1', 'todo.md'),
-        ],
-        steps: [
-          aStep(0, new StepRange(0, 0), new StepRange(0, -1)),
-          aStep(0, new StepRange(2, 2), new StepRange(0, -1), 1, 1),
-        ],
-        endings: [
-          new RecordedEnding(0, TurnEndingKind.Replied, 0),
-          new RecordedEnding(1, TurnEndingKind.Replied, 0),
         ],
       })
 
@@ -46,23 +36,12 @@ describe('Transcript', () => {
 
     it('keeps the reply that did end the turn', () => {
       const document = documentOf({
-        items: [
-          { kind: 'turn', target: 'todo.md', entries: [{ kind: 'user', text: 'add milk' }] },
-          { kind: 'turn', target: 'todo.md', entries: [{ kind: 'user', text: 'ok' }] },
-        ],
+        ...twoRepliedTurns(),
         history: [
           ChatMessage.user('add milk'),
           ChatMessage.model('I need to load the skill first.'),
           ChatMessage.user('ok'),
           ChatMessage.modelToolCalls([aGlob('**/todo.md')]),
-        ],
-        steps: [
-          aStep(0, new StepRange(0, 0), new StepRange(0, -1)),
-          aStep(0, new StepRange(2, 2), new StepRange(0, -1), 1, 1),
-        ],
-        endings: [
-          new RecordedEnding(0, TurnEndingKind.Replied, 0),
-          new RecordedEnding(1, TurnEndingKind.Replied, 0),
         ],
       })
 
