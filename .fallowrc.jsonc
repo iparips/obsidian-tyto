@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  // vite.evals.config.mts runs these; fallow reads only vite.config.mts (D15).
+  "supportEntry": ["src/testUtils/evals/**/*.eval.ts", "src/testUtils/evals/node-window.ts"],
+  // Outside src and not read by any config fallow loads, so not analysed at all (D17).
+  "ignorePatterns": ["scripts/**", "version-bump.mjs"],
+  // The root configs feed the module graph, so they are analysed but report nothing (D17).
+  "ignoreFindings": ["!src/**"],
+  // package.json is the follow-up spec's (D17), and ignoreFindings cannot hide a manifest finding.
+  "rules": {
+    "unused-dev-dependencies": "off",
+    "unlisted-dependencies": "off",
+    "unlisted-binaries": "off",
+  },
+}
