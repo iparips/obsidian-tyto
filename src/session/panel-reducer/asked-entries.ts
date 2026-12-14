@@ -1,12 +1,48 @@
+import { AskingAction } from '../models/panel-action'
 import { PanelEntry, PanelState, Phase } from '../models/panel-state'
 
-// What becomes of an entry the user was asked to act on, once they have acted
-// or the turn has ended. A pending control that no longer does anything is
-// worse than a line saying what happened.
+// The entries the turn asks the user through, and what becomes of each once they
+// have acted or the turn has ended. A pending control that no longer does
+// anything is worse than a line saying what happened.
 export class AskedEntries {
+  static reduce(state: PanelState, action: AskingAction): PanelState {
+    switch (action.type) {
+      case 'choiceRequested':
+        return AskedEntries.choiceRequested(state, action.candidates, action.purpose)
+      case 'choiceAnswered':
+        return AskedEntries.choiceAnswered(state, action.chosen)
+      case 'questionAsked':
+        return AskedEntries.questionAsked(state, action.text, action.suggestions)
+      case 'questionAnswered':
+        return AskedEntries.questionAnswered(state, 'thinking')
+    }
+  }
+
+  private static choiceRequested(
+    state: PanelState,
+    candidates: string[],
+    purpose: string,
+  ): PanelState {
+    return state.withEntry('choosing', {
+      kind: 'choice',
+      candidates,
+      pending: true,
+      text: purpose,
+    })
+  }
+
+  private static questionAsked(state: PanelState, text: string, suggestions: string[]): PanelState {
+    return state.withEntry('asking', {
+      kind: 'question',
+      pending: true,
+      suggestions,
+      text,
+    })
+  }
+
   // Back to thinking rather than idle: the turn is still running, and the panel
   // reads as the turn continuing rather than as one that ended.
-  static choiceAnswered(state: PanelState, chosen: string | null): PanelState {
+  private static choiceAnswered(state: PanelState, chosen: string | null): PanelState {
     return state
       .withPhase('thinking')
       .mapEntries((entry) => AskedEntries.settledChoice(entry, chosen))
@@ -14,7 +50,7 @@ export class AskedEntries {
 
   // The text stays and the suggestions go, so a user who dismissed the notice
   // can still read what was asked without a control that no longer acts (FR32).
-  static questionAnswered(state: PanelState, phase: Phase): PanelState {
+  private static questionAnswered(state: PanelState, phase: Phase): PanelState {
     return state
       .withPhase(phase)
       .mapEntries((entry) =>
