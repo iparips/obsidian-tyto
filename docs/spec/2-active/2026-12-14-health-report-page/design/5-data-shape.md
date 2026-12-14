@@ -20,7 +20,9 @@ type WindowName = 'week' | 'month' | 'quarter' | 'year' | 'all'
 // A value with its band, or why there is none.
 type Cell = { value: number; band: BandLevel } | { state: 'notRun' | 'notInScope' }
 type Finding = { line: number | null; title: string; message: string; group: string }
-type Coverage = { statements: number; branches: number; functions: number; lines: number }
+// Counts kept beside the percentage, so the page can combine a folder's files as istanbul does.
+type CoverageMetric = { covered: number; total: number; pct: number }
+type Coverage = Record<'statements' | 'branches' | 'functions' | 'lines', CoverageMetric>
 type InputStatus = { ran: boolean; step: string; outcome: string; note: string }
 
 type FileEntry = {
@@ -32,7 +34,9 @@ type FileEntry = {
   crap: { max: number; label: string | null } | null
   cells: Record<'complexity' | 'duplication' | 'unused' | 'security' | 'eslint', Cell> &
     Record<'hotspots' | 'changes', Record<WindowName, Cell>>
-  findings: Record<CategoryId, Finding[]> // changes is always empty
+  // Windowed like the cells, since a file's hotspot differs per window. changes is always empty.
+  findings: Record<'complexity' | 'duplication' | 'unused' | 'security' | 'eslint', Finding[]> &
+    Record<'hotspots' | 'changes', Record<WindowName, Finding[]>>
 }
 
 type ReportData = {

@@ -43,6 +43,12 @@ a folder whose cells are all not in scope is not in scope
 not-in-scope cells beside counted ones are skipped
 ```
 
+### listFolders
+
+```text
+lists the folder and every folder beneath it
+```
+
 ### find
 
 ```text
@@ -74,5 +80,11 @@ a rect too small for the header lays out its files with zero height, not negativ
 ```text
 update merges the change and keeps the rest
 every subscriber hears each update with the new state
-get returns the state after the last update
+get returns the state after the last update, asserted inside the update test, since it is the same branch
+toggleExpanded
+  closes an open folder
+  opens a closed folder
+select
+  selects and zooms into a folder, opening it and its ancestors
+  selects a file and opens its ancestors, leaving zoom
 ```

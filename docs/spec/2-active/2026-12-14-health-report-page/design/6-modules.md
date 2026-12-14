@@ -23,6 +23,8 @@ export class ChangeCounts {
 // coverage-summary.mjs (new)
 export class CoverageSummary {
   static build(fileCoverage: IstanbulFileCoverage): Coverage
+  // Sums each metric's counts before dividing; the page calls it for a folder.
+  static combine(coverages: Coverage[]): Coverage
 }
 // file-findings.mjs (new): each returns findings keyed by repo-relative path.
 export class FileFindings {

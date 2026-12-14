@@ -65,13 +65,21 @@ keeps a path with spaces whole
 returns an empty map for an empty log
 ```
 
-## CoverageSummary.build
+## CoverageSummary
+
+### build
 
 ```text
-all four percentages from s, b, f and statementMap
+all four metrics, covered, total and percentage, from s, b, f and statementMap
 a line with one statement run and one not is covered
 two statements starting on one line count one line
 a file with no branches reports branches 100
+```
+
+### combine
+
+```text
+sums each metric's counts before dividing
 ```
 
 ## FileFindings

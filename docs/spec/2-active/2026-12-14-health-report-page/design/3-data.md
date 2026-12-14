@@ -21,6 +21,7 @@ Read from a bun run report on main on 2026-12-14, fallow 3.57.0 (health schema_v
 | coverage-final  | coverage            | keyed by absolute path; s, b, f and statementMap per file                                                                                                                                 |
 | git log         | none: run by itself | git -c core.quotepath=off log --no-merges --since=date --format= --name-only -- src, per window                                                                                           |
 
+- fallow leaves an empty array out of its JSON rather than writing [], as health.json does for large_functions when no function is over the size limit. Every array above defaults to empty.
 - An input is read only when its step's result says it ran. Otherwise its category is not run, with the step's outcome and note as the reason.
 - Every path is made repo-relative and kept only if it is in the scope list. fallow analyses scripts and root files too, and those drop out.
 - A file is a test file when its path has a tests segment or starts with src/testUtils/, the coverage config's exclude list.
@@ -31,15 +32,15 @@ Read from a bun run report on main on 2026-12-14, fallow 3.57.0 (health schema_v
 
 Each file carries a cell per category, and the findings the details panel lists. A cell is a value with its band, or a state: not run, or not in scope.
 
-- Complexity and coverage: one finding per health finding, its message naming each limit in exceeded with the value and the limit from summary, such as cyclomatic 22 (limit 20). One per large_functions entry, as 89 lines (limit 60). The value is the count.
+- Complexity and coverage: one finding per health finding, its message naming each limit in exceeded with the value and the limit from summary, such as cyclomatic 22 (limit 20). One per large_functions entry, as 89 lines (limit 60). The value is the count. An exceeded value outside the seven function kinds, such as file_lines, is named as fallow gives it.
 - The highest CRAP: crap_max from file_scores, with the viz's label, high complexity, no test coverage at 30 or above and high complexity, low test coverage at 10 or above. file_scores holds 226 of the 262 in-scope files: one with no functions has no score and shows none.
 - Duplication: one finding per clone group the file is in, listing the other instances as path:start-end. Two instances in one file are one group.
 - Unused code: one finding per unused file (no line), export, type or class member (parent.member).
-- Security: one finding per security finding, its message the category, severity and evidence.
+- Security: one finding per security finding, titled by its category, grouped by its severity, which Band reads back, with the evidence as its message.
 - Hotspots, per window: the file's score, and one finding giving commits and trend. A file absent from hotspots, below the three-commit floor, scores 0.
 - Changes, per window: the commit count from the git log, 0 for a file it never names.
 - ESLint: one finding per message, grouped by ruleId, a parse error's null ruleId as parse error.
-- Coverage: the four percentages, computed as istanbul does. Lines come from the statements' start lines, a line covered when any statement on it ran; 0 of 0 is 100%.
+- Coverage: the four metrics as covered and total counts with their percentage, computed as istanbul does. A folder sums its files' counts before dividing, as istanbul's folder summary does. Lines come from the statements' start lines, a line covered when any statement on it ran; 0 of 0 is 100%.
 
 A test file's ESLint and coverage cells are not in scope, since eslint.report.config.mjs and the coverage config both exclude tests. The details panel says so rather than showing 0.
 

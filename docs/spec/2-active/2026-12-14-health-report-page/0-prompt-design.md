@@ -10,7 +10,7 @@ Hands the design of the health report page to a fresh session.
 ```text
 Design the health report page specified in docs/spec/2-active/2026-12-14-health-report-page. This is design only: write no production code, change nothing outside the spec folder, and add nothing to package.json.
 
-Read in this order: 1-index.md, 2-requirements.md, 3-decisions.md, 4-acceptance-criteria.md, 9-reviews.md. Then the spec it builds on, docs/spec/2-active/2026-12-13-code-health-report/design/2-report-script.md, and scripts/report.mjs.
+Read in this order: 1-index.md, 2-requirements.md, 3-decisions.md, 4-acceptance-criteria.md, 9-reviews-requirements.md. Then the spec it builds on, docs/spec/2-active/2026-12-13-code-health-report/design/2-report-script.md, and scripts/report.mjs.
 
 The change: bun run report gains a step writing reports/index.html, a self-contained three-pane page. A collapsible tree on the left, a treemap in the middle coloured by one category with a second hatched over it, and finding details on the right. It joins fallow's JSON, the ESLint JSON, coverage-final.json and a per-window git log.
 

@@ -44,7 +44,7 @@ A toolbar on top, then a CSS grid of tree, divider, map, divider, details, at 22
 - Toolbar: colour by, hatch by (with none), window (week to all, for Hotspots and Changes), and a checkbox, Exclude test files, checked on load. The page's date and any input that did not run show at its right.
 - Dividers: a pointerdown captures the pointer, and pointermove sets the two neighbouring grid columns, each at least 160px.
 - Tree: one row per folder or file, an expand arrow on folders, and the value in the colour category right-aligned. A Sort by value button toggles between value, highest first, and name. src's top-level folders show on load.
-- Details: the selected path, then the findings of each chosen category grouped by file, then for a file its four coverage percentages, highest CRAP with its label, and a link to coverage/src/path.html. A not-run category shows its step and outcome instead.
+- Details: the selected path, then the findings of each chosen category grouped by file. A not-run category shows its step and outcome instead. Then Coverage: the four metrics as a percentage with covered of total, the highest CRAP with its label, and a link to the vitest page. A folder combines the files beneath it under the test toggle and names the file holding its highest CRAP; its link opens vitest's folder page, which counts only the folder's own files. Last, a Size section under the test toggle: a file's lines of code, or a folder's immediate child folders and files, its files and the sub-directories holding them, and its total lines of code.
 
 ## One State, Three Panes
 

@@ -20,6 +20,10 @@ export class FolderTree {
   static build(files: FileEntry[], excludeTests: boolean): FolderNode // rooted at src
   static getCell(node: FolderNode | FileEntry, category: Category, window: WindowName): Cell
   static find(root: FolderNode, path: string): FolderNode | FileEntry | null
+  static listFiles(node: FolderNode | FileEntry): FileEntry[]
+  static listFolders(folder: FolderNode): FolderNode[] // the folder itself, then every one beneath
+  static getSize(node: FolderNode | FileEntry): number // a file's lines, minimum 1
+  static isFolder(node: FolderNode | FileEntry): node is FolderNode
 }
 // treemap-layout.mjs (new)
 type Box = { path: string; isFolder: boolean; x: number; y: number; width: number; height: number }
@@ -44,12 +48,20 @@ export class PageStateRepository {
   constructor(initial: PageState)
   get(): PageState
   update(change: Partial<PageState>): void
+  // A folder also becomes the zoom; either way its ancestors expand. Every pane selects through it.
+  select(path: string, isFolder: boolean): void
+  toggleExpanded(path: string): void
   subscribe(listenerFn: (state: PageState) => void): void
 }
 // toolbar.mjs, tree-pane.mjs, map-pane.mjs, details-pane.mjs, pane-dividers.mjs (new): one each.
 export class TreePane {
   static mount(element: HTMLElement, data: ReportData, stateRepository: PageStateRepository): void
 }
+// coverage-section.mjs (new): the details pane's Coverage section, create(node, data), a folder's
+// combined with CoverageSummary.combine, which the bundle takes from scripts/report-page.
+// size-section.mjs (new): the details pane's Size section, create(node) returning its elements.
+// dom.mjs (new): createElement and textContent helpers the panes share, the not-run and note
+// paragraphs, and a cell's display value.
 // main.mjs (new): parses report-data, builds the initial state, mounts each pane. No exports.
 ```
 

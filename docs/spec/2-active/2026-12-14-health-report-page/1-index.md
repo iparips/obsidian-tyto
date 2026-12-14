@@ -5,11 +5,11 @@ updated: 2026-12-14
 
 # Health Report Page
 
-| Stage        | Reviewed   | Findings   |
-| ------------ | ---------- | ---------- |
-| Requirements | 2026-12-14 | 7: 7 fixed |
-| Design       | 2026-12-14 | 7: 7 fixed |
-| Build        | no         |            |
+| Stage        | Reviewed   | Findings               |
+| ------------ | ---------- | ---------------------- |
+| Requirements | 2026-12-14 | 7: 7 fixed             |
+| Design       | 2026-12-14 | 7: 7 fixed             |
+| Build        | 2026-12-14 | 6: 4 fixed, 2 rejected |
 
 One self-contained page, reports/index.html, joining fallow's findings, every ESLint warning and per-file coverage, drilled down by folder and file on a tree and a treemap, with a second category, such as changes in a churn window, hatched over the first. It builds on 2026-12-13-code-health-report.
 
@@ -21,4 +21,7 @@ One self-contained page, reports/index.html, joining fallow's findings, every ES
 - [design/1-index.md](design/1-index.md) - the design: the report-page step, how it joins the inputs, the levels, and how the page is built and drawn
 - [unit-tests/1-index.md](unit-tests/1-index.md) - the unit-test plan for the joining and the page's pure modules, and how vitest finds tests under scripts
 - [7-tasks.md](7-tasks.md) - build order, the developer page's new text, out of scope and references
-- [9-reviews.md](9-reviews.md) - what the requirements and design reviews found and what became of each
+- [test-coverage/1-index.md](test-coverage/1-index.md) - which branches the unit tests reach, and the gaps left to the acceptance checks
+- [9-reviews-requirements.md](9-reviews-requirements.md) - what the requirements review found and what became of each
+- [9-reviews-design.md](9-reviews-design.md) - what the design review found and what became of each
+- [9-reviews-build.md](9-reviews-build.md) - the build's self-review: findings, checks and open questions
