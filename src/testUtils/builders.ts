@@ -68,7 +68,7 @@ export const aClock = (...readingsMs: number[]): (() => number) => {
   return () => readingsMs[Math.min(next++, readingsMs.length - 1)]
 }
 
-export interface EnginePartsOptions {
+interface EnginePartsOptions {
   sessions: SessionRepository
   noteLocator: FakeNoteLocator
   agentsMdRepository: AgentsMdRepository
@@ -164,38 +164,20 @@ export const aTurnResult = (
 export const aSession = (path = 'note.md'): SessionRepository =>
   new SessionRepository({ path, basename: path.replace(/\.md$/, '') } as TFile)
 
-export const noHarness = (): HarnessToolsService =>
-  new HarnessToolsService(
-    new ObsidianCommandRunner(
-      {} as App,
-      new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-      new OpenedNoteWait({} as App),
-      new ObsidianCommandRegistry({} as App),
-    ),
-    new NoteReader(new FakeVault().asVault()),
-    new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-    false,
-    new SearchToolsService(
-      new NoteGlob(new FakeVault().asVault()),
-      new NoteGrep(new FakeVault().asVault()),
-      new TagReader(new FakeVault().asVault(), new FakeVault().asMetadataCache()),
-    ),
-    new DateToolService(),
-  )
+export const noHarness = (): HarnessToolsService => harnessOver(new FakeVault(), false)
 
 // Search on, over the given vault, for a test that drives a lookup tool
 // through a whole turn rather than only the edit tools.
-export const aSearchingHarness = (vault: FakeVault): HarnessToolsService =>
-  new HarnessToolsService(
-    new ObsidianCommandRunner(
-      {} as App,
-      new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-      new OpenedNoteWait({} as App),
-      new ObsidianCommandRegistry({} as App),
-    ),
+export const aSearchingHarness = (vault: FakeVault): HarnessToolsService => harnessOver(vault, true)
+
+const harnessOver = (vault: FakeVault, searchEnabled: boolean): HarnessToolsService => {
+  const registry = new ObsidianCommandRegistry({} as App)
+  const catalogue = new ObsidianCommandCatalogue(registry, new AllowList([]))
+  return new HarnessToolsService(
+    new ObsidianCommandRunner({} as App, catalogue, new OpenedNoteWait({} as App), registry),
     new NoteReader(vault.asVault()),
-    new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-    true,
+    catalogue,
+    searchEnabled,
     new SearchToolsService(
       new NoteGlob(vault.asVault()),
       new NoteGrep(vault.asVault()),
@@ -203,6 +185,7 @@ export const aSearchingHarness = (vault: FakeVault): HarnessToolsService =>
     ),
     new DateToolService(),
   )
+}
 
 // A published line flattened to one string, so a test asserts what the turn
 // said in one value. The note is a field rather than part of the detail, so it
