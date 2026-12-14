@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks'
 import { MarkdownRenderFn } from '../markdown-render'
 
-export interface EntryTextProps {
+interface EntryTextProps {
   text: string
   // Absent without a vault to render against, which is every test and the
   // reason the plain-text branch is the one that must keep working.

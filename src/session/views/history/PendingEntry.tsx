@@ -11,7 +11,7 @@ const PENDING_LINES: Partial<Record<Phase, string>> = {
 }
 
 // Most calls return sooner, and a count that flashes and vanishes is noise.
-export const SHOW_COUNT_FROM_SECONDS = 3
+const SHOW_COUNT_FROM_SECONDS = 3
 
 export const PendingEntry = ({
   phase,

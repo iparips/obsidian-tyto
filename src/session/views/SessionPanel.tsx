@@ -72,9 +72,9 @@ export const SessionPanel = (props: SessionPanelProps) => {
   // dispatch and the notices, so there is no promise left for a caller to read;
   // this says so once rather than at each attribute.
   const fireAndForget =
-    <T extends unknown[]>(handler: (...args: T) => Promise<unknown>) =>
+    <T extends unknown[]>(handlerFn: (...args: T) => Promise<unknown>) =>
     (...args: T) => {
-      void handler(...args)
+      void handlerFn(...args)
     }
 
   // A cancelled turn tells nobody: the user is the one who stopped it, so they

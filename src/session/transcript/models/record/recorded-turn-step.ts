@@ -1,6 +1,6 @@
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
 import { TurnBudget } from '../../../../model'
-import { PartName, StepCharge } from '../../../../engine'
+import { StepCharge } from '../../../../engine'
 import { TranscriptPart } from './transcript-part'
 import { StepRange } from './step-range'
 import { ProviderCall } from './provider-call'
@@ -67,9 +67,5 @@ export class RecordedTurnStep {
       providerCall,
       this.earlierTurnsSent,
     )
-  }
-
-  partNamed(name: PartName): TranscriptPart | null {
-    return this.parts.find((part) => part.name === name) ?? null
   }
 }

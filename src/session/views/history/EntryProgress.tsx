@@ -1,7 +1,7 @@
 import { ProgressLine, TurnSpendReport, TurnWaitReport } from '../../models/panel-state'
 
 // Most turns wait less, and naming every one would make the header noise.
-export const SHOW_WAIT_FROM_SECONDS = 10
+const SHOW_WAIT_FROM_SECONDS = 10
 
 // Collapsed by default, like the resolved commands in settings: the reply is
 // what the user reads, and how the turn got there is a check they open when a

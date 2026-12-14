@@ -5,7 +5,7 @@ import { PanelTurn, ProgressLine, TurnSpendReport, TurnWaitReport } from '../../
 import { NoteName } from '../../models/note-name'
 import { MarkdownRenderFn } from '../markdown-render'
 
-export interface HistoryTurnProps {
+interface HistoryTurnProps {
   turn: PanelTurn
   onChooseNote?: (chosen: string | null) => void
   onPickSuggestion?: (suggestion: string) => void

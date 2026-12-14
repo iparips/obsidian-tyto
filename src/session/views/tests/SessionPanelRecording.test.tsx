@@ -98,7 +98,7 @@ describe('SessionPanel', () => {
   describe('when a turn is running', () => {
     it('records the utterance before the model is called, so an eviction keeps it', async () => {
       let settle: (result: TurnResult) => void = () => undefined
-      processUtterance.mockReturnValue(new Promise((resolve) => (settle = resolve)))
+      processUtterance.mockReturnValue(new Promise((resolveFn) => (settle = resolveFn)))
       renderPanel()
 
       await runTurn()
@@ -193,7 +193,7 @@ describe('SessionPanel', () => {
   describe('when the panel is closed mid-turn', () => {
     it('records the turn that ended after the unmount, which no effect could', async () => {
       let settle: (result: TurnResult) => void = () => undefined
-      processUtterance.mockReturnValue(new Promise((resolve) => (settle = resolve)))
+      processUtterance.mockReturnValue(new Promise((resolveFn) => (settle = resolveFn)))
       const view = renderPanel()
       await runTurn()
 
@@ -222,8 +222,8 @@ describe('SessionPanel', () => {
       let askPanel: (request: ChoiceRequest) => Promise<string | null> = () => Promise.resolve(null)
       processUtterance.mockReturnValue(new Promise(() => undefined))
       renderPanel({
-        onChoiceRequested: (listener) => {
-          askPanel = listener
+        onChoiceRequested: (listenerFn) => {
+          askPanel = listenerFn
           return () => undefined
         },
       })

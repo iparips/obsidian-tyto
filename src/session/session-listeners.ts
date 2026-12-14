@@ -1,4 +1,5 @@
 import { Listeners } from './listeners'
+import { TurnSpendReport } from './models/panel-state'
 
 export interface AnswerReport {
   text: string
@@ -24,14 +25,6 @@ export interface RetargetReport {
   // True when a tool moved the running turn's target. The next turn follows
   // either way.
   movesTurn: boolean
-}
-
-// What the turn has drawn of its allowance, published as it is charged. Its own
-// channel rather than a field on a progress line: a line is one thing the turn
-// did, and a batch charged once publishes several.
-export interface TurnSpendReport {
-  used: number
-  budget: number
 }
 
 // Whether a provider call is in flight. The panel counts the wait itself, so

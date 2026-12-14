@@ -5,12 +5,12 @@ export class PanelItems {
     return item.kind === 'turn' ? item.entries : [item]
   }
 
-  static mapAll(items: PanelItem[], change: (entry: PanelEntry) => PanelEntry): PanelItem[] {
-    return items.map((item) => PanelItems.mapped(item, change))
+  static mapAll(items: PanelItem[], changeFn: (entry: PanelEntry) => PanelEntry): PanelItem[] {
+    return items.map((item) => PanelItems.mapped(item, changeFn))
   }
 
-  private static mapped(item: PanelItem, change: (entry: PanelEntry) => PanelEntry): PanelItem {
-    if (item.kind !== 'turn') return change(item)
-    return { ...item, entries: item.entries.map(change) }
+  private static mapped(item: PanelItem, changeFn: (entry: PanelEntry) => PanelEntry): PanelItem {
+    if (item.kind !== 'turn') return changeFn(item)
+    return { ...item, entries: item.entries.map(changeFn) }
   }
 }

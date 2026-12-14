@@ -24,7 +24,7 @@ export interface RecordingPorts {
   nowMsFn?: () => number
 }
 
-export interface Recording {
+interface Recording {
   start: () => Promise<void>
   stop: () => Promise<void>
   cancel: () => void

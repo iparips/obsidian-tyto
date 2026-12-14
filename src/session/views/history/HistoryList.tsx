@@ -5,7 +5,7 @@ import { PanelItem, Phase } from '../../models/panel-state'
 import { MarkdownRenderFn } from '../markdown-render'
 import { ModelCallsSeen } from '../hooks/useModelCalls'
 
-export interface HistoryListProps {
+interface HistoryListProps {
   entries: PanelItem[]
   phase: Phase
   modelCalls: ModelCallsSeen

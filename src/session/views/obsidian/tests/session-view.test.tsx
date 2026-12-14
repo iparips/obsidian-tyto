@@ -85,7 +85,7 @@ describe('SessionView', () => {
       let settle: (props: SessionPanelProps | null) => void = () => undefined
       view = new SessionView(
         {} as WorkspaceLeaf,
-        () => new Promise<SessionPanelProps | null>((resolve) => (settle = resolve)),
+        () => new Promise<SessionPanelProps | null>((resolveFn) => (settle = resolveFn)),
       )
 
       const opening = view.onOpen()
@@ -105,8 +105,8 @@ describe('SessionView', () => {
       view = new SessionView(
         {} as WorkspaceLeaf,
         () =>
-          new Promise<SessionPanelProps | null>((resolve) =>
-            window.setTimeout(() => resolve(restored)),
+          new Promise<SessionPanelProps | null>((resolveFn) =>
+            window.setTimeout(() => resolveFn(restored)),
           ),
       )
 

@@ -1,6 +1,6 @@
 import { PanelEntry } from './panel-state'
 
-export type EntryWeight = 'utterance' | 'reply' | 'context'
+type EntryWeight = 'utterance' | 'reply' | 'context'
 
 const WEIGHTS: Record<PanelEntry['kind'], EntryWeight> = {
   user: 'utterance',

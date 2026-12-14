@@ -1,11 +1,7 @@
 import { useEffect } from 'preact/hooks'
 import { PanelAction } from '../../models/panel-action'
-import {
-  AnswerReport,
-  RetargetReport,
-  ProgressLineReport,
-  TurnSpendReport,
-} from '../../session-listeners'
+import { AnswerReport, RetargetReport, ProgressLineReport } from '../../session-listeners'
+import { TurnSpendReport } from '../../models/panel-state'
 import { ModelCallPorts } from './useModelCalls'
 
 // What the engine reports as a turn runs. Each is a subscription returning its

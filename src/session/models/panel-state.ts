@@ -63,6 +63,9 @@ export type PanelItem = PanelTurn | PanelEntry
 // lines the list shows: a batch of four calls is one round-trip and is charged
 // as such. Rounded as IterationCounter rounds it, so a spent turn reads as
 // spent rather than as half a step short.
+//
+// Published as it is charged. Its own channel rather than a field on a progress
+// line: a line is one thing the turn did, and a batch charged once publishes several.
 export interface TurnSpendReport {
   used: number
   budget: number
@@ -115,12 +118,12 @@ export class PanelState {
 
   // The turn the panel is adding to, which is the last one: a turn opens on an
   // utterance and nothing reopens an earlier one.
-  withOpenTurn(change: (turn: PanelTurn) => PanelTurn): PanelState {
+  withOpenTurn(changeFn: (turn: PanelTurn) => PanelTurn): PanelState {
     const open = this.openTurnAt()
     if (open === -1) return this
     return new PanelState(
       this.phase,
-      this.entries.with(open, change(this.entries[open] as PanelTurn)),
+      this.entries.with(open, changeFn(this.entries[open] as PanelTurn)),
     )
   }
 
@@ -132,8 +135,8 @@ export class PanelState {
 
   // Through the turns as well as beside them, so an entry a turn holds settles
   // the same way one at the top level does.
-  mapEntries(change: (entry: PanelEntry) => PanelEntry): PanelState {
-    return new PanelState(this.phase, PanelItems.mapAll(this.entries, change))
+  mapEntries(changeFn: (entry: PanelEntry) => PanelEntry): PanelState {
+    return new PanelState(this.phase, PanelItems.mapAll(this.entries, changeFn))
   }
 
   private openTurnAt(): number {

@@ -27,7 +27,7 @@ const entryText = (entry: PanelEntry) => {
   return entry.kind === 'progress' ? '' : entry.text
 }
 
-export interface HistoryEntryProps {
+interface HistoryEntryProps {
   entry: PanelEntry
   // Absent once the turn has ended, which is what leaves an unanswered question
   // on screen as a record rather than a live prompt (FR32).

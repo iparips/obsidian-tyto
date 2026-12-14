@@ -14,7 +14,7 @@ describe('useEngineEvents', () => {
     dispatch = vi.fn()
     renderHook(() =>
       useEngineEvents(
-        { onModelCall: (listener) => modelCalls.subscribe(listener) },
+        { onModelCall: (listenerFn) => modelCalls.subscribe(listenerFn) },
         dispatch,
         () => undefined,
       ),

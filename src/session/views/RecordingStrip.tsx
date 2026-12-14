@@ -1,6 +1,6 @@
 import { Phase } from '../models/panel-state'
 
-export interface RecordingStripProps {
+interface RecordingStripProps {
   phase: Phase
   // Recent levels, oldest first, each 0 to 1 and at rest under reduced motion.
   levels: readonly number[]

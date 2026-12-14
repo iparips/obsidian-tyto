@@ -27,11 +27,11 @@ describe('SessionPanel', () => {
   })
 
   const hiddenListeners: (() => void)[] = []
-  const onObsidianBackgrounded = (listener: () => void) => {
-    hiddenListeners.push(listener)
-    return () => hiddenListeners.splice(hiddenListeners.indexOf(listener), 1)
+  const onObsidianBackgrounded = (listenerFn: () => void) => {
+    hiddenListeners.push(listenerFn)
+    return () => hiddenListeners.splice(hiddenListeners.indexOf(listenerFn), 1)
   }
-  const goToBackground = () => act(() => hiddenListeners.forEach((listener) => listener()))
+  const goToBackground = () => act(() => hiddenListeners.forEach((listenerFn) => listenerFn()))
 
   const renderPanel = (overrides: Partial<SessionPanelProps> = {}) =>
     render(
@@ -81,7 +81,7 @@ describe('SessionPanel', () => {
     it('transitions to transcribing when the mic is clicked while recording', async () => {
       let resolveTranscribe: (value: Attempt<string>) => void = () => undefined
       transcribe.mockReturnValue(
-        new Promise<Attempt<string>>((resolve) => (resolveTranscribe = resolve)),
+        new Promise<Attempt<string>>((resolveFn) => (resolveTranscribe = resolveFn)),
       )
       renderPanel()
       await userEvent.click(screen.getByRole('button', { name: 'Record' }))
@@ -289,7 +289,7 @@ describe('SessionPanel', () => {
     it('offers no send button while a turn is thinking', async () => {
       let resolveTurn: (value: TurnResult) => void = () => undefined
       processUtterance.mockReturnValue(
-        new Promise<TurnResult>((resolve) => (resolveTurn = resolve)),
+        new Promise<TurnResult>((resolveFn) => (resolveTurn = resolveFn)),
       )
       renderPanel()
       await userEvent.type(screen.getByRole('textbox', { name: 'Instruction' }), 'do it')
@@ -330,7 +330,7 @@ describe('SessionPanel', () => {
       cancelTurn = vi.fn()
       resolveTurn = () => undefined
       processUtterance.mockReturnValue(
-        new Promise<TurnResult>((resolve) => (resolveTurn = resolve)),
+        new Promise<TurnResult>((resolveFn) => (resolveTurn = resolveFn)),
       )
     })
 
@@ -411,12 +411,12 @@ describe('SessionPanel', () => {
 
   describe('when a turn resolves instruction files', () => {
     const instructionListeners: ((text: string) => void)[] = []
-    const onInstructions = (listener: (text: string) => void) => {
-      instructionListeners.push(listener)
-      return () => instructionListeners.splice(instructionListeners.indexOf(listener), 1)
+    const onInstructions = (listenerFn: (text: string) => void) => {
+      instructionListeners.push(listenerFn)
+      return () => instructionListeners.splice(instructionListeners.indexOf(listenerFn), 1)
     }
     const report = (text: string) =>
-      act(() => instructionListeners.forEach((listener) => listener(text)))
+      act(() => instructionListeners.forEach((listenerFn) => listenerFn(text)))
 
     it('lists the folders that applied when a chain is reported', () => {
       renderPanel({ onInstructions })
@@ -550,12 +550,12 @@ describe('SessionPanel', () => {
       purpose: string
     }) => Promise<string | null>
     const onChoiceRequested = (
-      listener: (request: {
+      listenerFn: (request: {
         candidates: readonly string[]
         purpose: string
       }) => Promise<string | null>,
     ) => {
-      askPanel = listener
+      askPanel = listenerFn
       return () => undefined
     }
 
@@ -659,9 +659,12 @@ describe('SessionPanel', () => {
   describe('when the model asks the user a question', () => {
     let askPanel: (request: { question: string; suggestions: readonly string[] }) => Promise<string>
     const onQuestionAsked = (
-      listener: (request: { question: string; suggestions: readonly string[] }) => Promise<string>,
+      listenerFn: (request: {
+        question: string
+        suggestions: readonly string[]
+      }) => Promise<string>,
     ) => {
-      askPanel = listener
+      askPanel = listenerFn
       return () => undefined
     }
 
@@ -821,9 +824,9 @@ describe('SessionPanel', () => {
 
   describe('when a turn runs a command or answers', () => {
     const answerListeners: ((report: { text: string; sources: string[] }) => void)[] = []
-    const onAnswer = (listener: (report: { text: string; sources: string[] }) => void) => {
-      answerListeners.push(listener)
-      return () => answerListeners.splice(answerListeners.indexOf(listener), 1)
+    const onAnswer = (listenerFn: (report: { text: string; sources: string[] }) => void) => {
+      answerListeners.push(listenerFn)
+      return () => answerListeners.splice(answerListeners.indexOf(listenerFn), 1)
     }
 
     beforeEach(() => {
@@ -834,8 +837,8 @@ describe('SessionPanel', () => {
       renderPanel({ onAnswer })
 
       act(() =>
-        answerListeners.forEach((listener) =>
-          listener({ text: 'It was 12k.', sources: ['Quotes/roofing.md'] }),
+        answerListeners.forEach((listenerFn) =>
+          listenerFn({ text: 'It was 12k.', sources: ['Quotes/roofing.md'] }),
         ),
       )
 
@@ -901,8 +904,8 @@ describe('SessionPanel', () => {
     it('renders a warning entry when a warning is reported', () => {
       let warn: (text: string) => void = () => undefined
       renderPanel({
-        onWarning: (listener) => {
-          warn = listener
+        onWarning: (listenerFn) => {
+          warn = listenerFn
           return () => undefined
         },
       })
@@ -921,8 +924,8 @@ describe('SessionPanel', () => {
     const renderRetargeting = () => {
       let retarget: (report: RetargetReport) => void = () => undefined
       renderPanel({
-        onTargetNoteChanged: (listener) => {
-          retarget = listener
+        onTargetNoteChanged: (listenerFn) => {
+          retarget = listenerFn
           return () => undefined
         },
       })

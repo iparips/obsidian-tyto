@@ -10,14 +10,14 @@ export const VIEW_TYPE_SESSION = 'tyto-session'
 // What the view cannot answer for itself: whether a session was left behind,
 // and what its props are. Only the plugin reaches the store. It takes the view
 // back because a session's props carry the action that rebinds this view.
-export type RestoreSessionFn = (view: SessionView) => Promise<SessionPanelProps | null>
+type RestoreSessionFn = (view: SessionView) => Promise<SessionPanelProps | null>
 
 export class SessionView extends ItemView {
   private container: HTMLElement | null = null
   // Built on first render rather than as a field, so it reads this.app after
   // ItemView's constructor has set it. Held after that, because a new function
   // each render would restart every entry through the effect depending on it.
-  private markdownRender: MarkdownRenderFn | null = null
+  private markdownRenderFn: MarkdownRenderFn | null = null
   private panelProps: SessionPanelProps | null = null
   // Bumped on every bind, and the panel's whole key, so an unbound session needs
   // no note name to remount and clear the entries on screen.
@@ -98,8 +98,8 @@ export class SessionView extends ItemView {
   }
 
   private renderMarkdownFn(): MarkdownRenderFn {
-    this.markdownRender ??= entryMarkdownRender(this.app)
-    return this.markdownRender
+    this.markdownRenderFn ??= entryMarkdownRender(this.app)
+    return this.markdownRenderFn
   }
 
   private renderPanel(): void {

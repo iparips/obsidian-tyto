@@ -235,7 +235,9 @@ describe('TranscriptRepository', () => {
       recordCall(2)
 
       expect(
-        transcript.recordedSteps().map((step) => step.partNamed('systemPrompt')?.version),
+        transcript
+          .recordedSteps()
+          .map((step) => step.parts.find((part) => part.name === 'systemPrompt')?.version),
       ).toEqual([1, 1])
       expect(
         transcript.recordedParts().filter((part) => part.name === 'systemPrompt'),
@@ -264,7 +266,9 @@ describe('TranscriptRepository', () => {
       recordCall(2, 'prompt', 'note v2')
 
       expect(
-        transcript.recordedSteps().map((step) => step.partNamed('sessionTarget')?.version),
+        transcript
+          .recordedSteps()
+          .map((step) => step.parts.find((part) => part.name === 'sessionTarget')?.version),
       ).toEqual([1, 2])
     })
   })
