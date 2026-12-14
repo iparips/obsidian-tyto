@@ -9,15 +9,15 @@ One table per file with findings, in report order within each folder. The last c
 
 ## turn/turn-runner-factory.ts
 
-| Concern                                 | Today                                                   | New                                                   | Test     |
-| --------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------- | -------- |
-| Constructor                             | 15 params, 23 lines                                     | 14: modelCaller for modelProvider, nowMsFn gone       | E3       |
-| buildNoteChoice, buildUserQuestion      | Named without Fn; defaults at lines 45, 50 untested     | buildNoteChoiceFn, buildUserQuestionFn; no defaults   | find, E7 |
-| build, 22 lines                         | Resolves, lists skills, reads format, builds repository | `turnOpener.open(turnNumber)`, then the loop's parts  | test     |
-| readDailyNoteFormat, two session fields | Here                                                    | TurnOpener                                            | test     |
-| buildTurn, 31 lines                     | Builds ModelService and ToolCallExecutor inline         | Takes them from modelServiceFor and executorFor       | find     |
-| dispatcherFor                           | Returns the dispatcher                                  | executorFor: returns the ToolCallExecutor wrapping it | find     |
-| File, 141 lines                         |                                                         | About 105                                             |          |
+| Concern                                 | Today                                                   | New                                                  | Test     |
+| --------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------- | -------- |
+| Constructor                             | 15 params, 23 lines                                     | 14: modelCaller for modelProvider, nowMsFn gone      | E3       |
+| buildNoteChoice, buildUserQuestion      | Named without Fn; defaults at lines 45, 50 untested     | buildNoteChoiceFn, buildUserQuestionFn; no defaults  | find, E7 |
+| build, 22 lines                         | Resolves, lists skills, reads format, builds repository | `turnOpener.open(turnNumber)`, then the loop's parts | test     |
+| readDailyNoteFormat, two session fields | Here                                                    | TurnOpener                                           | test     |
+| buildTurn, 31 lines                     | Builds ModelService and ToolCallExecutor inline         | Takes them from modelServiceFor and executorFor      | find     |
+| dispatcherFor                           | Returns the dispatcher                                  | executorFor: wraps toolDispatcherFactory.build(...)  | find     |
+| File, 141 lines                         |                                                         | About 105                                            |          |
 
 modelServiceFor and executorFor join askersFor as the family that builds one turn-scoped collaborator each; the executor is the dispatcher's only reader.
 
@@ -94,14 +94,14 @@ The runner's local `verdict` becomes `correction`, so `correction.needsCorrectin
 
 ## tool-dispatcher.ts
 
-| Concern                 | Today                                         | New                                                | Test       |
-| ----------------------- | --------------------------------------------- | -------------------------------------------------- | ---------- |
-| File, 253 lines         | Gate, two tools, retargeting and routing      | Routing only, about 115                            | find       |
-| The three refuseWhen... | Private methods and five helpers              | ToolCallGate.findCallRefusal and findSkillsRefusal | find, test |
-| answer_from_search      | answerFromSearch and two helpers, 4 constants | AnswerFromSearchTool.answer                        | find, test |
-| load_skill              | loadSkill                                     | SkillLoadTool.load                                 | find, test |
-| Moving the target       | moveSessionTargetNoteTo, moveTargetNote       | TargetNoteMover.moveTo, moveIfOpened               | find, test |
-| Constructor             | 11 params                                     | Unchanged; builds the four above in its body (E9)  | E3         |
+| Concern                 | Today                                         | New                                                 | Test       |
+| ----------------------- | --------------------------------------------- | --------------------------------------------------- | ---------- |
+| File, 253 lines         | Gate, two tools, retargeting and routing      | Routing only, about 115                             | find       |
+| The three refuseWhen... | Private methods and five helpers              | ToolCallGate.findCallRefusal and findSkillsRefusal  | find, test |
+| answer_from_search      | answerFromSearch and two helpers, 4 constants | AnswerFromSearchTool.answer                         | find, test |
+| load_skill              | loadSkill                                     | SkillLoadTool.load                                  | find, test |
+| Moving the target       | moveSessionTargetNoteTo, moveTargetNote       | TargetNoteMover.moveTo, moveIfOpened                | find, test |
+| Constructor             | 11 params                                     | 12: the four injected by ToolDispatcherFactory (E9) | E3         |
 
 execute keeps its order: cancelled, call gate, load_skill, ask_user, answer_from_search, skills gate, harness tool, edit.
 

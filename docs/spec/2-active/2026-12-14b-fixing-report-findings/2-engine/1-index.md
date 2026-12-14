@@ -14,7 +14,7 @@ Requirements and acceptance criteria are the parent's: [../1-index.md](../1-inde
 
 - [0-prompt-build.md](0-prompt-build.md) - the prompt handing the build to a fresh session in its own worktree
 - [0-prompt-design.md](0-prompt-design.md) - the prompt handing this sub-spec's design to a fresh session; spent
-- [3-decisions.md](3-decisions.md) - E1 to E10, settled: the publisher interface, the TurnResult rename left to sub-spec 6, the suppressions and the tests folder
+- [3-decisions.md](3-decisions.md) - E1 to E10, settled: the publisher interface, the TurnResult rename left to sub-spec 6, the suppressions, the injected dispatcher parts and tests beside their classes
 - [design/1-index.md](design/1-index.md) - the design: goal, how each fix is judged, and its files
 - [unit-tests/1-index.md](unit-tests/1-index.md) - new tests, the shared test helpers, and the 30 test files
 - [7-tasks.md](7-tasks.md) - the build order, one commit per row

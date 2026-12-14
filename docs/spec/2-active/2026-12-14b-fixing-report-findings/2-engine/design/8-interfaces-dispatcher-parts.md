@@ -7,7 +7,9 @@ updated: 2026-12-14
 
 Paths are under src/engine.
 
-tool-call-gate.ts (new), turn-scoped, built in ToolDispatcher's constructor:
+Each of the four is turn-scoped and built in ToolDispatcherFactory.build (E9).
+
+tool-call-gate.ts (new):
 
 ```typescript
 export class ToolCallGate {
@@ -70,6 +72,26 @@ export class TargetNoteMover {
   moveIfOpened(path: string | null): Promise<boolean>
 }
 ```
+
+turn/tool-dispatcher-factory.ts (new), session-scoped, built in TurnRunnerFactory's constructor:
+
+```typescript
+export class ToolDispatcherFactory {
+  constructor(
+    private sessionRepository: SessionRepository,
+    private targetNoteResolver: TargetNoteResolver,
+    private skillRepository: SkillRepository,
+    private targetNoteWriter: TargetNoteWriter,
+    private harnessToolsService: HarnessToolsService,
+    private turnProgressPublisher: TurnProgressPublisher,
+    private noteOpener: NoteOpener | null,
+  )
+
+  build(repository: CurrentTurnRepository, cancellation: TurnCancellationController, askers: TurnAskersService): ToolDispatcher
+}
+```
+
+tool-dispatcher.ts, constructor changed: noteEditTool, harnessToolsService, turnProgressPublisher, currentTurnRepository, cancellationController, noteChoiceService and userQuestionService keep their order; toolCallGate, answerFromSearchTool, skillLoadTool and targetNoteMover follow; noteOpener stays last.
 
 Renames, each a whole-repo rename per the skill's Completing A Rename:
 

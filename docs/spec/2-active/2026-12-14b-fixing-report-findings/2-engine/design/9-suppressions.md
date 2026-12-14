@@ -12,7 +12,8 @@ Only the rows the user accepts in [../3-decisions.md](../3-decisions.md) carry o
 | File (src/engine/)                             | Site                                 | Rule                            | Reason in the comment                                               | Decision |
 | ---------------------------------------------- | ------------------------------------ | ------------------------------- | ------------------------------------------------------------------- | -------- |
 | turn/turn-runner-factory.ts                    | constructor                          | max-params                      | Holds every session-scoped part a turn-scoped class is built from   | E3       |
-| tool-dispatcher.ts                             | constructor                          | max-params                      | Routes each call to the tool that runs it                           | E3       |
+| tool-dispatcher.ts                             | constructor                          | max-params                      | Routes each call to the tool that runs it; its parts are injected   | E3       |
+| turn/tool-dispatcher-factory.ts                | constructor                          | max-params                      | The session parts each turn's dispatcher is built from              | E3       |
 | turn/conversation-turn-runner.ts               | constructor                          | max-params                      | The loop drives seven collaborators and one allowance               | E3       |
 | tools/harness-tools-service.ts                 | constructor                          | max-params                      | Routes eight harness tools, one collaborator each                   | E3       |
 | turn/repositories/current-turn-repository.ts   | constructor                          | max-params                      | What the turn opened on, each from a different source               | E3       |

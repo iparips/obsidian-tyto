@@ -66,3 +66,5 @@ constructor(
   private dailyNoteFormatReader: DailyNoteFormatReader | null = null,
 )
 ```
+
+Its constructor body builds the TurnOpener and the ToolDispatcherFactory from these fields, so neither adds a parameter. noteOpener is read only by the ToolDispatcherFactory.

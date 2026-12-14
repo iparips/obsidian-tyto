@@ -5,7 +5,7 @@ updated: 2026-12-14
 
 # Unit Tests: The New Turn Classes
 
-Each gets a test file named for the class, in the tests folder beside it per E10: src/engine/tests, or src/engine/tools/tests for the two classes in tools. The engine-level tests that reach the same branches through EditEngine stay where they are: they test the turn, these test the class.
+Each gets a test file named for the class, in the tests/ folder of the class's own folder (E10). The engine-level tests that reach the same branches through EditEngine stay where they are: they test the turn, these test the class.
 
 ## TurnOpener
 

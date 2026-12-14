@@ -5,23 +5,24 @@ updated: 2026-12-14
 
 # Unit Tests: Changed Methods
 
-Every production method the design changes, and the test file that covers it. A method whose behaviour does not change gains no test: the existing ones keep passing through the reshaped constructor, and a new one would cover a branch twice. Test files are under src/engine/tests unless named otherwise.
+Every production method the design changes, and the test file that covers it. A method whose behaviour does not change gains no test: the existing ones keep passing through the reshaped constructor, and a new one would cover a branch twice. Test files are named by file; each sits in its class's tests/ folder once commit 19 has moved it.
 
 ## Behaviour Unchanged, Covered Where It Is
 
-| Method                                                         | Change                                                         | Covered by                                                                             |
-| -------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| TurnRunnerFactory constructor, build, buildTurn                | 14 parameters; opens through TurnOpener                        | Every edit-engine-*.test.ts, through anEngine                                          |
-| TurnRunnerFactory.dispatcherFor → executorFor, modelServiceFor | Builds the executor, and ModelService over ModelRequestFactory | The same                                                                               |
-| ModelService constructor, ask                                  | Delegates to ModelRequestFactory and ModelCaller               | edit-engine-model-call-reports, edit-engine-call-timing, edit-engine-cancellation      |
-| CurrentTurnRepository constructor                              | Takes an OpenableResolution; builds its counter                | current-turn-repository.test.ts, setup only                                            |
-| ToolCallExecutor.executeToolCalls, runOrRefuse                 | Per-call guards move to runOrRefuse                            | edit-engine-harness's refusal tests and edit-engine-missing-argument                   |
-| ToolDispatcher.execute                                         | Routes to its four new parts                                   | The edit-engine-harness family; the parts' own branches in 3-new-dispatcher-classes.md |
-| NoteEditTool.applyOperation, refusalOf                         | The refusal texts move to refusalOf                            | edit-engine.test.ts's edit tests and edit-engine-whole-note-write                      |
-| SearchToolsService.glob, grep, recordFoundPaths                | One place records found paths and skips the skills folder      | harness-tools-glob and harness-tools-grep, which hold the skills-folder case for each  |
-| SessionProgress's ten methods (E1)                             | Methods where publisher() returned callbacks                   | src/session/tests/session-progress.test.ts, call sites renamed                         |
-| PanelRecorder.buildPublisher (E1)                              | Returns the SessionProgress itself                             | src/testUtils/evals/run/tests/panel-recorder.test.ts, call sites renamed               |
-| anEngine, aHarness                                             | Test helpers                                                   | Their callers; [4-test-helpers.md](4-test-helpers.md)                                  |
+| Method                                                         | Change                                                            | Covered by                                                                             |
+| -------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| TurnRunnerFactory constructor, build, buildTurn                | 14 parameters; opens through TurnOpener                           | Every edit-engine-*.test.ts, through anEngine                                          |
+| TurnRunnerFactory.dispatcherFor → executorFor, modelServiceFor | Builds the executor, and ModelService over ModelRequestFactory    | The same                                                                               |
+| ModelService constructor, ask                                  | Delegates to ModelRequestFactory and ModelCaller                  | edit-engine-model-call-reports, edit-engine-call-timing, edit-engine-cancellation      |
+| CurrentTurnRepository constructor                              | Takes an OpenableResolution; builds its counter                   | current-turn-repository.test.ts, setup only                                            |
+| ToolCallExecutor.executeToolCalls, runOrRefuse                 | Per-call guards move to runOrRefuse                               | edit-engine-harness's refusal tests and edit-engine-missing-argument                   |
+| ToolDispatcher.execute                                         | Routes to its four new parts                                      | The edit-engine-harness family; the parts' own branches in 3-new-dispatcher-classes.md |
+| ToolDispatcherFactory.build (new)                              | Builds NoteEditTool, the four parts and the dispatcher; no branch | The edit-engine family, through anEngine                                               |
+| NoteEditTool.applyOperation, refusalOf                         | The refusal texts move to refusalOf                               | edit-engine.test.ts's edit tests and edit-engine-whole-note-write                      |
+| SearchToolsService.glob, grep, recordFoundPaths                | One place records found paths and skips the skills folder         | harness-tools-glob and harness-tools-grep, which hold the skills-folder case for each  |
+| SessionProgress's ten methods (E1)                             | Methods where publisher() returned callbacks                      | src/session/tests/session-progress.test.ts, call sites renamed                         |
+| PanelRecorder.buildPublisher (E1)                              | Returns the SessionProgress itself                                | src/testUtils/evals/run/tests/panel-recorder.test.ts, call sites renamed               |
+| anEngine, aHarness                                             | Test helpers                                                      | Their callers; [4-test-helpers.md](4-test-helpers.md)                                  |
 
 ## One Test Added: The Tool Order
 

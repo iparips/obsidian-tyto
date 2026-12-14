@@ -16,7 +16,8 @@ Verified on 2026-12-14: TurnRunnerFactory's constructor takes 15 parameters, anE
 | TurnProgressPublisher  | 10    | 0   | Becomes an interface; SilentTurnProgressPublisher is the no-op (E1)              |
 | TurnRunnerFactory      | 15    | 14  | provider and nowMsFn into ModelCaller; opening a turn into TurnOpener            |
 | ModelService           | 9     | 5   | Request assembly into ModelRequestFactory; the timed call into ModelCaller       |
-| ToolDispatcher         | 11    | 11  | Four concepts out, built in its constructor (E9); file 253 to ~115               |
+| ToolDispatcher         | 11    | 12  | Four concepts out, injected (E9); file 253 to ~115                               |
+| ToolDispatcherFactory  | new   | 7   | Builds the dispatcher and its parts each turn (E9)                               |
 | ConversationTurnRunner | 8     | 8   | Nothing: seven collaborators and one allowance (E3)                              |
 | CurrentTurnRepository  | 8     | 6   | The counter built inside; note and instructions as one resolution                |
 | HarnessToolsService    | 8     | 8   | Nothing (E3)                                                                     |
@@ -59,7 +60,9 @@ ModelService keeps sessionRepository, turnCancellationController, modelRequestFa
 
 Why it reads better: find and test. The three refuseWhen methods share a prefix, which the skill names as a class not yet written; ToolCallGate says in one place why a call never ran. answer_from_search and load_skill are tools in every sense the tools folder's placement test uses, but live in the dispatcher. TargetNoteMover holds the retargeting rule (follow even an unresolvable note; a non-markdown file binds none), which open_note and run_command both reach. Each gets direct tests.
 
-The dispatcher keeps routing: execute, recordEdit, the harness result switch, askUser, chooseNote, openModelChosenNote, refuseUnchosen and runObsidianCommand. It builds the four in its constructor (E9), so its parameter list and its one construction site, TurnRunnerFactory.dispatcherFor, stay as they are.
+The dispatcher keeps routing: execute, recordEdit, the harness result switch, askUser, chooseNote, openModelChosenNote, refuseUnchosen and runObsidianCommand. It takes the four injected (E9), with NoteEditTool, the harness, the publisher, the turn's repository, cancellation and askers, and the note opener: 12, under E3. sessionRepository, targetNoteResolver and skillRepository leave with the parts that read them.
+
+ToolDispatcherFactory, new in turn/, is session-scoped and built in TurnRunnerFactory's constructor, as TurnOpener is. It holds the seven session parts the dispatcher and its parts need, and its build replaces TurnRunnerFactory.dispatcherFor. Why: change. The five turn-scoped constructions sit in one class whose only job is building them, rather than growing TurnRunnerFactory past 120 lines.
 
 ## CurrentTurnRepository: Two Small Bundles
 

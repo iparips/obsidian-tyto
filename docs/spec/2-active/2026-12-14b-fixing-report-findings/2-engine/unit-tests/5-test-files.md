@@ -36,7 +36,7 @@ Every call site that changes with a constructor (anEngine's 20 callers, the 17 H
 
 ## The Splits
 
-Each split goes along existing describe blocks. Setup the halves share moves into a fixture in src/testUtils/engine/, a function returning the fixture's fields, called from each file's beforeEach; a copied beforeEach would be a fallow clone. Line ranges are today's.
+Each split goes along existing describe blocks. Setup the halves share moves into a fixture in src/testUtils/engine/, a function returning the fixture's fields, called from each file's beforeEach; a copied beforeEach would be a fallow clone. Line ranges are today's. A split happens where the file sits then; commit 19 moves both halves to their class's folder.
 
 | Today                                    | New files                                                                                                                                                                                                                             |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

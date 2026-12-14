@@ -12,7 +12,7 @@ Counted per docs/developer/architecture/1-overview.md's Size section: files only
 | Folder                  | Today | New | What changes                                                                                                                                                           |
 | ----------------------- | ----- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | engine (root)           | 8     | 10  | Adds tool-call-gate.ts, silent-turn-progress-publisher.ts                                                                                                              |
-| turn                    | 12    | 9   | Six repositories out to turn/repositories; adds turn-opener, model-request-factory, model-caller                                                                       |
+| turn                    | 12    | 10  | Six repositories out to turn/repositories; adds turn-opener, model-request-factory, model-caller, tool-dispatcher-factory                                              |
 | turn/repositories (new) | 0     | 6   | current-turn-repository, lookups-answered-repository, notes-chosen-by-user-repository, notes-opened-counter, notes-read-repository, paths-returned-by-vault-repository |
 | turn/ending             | 6     | 6   | turn-result.ts to turn-ending.ts (E2), search-answer-verdict.ts to reply-correction.ts                                                                                 |
 | tools                   | 10    | 8   | Out: tool-schemas, the three harness-result files. In: answer-from-search-tool, skill-load-tool                                                                        |
@@ -24,10 +24,20 @@ The turn/repositories split follows the doc's own description of turn, "the loop
 
 ## Tests That Move
 
-engine/tests stays as it is (see 3-decisions.md's assumptions). tools/tests moves with its subjects:
+Tests follow their classes (E10): each folder's tests sit in its own tests/ folder. New tests go straight to their class's folder; commit 19 moves the 31 existing ones, a pure rename with import paths fixed. Folders marked new gain a tests/ folder.
 
-- tools/tests/tool-catalogue.test.ts to tools/schemas/tests/
-- tools/tests/harness-results.test.ts to tools/outcomes/tests/harness-tool-outcomes.test.ts
+| To                            | Files from engine/tests                                                                                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| engine/tests (stay)           | The 17 edit-engine-*.test.ts, progress-line, session-repository, tool-call-outcome                                                                                     |
+| turn/tests (new)              | conversation-turn-runner-answer-correction, -budget, -endings, reply-stopwatch, turn-cancellation-controller                                                           |
+| turn/repositories/tests (new) | current-turn-repository, lookups-answered-repository, notes-chosen-by-user-repository, notes-opened-counter, notes-read-repository, paths-returned-by-vault-repository |
+| turn/spending/tests (new)     | iteration-counter, repeated-refusal-counter                                                                                                                            |
+| tools/tests                   | harness-tools-choose, -glob, -grep, -grep-span, -list-tags, -open, -read, -read-several, -resolve-date                                                                 |
+| waiting/tests (new)           | answer-request, note-choice-service, pending-answer, user-question-service                                                                                             |
+| note-binding/tests (new)      | note-opener, target-note-resolver, workspace-note-locator                                                                                                              |
+| note-editing/tests (new)      | note-editor, target-note-writer and its split half                                                                                                                     |
+
+Within tools/tests, tool-catalogue.test.ts moves to tools/schemas/tests/ in commit 4 and harness-results.test.ts to tools/outcomes/tests/harness-tool-outcomes.test.ts in commit 5.
 
 ## Indexes
 

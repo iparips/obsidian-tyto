@@ -5,7 +5,7 @@ updated: 2026-12-14
 
 # Decisions: Sub-spec 2, Engine
 
-The parent's [3-decisions.md](../3-decisions.md) holds D1 to D17, all resolved. These are this sub-spec's, numbered E so the two sets never share a number. Under the parent's In Scope rule (commit 41ae685), a fix is built only where a reader finds a behaviour faster, a likely change touches fewer places, or a test reaches a new branch. Anything else is suppressed with a reason after the user's review: E3 to E6 and E8. E1, E2 and E6 were answered by the user on 2026-12-14; the rest, left unanswered, took their recommendations.
+The parent's [3-decisions.md](../3-decisions.md) holds D1 to D17, all resolved. These are this sub-spec's, numbered E so the two sets never share a number. Under the parent's In Scope rule (commit 41ae685), a fix is built only where a reader finds a behaviour faster, a likely change touches fewer places, or a test reaches a new branch. Anything else is suppressed with a reason after the user's review: E3 to E6 and E8. E1 to E10 were answered by the user on 2026-12-14; E3 to E5, left unanswered, took their recommendations.
 
 ## Design
 
@@ -40,21 +40,22 @@ Recommend sub-spec 6. Its index needs a line saying so, which this session may n
 
 ### E3: Are the composition roots and routers suppressed for max-params? [resolved by default]
 
-Seven constructors stay over four parameters after the fixes in [design/2-constructors.md](design/2-constructors.md). Each assembles a turn from session-scoped parts or routes a call to the tool that runs it.
+Eight constructors stay over four parameters after the fixes in [design/2-constructors.md](design/2-constructors.md). Each assembles a turn from session-scoped parts or routes a call to the tool that runs it.
 
-| Class                  | Params | Why no genuine fix clears it                                      |
-| ---------------------- | ------ | ----------------------------------------------------------------- |
-| TurnRunnerFactory      | 14     | Holds every session-scoped part a turn-scoped class is built from |
-| ToolDispatcher         | 11     | Routes each call to one tool; each parameter builds or is a tool  |
-| ConversationTurnRunner | 8      | The loop drives seven collaborators and one allowance             |
-| HarnessToolsService    | 8      | Routes eight tools, one collaborator each                         |
-| CurrentTurnRepository  | 6      | What the turn opened on, each from a different source             |
-| ModelService           | 5      | History, cancellation, request, caller and transcript             |
-| SearchToolsService     | 5      | Three readers and two inputs read per call                        |
+| Class                  | Params | Why no genuine fix clears it                                       |
+| ---------------------- | ------ | ------------------------------------------------------------------ |
+| TurnRunnerFactory      | 14     | Holds every session-scoped part a turn-scoped class is built from  |
+| ToolDispatcher         | 12     | Routes each call to one tool; each parameter is a tool or an asker |
+| ToolDispatcherFactory  | 7      | The session-scoped parts each turn's dispatcher is built from      |
+| ConversationTurnRunner | 8      | The loop drives seven collaborators and one allowance              |
+| HarnessToolsService    | 8      | Routes eight tools, one collaborator each                          |
+| CurrentTurnRepository  | 6      | What the turn opened on, each from a different source              |
+| ModelService           | 5      | History, cancellation, request, caller and transcript              |
+| SearchToolsService     | 5      | Three readers and two inputs read per call                         |
 
 The alternatives are routers nested to reach four, which forward with no concept, or a parts object, which bundles parameters that do not travel together. The parent's rule names both as not a fix.
 
-Recommend suppressing all seven.
+Recommend suppressing all eight.
 
 ### E4: Are value objects built through named factories suppressed for max-params? [resolved by default]
 
@@ -81,37 +82,21 @@ Recommend one file per union, suppressed. Sub-spec 4 does the same for outcome.t
 
 A forEach cannot await in turn, and a reduce over promises hides the early stop. Resolved 2026-12-14: the user chose to suppress all four, since recursion reads worse than the while.
 
-### E7: Is dead code deleted rather than tested? [resolved by default]
+### E7: Is dead code deleted rather than tested? [resolved]
 
-TurnRunnerFactory's default askers (lines 45, 50) are never used: wiring and anEngine pass both. ResolutionFailed.instructions (line 75) says in its comment it is never read, and after the design nothing on the failed side calls it. The parent says coverage is fixed by tests, which assumes the code runs.
+TurnRunnerFactory's default askers (lines 45, 50) are never used: wiring and anEngine pass both. ResolutionFailed.instructions (line 75) says in its comment it is never read. Resolved 2026-12-14 by the user: delete both rather than test code no build uses.
 
-Recommend deleting both rather than writing tests that reach code no build uses.
+### E8: Is a test stub mirroring the provider's five parameters suppressed? [resolved]
 
-### E8: Is a test stub mirroring the provider's five parameters suppressed? [resolved by default]
+conversation-turn-runner-endings.test.ts lines 150 and 263 stub ChatProvider.complete with its five parameters. Resolved 2026-12-14 by the user: one helper, answeringByToolChoice, holds the stub once with one suppression.
 
-conversation-turn-runner-endings.test.ts lines 150 and 263 stub ChatProvider.complete with its five parameters to answer by tool choice.
+### E9: Does ToolDispatcher build its four new parts itself? [resolved]
 
-Recommend one helper in the file, answeringByToolChoice, holding the stub once with one suppression: the two are the same rule written twice.
+ToolCallGate, AnswerFromSearchTool, SkillLoadTool and TargetNoteMover are turn-scoped. Resolved 2026-12-14 by the user: inject them, so a test can hand the dispatcher a fake. A session-scoped ToolDispatcherFactory builds them with the dispatcher each turn, which keeps TurnRunnerFactory under 120 lines; ToolDispatcher takes 12 and the factory 7, both under E3.
 
-### E9: Does ToolDispatcher build its four new parts itself? [resolved by default]
+### E10: Do engine's tests sit beside their classes? [resolved]
 
-ToolCallGate, AnswerFromSearchTool, SkillLoadTool and TargetNoteMover are turn-scoped.
-
-| Option                          | Cost                                                             |
-| ------------------------------- | ---------------------------------------------------------------- |
-| In ToolDispatcher's constructor | It constructs its collaborators; no test can swap one for a fake |
-| Injected from TurnRunnerFactory | The dispatcher still takes 10; dispatcherFor grows past 20 lines |
-
-Recommend the dispatcher building them: each is tested directly, and no test fakes one inside a dispatcher.
-
-### E10: Do engine's tests stay in src/engine/tests? [resolved by default]
-
-engine/tests holds tests for every engine folder. The parent's D9 says a tests folder follows its package's layout and is not split on its own; it does not say whether new sub-folders take their tests along.
-
-- Stay: new tests go to src/engine/tests, as every engine test does today. Only tools/tests, already beside tools, moves with tool-catalogue and the harness outcomes.
-- Follow: each sub-folder gains a tests/ folder, and about 50 existing tests move.
-
-Recommend staying: 50 moves is a commit of its own, with no finding behind it.
+Resolved 2026-12-14 by the user: tests follow their classes. Each engine folder's tests go in its own tests/ folder, as argument-checking, skill-gating, tools and turn/ending already do. engine/tests keeps EditEngine's tests and the root classes'; 31 files move, listed in [design/5-layout.md](design/5-layout.md).
 
 ### Assumptions
 
