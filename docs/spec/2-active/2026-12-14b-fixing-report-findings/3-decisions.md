@@ -11,7 +11,7 @@ updated: 2026-12-14
 
 ### D1: Which files are in scope? [resolved 2026-12-14]
 
-All 105 source files, every band. The user, adding two conditions on the design: every proposed fix must leave the code easier for a person to read, and any fix that would not is flagged for the user to review rather than built. The tasks are grouped so that blocks of work can run in separate sessions at the same time.
+All 105 source files, every band. The user, adding two conditions on the design: every proposed fix must leave the code easier for a person to read, and any fix that would not is flagged for the user to review rather than built. Later the same day the user sharpened the first: a fix must make readability and maintainability genuinely better, and 2-requirements.md states the test. The tasks are grouped so that blocks of work can run in separate sessions at the same time.
 
 reports/priorities.md sorts the 105 source files with findings into three bands by score. Priority 1 and 2 hold 44 files today; Priority 3 holds 61, mostly one or two findings each. Test files rank separately; D12 covers them.
 

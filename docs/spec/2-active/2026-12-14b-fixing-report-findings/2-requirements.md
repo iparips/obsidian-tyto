@@ -18,7 +18,12 @@ Test code carries 207 ESLint findings, led by 61 test files past 120 lines, plus
 ## In Scope
 
 - Fix the findings in all 105 source files and all 115 test files reports/priorities.md lists, every band, a whole file at a time.
-- Every fix leaves the code easier for a person to read. The design judges each proposed fix against that, and lists any it doubts in its sub-spec's decisions file for the user to review before it is built.
+- Every fix makes the code genuinely easier to read or to change, not merely quieter under a rule. The design judges each proposed fix against that, and lists any it doubts in its sub-spec's decisions file for the user to review before it is built.
+- A fix counts as genuine when at least one of these holds, and the design says which:
+  - A reader finds a behaviour faster: a name now says what a block does, or a concept the code already had gets a class of its own.
+  - A likely change touches fewer places, or one place instead of several.
+  - A test can reach a branch it could not reach before.
+- A fix is not built when it only moves lines to satisfy a count. Signs of that: a function split into parts that are always called once, in order, from one place; a class that forwards calls without owning a concept; an options object wrapping parameters that do not travel together; a rename that says less than the old name. A finding that only such a fix would clear is suppressed in the source with its reason, after the user's review.
 - Every fix is a refactor: no change a user, the model or a test can observe. No existing assertion changes. A test's call sites and setup may change with the constructor or method it calls, and a test moves or renames with the code it tests.
 - The system prompt stays byte for byte, so the release-3 fixture test passes without being re-recorded.
 - A split or rename keeps the rules in docs/developer/architecture/1-overview.md: dependency direction, construction only under src/wiring, Preact only under views/, and imports through a package's index.
