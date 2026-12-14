@@ -80,17 +80,17 @@ D3.2 was taken, so SessionPanel.test's describe for instruction files, line 412,
 
 The ten test functions over 20 lines are long because of a fixture written out field by field. The user chose builders over suppressing them. Each builder names the fixture, so the case shows only what its assertion reads.
 
-| Case, lines today                             | Builder                                                                                 | About |
-| --------------------------------------------- | --------------------------------------------------------------------------------------- | ----- |
-| transcript-step-outcome, two cases, 24 and 23 | twoRepliedTurns(), the items, steps and endings both cases share; each adds its history | 12    |
-| transcript-setup, 35                          | aProgressEntry(...lines) with aProgressLine                                             | 18    |
-| transcript-setup's twoTurns, 23               | aPanelTurn(entries) and aProgressEntry                                                  | 12    |
-| transcript-appendix, 26                       | noteContextWith(extra), the note text the case builds inline today                      | 14    |
-| transcript-step-tool-calls, 21                | aRepeatedGrep(pattern), the history of one call made twice                              | 14    |
-| transcript-earlier-turns, 33                  | aGrepExchange(pattern, result), the four messages sent                                  | 26    |
-| HistoryTurn.test, 22                          | aPanelTurn with aUserEntry(text, transcriptionMs) and aProgressEntry                    | 14    |
-| session-snapshot.test's twelve kinds, 27      | oneOfEachPanelEntry()                                                                   | 4     |
-| SessionPanelRecording's two dispatches, 28    | aPanelTurn and aChoiceEntry(candidates, text) for the expected record                   | 18    |
+| Case, lines today                             | Builder                                                                                               | About |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----- |
+| transcript-step-outcome, two cases, 24 and 23 | twoRepliedTurns(), the items, steps and endings both cases share; each adds its history               | 12    |
+| transcript-setup, 35                          | aProgressEntry(...lines) with aProgressLine                                                           | 18    |
+| transcript-setup's twoTurns, 23               | aPanelTurn(entries) and aProgressEntry                                                                | 12    |
+| transcript-appendix, 26                       | noteContextWith(extra), the note text the case builds inline today                                    | 14    |
+| transcript-step-tool-calls, 21                | aRepeatedGrep(pattern), the history of one call made twice                                            | 14    |
+| transcript-earlier-turns, 33                  | aGrepExchange(pattern, result), the four messages sent                                                | 26    |
+| HistoryTurn.test, 22                          | aPanelTurn with aUserEntry(text, transcriptionMs) and aProgressEntry                                  | 14    |
+| session-snapshot.test's twelve kinds, 27      | oneOfEachPanelEntry()                                                                                 | 4     |
+| SessionPanelRecording's two dispatches, 28    | the expected record as a plain constant beside the describe, since a builder in an assertion hides it | 13    |
 
 ```typescript
 // src/testUtils/panel-entries.ts (new), which also takes aProgressLine above.

@@ -5,10 +5,10 @@ updated: 2026-12-14
 
 # Sub-spec 3: Session
 
-| Stage  | Reviewed | Findings                                                                         |
-| ------ | -------- | -------------------------------------------------------------------------------- |
-| Design | yes      | 12: 12 fixed, D3.1 to D3.7 parked for the user, see [9-reviews.md](9-reviews.md) |
-| Build  | no       |                                                                                  |
+| Stage  | Reviewed   | Findings                                                                         |
+| ------ | ---------- | -------------------------------------------------------------------------------- |
+| Design | yes        | 12: 12 fixed, D3.1 to D3.7 parked for the user, see [9-reviews.md](9-reviews.md) |
+| Build  | 2026-12-14 | 6: 6 fixed, see [9-reviews.md](9-reviews.md)                                     |
 
 Requirements, decisions and acceptance criteria are the parent's: [../1-index.md](../1-index.md).
 
@@ -18,7 +18,8 @@ Requirements, decisions and acceptance criteria are the parent's: [../1-index.md
 - [design/1-index.md](design/1-index.md) - the design: folders, panel state, transcript, views, test helpers and suppressions
 - [6-unit-tests.md](6-unit-tests.md) - the tests the build adds, and which only move
 - [7-tasks.md](7-tasks.md) - the build order, and the commits held for the decisions
-- [9-reviews.md](9-reviews.md) - the design review's findings
+- [8-test-coverage.md](8-test-coverage.md) - the build's test coverage, by changed class
+- [9-reviews.md](9-reviews.md) - the design review's and the build's self-review findings
 
 Fixes src/session: 37 source files and 22 test files with findings. Runs after sub-spec 1, beside 2, 4 and 5.
 
