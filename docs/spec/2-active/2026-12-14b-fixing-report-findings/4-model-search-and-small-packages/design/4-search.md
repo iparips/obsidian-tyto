@@ -9,38 +9,38 @@ Search's eight files with findings. Two genuine splits, GrepNarrowing and MatchT
 
 ## Findings And Their Fixes
 
-| File                        | Finding                                   | Fix                                           | Gain        |
-| --------------------------- | ----------------------------------------- | --------------------------------------------- | ----------- |
-| models/grep-request.ts      | constructor, 7 params                     | GrepNarrowing takes the four narrowings       | R           |
-| models/search-hit.ts        | constructor, 5 params                     | MatchTally takes score and matchesOutsideExcerpt | R, C     |
-| models/search-hit.ts        | describePath unused                       | Called in SearchReport.rows: per D5           | D5          |
-| models/grep-result.ts       | Result suffix                             | Rename GrepHits                               | M           |
-| models/grep-result.ts       | constructor, 7 params                     | Suppress                                      | S (D4.4)    |
-| models/glob-result.ts       | Result suffix; wasTrimmed unused          | Rename GlobMatches; wasTrimmed per D5         | M, D5       |
-| models/tag-list-result.ts   | Result suffix                             | Rename TagListing                             | M           |
-| note-grep.ts                | searched: 22 lines, 5 params; capped: 6   | Suppress                                      | S (D4.4)    |
-| models/result-order.ts      | dateOf, pathOf; SortField unused export   | dateOfFn, pathOfFn; drop the export           | M           |
-| daily-notes/daily-note-format.ts | max-depth, line 24                   | Extract findDateInTail                        | R           |
+| File                             | Finding                                 | Fix                                              | Gain     |
+| -------------------------------- | --------------------------------------- | ------------------------------------------------ | -------- |
+| models/grep-request.ts           | constructor, 7 params                   | GrepNarrowing takes the four narrowings          | R        |
+| models/search-hit.ts             | constructor, 5 params                   | MatchTally takes score and matchesOutsideExcerpt | R, C     |
+| models/search-hit.ts             | describePath unused                     | Called in SearchReport.rows: per D5              | D5       |
+| models/grep-result.ts            | Result suffix                           | Rename GrepHits                                  | M        |
+| models/grep-result.ts            | constructor, 7 params                   | Suppress                                         | S (D4.4) |
+| models/glob-result.ts            | Result suffix; wasTrimmed unused        | Rename GlobMatches; wasTrimmed per D5            | M, D5    |
+| models/tag-list-result.ts        | Result suffix                           | Rename TagListing                                | M        |
+| note-grep.ts                     | searched: 22 lines, 5 params; capped: 6 | Suppress                                         | S (D4.4) |
+| models/result-order.ts           | dateOf, pathOf; SortField unused export | dateOfFn, pathOfFn; drop the export              | M        |
+| daily-notes/daily-note-format.ts | max-depth, line 24                      | Extract findDateInTail                           | R        |
 
 ## The New Layout
 
-| Folder         | Today                                                                   | New                                                                                                |
-| -------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| search/        | note-excerpt, note-glob, note-grep, note-reader, search-report, tag-reader, tag-report | note-glob, note-reader, search-report, tag-reader, tag-report                    |
-| search/models/ | admitted-paths, glob-result, grep-request, grep-result, path-pattern, result-order, search-hit, tag-count, tag-list-result | glob-matches, path-pattern, result-order, tag-count, tag-listing |
-| search/grep/   | none                                                                    | index, note-grep, note-excerpt, grep-request, grep-narrowing, grep-hits, search-hit, match-tally, admitted-paths |
+| Folder         | Today                                                                                                                      | New                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| search/        | note-excerpt, note-glob, note-grep, note-reader, search-report, tag-reader, tag-report                                     | note-glob, note-reader, search-report, tag-reader, tag-report                                                    |
+| search/models/ | admitted-paths, glob-result, grep-request, grep-result, path-pattern, result-order, search-hit, tag-count, tag-list-result | glob-matches, path-pattern, result-order, tag-count, tag-listing                                                 |
+| search/grep/   | none                                                                                                                       | index, note-grep, note-excerpt, grep-request, grep-narrowing, grep-hits, search-hit, match-tally, admitted-paths |
 
 Grep's values move beside the one service that reads them, per the code-generation skill's subdomain-first rule. search/grep/ is not a models folder, so engine reaches it through search/index.ts, which re-exports grep/index.ts by name: NoteGrep, GrepRequest, GrepNarrowing, GrepHits, SearchHit and MatchTally. TagListing and GlobMatches stay in search/models and are imported by path. Tests follow: search/grep/tests/ takes the tests of each moved file.
 
 ## GrepRequest And GrepNarrowing
 
-| Today                                                                               | New                                                                    |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| GrepRequest(pattern, pathPattern, paths, pathsOnly, span, dating, excludePathPattern) | GrepRequest(pattern, narrowing, pathsOnly, dating = null)            |
-| GrepRequest: admits, admitsByPattern, admitsByList, isExcluded                      | GrepNarrowing: admits and its three private predicates                 |
-| GrepRequest: describeNarrowing, describeNarrowingWithinSpan, scopeDescription        | GrepNarrowing.describe; GrepRequest.scopeDescription returns it        |
-| GrepRequest: narrows, searchesASpan                                                  | GrepNarrowing owns both; GrepRequest's keep their names and return them |
-| GrepRequest: selectAdmitted, selectDated, datesNotes                                 | Unchanged, reading narrowing.admits and narrowing.span                 |
+| Today                                                                                 | New                                                                     |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| GrepRequest(pattern, pathPattern, paths, pathsOnly, span, dating, excludePathPattern) | GrepRequest(pattern, narrowing, pathsOnly, dating = null)               |
+| GrepRequest: admits, admitsByPattern, admitsByList, isExcluded                        | GrepNarrowing: admits and its three private predicates                  |
+| GrepRequest: describeNarrowing, describeNarrowingWithinSpan, scopeDescription         | GrepNarrowing.describe; GrepRequest.scopeDescription returns it         |
+| GrepRequest: narrows, searchesASpan                                                   | GrepNarrowing owns both; GrepRequest's keep their names and return them |
+| GrepRequest: selectAdmitted, selectDated, datesNotes                                  | Unchanged, reading narrowing.admits and narrowing.span                  |
 
 Gain R: the comments already call these "the two narrowings", and half the class is about them. GrepRequest keeps narrows, searchesASpan and scopeDescription because note-grep.ts and engine's search-tools-service.ts call them on the request.
 
@@ -68,11 +68,11 @@ The constructor compiles the two patterns, as GrepRequest's does today.
 
 ## SearchHit And MatchTally
 
-| Today                                                           | New                                                        |
-| --------------------------------------------------------------- | ---------------------------------------------------------- |
-| SearchHit(path, score, excerpt, date = null, matchesOutsideExcerpt = 0) | SearchHit(path, tally, excerpt, date = null)       |
-| SearchHit: describeTally, describeOutside, static matchCount     | MatchTally.describe; SearchHit.describeTally prefixes the date |
-| NoteGrep's sort key reads hit.score                              | Reads hit.tally.count                                      |
+| Today                                                                   | New                                                            |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------- |
+| SearchHit(path, score, excerpt, date = null, matchesOutsideExcerpt = 0) | SearchHit(path, tally, excerpt, date = null)                   |
+| SearchHit: describeTally, describeOutside, static matchCount            | MatchTally.describe; SearchHit.describeTally prefixes the date |
+| NoteGrep's sort key reads hit.score                                     | Reads hit.tally.count                                          |
 
 Gain R and C: the count and the matches outside the excerpt are printed as one phrase, "3 matches, 2 outside the excerpt", and a change to that phrase now touches one class.
 

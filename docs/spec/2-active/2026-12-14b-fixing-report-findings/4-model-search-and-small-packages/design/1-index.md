@@ -22,13 +22,13 @@ Every fix is a refactor, so design-format.md's Behaviour change, Behaviour seque
 
 Each table row cites one of the parent's three tests by letter.
 
-| Key | Test                                                                         |
-| --- | ---------------------------------------------------------------------------- |
+| Key | Test                                                                                        |
+| --- | ------------------------------------------------------------------------------------------- |
 | R   | A reader finds a behaviour faster: a name says what a block does, or a concept gets a class |
-| C   | A likely change touches fewer places                                         |
-| T   | A test can reach a branch it could not before                                |
-| S   | No genuine fix: suppressed, per the decision named                           |
-| M   | Mechanical sweep the parent's D1 names: unused export or member, Fn suffix, Result suffix |
+| C   | A likely change touches fewer places                                                        |
+| T   | A test can reach a branch it could not before                                               |
+| S   | No genuine fix: suppressed, per the decision named                                          |
+| M   | Mechanical sweep the parent's D1 names: unused export or member, Fn suffix, Result suffix   |
 
 ## The Verified Claims
 

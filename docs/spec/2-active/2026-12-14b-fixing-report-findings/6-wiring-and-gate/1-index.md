@@ -19,6 +19,7 @@ Fixes src/wiring's own findings and src/main.ts, then makes every report rule fa
 - src/wiring and src/main.ts: 4 source files and 4 test files with findings
 - The gate (D2, D8): every report rule promoted into eslint.config.mjs as an error for source and test code, and fallow's checks into verify and CI
 - The per-line naming suppressions for faked API names, which land with the rule's promotion (D13)
+- Every ESLint suppression sub-specs 1 to 5 list in the suppressions file in their design folder, such as 2-engine/design/7-suppressions.md and 5-eval-harness/design/6-suppressions.md. An eslint-disable comment for a report-only rule is an unused directive under the main lint until that rule is promoted, so those sub-specs list them rather than add them; fallow-ignore comments land in each sub-spec's own build
 
 ## Waits On
 
