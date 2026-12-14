@@ -8,9 +8,9 @@ export class GrepNarrowing {
   private readonly excluded: PathPattern | null
 
   constructor(
-    readonly pathPattern: string | null,
-    readonly paths: readonly string[],
-    readonly excludePathPattern: string | null,
+    private readonly pathPattern: string | null,
+    private readonly paths: readonly string[],
+    private readonly excludePathPattern: string | null,
     readonly span: DailyNoteSpan | null = null,
   ) {
     this.compiled = pathPattern === null ? null : PathPattern.compile(pathPattern)

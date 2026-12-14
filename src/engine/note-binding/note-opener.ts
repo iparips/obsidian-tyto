@@ -34,9 +34,8 @@ export class NoteOpener {
     return this.app.workspace.getLeaf(false).openFile(file)
   }
 
-  // instanceof rather than a cast, so a deferred leaf reads as absent. That
-  // costs one redundant open and never a stranded turn: reveal opens into the
-  // active leaf, which loads the view anyway.
+  // A deferred leaf reads as absent. That costs one redundant open and never a
+  // stranded turn: reveal opens into the active leaf, which loads the view anyway.
   private hasEditor(path: string): boolean {
     return MarkdownViews.findShowing(this.app.workspace, path).length > 0
   }
