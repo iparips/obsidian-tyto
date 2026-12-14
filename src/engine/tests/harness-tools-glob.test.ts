@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { TurnState } from '../tools/outcomes/harness-result'
+import { TurnState } from '../tools/outcomes/harness-tool-outcome'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { aTurnState } from '../../testUtils/engine/engine-builders'
@@ -30,9 +30,9 @@ describe('HarnessToolsService', () => {
 
   describe('when a glob matches notes', () => {
     it('runs a glob when glob_notes is called, listing one path per line', async () => {
-      const harnessResult = await glob(`${WEEK}/*.md`)
+      const harnessToolOutcome = await glob(`${WEEK}/*.md`)
 
-      expect(harnessResult.result).toBe(`${THURSDAY}\n${FRIDAY}`)
+      expect(harnessToolOutcome.result).toBe(`${THURSDAY}\n${FRIDAY}`)
     })
 
     it('records the paths of a glob, so a following open is permitted', async () => {
@@ -48,56 +48,56 @@ describe('HarnessToolsService', () => {
     })
 
     it('reports a glob as a step, naming the pattern and the count', async () => {
-      const harnessResult = await glob(`${WEEK}/*.md`)
+      const harnessToolOutcome = await glob(`${WEEK}/*.md`)
 
-      expect(harnessResult.publishStepSummary?.detail).toBe(`${WEEK}/*.md — 2 notes`)
+      expect(harnessToolOutcome.publishStepSummary?.detail).toBe(`${WEEK}/*.md — 2 notes`)
     })
 
     it('orders the paths as the call asked when a sort is given', async () => {
-      const harnessResult = await glob(`${WEEK}/*.md`, { sort: 'path', order: 'descending' })
+      const harnessToolOutcome = await glob(`${WEEK}/*.md`, { sort: 'path', order: 'descending' })
 
-      expect(harnessResult.result).toBe(`${FRIDAY}\n${THURSDAY}`)
+      expect(harnessToolOutcome.result).toBe(`${FRIDAY}\n${THURSDAY}`)
     })
 
     it('still orders by path when no sort is sent', async () => {
       vault.withNote(THURSDAY, 'thursday', 1).withNote(FRIDAY, 'friday', 2)
 
-      const harnessResult = await glob(`${WEEK}/*.md`)
+      const harnessToolOutcome = await glob(`${WEEK}/*.md`)
 
-      expect(harnessResult.result).toBe(`${THURSDAY}\n${FRIDAY}`)
+      expect(harnessToolOutcome.result).toBe(`${THURSDAY}\n${FRIDAY}`)
     })
   })
 
   describe('when a glob matches nothing', () => {
     it('says nothing matched when the pattern reaches no note', async () => {
-      const harnessResult = await glob('Nowhere/*.md')
+      const harnessToolOutcome = await glob('Nowhere/*.md')
 
-      expect(harnessResult.result).toBe('no notes match Nowhere/*.md')
+      expect(harnessToolOutcome.result).toBe('no notes match Nowhere/*.md')
     })
 
     it('reports the empty glob as a step rather than a refusal', async () => {
-      const harnessResult = await glob('Nowhere/*.md')
+      const harnessToolOutcome = await glob('Nowhere/*.md')
 
-      expect(harnessResult.publishStepSummary?.refused).toBe(false)
+      expect(harnessToolOutcome.publishStepSummary?.refused).toBe(false)
     })
 
     it('reads a brace list, so one call covers both notes it names', async () => {
-      const harnessResult = await glob(`${WEEK}/{04-09-Fri,03-09-Thu}.md`)
+      const harnessToolOutcome = await glob(`${WEEK}/{04-09-Fri,03-09-Thu}.md`)
 
-      expect(harnessResult.result).toContain(FRIDAY)
-      expect(harnessResult.result).toContain(THURSDAY)
+      expect(harnessToolOutcome.result).toContain(FRIDAY)
+      expect(harnessToolOutcome.result).toContain(THURSDAY)
     })
 
     it('says a character class did not close, since the bracket then matched itself', async () => {
-      const harnessResult = await glob('Quotes/roof[ing/*.md')
+      const harnessToolOutcome = await glob('Quotes/roof[ing/*.md')
 
-      expect(harnessResult.result).toContain('did not close on the same folder name')
+      expect(harnessToolOutcome.result).toContain('did not close on the same folder name')
     })
 
     it('says nothing more when the pattern is well formed and simply misses', async () => {
-      const harnessResult = await glob('Quotes/nothing[0-9].md')
+      const harnessToolOutcome = await glob('Quotes/nothing[0-9].md')
 
-      expect(harnessResult.result).toBe('no notes match Quotes/nothing[0-9].md')
+      expect(harnessToolOutcome.result).toBe('no notes match Quotes/nothing[0-9].md')
     })
   })
 
@@ -109,9 +109,9 @@ describe('HarnessToolsService', () => {
     })
 
     it('says how many were found when the cap trimmed the rows', async () => {
-      const harnessResult = await glob('Many/*.md')
+      const harnessToolOutcome = await glob('Many/*.md')
 
-      expect(harnessResult.result).toContain(
+      expect(harnessToolOutcome.result).toContain(
         'showing the first 50 of 55; narrow the pattern to see the rest',
       )
     })
@@ -158,12 +158,12 @@ describe('HarnessToolsService', () => {
     })
 
     it('refuses the glob when search is disabled', async () => {
-      const harnessResult = await toolsOf(false).execute(
+      const harnessToolOutcome = await toolsOf(false).execute(
         aToolCall('glob_notes', { pattern: '**/*.md' }),
         turn,
       )
 
-      expect(harnessResult.result).toBe('searching the vault is turned off in settings')
+      expect(harnessToolOutcome.result).toBe('searching the vault is turned off in settings')
     })
   })
 

@@ -37,28 +37,35 @@ bun run version:major   # breaking changes (0.1.0 -> 1.0.0)
 
 This updates package.json, manifest.json, and versions.json, then commits and tags.
 
+It then opens a Claude session that writes the release notes to
+docs/release-notes/<version>.md, from every commit since the last released tag.
+Read them, correct anything a user would misread, and commit them on their own:
+
+```bash
+git add docs/release-notes/0.2.0.md && git commit -m "Write the 0.2.0 release notes"
+```
+
+If the session fails, the bump and the tag still stand. Write the notes by hand
+into the same file, in the shape the previous release's notes take.
+
 ## 4. Push to GitHub
 
 ```bash
 git push origin main --tags
 ```
 
-## 5. Draft the Release
+## 5. Publish the Release
 
-Go to Releases, then "Draft a new release". Select the new tag, title it
-`v0.2.0`, and generate the notes. Publish.
+The release body is the notes file from step 3, never GitHub's generated
+notes: those list pull requests, and most changes land on main without one.
 
-.github/release.yml groups the generated notes by the labels on the merged
-pull requests, so a release reads as features, fixes and maintenance rather
-than as one flat list. A PR labelled ignore-for-release is left out.
+```bash
+gh release create 0.2.0 --title "v0.2.0" --notes-file docs/release-notes/0.2.0.md --verify-tag
+```
 
 Publishing it triggers .github/workflows/build.yml, which rebuilds from a clean
 checkout and attaches main.js, manifest.json and styles.css, attested with
 GitHub's build provenance. Nothing is uploaded by hand.
-
-```bash
-gh release create 0.2.0 --title "v0.2.0" --generate-notes
-```
 
 The run fails if manifest.json disagrees with the tag, since a release the
 directory cannot resolve is worse than no release.

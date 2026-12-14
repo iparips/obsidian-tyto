@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { TurnState } from '../tools/outcomes/harness-result'
+import { TurnState } from '../tools/outcomes/harness-tool-outcome'
 import { DailyNoteFormat } from '../../search'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
@@ -37,9 +37,9 @@ describe('HarnessToolsService span grep', () => {
     const month = { from: '2026-10-19', to: '2026-11-19' }
 
     it('returns the archived note and the current one, and none from September', async () => {
-      const harnessResult = await grep(month)
+      const harnessToolOutcome = await grep(month)
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         [
           'searched the 2 daily notes dated 2026-10-19 to 2026-11-19',
           `${CURRENT} (2026-11-18, 1 match): a hard week at work`,
@@ -50,9 +50,9 @@ describe('HarnessToolsService span grep', () => {
     })
 
     it('names the span in its step line', async () => {
-      const harnessResult = await grep(month)
+      const harnessToolOutcome = await grep(month)
 
-      expect(harnessResult.publishStepSummary?.detail).toBe(
+      expect(harnessToolOutcome.publishStepSummary?.detail).toBe(
         'hard in 2026-10-19 to 2026-11-19 — 2 notes',
       )
     })
@@ -69,9 +69,9 @@ describe('HarnessToolsService span grep', () => {
 
   describe('when only from is sent', () => {
     it('searches up to the clock today, not the system one', async () => {
-      const harnessResult = await grep({ from: '2026-11-01' })
+      const harnessToolOutcome = await grep({ from: '2026-11-01' })
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         [
           'searched the 1 daily note dated 2026-11-01 to 2026-11-19',
           `${CURRENT} (2026-11-18, 1 match): a hard week at work`,
@@ -83,9 +83,9 @@ describe('HarnessToolsService span grep', () => {
 
   describe('when from is not a date', () => {
     it('refuses with the expected format, and reads no note', async () => {
-      const harnessResult = await grep({ from: 'last month' })
+      const harnessToolOutcome = await grep({ from: 'last month' })
 
-      expect([harnessResult.result, vault.reads]).toEqual([
+      expect([harnessToolOutcome.result, vault.reads]).toEqual([
         'from "last month" is not a date written YYYY-MM-DD, such as 2026-10-19. ' +
           "Send the dates resolve_date gave, not the user's words.",
         [],
@@ -95,9 +95,9 @@ describe('HarnessToolsService span grep', () => {
 
   describe('when from is later than to', () => {
     it('refuses, naming both', async () => {
-      const harnessResult = await grep({ from: '2026-11-19', to: '2026-10-19' })
+      const harnessToolOutcome = await grep({ from: '2026-11-19', to: '2026-10-19' })
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         'from 2026-11-19 is later than to 2026-10-19; send the earlier day as from.',
       )
     })
@@ -105,9 +105,9 @@ describe('HarnessToolsService span grep', () => {
 
   describe('when sort note_name_date is sent with no span', () => {
     it("names each dated hit's date in its row, newest first", async () => {
-      const harnessResult = await grep({ sort: 'note_name_date', paths_only: true })
+      const harnessToolOutcome = await grep({ sort: 'note_name_date', paths_only: true })
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         [
           `${NOVEMBER_20} (2026-11-20)`,
           `${CURRENT} (2026-11-18)`,
@@ -125,15 +125,15 @@ describe('HarnessToolsService span grep', () => {
     })
 
     it('refuses a grep with from and to, saying the vault dates no notes', async () => {
-      const harnessResult = await grep({ from: '2026-10-19', to: '2026-11-19' })
+      const harnessToolOutcome = await grep({ from: '2026-10-19', to: '2026-11-19' })
 
-      expect(harnessResult.result).toContain('This vault dates no notes')
+      expect(harnessToolOutcome.result).toContain('This vault dates no notes')
     })
 
     it('runs a grep without them, as today', async () => {
-      const harnessResult = await grep({})
+      const harnessToolOutcome = await grep({})
 
-      expect(harnessResult.result.split('\n')).toHaveLength(5)
+      expect(harnessToolOutcome.result.split('\n')).toHaveLength(5)
     })
   })
 

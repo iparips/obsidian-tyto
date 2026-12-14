@@ -141,7 +141,7 @@ folder of their own.
 | turn/ending        | How a turn ends: its step outcomes and its outcomes                           |
 | tools              | The tool services and what each returns                                       |
 | tools/schemas      | The tool schemas, one file per tool group, and the catalogue that offers them |
-| tools/outcomes     | HarnessResult: what a harness tool asks the dispatcher to do next             |
+| tools/outcomes     | HarnessToolOutcome: what a harness tool asks the dispatcher to do next        |
 | tools/note-reading | read_note: one note or several, and what the model reads back                 |
 | skill-gating       | Whether a call declared the skills it needed before it ran                    |
 | argument-checking  | Whether a call carried the arguments its schema requires                      |

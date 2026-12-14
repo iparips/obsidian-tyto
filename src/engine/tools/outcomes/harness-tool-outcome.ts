@@ -4,16 +4,17 @@ import { NotesOpenedCounter } from '../../turn/repositories/notes-opened-counter
 import { NotesReadRepository } from '../../turn/repositories/notes-read-repository'
 import { DailyNoteFormat } from '../../../search'
 import {
-  ChoiceResult,
-  ObsidianCommandRanResult,
-  OpenNoteResult,
-  TextResult,
-} from './harness-results'
+  ChoiceOffered,
+  ObsidianCommandRan,
+  NoteOpenRequested,
+  TextReturned,
+} from './harness-tool-outcomes'
 
 // What the harness tools return. The kind each class carries says what the
 // dispatcher must do next, because a tool can run a command or filter a
 // shortlist but cannot move the session or park a turn on a person.
-export type HarnessResult = TextResult | ChoiceResult | OpenNoteResult | ObsidianCommandRanResult
+export type HarnessToolOutcome =
+  TextReturned | ChoiceOffered | NoteOpenRequested | ObsidianCommandRan
 
 // What a tool reads off the turn it runs in. Narrower than
 // CurrentTurnRepository, so the tools see the counters they spend and the reads
@@ -36,7 +37,7 @@ export interface TurnState {
 // Shared by every tool that can refuse, so a cap message and a bad argument
 // reach the model in one shape rather than two.
 export class Refusal {
-  static of(reason: string): HarnessResult {
-    return TextResult.refusing(reason)
+  static of(reason: string): HarnessToolOutcome {
+    return TextReturned.refusing(reason)
   }
 }

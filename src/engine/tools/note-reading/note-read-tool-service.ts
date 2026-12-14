@@ -3,8 +3,8 @@ import { NoteReader } from '../../../search'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
 import { TargetNoteWriter } from '../../note-editing/target-note-writer'
 import { ProgressLine } from '../../progress-line'
-import { HarnessResult, Refusal, TurnState } from '../outcomes/harness-result'
-import { TextResult } from '../outcomes/harness-results'
+import { HarnessToolOutcome, Refusal, TurnState } from '../outcomes/harness-tool-outcome'
+import { TextReturned } from '../outcomes/harness-tool-outcomes'
 import { NotesReadReport } from './notes-read-report'
 import {
   NoteRead,
@@ -31,7 +31,7 @@ export class NoteReadToolService {
 
   // A list sent as one string passes the required-arguments check, which tests
   // presence only, so its shape is checked here.
-  async readNotes(call: ToolCall, turn: TurnState): Promise<HarnessResult> {
+  async readNotes(call: ToolCall, turn: TurnState): Promise<HarnessToolOutcome> {
     if (!call.declaresStringsArgument('paths')) return Refusal.of(NOT_A_LIST)
     const paths = [...new Set(call.stringsArgument('paths'))]
     if (paths.length === 0) return Refusal.of(EMPTY)
@@ -43,12 +43,12 @@ export class NoteReadToolService {
   // A read the vault answered is proof the note exists, so the path becomes
   // offerable. Without this a path a skill names can be read but never opened,
   // and the model retries the edit it cannot land.
-  private async readOne(path: string, turn: TurnState): Promise<HarnessResult> {
+  private async readOne(path: string, turn: TurnState): Promise<HarnessToolOutcome> {
     const contentsOutcome = await this.readContents(path, turn)
     if (contentsOutcome.hasFailed()) return Refusal.of(contentsOutcome.message)
     turn.pathsReturnedByVault.recordPaths([path])
     turn.notesRead.record(path, contentsOutcome.value)
-    return new TextResult(
+    return new TextReturned(
       NotesReadReport.buildNoteText(path, contentsOutcome.value),
       ProgressLine.read(path),
     )
@@ -56,14 +56,17 @@ export class NoteReadToolService {
 
   // Refused, recording nothing, where nothing was read: the lookup is then not
   // recorded either, so the retry the refusal asks for runs.
-  private async readSeveral(paths: readonly string[], turn: TurnState): Promise<HarnessResult> {
+  private async readSeveral(
+    paths: readonly string[],
+    turn: TurnState,
+  ): Promise<HarnessToolOutcome> {
     const outcomes = await Promise.all(paths.map((path) => this.readOutcome(path, turn)))
     const notesRead = outcomes.filter((outcome): outcome is NoteRead => outcome.kind === 'read')
     const text = NotesReadReport.buildResult(outcomes)
     if (notesRead.length === 0) return Refusal.of(text)
     outcomes.forEach((outcome) => NoteReadToolService.recordOutcome(outcome, turn))
     const progressLines = notesRead.map((note) => ProgressLine.read(note.path))
-    return TextResult.publishingEach(text, progressLines)
+    return TextReturned.publishingEach(text, progressLines)
   }
 
   private async readOutcome(path: string, turn: TurnState): Promise<NoteReadOutcome> {

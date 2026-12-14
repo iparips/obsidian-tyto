@@ -3,8 +3,8 @@ import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteEditor } from '../note-editing/note-editor'
 import { OpenNote } from '../note-editing/open-note'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { TurnState } from '../tools/outcomes/harness-result'
-import { TextResult } from '../tools/outcomes/harness-results'
+import { TurnState } from '../tools/outcomes/harness-tool-outcome'
+import { TextReturned } from '../tools/outcomes/harness-tool-outcomes'
 import { ProgressLine } from '../progress-line'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
@@ -48,9 +48,9 @@ describe('HarnessToolsService', () => {
 
   describe('when paths is sent as one string', () => {
     it('refuses, naming a list of note paths', async () => {
-      const harnessResult = await readNotes(THU)
+      const harnessToolOutcome = await readNotes(THU)
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         'read_note takes paths as a list of note paths, such as ["Journal/todo.md"]',
       )
     })
@@ -64,9 +64,9 @@ describe('HarnessToolsService', () => {
 
   describe('when paths is empty', () => {
     it('refuses, saying paths is empty', async () => {
-      const harnessResult = await readNotes([])
+      const harnessToolOutcome = await readNotes([])
 
-      expect(harnessResult.result).toBe('paths is empty; send the paths of the notes to read')
+      expect(harnessToolOutcome.result).toBe('paths is empty; send the paths of the notes to read')
     })
   })
 
@@ -78,9 +78,9 @@ describe('HarnessToolsService', () => {
     })
 
     it('refuses, naming the cap of 30 and another call in the same step', async () => {
-      const harnessResult = await readNotes(paths)
+      const harnessToolOutcome = await readNotes(paths)
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         'read_note reads at most 30 notes per call; send the rest as another read_note call in the same step',
       )
     })
@@ -105,9 +105,9 @@ describe('HarnessToolsService', () => {
 
   describe('when the same path is sent twice', () => {
     it('reads it once, as a one-path read', async () => {
-      const harnessResult = await readNotes([THU, THU])
+      const harnessToolOutcome = await readNotes([THU, THU])
 
-      expect(harnessResult).toEqual(new TextResult(THU_TEXT, ProgressLine.read(THU)))
+      expect(harnessToolOutcome).toEqual(new TextReturned(THU_TEXT, ProgressLine.read(THU)))
     })
   })
 
@@ -116,9 +116,9 @@ describe('HarnessToolsService', () => {
       const body = 'x'.repeat(20_001)
       vault.withNote(LONG, body)
 
-      const harnessResult = await readNotes([LONG])
+      const harnessToolOutcome = await readNotes([LONG])
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         `Contents of ${LONG} (this line is not part of the note):\n${body}`,
       )
     })
@@ -126,9 +126,9 @@ describe('HarnessToolsService', () => {
 
   describe('when several paths all resolve', () => {
     it('returns each note under its naming line, in the order sent, a blank line between', async () => {
-      const harnessResult = await readNotes([FRI, THU])
+      const harnessToolOutcome = await readNotes([FRI, THU])
 
-      expect(harnessResult.result).toBe(`${FRI_TEXT}\n\n${THU_TEXT}`)
+      expect(harnessToolOutcome.result).toBe(`${FRI_TEXT}\n\n${THU_TEXT}`)
     })
 
     it('records each in notesRead with the contents it returned', async () => {
@@ -150,11 +150,11 @@ describe('HarnessToolsService', () => {
     })
 
     it('publishes one Read progress line per note, in order, each naming its note', async () => {
-      const harnessResult = await readNotes([FRI, THU])
+      const harnessToolOutcome = await readNotes([FRI, THU])
 
       expect([
-        harnessResult.publishStepSummary,
-        (harnessResult as TextResult).publishFurtherProgressLines,
+        harnessToolOutcome.publishStepSummary,
+        (harnessToolOutcome as TextReturned).publishFurtherProgressLines,
       ]).toEqual([ProgressLine.read(FRI), [ProgressLine.read(THU)]])
     })
 
@@ -172,9 +172,9 @@ describe('HarnessToolsService', () => {
         new FakeWorkspace().asWorkspace(),
       )
 
-      const harnessResult = await readNotes([THU, FRI], writer)
+      const harnessToolOutcome = await readNotes([THU, FRI], writer)
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         `Contents of ${THU} (this line is not part of the note):\n# 10-22-Thu, written this turn\n\n${FRI_TEXT}`,
       )
     })
@@ -182,9 +182,9 @@ describe('HarnessToolsService', () => {
     it('says an empty note is empty, as a one-path read does', async () => {
       vault.withNote(EMPTY, '')
 
-      const harnessResult = await readNotes([THU, EMPTY])
+      const harnessToolOutcome = await readNotes([THU, EMPTY])
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         `${THU_TEXT}\n\n${EMPTY} is empty; the read succeeded and there is nothing in the note to anchor to`,
       )
     })
@@ -192,9 +192,9 @@ describe('HarnessToolsService', () => {
 
   describe('when one of several does not resolve', () => {
     it('leads with 1 of N notes were not read, then still returns the others', async () => {
-      const harnessResult = await readNotes([THU, MISSING, FRI])
+      const harnessToolOutcome = await readNotes([THU, MISSING, FRI])
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         `1 of 3 notes were not read:\n- no note at ${MISSING}\n\n${THU_TEXT}\n\n${FRI_TEXT}`,
       )
     })
@@ -212,9 +212,11 @@ describe('HarnessToolsService', () => {
     })
 
     it('names it with its length and says to read it on its own', async () => {
-      const harnessResult = await readNotes([THU, LONG])
+      const harnessToolOutcome = await readNotes([THU, LONG])
 
-      expect(harnessResult.result).toBe(`1 of 2 notes were not read:\n${LONG_LINE}\n\n${THU_TEXT}`)
+      expect(harnessToolOutcome.result).toBe(
+        `1 of 2 notes were not read:\n${LONG_LINE}\n\n${THU_TEXT}`,
+      )
     })
 
     it('records it in pathsReturnedByVault but not in notesRead', async () => {
@@ -224,11 +226,11 @@ describe('HarnessToolsService', () => {
     })
 
     it('publishes no Read line for it', async () => {
-      const harnessResult = await readNotes([THU, LONG])
+      const harnessToolOutcome = await readNotes([THU, LONG])
 
       expect([
-        harnessResult.publishStepSummary,
-        (harnessResult as TextResult).publishFurtherProgressLines,
+        harnessToolOutcome.publishStepSummary,
+        (harnessToolOutcome as TextReturned).publishFurtherProgressLines,
       ]).toEqual([ProgressLine.read(THU), []])
     })
   })
@@ -245,10 +247,10 @@ describe('HarnessToolsService', () => {
 
   describe('when no path of several is read', () => {
     it('refuses, with the unread block as its reason', async () => {
-      const harnessResult = await readNotes([MISSING, 'Journal/10-33-Sat.md'])
+      const harnessToolOutcome = await readNotes([MISSING, 'Journal/10-33-Sat.md'])
 
-      expect(harnessResult).toEqual(
-        TextResult.refusing(
+      expect(harnessToolOutcome).toEqual(
+        TextReturned.refusing(
           `2 of 2 notes were not read:\n- no note at ${MISSING}\n- no note at Journal/10-33-Sat.md`,
         ),
       )

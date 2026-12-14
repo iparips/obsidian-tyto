@@ -5,7 +5,7 @@ import { OpenNote } from '../note-editing/open-note'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { TurnState } from '../tools/outcomes/harness-result'
+import { TurnState } from '../tools/outcomes/harness-tool-outcome'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
@@ -48,9 +48,9 @@ describe('HarnessToolsService', () => {
   // or opened, and every edit that follows is refused.
   describe('when the vault answers the read', () => {
     it('yields the contents under a line naming the note when the note exists', async () => {
-      const harnessResult = await readNote(TODO)
+      const harnessToolOutcome = await readNote(TODO)
 
-      expect(harnessResult.result).toBe(MILK_READ)
+      expect(harnessToolOutcome.result).toBe(MILK_READ)
     })
 
     it('records the path as found when the read succeeds', async () => {
@@ -67,12 +67,12 @@ describe('HarnessToolsService', () => {
       const editor = new FakeEditor('- [ ] milk')
       turn = aTurnState(new OpenNote(editor.asEditor(), TODO, editor.getCursor()))
 
-      const harnessResult = await readNote(
+      const harnessToolOutcome = await readNote(
         TODO,
         aWriter(new FakeNoteLocator().withOpenNote(TODO, editor)),
       )
 
-      expect(harnessResult.result).toBe(MILK_READ)
+      expect(harnessToolOutcome.result).toBe(MILK_READ)
     })
 
     // D1's accepted cost: an editor holding text the file lacks reads the same
@@ -81,24 +81,24 @@ describe('HarnessToolsService', () => {
       const editor = new FakeEditor('- [ ] milk\n- [ ] eggs, unsaved')
       turn = aTurnState(new OpenNote(editor.asEditor(), TODO, editor.getCursor()))
 
-      const harnessResult = await readNote(
+      const harnessToolOutcome = await readNote(
         TODO,
         aWriter(new FakeNoteLocator().withOpenNote(TODO, editor)),
       )
 
-      expect(harnessResult.result).toBe(MILK_READ)
+      expect(harnessToolOutcome.result).toBe(MILK_READ)
     })
 
     it('answers from the file once the tab has moved off it', async () => {
       const editor = new FakeEditor('- [ ] milk\n- [ ] eggs, unsaved')
       turn = aTurnState(new OpenNote(editor.asEditor(), TODO, editor.getCursor()))
 
-      const harnessResult = await readNote(
+      const harnessToolOutcome = await readNote(
         TODO,
         aWriter(new FakeNoteLocator().withOpenNote('other.md', new FakeEditor('# Other'))),
       )
 
-      expect(harnessResult.result).toBe(MILK_READ)
+      expect(harnessToolOutcome.result).toBe(MILK_READ)
     })
   })
 
@@ -107,12 +107,12 @@ describe('HarnessToolsService', () => {
       const editor = new FakeEditor('# Shopping, unsaved')
       turn = aTurnState(new OpenNote(editor.asEditor(), 'shopping.md', editor.getCursor()))
 
-      const harnessResult = await readNote(
+      const harnessToolOutcome = await readNote(
         TODO,
         aWriter(new FakeNoteLocator().withOpenNote('shopping.md', editor)),
       )
 
-      expect(harnessResult.result).toBe(MILK_READ)
+      expect(harnessToolOutcome.result).toBe(MILK_READ)
     })
   })
 
@@ -122,17 +122,17 @@ describe('HarnessToolsService', () => {
     it('says the note is empty rather than answering nothing', async () => {
       vault = new FakeVault().withNote(EMPTY, '')
 
-      const harnessResult = await readNote(EMPTY)
+      const harnessToolOutcome = await readNote(EMPTY)
 
-      expect(harnessResult.result).toContain(`${EMPTY} is empty`)
+      expect(harnessToolOutcome.result).toContain(`${EMPTY} is empty`)
     })
 
     it('says so for a note holding only whitespace', async () => {
       vault = new FakeVault().withNote(EMPTY, '\n\n  \n')
 
-      const harnessResult = await readNote(EMPTY)
+      const harnessToolOutcome = await readNote(EMPTY)
 
-      expect(harnessResult.result).toContain(`${EMPTY} is empty`)
+      expect(harnessToolOutcome.result).toContain(`${EMPTY} is empty`)
     })
 
     // The read succeeded, so the path is offerable on the same terms as any
@@ -148,9 +148,9 @@ describe('HarnessToolsService', () => {
 
   describe('when the vault has no such note', () => {
     it('refuses the read when the note is missing', async () => {
-      const harnessResult = await readNote(MISSING)
+      const harnessToolOutcome = await readNote(MISSING)
 
-      expect(harnessResult.result).toBe(`no note at ${MISSING}`)
+      expect(harnessToolOutcome.result).toBe(`no note at ${MISSING}`)
     })
 
     it('records no path when the read fails', async () => {

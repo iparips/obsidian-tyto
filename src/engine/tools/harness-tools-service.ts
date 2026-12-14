@@ -6,8 +6,8 @@ import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NotesOpenedCounter } from '../turn/repositories/notes-opened-counter'
 import { AllowedObsidianCommand } from '../../commands/models/allowed-obsidian-command'
 import { ToolCatalogue } from './schemas/tool-catalogue'
-import { HarnessResult, Refusal, TurnState } from './outcomes/harness-result'
-import { ObsidianCommandRanResult, OpenNoteResult } from './outcomes/harness-results'
+import { HarnessToolOutcome, Refusal, TurnState } from './outcomes/harness-tool-outcome'
+import { ObsidianCommandRan, NoteOpenRequested } from './outcomes/harness-tool-outcomes'
 import { SearchToolsService } from './search-tools-service'
 import { NotePathsShortlistTool } from './note-paths-shortlist-tool'
 import { DateToolService } from './date-tool-service'
@@ -66,7 +66,7 @@ export class HarnessToolsService {
 
   // A disabled flow refuses here as well as being absent from the schemas, so
   // the offered tool list is never the only thing keeping it out of reach.
-  async execute(call: ToolCall, turn: TurnState): Promise<HarnessResult> {
+  async execute(call: ToolCall, turn: TurnState): Promise<HarnessToolOutcome> {
     if (call.isRunObsidianCommand()) return this.runObsidianCommand(call)
     if (!this.searchEnabled) return Refusal.of('searching the vault is turned off in settings')
     if (call.isGlobNotes()) return this.searchToolsService.glob(call, turn)
@@ -78,11 +78,11 @@ export class HarnessToolsService {
     return NotePathsShortlistTool.offerPaths(call, turn)
   }
 
-  private async runObsidianCommand(call: ToolCall): Promise<HarnessResult> {
+  private async runObsidianCommand(call: ToolCall): Promise<HarnessToolOutcome> {
     const runOutcome = await this.commandRunner.run(call.argument('command_id'))
     if (runOutcome.hasFailed()) return Refusal.of(runOutcome.message)
     const noteOpenedByObsidianCommand = runOutcome.value
-    return new ObsidianCommandRanResult(noteOpenedByObsidianCommand)
+    return new ObsidianCommandRan(noteOpenedByObsidianCommand)
   }
 
   // Refused rather than thrown, in the shape every other tool refuses, so the
@@ -91,7 +91,7 @@ export class HarnessToolsService {
   // The seen-path check precedes the cap, so a path the model never found is
   // told so rather than reported as the cap. The cap itself is spent by the
   // dispatcher once the open is granted: a declined note is not one opened.
-  private async openNote(call: ToolCall, turn: TurnState): Promise<HarnessResult> {
+  private async openNote(call: ToolCall, turn: TurnState): Promise<HarnessToolOutcome> {
     const path = call.argument('path')
     if (!turn.pathsReturnedByVault.includes(path))
       return Refusal.of(HarnessToolsService.unseenMessage(path))
@@ -99,7 +99,7 @@ export class HarnessToolsService {
       return Refusal.of(NotesOpenedCounter.openCapMessage())
     const contentsOutcome = await this.noteReader.read(path)
     if (contentsOutcome.hasFailed()) return Refusal.of(contentsOutcome.message)
-    return new OpenNoteResult(`opened ${path}`, path)
+    return new NoteOpenRequested(`opened ${path}`, path)
   }
 
   private static unseenMessage(path: string): string {

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { HarnessResult, TurnState } from '../tools/outcomes/harness-result'
-import { HarnessResultKind } from '../tools/outcomes/harness-result-kind'
+import { HarnessToolOutcome, TurnState } from '../tools/outcomes/harness-tool-outcome'
+import { HarnessToolOutcomeKind } from '../tools/outcomes/harness-tool-outcome-kind'
 import { SearchHit } from '../../search/models/search-hit'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
@@ -25,8 +25,10 @@ describe('HarnessToolsService', () => {
 
   // Null unless the open was granted, so a refusal fails the assertion rather
   // than reading undefined off a result that never carried a path.
-  const openedPathOf = (harnessResult: HarnessResult): string | null =>
-    harnessResult.kind === HarnessResultKind.OpenNote ? harnessResult.openNoteAtPath : null
+  const openedPathOf = (harnessToolOutcome: HarnessToolOutcome): string | null =>
+    harnessToolOutcome.kind === HarnessToolOutcomeKind.OpenNote
+      ? harnessToolOutcome.openNoteAtPath
+      : null
 
   // A glob rather than a search: this helper exists to put a path in PathsReturnedByVaultRepository
   // so open_note will accept it, and a glob does that as well as a search did.
@@ -39,47 +41,47 @@ describe('HarnessToolsService', () => {
     })
 
     it('yields the path to open when every guard passes', async () => {
-      const harnessResult = await openNote(TODO)
+      const harnessToolOutcome = await openNote(TODO)
 
-      expect(openedPathOf(harnessResult)).toBe(TODO)
+      expect(openedPathOf(harnessToolOutcome)).toBe(TODO)
     })
 
     it('tells the model the note opened when every guard passes', async () => {
-      const harnessResult = await openNote(TODO)
+      const harnessToolOutcome = await openNote(TODO)
 
-      expect(harnessResult.result).toBe(`opened ${TODO}`)
+      expect(harnessToolOutcome.result).toBe(`opened ${TODO}`)
     })
 
     it('refuses the open when no note exists at the path', async () => {
       turn.pathsReturnedByVault.record([new SearchHit('Gone/away.md', 1, '')])
 
-      const harnessResult = await openNote('Gone/away.md')
+      const harnessToolOutcome = await openNote('Gone/away.md')
 
-      expect(harnessResult.result).toBe('no note at Gone/away.md')
+      expect(harnessToolOutcome.result).toBe('no note at Gone/away.md')
     })
 
     it('offers no path when no note exists at the path', async () => {
       turn.pathsReturnedByVault.record([new SearchHit('Gone/away.md', 1, '')])
 
-      const harnessResult = await openNote('Gone/away.md')
+      const harnessToolOutcome = await openNote('Gone/away.md')
 
-      expect(openedPathOf(harnessResult)).toBeNull()
+      expect(openedPathOf(harnessToolOutcome)).toBeNull()
     })
   })
 
   describe('when no search has offered the path', () => {
     it('refuses the open when the path was never returned by a search', async () => {
-      const harnessResult = await openNote(TODO)
+      const harnessToolOutcome = await openNote(TODO)
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         `${TODO} was not returned by a search this session; search for it before opening it`,
       )
     })
 
     it('offers no path when the path was never returned by a search', async () => {
-      const harnessResult = await openNote(TODO)
+      const harnessToolOutcome = await openNote(TODO)
 
-      expect(openedPathOf(harnessResult)).toBeNull()
+      expect(openedPathOf(harnessToolOutcome)).toBeNull()
     })
   })
 
@@ -95,9 +97,9 @@ describe('HarnessToolsService', () => {
     it('refuses a second note when the cap is reached, naming it', async () => {
       turn.pathsReturnedByVault.recordPaths(['Journal/Weekly/Week-36/other.md'])
 
-      const harnessResult = await openNote('Journal/Weekly/Week-36/other.md')
+      const harnessToolOutcome = await openNote('Journal/Weekly/Week-36/other.md')
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         'this turn has already opened 1 note; edit that note rather than opening another',
       )
     })
@@ -105,17 +107,17 @@ describe('HarnessToolsService', () => {
     // A command can move the target off the approved note without the model
     // choosing to, so returning to it must not cost a second open.
     it('reopens the same note when the cap is reached, since it is not a second note', async () => {
-      const harnessResult = await openNote(TODO)
+      const harnessToolOutcome = await openNote(TODO)
 
-      expect(openedPathOf(harnessResult)).toBe(TODO)
+      expect(openedPathOf(harnessToolOutcome)).toBe(TODO)
     })
 
     // The seen-path check comes first now, so a path the model never found is
     // told that rather than being blamed on the cap.
     it('reports the unseen path rather than the cap when the path was never offered', async () => {
-      const harnessResult = await openNote('Never/searched.md')
+      const harnessToolOutcome = await openNote('Never/searched.md')
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         'Never/searched.md was not returned by a search this session; search for it before opening it',
       )
     })
@@ -131,12 +133,12 @@ describe('HarnessToolsService', () => {
     })
 
     it('refuses the open when search is disabled', async () => {
-      const harnessResult = await toolsOf(false).execute(
+      const harnessToolOutcome = await toolsOf(false).execute(
         aToolCall('open_note', { path: TODO }),
         turn,
       )
 
-      expect(harnessResult.result).toBe('searching the vault is turned off in settings')
+      expect(harnessToolOutcome.result).toBe('searching the vault is turned off in settings')
     })
   })
 

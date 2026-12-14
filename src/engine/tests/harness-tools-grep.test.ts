@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { TurnState } from '../tools/outcomes/harness-result'
+import { TurnState } from '../tools/outcomes/harness-tool-outcome'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { aTurnState } from '../../testUtils/engine/engine-builders'
@@ -30,9 +30,9 @@ describe('HarnessToolsService', () => {
 
   describe('when a grep matches notes', () => {
     it('runs a grep when grep_notes is called, naming the note and its count', async () => {
-      const harnessResult = await grep('roofing')
+      const harnessToolOutcome = await grep('roofing')
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         `${QUOTE} (1 match): the roofing quote came to 12k\nmatching tags: none`,
       )
     })
@@ -50,38 +50,43 @@ describe('HarnessToolsService', () => {
     })
 
     it('reports a grep as a step, naming the expression and the count', async () => {
-      const harnessResult = await grep('roofing')
+      const harnessToolOutcome = await grep('roofing')
 
-      expect(harnessResult.publishStepSummary?.detail).toBe('roofing in the whole vault — 1 note')
+      expect(harnessToolOutcome.publishStepSummary?.detail).toBe(
+        'roofing in the whole vault — 1 note',
+      )
     })
 
     it('returns paths alone when paths_only is asked for', async () => {
-      const harnessResult = await grep('roofing', { paths_only: true })
+      const harnessToolOutcome = await grep('roofing', { paths_only: true })
 
-      expect(harnessResult.result).toBe(`${QUOTE}\nmatching tags: none`)
+      expect(harnessToolOutcome.result).toBe(`${QUOTE}\nmatching tags: none`)
     })
 
     it('narrows to the folder when path_pattern is given', async () => {
-      const harnessResult = await grep('the', { path_pattern: 'Quotes/*.md', paths_only: true })
+      const harnessToolOutcome = await grep('the', {
+        path_pattern: 'Quotes/*.md',
+        paths_only: true,
+      })
 
-      expect(harnessResult.result).toBe(`${QUOTE}\nmatching tags: none`)
+      expect(harnessToolOutcome.result).toBe(`${QUOTE}\nmatching tags: none`)
     })
 
     it('narrows to the listed notes when paths is given', async () => {
-      const harnessResult = await grep('the', { paths: [QUOTE], paths_only: true })
+      const harnessToolOutcome = await grep('the', { paths: [QUOTE], paths_only: true })
 
-      expect(harnessResult.result).toBe(`${QUOTE}\nmatching tags: none`)
+      expect(harnessToolOutcome.result).toBe(`${QUOTE}\nmatching tags: none`)
     })
 
     it('orders hits by modified, newest first, when no sort is sent', async () => {
       vault.withNote('A/older.md', 'roofing', 1).withNote('Z/newer.md', 'roofing', 3)
 
-      const harnessResult = await grep('roofing', {
+      const harnessToolOutcome = await grep('roofing', {
         paths: ['A/older.md', 'Z/newer.md'],
         paths_only: true,
       })
 
-      expect(harnessResult.result).toBe('Z/newer.md\nA/older.md\nmatching tags: none')
+      expect(harnessToolOutcome.result).toBe('Z/newer.md\nA/older.md\nmatching tags: none')
     })
   })
 
@@ -89,9 +94,9 @@ describe('HarnessToolsService', () => {
     it('ends the result with the matching tags block', async () => {
       vault.withTags(QUOTE, ['#roofing/quotes'])
 
-      const harnessResult = await grep('roofing', { paths_only: true })
+      const harnessToolOutcome = await grep('roofing', { paths_only: true })
 
-      expect(harnessResult.result).toBe(`${QUOTE}\nmatching tags:\n#roofing/quotes - 1 note`)
+      expect(harnessToolOutcome.result).toBe(`${QUOTE}\nmatching tags:\n#roofing/quotes - 1 note`)
     })
   })
 
@@ -101,18 +106,18 @@ describe('HarnessToolsService', () => {
     })
 
     it('leaves the excluded notes out of the result', async () => {
-      const harnessResult = await grep('roofing', {
+      const harnessToolOutcome = await grep('roofing', {
         exclude_path_pattern: '0 - Meta/**',
         paths_only: true,
       })
 
-      expect(harnessResult.result).toBe(`${QUOTE}\nmatching tags: none`)
+      expect(harnessToolOutcome.result).toBe(`${QUOTE}\nmatching tags: none`)
     })
 
     it('names the exclusion in the step line', async () => {
-      const harnessResult = await grep('roofing', { exclude_path_pattern: '0 - Meta/**' })
+      const harnessToolOutcome = await grep('roofing', { exclude_path_pattern: '0 - Meta/**' })
 
-      expect(harnessResult.publishStepSummary?.detail).toBe(
+      expect(harnessToolOutcome.publishStepSummary?.detail).toBe(
         'roofing in the whole vault excluding 0 - Meta/** — 1 note',
       )
     })
@@ -120,9 +125,9 @@ describe('HarnessToolsService', () => {
 
   describe('when a grep matches nothing', () => {
     it('says no note contains the pattern when every note was read', async () => {
-      const harnessResult = await grep('plumbing')
+      const harnessToolOutcome = await grep('plumbing')
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         'no notes contain plumbing. Grep matches the words you give it, not what the notes are ' +
           'about: grep once more for the words a note would use instead, as one alternation, ' +
           'or glob for the notes the question covers and read them\nmatching tags: none',
@@ -132,9 +137,9 @@ describe('HarnessToolsService', () => {
     // Unqualified, this reads as an answer about the vault, and a model that
     // believes the tag exists nowhere stops looking instead of widening.
     it('says which narrowing found nothing, so the miss is not read as the vault', async () => {
-      const harnessResult = await grep('plumbing', { path_pattern: 'Quotes/*.md' })
+      const harnessToolOutcome = await grep('plumbing', { path_pattern: 'Quotes/*.md' })
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         'no notes in Quotes/*.md contain plumbing; the search read 1 note there and went no ' +
           'wider. Grep matches the words you give it, not what the notes are about: grep that ' +
           'span once more for the words a note would use instead, as one alternation, or read ' +
@@ -143,9 +148,9 @@ describe('HarnessToolsService', () => {
     })
 
     it('names the narrowing that matched none, so the text is not read as absent', async () => {
-      const harnessResult = await grep('roofing', { path_pattern: 'Nowhere/*.md' })
+      const harnessToolOutcome = await grep('roofing', { path_pattern: 'Nowhere/*.md' })
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         'no notes to search: Nowhere/*.md matched none, so nothing was read for the pattern\n' +
           'matching tags: none',
       )
@@ -155,29 +160,29 @@ describe('HarnessToolsService', () => {
     // steps: the model reads "matched none" as a fact about the vault and
     // rewrites the parts that were never wrong.
     it('says why a folder-shaped narrowing could never match', async () => {
-      const harnessResult = await grep('roofing', { path_pattern: 'Quotes' })
+      const harnessToolOutcome = await grep('roofing', { path_pattern: 'Quotes' })
 
-      expect(harnessResult.result).toContain('this matches notes, not folders')
+      expect(harnessToolOutcome.result).toContain('this matches notes, not folders')
     })
 
     it('reads a brace list in a narrowing, so it admits the notes it names', async () => {
-      const harnessResult = await grep('roofing', { path_pattern: '{Quotes,Lists}/*.md' })
+      const harnessToolOutcome = await grep('roofing', { path_pattern: '{Quotes,Lists}/*.md' })
 
-      expect(harnessResult.result).toContain('Quotes/roofing.md')
+      expect(harnessToolOutcome.result).toContain('Quotes/roofing.md')
     })
   })
 
   describe('when the expression is invalid', () => {
     it('refuses an invalid expression by saying so, rather than failing the turn', async () => {
-      const harnessResult = await grep('roofing(')
+      const harnessToolOutcome = await grep('roofing(')
 
-      expect(harnessResult.result).toBe('roofing( is not a valid regular expression')
+      expect(harnessToolOutcome.result).toBe('roofing( is not a valid regular expression')
     })
 
     it('reports the invalid expression as a refusal', async () => {
-      const harnessResult = await grep('roofing(')
+      const harnessToolOutcome = await grep('roofing(')
 
-      expect(harnessResult.publishStepSummary?.refused).toBe(true)
+      expect(harnessToolOutcome.publishStepSummary?.refused).toBe(true)
     })
   })
 
@@ -215,12 +220,12 @@ describe('HarnessToolsService', () => {
     })
 
     it('refuses the grep when search is disabled', async () => {
-      const harnessResult = await toolsOf(false).execute(
+      const harnessToolOutcome = await toolsOf(false).execute(
         aToolCall('grep_notes', { pattern: 'roofing' }),
         turn,
       )
 
-      expect(harnessResult.result).toBe('searching the vault is turned off in settings')
+      expect(harnessToolOutcome.result).toBe('searching the vault is turned off in settings')
     })
   })
 

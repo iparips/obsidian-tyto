@@ -1,8 +1,8 @@
 import { ToolCall } from '../../model/providers/models/tool-call'
 import { RelativeDateResolver, ResolvedDate, Today } from '../../model'
 import { DailyNoteFinder, NoteDate } from '../../search'
-import { HarnessResult, Refusal, TurnState } from './outcomes/harness-result'
-import { TextResult } from './outcomes/harness-results'
+import { HarnessToolOutcome, Refusal, TurnState } from './outcomes/harness-tool-outcome'
+import { TextReturned } from './outcomes/harness-tool-outcomes'
 import { ProgressLine } from '../progress-line'
 
 const YEAR_ASSUMED =
@@ -25,7 +25,7 @@ export class DateToolService {
     return Today.of(this.nowFn())
   }
 
-  resolve(call: ToolCall, turn: TurnState): HarnessResult {
+  resolve(call: ToolCall, turn: TurnState): HarnessToolOutcome {
     const phrase = call.argument('phrase')
     const now = this.nowFn()
     const resolution = new RelativeDateResolver(now).resolve(phrase)
@@ -33,7 +33,7 @@ export class DateToolService {
       case 'day':
         return this.resolveDay(resolution, turn, now)
       case 'span':
-        return new TextResult(
+        return new TextReturned(
           resolution.describe(),
           ProgressLine.resolved(phrase, resolution.isoRange()),
         )
@@ -42,10 +42,10 @@ export class DateToolService {
     }
   }
 
-  private resolveDay(day: ResolvedDate, turn: TurnState, now: Date): HarnessResult {
+  private resolveDay(day: ResolvedDate, turn: TurnState, now: Date): HarnessToolOutcome {
     const notes = this.findNotes(day, turn, now)
     if (notes !== null) turn.pathsReturnedByVault.recordPaths(notes.map((note) => note.path))
-    return new TextResult(
+    return new TextReturned(
       day.describe() + DateToolService.describeNotes(day, notes),
       ProgressLine.resolved(day.phrase, day.isoDate()),
     )

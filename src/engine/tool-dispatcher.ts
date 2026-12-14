@@ -6,8 +6,8 @@ import { NoteEditTool } from './tools/note-edit-tool'
 import { ToolCallOutcome } from './tool-call-outcome'
 import { SkillRepository } from '../skills'
 import { HarnessToolsService } from './tools/harness-tools-service'
-import { HarnessResult } from './tools/outcomes/harness-result'
-import { HarnessResultKind } from './tools/outcomes/harness-result-kind'
+import { HarnessToolOutcome } from './tools/outcomes/harness-tool-outcome'
+import { HarnessToolOutcomeKind } from './tools/outcomes/harness-tool-outcome-kind'
 import { NoteOpenedByObsidianCommand } from '../commands/models/note-opened-by-obsidian-command'
 import { CurrentTurnRepository } from './turn/repositories/current-turn-repository'
 import { TargetNoteResolver } from './note-binding/target-note-resolver'
@@ -187,28 +187,28 @@ export class ToolDispatcher {
 
   // ToolCall that a model wants the harness to execute
   private async callHarnessTool(call: ToolCall): Promise<ToolCallOutcome> {
-    const harnessResult: HarnessResult = await this.harnessToolsService.execute(
+    const harnessToolOutcome: HarnessToolOutcome = await this.harnessToolsService.execute(
       call,
       this.currentTurnRepository,
     )
-    this.publishStepSummary(call, harnessResult)
-    this.publishFurtherProgressLines(harnessResult)
-    return this.handleToolResult(harnessResult)
+    this.publishStepSummary(call, harnessToolOutcome)
+    this.publishFurtherProgressLines(harnessToolOutcome)
+    return this.handleToolResult(harnessToolOutcome)
   }
 
   // What the panel shows either way, so the handling below is only about what
   // this dispatcher does next. A refusing tool names its reason but not itself,
   // so the call it came from is attached here rather than at each of the many
   // places that build one.
-  private publishStepSummary(call: ToolCall, harnessResult: HarnessResult): void {
-    const step = harnessResult.publishStepSummary
+  private publishStepSummary(call: ToolCall, harnessToolOutcome: HarnessToolOutcome): void {
+    const step = harnessToolOutcome.publishStepSummary
     if (!step) return
     this.turnProgressPublisher.publishProgressLine(step.refused ? step.byTool(call.name) : step)
   }
 
-  private publishFurtherProgressLines(harnessResult: HarnessResult): void {
-    if (harnessResult.kind !== HarnessResultKind.Text) return
-    harnessResult.publishFurtherProgressLines.forEach((line) =>
+  private publishFurtherProgressLines(harnessToolOutcome: HarnessToolOutcome): void {
+    if (harnessToolOutcome.kind !== HarnessToolOutcomeKind.Text) return
+    harnessToolOutcome.publishFurtherProgressLines.forEach((line) =>
       this.turnProgressPublisher.publishProgressLine(line),
     )
   }
@@ -245,24 +245,25 @@ export class ToolDispatcher {
 
   // Exhaustive over the kinds, so a tool added without a branch here fails to
   // compile rather than falling through and appearing to do nothing.
-  private async handleToolResult(harnessResult: HarnessResult): Promise<ToolCallOutcome> {
-    switch (harnessResult.kind) {
-      case HarnessResultKind.Choice:
-        return this.chooseNote(harnessResult.presentChoiceToUser)
-      case HarnessResultKind.OpenNote:
-        return this.openModelChosenNote(harnessResult.openNoteAtPath)
-      case HarnessResultKind.ObsidianCommandRan:
-        return this.runObsidianCommand(harnessResult.recordNoteOpenedByObsidianCommand)
-      case HarnessResultKind.Text:
-        return ToolDispatcher.outcomeOf(harnessResult)
+  private async handleToolResult(harnessToolOutcome: HarnessToolOutcome): Promise<ToolCallOutcome> {
+    switch (harnessToolOutcome.kind) {
+      case HarnessToolOutcomeKind.Choice:
+        return this.chooseNote(harnessToolOutcome.presentChoiceToUser)
+      case HarnessToolOutcomeKind.OpenNote:
+        return this.openModelChosenNote(harnessToolOutcome.openNoteAtPath)
+      case HarnessToolOutcomeKind.ObsidianCommandRan:
+        return this.runObsidianCommand(harnessToolOutcome.recordNoteOpenedByObsidianCommand)
+      case HarnessToolOutcomeKind.Text:
+        return ToolDispatcher.outcomeOf(harnessToolOutcome)
     }
   }
 
   // A refused tool already published its step, so this only carries the reason
   // out to the loop that counts repeats.
-  private static outcomeOf(harnessResult: HarnessResult): ToolCallOutcome {
-    if (!harnessResult.publishStepSummary?.refused) return ToolCallOutcome.of(harnessResult.result)
-    return ToolCallOutcome.refused(harnessResult.result)
+  private static outcomeOf(harnessToolOutcome: HarnessToolOutcome): ToolCallOutcome {
+    if (!harnessToolOutcome.publishStepSummary?.refused)
+      return ToolCallOutcome.of(harnessToolOutcome.result)
+    return ToolCallOutcome.refused(harnessToolOutcome.result)
   }
 
   // The answer is the tool result, so the model reads it in the same turn

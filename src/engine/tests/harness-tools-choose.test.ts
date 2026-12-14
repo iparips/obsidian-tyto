@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { HarnessResult, TurnState } from '../tools/outcomes/harness-result'
-import { HarnessResultKind } from '../tools/outcomes/harness-result-kind'
+import { HarnessToolOutcome, TurnState } from '../tools/outcomes/harness-tool-outcome'
+import { HarnessToolOutcomeKind } from '../tools/outcomes/harness-tool-outcome-kind'
 import { ChoiceRequest } from '../waiting/choice-request'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
@@ -29,8 +29,10 @@ describe('HarnessToolsService', () => {
 
   // Narrows the union, so an assertion reads the request without a cast and a
   // result of the wrong kind fails as a missing shortlist rather than undefined.
-  const shortlistOf = (harnessResult: HarnessResult): ChoiceRequest | null =>
-    harnessResult.kind === HarnessResultKind.Choice ? harnessResult.presentChoiceToUser : null
+  const shortlistOf = (harnessToolOutcome: HarnessToolOutcome): ChoiceRequest | null =>
+    harnessToolOutcome.kind === HarnessToolOutcomeKind.Choice
+      ? harnessToolOutcome.presentChoiceToUser
+      : null
 
   describe('when a search has returned every candidate', () => {
     beforeEach(() => {
@@ -38,30 +40,30 @@ describe('HarnessToolsService', () => {
     })
 
     it('runs a choice when choose_note is called', async () => {
-      const harnessResult = await chooseNote([TODO, SHOPPING])
+      const harnessToolOutcome = await chooseNote([TODO, SHOPPING])
 
-      expect(shortlistOf(harnessResult)?.candidates).toEqual([TODO, SHOPPING])
+      expect(shortlistOf(harnessToolOutcome)?.candidates).toEqual([TODO, SHOPPING])
     })
 
     it('carries the purpose to the panel, so the user reads what they are agreeing to', async () => {
-      const harnessResult = await chooseNote([TODO])
+      const harnessToolOutcome = await chooseNote([TODO])
 
-      expect(shortlistOf(harnessResult)?.purpose).toBe('add an item')
+      expect(shortlistOf(harnessToolOutcome)?.purpose).toBe('add an item')
     })
 
     it('reports the choice as a step, naming how many notes were offered', async () => {
-      const harnessResult = await chooseNote([TODO, SHOPPING])
+      const harnessToolOutcome = await chooseNote([TODO, SHOPPING])
 
-      expect(harnessResult.publishStepSummary).toMatchObject({
+      expect(harnessToolOutcome.publishStepSummary).toMatchObject({
         label: 'Offered',
         detail: '2 notes to choose from',
       })
     })
 
     it('offers a shortlist of one, since one candidate is still the user to confirm', async () => {
-      const harnessResult = await chooseNote([TODO])
+      const harnessToolOutcome = await chooseNote([TODO])
 
-      expect(shortlistOf(harnessResult)?.candidates).toEqual([TODO])
+      expect(shortlistOf(harnessToolOutcome)?.candidates).toEqual([TODO])
     })
   })
 
@@ -71,47 +73,47 @@ describe('HarnessToolsService', () => {
     })
 
     it('offers only the candidates a search returned, so an invented path is dropped', async () => {
-      const harnessResult = await chooseNote([TODO, INVENTED])
+      const harnessToolOutcome = await chooseNote([TODO, INVENTED])
 
-      expect(shortlistOf(harnessResult)?.candidates).toEqual([TODO])
+      expect(shortlistOf(harnessToolOutcome)?.candidates).toEqual([TODO])
     })
 
     it('applies the cap after the filter, so a dropped path does not push a shortlist over it', async () => {
       turn.pathsReturnedByVault.recordPaths(EIGHT)
 
-      const harnessResult = await chooseNote([...EIGHT, INVENTED])
+      const harnessToolOutcome = await chooseNote([...EIGHT, INVENTED])
 
-      expect(shortlistOf(harnessResult)?.candidates).toHaveLength(8)
+      expect(shortlistOf(harnessToolOutcome)?.candidates).toHaveLength(8)
     })
   })
 
   describe('when no candidate was returned by a search', () => {
     it('refuses the call when no candidate was returned by a search, naming them', async () => {
-      const harnessResult = await chooseNote([INVENTED, SHOPPING])
+      const harnessToolOutcome = await chooseNote([INVENTED, SHOPPING])
 
-      expect(harnessResult.result).toBe(
+      expect(harnessToolOutcome.result).toBe(
         `no search returned ${INVENTED}, ${SHOPPING}; search before offering them`,
       )
     })
 
     it('offers nothing when no candidate was returned by a search', async () => {
-      const harnessResult = await chooseNote([INVENTED])
+      const harnessToolOutcome = await chooseNote([INVENTED])
 
-      expect(shortlistOf(harnessResult)).toBeNull()
+      expect(shortlistOf(harnessToolOutcome)).toBeNull()
     })
   })
 
   describe('when the paths list is empty', () => {
     it('refuses the call when the paths list is empty', async () => {
-      const harnessResult = await chooseNote([])
+      const harnessToolOutcome = await chooseNote([])
 
-      expect(harnessResult.result).toBe('offer at least one path a search returned')
+      expect(harnessToolOutcome.result).toBe('offer at least one path a search returned')
     })
 
     it('offers nothing when the paths list is empty', async () => {
-      const harnessResult = await chooseNote([])
+      const harnessToolOutcome = await chooseNote([])
 
-      expect(shortlistOf(harnessResult)).toBeNull()
+      expect(shortlistOf(harnessToolOutcome)).toBeNull()
     })
   })
 
@@ -121,15 +123,15 @@ describe('HarnessToolsService', () => {
     })
 
     it('refuses the call when more notes are offered than the cap, naming the cap', async () => {
-      const harnessResult = await chooseNote(NINE)
+      const harnessToolOutcome = await chooseNote(NINE)
 
-      expect(harnessResult.result).toBe('offer at most 8 notes; narrow your search first')
+      expect(harnessToolOutcome.result).toBe('offer at most 8 notes; narrow your search first')
     })
 
     it('offers nothing rather than truncating when the cap is exceeded', async () => {
-      const harnessResult = await chooseNote(NINE)
+      const harnessToolOutcome = await chooseNote(NINE)
 
-      expect(shortlistOf(harnessResult)).toBeNull()
+      expect(shortlistOf(harnessToolOutcome)).toBeNull()
     })
   })
 
@@ -141,12 +143,12 @@ describe('HarnessToolsService', () => {
     it('refuses the call when search is disabled', async () => {
       turn.pathsReturnedByVault.recordPaths([TODO])
 
-      const harnessResult = await toolsOf(false).execute(
+      const harnessToolOutcome = await toolsOf(false).execute(
         aToolCall('choose_note', { paths: [TODO], purpose: 'add an item' }),
         turn,
       )
 
-      expect(harnessResult.result).toBe('searching the vault is turned off in settings')
+      expect(harnessToolOutcome.result).toBe('searching the vault is turned off in settings')
     })
   })
 

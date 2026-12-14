@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { aToolCall } from '../../testUtils/builders'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { TurnState } from '../tools/outcomes/harness-result'
+import { TurnState } from '../tools/outcomes/harness-tool-outcome'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ToolCall } from '../../model/providers/models/tool-call'
 import { aTurnState } from '../../testUtils/engine/engine-builders'

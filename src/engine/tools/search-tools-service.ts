@@ -13,8 +13,8 @@ import { GrepRequest } from '../../search/models/grep-request'
 import { GrepResult } from '../../search/models/grep-result'
 import { ResultOrder } from '../../search/models/result-order'
 import { TagListResult } from '../../search/models/tag-list-result'
-import { HarnessResult, Refusal, TurnState } from './outcomes/harness-result'
-import { TextResult } from './outcomes/harness-results'
+import { HarnessToolOutcome, Refusal, TurnState } from './outcomes/harness-tool-outcome'
+import { TextReturned } from './outcomes/harness-tool-outcomes'
 import { ProgressLine } from '../progress-line'
 import { SkillsFolder } from '../../skills'
 
@@ -32,20 +32,20 @@ export class SearchToolsService {
     private nowFn: () => Date = () => new Date(),
   ) {}
 
-  glob(call: ToolCall, turn: TurnState): HarnessResult {
+  glob(call: ToolCall, turn: TurnState): HarnessToolOutcome {
     const pattern = call.argument('pattern')
     const result = this.noteGlob.find(pattern, SearchToolsService.orderOf(call))
     turn.pathsReturnedByVault.recordPaths(result.paths)
     turn.pathsFoundBySearch.recordPaths(
       SearchToolsService.getPathsOutside(SkillsFolder.at(this.skillsPathFn()), result.paths),
     )
-    return new TextResult(
+    return new TextReturned(
       SearchReport.ofGlob(pattern, result),
       ProgressLine.globbed(pattern, result.total),
     )
   }
 
-  async grep(call: ToolCall, turn: TurnState): Promise<HarnessResult> {
+  async grep(call: ToolCall, turn: TurnState): Promise<HarnessToolOutcome> {
     const today = this.nowFn()
     const span = SearchToolsService.spanOf(call, turn, today)
     if (span.hasFailed()) return Refusal.of(span.message)
@@ -70,10 +70,10 @@ export class SearchToolsService {
 
   // No TurnState, unlike glob and grep: nothing it returns is a path, so
   // nothing it returned becomes a note the model may open.
-  listTags(call: ToolCall): HarnessResult {
+  listTags(call: ToolCall): HarnessToolOutcome {
     const filter = call.optionalArgument('filter') ?? null
     const result = this.tagReader.findTags(filter)
-    return new TextResult(
+    return new TextReturned(
       TagReport.buildReport(filter, result),
       ProgressLine.listedTags(filter, result.total),
     )
@@ -85,12 +85,12 @@ export class SearchToolsService {
     tags: TagListResult,
     turn: TurnState,
     skillsFolder: SkillsFolder,
-  ): HarnessResult {
+  ): HarnessToolOutcome {
     const paths = result.hits.map((hit) => hit.path)
     turn.pathsReturnedByVault.recordPaths(paths)
     turn.pathsFoundBySearch.recordPaths(SearchToolsService.getPathsOutside(skillsFolder, paths))
     const scope = request.scopeDescription()
-    return new TextResult(
+    return new TextReturned(
       `${SearchToolsService.reportOf(request, result, scope)}\n${TagReport.buildMatchingBlock(tags)}`,
       ProgressLine.grepped(request.pattern, scope, result.total),
     )
