@@ -15,7 +15,7 @@ const ANSWER_TOOL = 'answer_from_search'
 // text is wrong whatever the search found. The other two need a search that
 // returned paths: one that matched nothing leaves nothing to answer from and
 // nothing to cite, and a turn ending in text is then the honest ending.
-export class SearchAnswerVerdict {
+export class ReplyCorrection {
   private constructor(private readonly correction: string | null) {}
 
   // A spoken call is checked before the search, because it is a call the model
@@ -25,13 +25,13 @@ export class SearchAnswerVerdict {
     reply: string,
     pathsFound: PathsReturnedByVaultRepository,
     notesWritten: readonly string[],
-  ): SearchAnswerVerdict {
+  ): ReplyCorrection {
     const spoken = SpokenToolCall.inReply(reply)
-    if (spoken.wasSpoken()) return new SearchAnswerVerdict(spoken.message())
+    if (spoken.wasSpoken()) return new ReplyCorrection(spoken.message())
     // A turn that wrote to a note has its result in the note, so its reply is a
     // receipt rather than an answer and neither search rule applies.
-    if (notesWritten.length > 0 || !pathsFound.foundAnything()) return new SearchAnswerVerdict(null)
-    return new SearchAnswerVerdict(SearchAnswerVerdict.corrected(reply, pathsFound))
+    if (notesWritten.length > 0 || !pathsFound.foundAnything()) return new ReplyCorrection(null)
+    return new ReplyCorrection(ReplyCorrection.corrected(reply, pathsFound))
   }
 
   // The tool comes first: an answer sent through the tool is checked for its
@@ -43,7 +43,7 @@ export class SearchAnswerVerdict {
   ): string | null {
     const uncited = UncitedReply.inReply(reply, pathsFound.pathsLongestFirst())
     if (uncited.hasUncitedPaths()) return uncited.message()
-    return SearchAnswerVerdict.wrongEndingMessage()
+    return ReplyCorrection.wrongEndingMessage()
   }
 
   // A reply that cited everything correctly still went out as text rather than

@@ -1,6 +1,6 @@
 import { ToolCall } from '../../model/providers/models/tool-call'
 import { EditOperation } from '../note-editing/note-editor'
-import { ApplyResult, TargetNoteWriter } from '../note-editing/target-note-writer'
+import { WriteOutcome, TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteChoiceService } from '../waiting/note-choice-service'
 import { NoteOperationParser } from '../note-editing/note-operation-parser'
 import { OpenNote } from '../note-editing/open-note'
@@ -135,7 +135,7 @@ export class NoteEditTool {
 
   // The record is what lets the next trust test flush this view before it
   // compares, so it is written here rather than left to the caller to remember.
-  private async writeRecordingThePath(note: OpenNote, op: EditOperation): Promise<ApplyResult> {
+  private async writeRecordingThePath(note: OpenNote, op: EditOperation): Promise<WriteOutcome> {
     const wroteThroughEditor = this.currentTurnRepository.wasWrittenThroughEditor(note.path)
     const result = await this.targetNoteWriter.write(note, op, wroteThroughEditor)
     if (result.applied && result.wroteThrough === 'editor')
