@@ -63,6 +63,8 @@ Scenario: the developer wants last week's report without having run it last week
 
 Recommend local only. The evaluation decides whether the report earns a place in CI.
 
+Revisited 2026-12-14: CI as well. With the code city gone, CI needs no Java, and the report takes under a minute. The Build workflow runs it in a job of its own beside the build, which findings never fail, and uploads reports/ as an artefact with priorities.md on the run's summary page.
+
 ### D4: How is CodeCharta's ccsh installed? [resolved 2026-12-13]
 
 A global install, pinned to a version the developer page names. The user took the recommendation.

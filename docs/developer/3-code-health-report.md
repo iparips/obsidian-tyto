@@ -1,6 +1,6 @@
 # Code Health Report
 
-bun run report runs coverage, fallow and a report-only lint over the repo, builds a page from their results, and writes everything under reports/, which git ignores. It is local only: verify, lint and CI do not run it.
+bun run report runs coverage, fallow and a report-only lint over the repo, builds a page from their results, and writes everything under reports/, which git ignores. verify and lint do not run it. The Build workflow does, beside the build and never failing it.
 
 ## Running It
 
@@ -60,6 +60,14 @@ reports/
 ## Working From The Priorities
 
 reports/priorities.md ranks source files by what their findings cost, raised by how often each file changed in the last quarter. It lists every source file with a finding, highest score first, in three sections: Priority 1 to fix first, Priority 2 next, Priority 3 when passing. Each file lists its findings worst first, with the lines to start at. Work down it from the top, fix a file whole, and run bun run report again to re-rank. The weights are stated at the top of the file.
+
+## Reading It On GitHub
+
+Every push to main and every pull request runs the report in the Build workflow's report job.
+
+- The run's summary page shows priorities.md, so the ranking reads without a download.
+- The code-health-report artefact holds the whole reports/ folder for 30 days. Download it, unzip it, and open index.html from disk.
+- Findings never fail the job. A tool that fails does, and the report and artefact are still written from the tools that ran.
 
 ## What It Does Not Check
 

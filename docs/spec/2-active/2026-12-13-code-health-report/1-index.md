@@ -17,7 +17,7 @@ The CodeCharta code city was built and later removed: the health report page rep
 
 - [0-prompt-design.md](0-prompt-design.md) - the prompt that handed the design to a fresh session; spent
 - [2-requirements.md](2-requirements.md) - what the report runs, what it writes, and what waits for the evaluation
-- [3-decisions.md](3-decisions.md) - seven decisions, all resolved: coverage in verify, churn windows, CI, installing ccsh, lint limits, security tools, and D7 on linting tests, taken by default
+- [3-decisions.md](3-decisions.md) - seven decisions, all resolved: coverage in verify, churn windows, CI (revisited: the report now runs in CI), installing ccsh, lint limits, security tools, and D7 on linting tests, taken by default
 - [4-acceptance-criteria.md](4-acceptance-criteria.md) - the checks a person runs: offline, clean tree, the two maps, measured coverage, missing Java, a failing tool, the evaluation
 - [design/1-index.md](design/1-index.md) - the report script, its exit-code rule and churn windows, every config change, and what each tool did on Tyto
 - [0-prompt-build.md](0-prompt-build.md) - the prompt handing the build to a fresh session
