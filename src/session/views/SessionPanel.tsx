@@ -1,5 +1,4 @@
 import { useState } from 'preact/hooks'
-import { TurnResult } from '../../engine'
 import { HistoryList } from './history/HistoryList'
 import { PanelItem } from '../models/panel-state'
 import { PanelHeader } from './PanelHeader'
@@ -15,10 +14,10 @@ import { EngineEventPorts, useEngineEvents } from './hooks/useEngineEvents'
 import { RecordedHistoryPorts, useRecordedHistory } from './hooks/useRecordedHistory'
 import { TargetNotePorts, useTargetNote } from './hooks/useTargetNote'
 import { ModelCallPorts, useModelCalls } from './hooks/useModelCalls'
+import { TurnRunnerPorts, useTurnRunner } from './hooks/useTurnRunner'
 import { InputRow } from './InputRow'
 import { RecordingStrip } from './RecordingStrip'
 import { TytoSettings } from '../../settings'
-import { TurnEndingKind } from '../../model'
 import { TranscriptSource } from '../transcript/models/transcript-source'
 import { Transcript } from '../transcript/transcript'
 import { MarkdownRenderFn } from './markdown-render'
@@ -32,19 +31,12 @@ export interface SessionPanelProps
     EngineEventPorts,
     TargetNotePorts,
     RecordedHistoryPorts,
-    ModelCallPorts {
-  processUtterance: (text: string) => Promise<TurnResult>
+    ModelCallPorts,
+    TurnRunnerPorts {
   // The engine owns the running turn's cancellation, so the panel asks rather
   // than holding it.
   cancelTurn?: () => void
   startNewSession?: () => void
-  // Notices rather than records: only the plugin knows whether the panel is on
-  // screen, so it decides what a turn is worth telling the user (FR22, FR23).
-  // Each carries what its notice says, and a cancel calls neither, because the
-  // user stopped it and already knows. The record is the recorder's, and
-  // follows the history rather than the turn's end.
-  notifySucceeded?: (summary: string) => void
-  notifyFailed?: (message: string) => void
   // What a restored session already holds, empty for a session that starts
   // fresh. Settled and set idle on the way in, since no turn is running after
   // a load (FR5, FR6).
@@ -58,6 +50,15 @@ export interface SessionPanelProps
   renderMarkdownFn?: MarkdownRenderFn
 }
 
+// A handler the panel starts and does not wait on. The work reports through
+// dispatch and the notices, so there is no promise left for a caller to read;
+// this says so once rather than at each attribute.
+const fireAndForget =
+  <T extends unknown[]>(handlerFn: (...args: T) => Promise<unknown>) =>
+  (...args: T) => {
+    void handlerFn(...args)
+  }
+
 export const SessionPanel = (props: SessionPanelProps) => {
   const [state, dispatch] = useRecordedHistory(props, props.entries ?? [])
   const asking = state.phase === 'asking'
@@ -68,39 +69,7 @@ export const SessionPanel = (props: SessionPanelProps) => {
   // promise the panel settles rather than a channel the publisher lacks.
   const { settleChoice, settleQuestion } = useParkedAnswers(props, dispatch)
 
-  // A handler the panel starts and does not wait on. The work reports through
-  // dispatch and the notices, so there is no promise left for a caller to read;
-  // this says so once rather than at each attribute.
-  const fireAndForget =
-    <T extends unknown[]>(handlerFn: (...args: T) => Promise<unknown>) =>
-    (...args: T) => {
-      void handlerFn(...args)
-    }
-
-  // A cancelled turn tells nobody: the user is the one who stopped it, so they
-  // already know (FR28).
-  const runTurn = async (text: string, transcriptionMs?: number) => {
-    dispatch({ type: 'transcript', text, target: targetNote, transcriptionMs })
-    const result = await props.processUtterance(text)
-    const outcome = result.outcome
-    // Ahead of the shape-first branches, since an answered ending is a success
-    // and would otherwise take the summary branch and write a second entry.
-    if (result.answered() && outcome.succeeded()) {
-      dispatch({ type: 'turnAnswered' })
-      props.notifySucceeded?.(outcome.value)
-    } else if (outcome.succeeded()) {
-      dispatch({ type: 'summary', text: outcome.value })
-      props.notifySucceeded?.(outcome.value)
-    } else if (outcome.wasCancelled()) {
-      dispatch({ type: 'turnCancelled', notesWritten: outcome.notesWritten })
-    } else if (result.kind === TurnEndingKind.Exhausted) {
-      dispatch({ type: 'turnExhausted', summary: result.closingSummary, message: outcome.message })
-      props.notifyFailed?.(outcome.message)
-    } else {
-      dispatch({ type: 'failed', step: outcome.step, message: outcome.message })
-      props.notifyFailed?.(outcome.message)
-    }
-  }
+  const runTurn = useTurnRunner(props, targetNote, dispatch)
 
   const recorded = useRecording(props, state.phase, dispatch, runTurn)
   const recordingLevel = useRecordingLevel(() => props.recorder.stream())
