@@ -88,4 +88,17 @@ describe('TurnAskersService', () => {
       expect(await choosing('confirm', [TODO])).toBeNull()
     })
   })
+
+  describe('when the turn asks the user a question', () => {
+    it('returns the answer the panel gave to the question asker', async () => {
+      const askers = askersOf('confirm')
+      askers.questions.subscribe(() => Promise.resolve('the blue one'))
+
+      const answer = await askers
+        .userQuestionService(new TurnCancellationController())
+        .answerTo({ question: 'Which shirt?', suggestions: [] })
+
+      expect(answer).toBe('the blue one')
+    })
+  })
 })

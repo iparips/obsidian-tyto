@@ -104,4 +104,17 @@ describe('Transcript', () => {
       expect(document).toContain('Error (chat): Tyto was refused the same thing twice')
     })
   })
+
+  // The last step has no step after it to carry what followed, so a retarget
+  // appended once the session went idle is written in its Harness block.
+  describe('a retarget after the session went idle', () => {
+    it("writes the note in the Harness block of the session's last step", () => {
+      const session = twoSteps()
+      const moved = ChatMessage.system('The session moved to Lists/todo.md.')
+
+      const document = documentOf({ ...session, history: [...session.history, moved] })
+
+      expect(document).toContain('- The session moved to Lists/todo.md.\n- Outcome: exhausted')
+    })
+  })
 })

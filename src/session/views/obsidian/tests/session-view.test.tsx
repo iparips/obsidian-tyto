@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorkspaceLeaf } from 'obsidian'
-import { SessionView } from '../session-view'
+import { SessionView, VIEW_TYPE_SESSION } from '../session-view'
+import { TYTO_ICON } from '../tyto-icon'
 import { SessionPanelProps } from '../../SessionPanel'
 
 // Obsidian reopens the leaf itself on restart, so onOpen is where a session
@@ -141,6 +142,24 @@ describe('SessionView', () => {
       await view.onOpen()
 
       expect(view.hasSession()).toBe(false)
+    })
+  })
+
+  describe('when the workspace reads the view', () => {
+    beforeEach(() => {
+      view = new SessionView({} as WorkspaceLeaf)
+    })
+
+    it('names its view type', () => {
+      expect(view.getViewType()).toBe(VIEW_TYPE_SESSION)
+    })
+
+    it('names itself Tyto session', () => {
+      expect(view.getDisplayText()).toBe('Tyto session')
+    })
+
+    it('names its icon', () => {
+      expect(view.getIcon()).toBe(TYTO_ICON)
     })
   })
 })

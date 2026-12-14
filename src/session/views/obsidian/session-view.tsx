@@ -7,11 +7,6 @@ import { MarkdownRenderFn } from '../markdown-render'
 
 export const VIEW_TYPE_SESSION = 'tyto-session'
 
-// What the view cannot answer for itself: whether a session was left behind,
-// and what its props are. Only the plugin reaches the store. It takes the view
-// back because a session's props carry the action that rebinds this view.
-type RestoreSessionFn = (view: SessionView) => Promise<SessionPanelProps | null>
-
 export class SessionView extends ItemView {
   private container: HTMLElement | null = null
   // Built on first render rather than as a field, so it reads this.app after
@@ -28,9 +23,9 @@ export class SessionView extends ItemView {
 
   constructor(
     leaf: WorkspaceLeaf,
-    // Absent for a view built before the plugin can restore, which renders
-    // empty as it did before.
-    private restoreSessionFn?: RestoreSessionFn,
+    // The session left behind, as props carrying the action that rebinds this
+    // view; only the plugin reaches the store. Absent before it can restore.
+    private restoreSessionFn?: (view: SessionView) => Promise<SessionPanelProps | null>,
   ) {
     super(leaf)
   }

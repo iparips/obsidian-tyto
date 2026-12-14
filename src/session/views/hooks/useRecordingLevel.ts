@@ -66,6 +66,8 @@ export const useRecordingLevel = (
 
   // One frame's work: count the clock, read the level, and let go once there is
   // nothing left to read.
+  // The placeholder is overwritten on the next line before anything reads it.
+  /* v8 ignore next */
   const readFrame = useRef(() => {})
   readFrame.current = () => {
     const stream = readStream.current()

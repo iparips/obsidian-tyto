@@ -23,7 +23,7 @@ export interface EngineEventPorts extends ModelCallPorts {
   onTargetNoteChanged?(listener: (report: RetargetReport) => void): () => void
 }
 
-// Eight subscriptions the panel only forwards to the reducer, wired once. They
+// Seven subscriptions the panel only forwards to the reducer, wired once. They
 // share a shape, so listing them here leaves the component holding the state
 // and the markup rather than the plumbing.
 export const useEngineEvents = (

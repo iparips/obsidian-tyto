@@ -137,4 +137,15 @@ describe('SessionProgress', () => {
       expect(modelCalls).toEqual([{ inFlight: false, durationMs: 4200 }])
     })
   })
+
+  describe('when the turn runs low', () => {
+    it('publishes the warning', () => {
+      const warnings: string[] = []
+      listeners.warnings.subscribe((text) => warnings.push(text))
+
+      publisherOf().runningLowFn('Tyto is near its step limit.')
+
+      expect(warnings).toEqual(['Tyto is near its step limit.'])
+    })
+  })
 })

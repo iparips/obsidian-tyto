@@ -88,6 +88,8 @@ export const useRecording = (
   // Anything that ends a recording other than the user sends what it captured:
   // the OS interrupting a dictation is not the user choosing to lose it.
   // Read through a ref so the listener subscribes once, not once per render.
+  // The placeholder is overwritten on the next line before anything reads it.
+  /* v8 ignore next */
   const endRecording = useRef(() => {})
   endRecording.current = () => {
     if (phase !== 'recording') return

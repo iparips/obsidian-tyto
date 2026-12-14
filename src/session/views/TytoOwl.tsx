@@ -43,6 +43,8 @@ export const TytoOwl = () => (
     className="tyto-owl"
     viewBox="0 0 100 100"
     role="img"
+    // The HTML is the TYTO_OWL_PATHS constant above, never model or vault text.
+    // fallow-ignore-next-line security-sink
     dangerouslySetInnerHTML={{ __html: `<title>Tyto owl</title>${TYTO_OWL_PATHS}` }}
   />
 )
