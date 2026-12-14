@@ -106,7 +106,7 @@ export default [
     // This file stands in for Obsidian, so it cannot reach for Obsidian's
     // own globals: createDiv() is the thing it is mocking, and so is the
     // moment Obsidian bundles, which only the mock imports from the package.
-    files: ['src/testUtils/__mocks__/obsidian.ts'],
+    files: ['src/testUtils/__mocks__/**/*.ts'],
     rules: {
       'obsidianmd/prefer-create-el': 'off',
       '@typescript-eslint/no-restricted-imports': 'off',
