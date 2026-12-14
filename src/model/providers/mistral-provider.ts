@@ -49,7 +49,20 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
     listener?: ChatStreamListener,
     toolChoice: ToolChoice = 'auto',
   ): Promise<Outcome<ChatTurn>> {
-    const payload = {
+    const body = JSON.stringify(this.buildPayload(messages, tools, toolChoice))
+    listener?.markRequestSent()
+    const turn = await this.request(
+      'chat',
+      '/chat/completions',
+      { body, headers: { 'Content-Type': 'application/json' }, signal },
+      (response) => MistralProvider.readStream(response, listener),
+    )
+    if (!turn.succeeded()) return Outcomes.relay(turn)
+    return Outcomes.success(turn.value as ChatTurn)
+  }
+
+  private buildPayload(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice) {
+    return {
       model: this.editModel,
       // A message saying nothing is dropped rather than sent: the API rejects
       // one outright, and a session restored from a record written before the
@@ -62,16 +75,6 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
       ...(this.reasoningEffort === '' ? {} : { reasoning_effort: this.reasoningEffort }),
       stream: true,
     }
-    const body = JSON.stringify(payload)
-    listener?.markRequestSent()
-    const turn = await this.request(
-      'chat',
-      '/chat/completions',
-      { body, headers: { 'Content-Type': 'application/json' }, signal },
-      (response) => MistralProvider.readStream(response, listener),
-    )
-    if (!turn.succeeded()) return Outcomes.relay(turn)
-    return Outcomes.success(turn.value as ChatTurn)
   }
 
   // An abort or a broken body rejects a read here, inside request's try, so
@@ -102,6 +105,8 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
     readFn: (response: Response) => Promise<unknown> = (response) => response.json(),
   ): Promise<Outcome<unknown>> {
     try {
+      // The origin is the API_BASE constant, and both callers pass a literal path.
+      // fallow-ignore-next-line security-sink
       const response = await fetch(`${API_BASE}${path}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${this.apiKey}`, ...init.headers },
@@ -110,11 +115,15 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
       })
       return await this.parseResponse(step, response, readFn)
     } catch (error) {
-      // An abort is the user stopping the turn, not the request failing, so it
-      // is reported as its own outcome rather than as a chat failure.
-      if (MistralProvider.wasAborted(error)) return Outcomes.cancelled(step)
-      return Outcomes.failure(step, `request failed: ${String(error)}`)
+      return MistralProvider.failureOf(step, error)
     }
+  }
+
+  // An abort is the user stopping the turn, not the request failing, so it
+  // is reported as its own outcome rather than as a chat failure.
+  private static failureOf(step: FailureStep, error: unknown): Outcome<unknown> {
+    if (MistralProvider.wasAborted(error)) return Outcomes.cancelled(step)
+    return Outcomes.failure(step, `request failed: ${String(error)}`)
   }
 
   private static wasAborted(error: unknown): boolean {
