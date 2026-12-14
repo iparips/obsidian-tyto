@@ -55,8 +55,8 @@ limits, naming, blocks and state, test shape. This file holds only what is
 specific to this repo.
 
 - A repository is any holder of state across calls, and its package states
-  the scope. Everything under engine/turn dies with the turn; the
-  session-scoped PathsReturnedByVaultRepository lives in TurnRunnerFactory.
+  the scope. Everything under engine/turn/repositories dies with the turn;
+  the session-scoped PathsReturnedByVaultRepository lives in TurnOpener.
 - Anything about commands carries the Obsidian prefix once it leaves
   commands/. A value read by both the model and the panel has
   descriptionForModel and descriptionForUser.

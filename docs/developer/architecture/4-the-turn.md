@@ -155,9 +155,10 @@ the target note and the chat history, kept for the session. The placement test
 for tools: a tool takes a ToolCall and returns a result, so NoteEditor, which
 takes an EditOperation, is not one.
 
-Everything under turn dies with the turn. The one repository that outlives it,
-PathsReturnedByVaultRepository, is session-scoped and lives in
-TurnRunnerFactory. It records every path the vault returned, a read included,
+Every repository under turn/repositories dies with the turn. TurnRunnerFactory,
+TurnOpener and ModelCaller in turn are session-scoped: they build or serve each
+turn. PathsReturnedByVaultRepository, the one repository that outlives a turn,
+lives in TurnOpener. It records every path the vault returned, a read included,
 so a note found in one turn can be opened in the next.
 
 CurrentTurnRepository holds a second, per-turn copy that glob and grep fill

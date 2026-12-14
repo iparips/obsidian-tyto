@@ -10,6 +10,7 @@ import { OpenNote } from '../../note-editing/open-note'
 import { ResolvedNote } from '../../note-binding/resolved-note'
 import { CurrentTurnRepository } from '../repositories/current-turn-repository'
 import { ModelRequestFactory } from '../model-request-factory'
+import { TargetResolved, NoNoteBound } from '../../note-binding/target-resolution'
 
 const NOTE = 'Lists/todo.md'
 
@@ -28,7 +29,7 @@ describe('ModelRequestFactory', () => {
     describe('when the turn is unbound', () => {
       it('builds a request with no note details', async () => {
         const factory = new ModelRequestFactory(
-          new CurrentTurnRepository(null),
+          new CurrentTurnRepository(new NoNoteBound()),
           aHarness(),
           aWriterReturning().writer,
         )
@@ -42,7 +43,9 @@ describe('ModelRequestFactory', () => {
     describe('when the turn targets a note it wrote through the editor', () => {
       it('reads the details with the editor flush allowed', async () => {
         const note = anOpenNote()
-        const repository = new CurrentTurnRepository(new ResolvedNote(note, new AgentsMdChain()))
+        const repository = new CurrentTurnRepository(
+          new TargetResolved(new ResolvedNote(note, new AgentsMdChain())),
+        )
         repository.recordWrittenThroughEditor(NOTE)
         const { writer, getDetails } = aWriterReturning(
           new NoteDetails(NOTE, '- [ ] milk', note.cursorAtStart),
@@ -58,7 +61,7 @@ describe('ModelRequestFactory', () => {
   describe('getToolSchemas', () => {
     describe('when the vault defines skills', () => {
       it('offers the guarded schemas carrying applicable_skills', () => {
-        const repository = new CurrentTurnRepository(null, [
+        const repository = new CurrentTurnRepository(new NoNoteBound(), [
           new Skill('journal', 'Writes the daily note.', 'Skills/journal.md'),
         ])
         const factory = new ModelRequestFactory(repository, aHarness(), aWriterReturning().writer)

@@ -4,6 +4,7 @@ import { AgentsMdChain, AgentsMdFile } from '../../agents'
 import { OpenNote } from '../note-editing/open-note'
 import { ResolvedNote } from '../note-binding/resolved-note'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
+import { TargetResolved, NoNoteBound } from '../note-binding/target-resolution'
 
 const aResolvedNote = (path: string, chain = new AgentsMdChain()): ResolvedNote => {
   const editor = new FakeEditor('# Note\n\nbody')
@@ -14,7 +15,7 @@ describe('CurrentTurnRepository', () => {
   let turn: CurrentTurnRepository
 
   beforeEach(() => {
-    turn = new CurrentTurnRepository(aResolvedNote('note.md'))
+    turn = new CurrentTurnRepository(new TargetResolved(aResolvedNote('note.md')))
   })
 
   describe('when the turn opens', () => {
@@ -37,7 +38,7 @@ describe('CurrentTurnRepository', () => {
 
   describe('when the session is unbound', () => {
     beforeEach(() => {
-      turn = new CurrentTurnRepository(null)
+      turn = new CurrentTurnRepository(new NoNoteBound())
     })
 
     it('reports itself unbound when it holds no note', () => {

@@ -2,6 +2,7 @@ import { EditorPosition } from 'obsidian'
 import { OpenNote } from '../../note-editing/open-note'
 import { AgentsMdChain } from '../../../agents'
 import { ResolvedNote } from '../../note-binding/resolved-note'
+import { OpenableResolution } from '../../note-binding/target-resolution'
 import { NotesOpenedCounter } from './notes-opened-counter'
 import { NotesChosenByUserRepository } from './notes-chosen-by-user-repository'
 import { NotesReadRepository } from './notes-read-repository'
@@ -22,10 +23,14 @@ export class CurrentTurnRepository {
   private editsApplied = 0
   private readonly writtenThroughEditor = new Set<string>()
 
+  // What the resolution found: the note, and its folders' instructions, when
+  // one is bound; the vault root's when none is.
+  private resolvedNote: ResolvedNote | null
+  private readonly instructions: AgentsMdChain
+
   constructor(
-    private resolvedNote: ResolvedNote | null,
+    resolution: OpenableResolution,
     private readonly vaultSkills: readonly Skill[] = [],
-    readonly notesOpenedCounter: NotesOpenedCounter = new NotesOpenedCounter(),
     // Supplied by the session rather than defaulted per turn: a note the model
     // found in one turn is one the user watched it find, and refusing to open
     // it in the next is what drives the model to edit whatever is still bound.
@@ -39,13 +44,14 @@ export class CurrentTurnRepository {
     // result against the utterance it answers rather than against the whole
     // history, where every applied edit otherwise reads alike.
     readonly turnNumber: number = 1,
-    // What the resolution found: the note's folders when one is bound, the
-    // vault root when none is. Defaulted empty so a vault with no instruction
-    // file behaves as one built before them.
-    private readonly instructions: AgentsMdChain = new AgentsMdChain(),
     // The vault's daily-note format as the turn opened. Null dates no note.
     readonly dailyNoteFormat: DailyNoteFormat | null = null,
-  ) {}
+  ) {
+    this.resolvedNote = resolution.noteOrNull()
+    this.instructions = resolution.instructions()
+  }
+
+  readonly notesOpenedCounter = new NotesOpenedCounter()
 
   // Built here rather than passed in, which is the whole of its turn scope: a
   // NotesChosenByUserRepository the session supplied would outlive the write the user consented
