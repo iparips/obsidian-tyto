@@ -5,14 +5,20 @@ updated: 2026-12-14
 
 # Sub-spec 3: Session
 
-| Stage  | Reviewed | Findings |
-| ------ | -------- | -------- |
-| Design | no       |          |
-| Build  | no       |          |
+| Stage  | Reviewed | Findings                                                                         |
+| ------ | -------- | -------------------------------------------------------------------------------- |
+| Design | yes      | 12: 12 fixed, D3.1 to D3.7 parked for the user, see [9-reviews.md](9-reviews.md) |
+| Build  | no       |                                                                                  |
 
 Requirements, decisions and acceptance criteria are the parent's: [../1-index.md](../1-index.md).
 
-- [0-prompt-design.md](0-prompt-design.md) - the prompt handing this sub-spec's design to a fresh session
+- [0-prompt-design.md](0-prompt-design.md) - the prompt that handed this sub-spec's design to a fresh session, now spent
+- [0-prompt-build.md](0-prompt-build.md) - the prompt handing the build to a fresh session
+- [3-decisions.md](3-decisions.md) - the design's decisions, D3.1 to D3.7, and its assumptions
+- [design/1-index.md](design/1-index.md) - the design: folders, panel state, transcript, views, test helpers and suppressions
+- [6-unit-tests.md](6-unit-tests.md) - the tests the build adds, and which only move
+- [7-tasks.md](7-tasks.md) - the build order, and the commits held for the decisions
+- [9-reviews.md](9-reviews.md) - the design review's findings
 
 Fixes src/session: 37 source files and 22 test files with findings. Runs after sub-spec 1, beside 2, 4 and 5.
 
@@ -21,13 +27,16 @@ Fixes src/session: 37 source files and 22 test files with findings. Runs after s
 - src/session, source and tests
 - The duplicate export TurnSpendReport, in models/panel-state.ts and session-listeners.ts, which fallow reports but reports/priorities.md does not
 - session's construction sites in src/wiring/session-panel-props-builder.ts, for the classes it reshapes; wiring's own findings stay with sub-spec 6
+- Import lines only, in nine files under src/testUtils that name moved session paths: eight in evals, sub-spec 5's, and transcript-documents.ts, sub-spec 1's
+- Two new test helpers: src/testUtils/session-panel-harness.tsx and progress-lines.ts
 
 ## Hands On
 
-- TranscriptMetadata's streamMedians, exposed through session's index so sub-spec 5 can delete its clone in src/testUtils/evals/page/summary-markdown.ts
+- StreamMedians.describeFigures, at transcript/models/stream-medians.ts, so sub-spec 5 can delete its clone in src/testUtils/evals/page/summary-markdown.ts. Not TranscriptMetadata's streamMedians through the index, as first written: that takes a TranscriptSource the harness has none of
 
 ## Watch
 
 - session/transcript and session/views are already past 10 files and are split into sub-folders, and 7-the-panel.md gains a table of session's folders, like 4-the-turn.md's for engine (D9)
 - The security finding in TytoOwl.tsx is suppressed with its reason (D3)
 - The panel checks in the parent's acceptance criteria exercise most of this sub-spec
+- ESLint suppressions are handed to sub-spec 6 as design/7-suppressions.md, not written here
