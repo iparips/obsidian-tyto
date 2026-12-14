@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { fireEvent, waitFor, within } from '@testing-library/preact'
 import {
   App,
   Setting,
   SettingDefinition,
   SettingDefinitionGroup,
   SettingDefinitionItem,
+  SettingDefinitionRender,
   SettingGroup,
+  TextComponent,
 } from 'obsidian'
 import { SettingsHost, TytoSettingsTab } from '../settings-tab'
 import { DEFAULT_SETTINGS, TytoSettings } from '../../../settings'
@@ -19,7 +22,26 @@ const isGroup = (item: SettingDefinitionItem): item is SettingDefinitionGroup =>
 const keyOf = (item: SettingDefinition): string | undefined =>
   'control' in item && item.control ? item.control.key : undefined
 
-type RenderFn = (setting: Setting, group: SettingGroup) => void | (() => void)
+// Only what the API key row's render callback touches: addText handing over a
+// text component whose value and change handler the test can read.
+class FakeTextSetting {
+  readonly input = document.createElement('input')
+  changeFn: (value: string) => void = () => undefined
+
+  addText(configureFn: (component: TextComponent) => void): this {
+    const text = {
+      inputEl: this.input,
+      setValue: (value: string) => (this.input.value = value),
+      onChange: (callbackFn: (value: string) => void) => (this.changeFn = callbackFn),
+    }
+    configureFn(text as unknown as TextComponent)
+    return this
+  }
+
+  asSetting(): Setting {
+    return this as unknown as Setting
+  }
+}
 
 describe('TytoSettingsTab', () => {
   let host: SettingsHost
@@ -132,7 +154,7 @@ describe('TytoSettingsTab', () => {
 
     beforeEach(() => {
       const commands = tab.getSettingDefinitions().filter(isGroup)[2]
-      const allowList = commands.items?.[0] as SettingDefinition & { render: RenderFn }
+      const allowList = commands.items?.[0] as SettingDefinitionRender
       setting = new Setting(document.createElement('div'))
       teardownFn = allowList.render(setting, {} as SettingGroup) as () => void
     })
@@ -141,11 +163,61 @@ describe('TytoSettingsTab', () => {
       expect(setting.settingEl.children[0].querySelector('.tyto-command-picker')).not.toBeNull()
     })
 
+    describe('when the allow list editor changes its entries', () => {
+      const typeEntries = (text: string) =>
+        fireEvent.input(within(setting.settingEl).getByLabelText('Allowed commands'), {
+          target: { value: text },
+        })
+
+      it('saves them through the plugin', () => {
+        typeEntries('  daily-notes')
+
+        expect(updates).toEqual([{ commandAllowList: ['daily-notes'] }])
+      })
+
+      it('re-renders the editor with the saved list', async () => {
+        typeEntries('  daily-notes')
+
+        await waitFor(() =>
+          expect(
+            within(setting.settingEl).getByLabelText<HTMLTextAreaElement>('Allowed commands').value,
+          ).toBe('daily-notes'),
+        )
+      })
+    })
+
     describe('when Obsidian tears the row down', () => {
       it("empties the editor's div", () => {
         teardownFn()
 
         expect(setting.settingEl.children[0].innerHTML).toBe('')
+      })
+    })
+  })
+
+  describe('when the api key row renders', () => {
+    let setting: FakeTextSetting
+
+    beforeEach(() => {
+      setting = new FakeTextSetting()
+      const model = tab.getSettingDefinitions().filter(isGroup)[0]
+      const apiKey = model.items?.[0] as SettingDefinitionRender
+      apiKey.render(setting.asSetting(), {} as SettingGroup)
+    })
+
+    it('masks its input as a password', () => {
+      expect(setting.input.type).toBe('password')
+    })
+
+    it('shows the stored key', () => {
+      expect(setting.input.value).toBe('stored-key')
+    })
+
+    describe('when the user types a key', () => {
+      it('saves it through the plugin', () => {
+        setting.changeFn('new-key')
+
+        expect(updates).toEqual([{ mistralApiKey: 'new-key' }])
       })
     })
   })

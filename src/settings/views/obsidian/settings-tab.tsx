@@ -44,7 +44,7 @@ export class TytoSettingsTab extends PluginSettingTab {
       desc: 'Stored in this vault, and sent only to Mistral.',
       render: (setting: Setting) => {
         setting.addText((text) => {
-          text.inputEl.type = 'password'
+          text.inputEl.setAttribute('type', 'password')
           text.setValue(this.host.settings.mistralApiKey)
           text.onChange((value) => void this.setControlValue('mistralApiKey', value))
         })

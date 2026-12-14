@@ -14,7 +14,7 @@ Eleven files across six small packages. Paths are under src.
 | settings/views/obsidian/settings-tab.tsx                   | apiKey render and saveAllowList untested    | Tests                                           | T        |
 | settings/views/obsidian/settings-tab.tsx                   | no-param-reassign, line 47                  | `text.inputEl.setAttribute('type', 'password')` | M (D4.7) |
 | settings/views/AllowedEntries.tsx                          | component, 27 lines                         | Extract useEntriesDraft                         | R        |
-| settings/views/CommandPicker.tsx                           | component, 31 lines                         | Extract CommandMatches                          | R        |
+| settings/views/CommandPicker.tsx                           | component, 31 lines                         | Extract CommandMatches and CommandQuery         | R        |
 | skills/skill-frontmatter.ts                                | two classes; SkillFrontmatter unused export | SkillFrontmatterParser to its own file          | R        |
 | skills/skill-repository.ts, agents/agents-md-repository.ts | readFile clone                              | VaultFiles.readCached in shared                 | C (D4.2) |
 | agents/agents-md-repository.ts                             | loop, line 46; max-depth, line 48           | Two reads in precedence order                   | R        |
@@ -65,7 +65,7 @@ interface CommandMatchesProps {
 export const CommandMatches = ({ results, onAdd }: CommandMatchesProps) => JSX.Element
 ```
 
-Gain R: the picker reads as a query and its matches. settings/views holds 7 files after.
+Gain R: the picker reads as a query and its matches. CommandMatches alone left the picker at 22 lines, so the query's label and input go to CommandQuery too, taking the query and an onInput callback. settings/views holds 8 files after, beside the new hooks folder.
 
 ## skill-frontmatter.ts
 

@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { ObsidianCommandSearch } from '../../commands'
-import { CommandMatchRow } from './CommandMatchRow'
+import { CommandMatches } from './CommandMatches'
+import { CommandQuery } from './CommandQuery'
 
 export interface CommandPickerProps {
   entries: readonly string[]
@@ -23,25 +24,8 @@ export const CommandPicker = ({ entries, search, onChange }: CommandPickerProps)
 
   return (
     <div className="tyto-command-picker">
-      <label className="tyto-setting">
-        Find a command
-        <input
-          type="search"
-          aria-label="Find a command"
-          value={query}
-          onInput={(event) => setQuery(event.currentTarget.value)}
-        />
-      </label>
-      <ul className="tyto-command-matches" aria-label="Matching commands">
-        {results.matches.map((match) => (
-          <CommandMatchRow key={match.command.id} match={match} onAdd={add} />
-        ))}
-      </ul>
-      {results.overflowed && (
-        <p className="tyto-settings-note">
-          More commands matched than are shown. Type more to narrow the list.
-        </p>
-      )}
+      <CommandQuery query={query} onInput={setQuery} />
+      <CommandMatches results={results} onAdd={add} />
     </div>
   )
 }
