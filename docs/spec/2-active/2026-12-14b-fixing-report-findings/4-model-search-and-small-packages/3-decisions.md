@@ -22,10 +22,10 @@ Scenario: a turn runs out of steps and asks the model for a summary with the too
 - OfferedTools: model-service.ts sends `OfferedTools.of(schemas, 'none')`, and a test reads `offered.choice`. A forced tool choice later changes one class.
 - Suppress: the call stays `complete(messages, schemas, signal, listener, 'none')`, and the three implementers each carry a max-params suppression.
 
-| Option       | Cost                                                                                                     |
-| ------------ | -------------------------------------------------------------------------------------------------------- |
+| Option       | Cost                                                                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | OfferedTools | Edits model-service.ts, two eval providers and about 15 test lines in sub-specs 2 and 5's files; six expected values change their expression, not their claim |
-| Suppress     | Three suppressions; the pairing of tools and choice stays implicit in a fifth positional argument       |
+| Suppress     | Three suppressions; the pairing of tools and choice stays implicit in a fifth positional argument                                                             |
 
 Recommend OfferedTools, built as this sub-spec's last commit after sub-specs 2 and 5 are on main, so its edits land on their final test files. Genuine because a concept the code already has, the ToolChoice comment's "what a request lets the model do with the tools it lists", gets a class.
 
@@ -38,10 +38,10 @@ Scenario: a later change wants a vault file read through read rather than cached
 - Shared helper: shared gains an index and a `VaultFiles.readCached` static, and the change is made once.
 - Suppress: each repository keeps its copy with a fallow-ignore comment, and the change is made twice.
 
-| Option        | Cost                                                                                                      |
-| ------------- | --------------------------------------------------------------------------------------------------------- |
+| Option        | Cost                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Shared helper | shared stops being models-only and gains an index; 1-overview.md's package table, diagram and Entering A Package rule change |
-| Suppress      | Two copies of eight lines that a reader must keep in step                                                 |
+| Suppress      | Two copies of eight lines that a reader must keep in step                                                                    |
 
 Recommend suppressing: two packages that depend on nothing by design would gain a dependency for eight lines of Obsidian API calls, and the read policy has not changed since both were written.
 
@@ -54,10 +54,10 @@ Scenario: a reader wants to know what a cancelled outcome carries.
 - Split: they open cancelled.ts, then outcome.ts for the union, then the others to see what the siblings carry.
 - Keep whole: they open outcome.ts and read all three states and the union in one screen.
 
-| Option     | Cost                                                                           |
-| ---------- | ------------------------------------------------------------------------------ |
-| Split      | Seven files where two were; every import of the states changes                 |
-| Keep whole | A max-classes-per-file suppression per file, which sub-spec 2 should match     |
+| Option     | Cost                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| Split      | Seven files where two were; every import of the states changes             |
+| Keep whole | A max-classes-per-file suppression per file, which sub-spec 2 should match |
 
 Recommend keeping both whole with a suppression: the states are read against each other, and no split meets a genuine-improvement test. Say so to sub-spec 2 so target-resolution.ts is judged the same way.
 
@@ -70,10 +70,10 @@ Scenario: a later grep gains a fifth fact the report must state, such as a skipp
 - Suppress: GrepHits gains an eighth field and NoteGrep.capped a seventh parameter.
 - Bundle: the facts go in a GrepCoverage value of readNothing, notesSearched, yearAssumed and dateOrderUnavailable, which share no concept beyond being reported.
 
-| Option   | Cost                                                                                   |
-| -------- | -------------------------------------------------------------------------------------- |
-| Suppress | Six suppressions, each saying the value is the bundle or is built through factories    |
-| Bundle   | Options objects over fields that do not travel together, which the parent rules out    |
+| Option   | Cost                                                                                |
+| -------- | ----------------------------------------------------------------------------------- |
+| Suppress | Six suppressions, each saying the value is the bundle or is built through factories |
+| Bundle   | Options objects over fields that do not travel together, which the parent rules out |
 
 Recommend suppressing all six. SearchHit and GrepRequest are not here: each has a genuine split, in [design/4-search.md](design/4-search.md).
 
@@ -86,10 +86,10 @@ Scenario: someone edits the rule about adding versus replacing text.
 - Split into named constants: they find ADDING_NOT_REPLACING above the class, and build joins six constants in order.
 - Suppress: they read down one array to the sentence.
 
-| Option   | Cost                                                                                         |
-| -------- | -------------------------------------------------------------------------------------------- |
+| Option   | Cost                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------- |
 | Split    | Constants named by this design rather than by the prompt, each joined once, in order, from one place |
-| Suppress | Two max-lines-per-function suppressions on methods whose length is their text               |
+| Suppress | Two max-lines-per-function suppressions on methods whose length is their text                        |
 
 Recommend suppressing: the split is the "parts called once, in order, from one place" shape the parent rules out, and the prompt gives no headings to name the parts by.
 
@@ -97,9 +97,9 @@ Recommend suppressing: the split is the "parts called once, in order, from one p
 
 Three loops read a stream: ServerSentEvents.readData and readEvents, and MistralProvider.readStream. An async stream has no map or forEach. Array.fromAsync with a map function would replace two of them, but needs lib ES2024 in tsconfig.json, which no sub-spec owns. readEvents loops over reader.read(), which nothing replaces without recursion. The ifs inside readData's loop carry two max-depth findings.
 
-| Option         | Cost                                                                         |
-| -------------- | ---------------------------------------------------------------------------- |
-| Suppress       | Five suppressions, three loops and two depths, each naming the stream        |
+| Option          | Cost                                                                        |
+| --------------- | --------------------------------------------------------------------------- |
+| Suppress        | Five suppressions, three loops and two depths, each naming the stream       |
 | Array.fromAsync | A tsconfig change for two of the three; readEvents is suppressed regardless |
 
 Recommend suppressing all five: for await is the one way to read a stream in order, and a reader knows it.
