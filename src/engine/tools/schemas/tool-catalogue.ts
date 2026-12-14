@@ -25,16 +25,13 @@ export class ToolCatalogue {
   static forCapabilities(
     commandsAllowed: boolean,
     searchEnabled: boolean,
-    // Auto mode opens the first note the model offers, so the tool that asks is
-    // absent rather than answering itself (FR13).
-    choiceOffered = true,
     // What decides whether the guarded schemas carry applicable_skills, so a
     // vault defining none sees the release 3 schemas unchanged. Which tools are
     // offered no longer turns on it.
     skillsExist = false,
   ): ToolSchema[] {
     return TOOL_SCHEMAS.filter((schema) =>
-      ToolCatalogue.isOffered(schema.name, commandsAllowed, searchEnabled, choiceOffered),
+      ToolCatalogue.isOffered(schema.name, commandsAllowed, searchEnabled),
     ).map((schema) => (skillsExist ? ToolCatalogue.buildSchemaDeclaringSkills(schema) : schema))
   }
 
@@ -59,10 +56,9 @@ export class ToolCatalogue {
     name: string,
     commandsAllowed: boolean,
     searchEnabled: boolean,
-    choiceOffered: boolean,
   ): boolean {
     if (name === RUN_COMMAND) return commandsAllowed
-    if (name === CHOOSE_NOTE) return searchEnabled && choiceOffered
+    if (name === CHOOSE_NOTE) return searchEnabled
     if (SEARCH_TOOLS.includes(name)) return searchEnabled
     // Asking is what is left once the routes are exhausted, so a vault with no
     // route to exhaust is offered the release 3 tools exactly (NFR7).

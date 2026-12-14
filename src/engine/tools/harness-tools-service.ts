@@ -27,10 +27,6 @@ export class HarnessToolsService {
     // anchor the model matches is one the write will find (D1). Null in the
     // tests that exercise a tool having nothing to do with the target.
     private targetNoteWriter: TargetNoteWriter | null = null,
-    // Auto mode opens the first note the model offers, so the tool that asks is
-    // absent rather than answering itself (FR13). A flag here rather than a
-    // branch in the loop, so the offered set states the mode in one place.
-    private choiceOffered = true,
   ) {
     // Assigned here, not as a field initialiser: bun build emits initialisers
     // before parameter properties are set, so one would read noteReader undefined.
@@ -59,7 +55,6 @@ export class HarnessToolsService {
     return ToolCatalogue.forCapabilities(
       this.hasWhitelistedCommands(),
       this.searchEnabled,
-      this.choiceOffered,
       skillsExist,
     )
   }

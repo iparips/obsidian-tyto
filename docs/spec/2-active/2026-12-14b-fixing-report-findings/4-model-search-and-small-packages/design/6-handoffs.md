@@ -22,10 +22,11 @@ D4.1's edits in engine and the eval harness are listed in [8-model-request.md](8
 
 ## choiceOffered Deleted
 
-Per D4.8. Nothing in production passes the flag: engine-factory.ts leaves it at its default, true, and the open-mode setting now acts in TurnAskersService instead. Only one test sets it false. Sub-spec 2 is on main, so these engine files are free to edit.
+Per D4.8. Nothing in production withholds the tool: engine-factory.ts passes true, with a comment saying the parameter stays only to carry the search gate, and the open-mode setting now acts in TurnAskersService instead. Only one test sets it false. Sub-spec 2 is on main, so these engine files are free to edit. The build found engine-factory.ts's argument, which this table first missed.
 
 | File                                                  | Edit                                                                                                                                  |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| src/wiring/engine-factory.ts                          | Drop the `true` argument and its comment from the HarnessToolsService construction                                                    |
 | src/engine/tools/harness-tools-service.ts             | Delete the choiceOffered constructor parameter and its comment, lines 30-33; getToolCallSchemas stops passing it                      |
 | src/engine/tools/schemas/tool-catalogue.ts            | Delete the parameter from forCapabilities and isOffered, with its comment; choose_note is offered where search is enabled             |
 | src/engine/tools/schemas/tests/tool-catalogue.test.ts | Drop the third argument at lines 7 and 18                                                                                             |

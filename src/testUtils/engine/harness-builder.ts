@@ -25,7 +25,6 @@ export interface HarnessOptions {
   nowFn?: () => Date
   targetNoteWriter?: TargetNoteWriter | null
   allowList?: string[]
-  choiceOffered?: boolean
   commandWaitMs?: number
   dailyNoteFinder?: DailyNoteFinder | null
 }
@@ -38,7 +37,6 @@ const harnessDefaults = (): Required<HarnessOptions> => ({
   nowFn: () => new Date(),
   targetNoteWriter: null,
   allowList: [],
-  choiceOffered: true,
   commandWaitMs: 30,
   dailyNoteFinder: null,
 })
@@ -58,7 +56,6 @@ export const aHarness = (options: HarnessOptions = {}): HarnessToolsService => {
     aSearchToolsService(parts),
     new DateToolService(parts.nowFn, parts.dailyNoteFinder),
     parts.targetNoteWriter,
-    parts.choiceOffered,
   )
 }
 

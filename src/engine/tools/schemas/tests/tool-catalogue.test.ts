@@ -4,7 +4,7 @@ import { ToolCatalogue } from '../tool-catalogue'
 import { ToolSchema } from '../../../../model'
 
 const schemaFor = (name: string, skillsExist: boolean): ToolSchema =>
-  ToolCatalogue.forCapabilities(true, true, true, skillsExist).find(
+  ToolCatalogue.forCapabilities(true, true, skillsExist).find(
     (schema) => schema.name === name,
   ) as ToolSchema
 
@@ -15,7 +15,7 @@ const sortFieldsOf = (name: string): unknown =>
   (schemaFor(name, false).parameters.properties.sort as { enum: string[] }).enum
 
 const namesOffered = (searchEnabled: boolean) =>
-  ToolCatalogue.forCapabilities(true, searchEnabled, true, false).map((schema) => schema.name)
+  ToolCatalogue.forCapabilities(true, searchEnabled, false).map((schema) => schema.name)
 
 describe('ToolCatalogue', () => {
   describe('when searching is on', () => {

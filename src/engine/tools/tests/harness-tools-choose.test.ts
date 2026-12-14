@@ -21,8 +21,7 @@ describe('HarnessToolsService', () => {
     turn = aTurnState()
   })
 
-  const toolsOf = (searchEnabled = true, choiceOffered = true): HarnessToolsService =>
-    aHarness({ vault, searchEnabled, choiceOffered })
+  const toolsOf = (searchEnabled = true): HarnessToolsService => aHarness({ vault, searchEnabled })
 
   const chooseNote = (paths: readonly string[]) =>
     toolsOf().execute(aToolCall('choose_note', { paths, purpose: 'add an item' }), turn)
@@ -153,12 +152,8 @@ describe('HarnessToolsService', () => {
   })
 
   // Both open modes ask about several candidates, so both are offered the tool
-  // that asks. What the parameter carries now is the search gate alone (NFR4).
-  describe('when the choosing tool is withheld', () => {
-    it('omits choose_note from the schemas when it is withheld', () => {
-      expect(namesOf(toolsOf(true, false).getToolCallSchemas())).not.toContain('choose_note')
-    })
-
+  // that asks.
+  describe('when the choosing tool is offered', () => {
     it('offers open_note beside it, since choosing and opening are separate calls', () => {
       expect(namesOf(toolsOf().getToolCallSchemas())).toContain('open_note')
     })

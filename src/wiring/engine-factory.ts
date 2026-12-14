@@ -176,10 +176,6 @@ export class EngineFactory {
       ),
       new DateToolService(this.nowFn, new DailyNoteFinder(this.scope.app.vault)),
       this.buildTargetNoteWriter(),
-      // Both modes ask about several candidates now, so both need the tool that
-      // asks. The parameter stays because ToolCatalogue carries the search gate
-      // through it (NFR4).
-      true,
     )
   }
 }
