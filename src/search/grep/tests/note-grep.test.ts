@@ -154,7 +154,7 @@ describe('NoteGrep', () => {
     it('says the narrowing admitted nothing, distinctly from finding no match', async () => {
       const result = valueOf(await find(aRequest('roofing', 'Nowhere/*.md')))
 
-      expect(result.readNothing).toBe(true)
+      expect(result.notesAdmitted).toBe(0)
     })
 
     it('returns no hit when the narrowing admitted nothing', async () => {
@@ -177,16 +177,10 @@ describe('NoteGrep', () => {
       expect(result.hits).toEqual([])
     })
 
-    it('says the narrowing admitted notes, so an absent text reads apart from a wrong scope', async () => {
-      const result = valueOf(await find(aRequest('plumbing')))
-
-      expect(result.readNothing).toBe(false)
-    })
-
     it('counts the notes it read, so the miss can say what it searched', async () => {
       const result = valueOf(await find(aRequest('plumbing')))
 
-      expect(result.notesSearched).toBe(3)
+      expect(result.notesAdmitted).toBe(3)
     })
   })
 

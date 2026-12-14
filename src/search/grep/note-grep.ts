@@ -41,7 +41,7 @@ export class NoteGrep {
     const files = this.vault.getMarkdownFiles()
     const selection = request.selectAdmitted(files.map((file) => file.path))
     const admitted = files.filter((file) => selection.includes(file.path))
-    if (admitted.length === 0) return Outcomes.success(NoteGrep.readNothing(request))
+    if (admitted.length === 0) return Outcomes.success(NoteGrep.nothingAdmitted(order))
     const result = await this.searched(admitted, expression, request, order, selection)
     return Outcomes.success(result)
   }
@@ -60,8 +60,8 @@ export class NoteGrep {
     return Outcomes.failure('apply', `${pattern} is not a valid regular expression`)
   }
 
-  private static readNothing(request: GrepRequest): GrepHits {
-    return new GrepHits([], 0, request.pathsOnly, request.narrows())
+  private static nothingAdmitted(order: ResultOrder): GrepHits {
+    return new GrepHits([], 0, 0, false, order)
   }
 
   private async searched(
@@ -76,15 +76,20 @@ export class NoteGrep {
     )
     const found = scanned.filter((dated): dated is DatedHit => dated !== null)
     const sorted = order.sorted(found, SORT_KEYS)
-    const unavailable = order.ordersByNoteNameDate() && !request.datesNotes()
     return NoteGrep.capped(
       sorted,
       found.length,
       request,
       files.length,
       selection.yearAssumed,
-      unavailable,
+      NoteGrep.appliedOrderOf(request, order),
     )
+  }
+
+  // A note_name_date sort in a vault that dates no notes leaves the rows in path order.
+  private static appliedOrderOf(request: GrepRequest, order: ResultOrder): ResultOrder {
+    if (order.ordersByNoteNameDate() && !request.datesNotes()) return ResultOrder.of('path')
+    return order
   }
 
   // The expression runs against the note's full text rather than line by line:
@@ -120,21 +125,13 @@ export class NoteGrep {
     found: DatedHit[],
     total: number,
     request: GrepRequest,
-    notesSearched: number,
+    notesAdmitted: number,
     spanAssumedAYear: boolean,
-    dateOrderUnavailable: boolean,
+    appliedOrder: ResultOrder,
   ): GrepHits {
     const shown = found.slice(0, NoteGrep.capOf(request)).map((dated) => dated.hit)
     const yearAssumed = spanAssumedAYear || shown.some((hit) => hit.date?.yearAssumed === true)
-    return new GrepHits(
-      shown,
-      total,
-      request.pathsOnly,
-      false,
-      notesSearched,
-      yearAssumed,
-      dateOrderUnavailable,
-    )
+    return new GrepHits(shown, total, notesAdmitted, yearAssumed, appliedOrder)
   }
 
   private static capOf(request: GrepRequest): number {

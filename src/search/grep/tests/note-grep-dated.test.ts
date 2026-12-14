@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { GrepRequest } from '../grep-request'
+import { ResultOrder } from '../../models/result-order'
 import { GrepNarrowing } from '../grep-narrowing'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aDailyNoteDating, aDailyNoteSpan } from '../../../testUtils/builders'
@@ -51,7 +52,7 @@ describe('NoteGrep', () => {
         await find(new GrepRequest('hard', new GrepNarrowing(null, [], null, empty), false)),
       )
 
-      expect(result.readNothing).toBe(true)
+      expect(result.notesAdmitted).toBe(0)
     })
   })
 
@@ -178,19 +179,19 @@ describe('NoteGrep', () => {
   })
 
   describe('when the request carries no dating', () => {
-    it('returns hits in path order and marks the date order unavailable, sorted by note_name_date', async () => {
+    it('returns hits in path order and says path order applied, sorted by note_name_date', async () => {
       const result = valueOf(await find(aRequest('roofing'), 'note_name_date'))
 
-      expect([result.hits.map((hit) => hit.path), result.dateOrderUnavailable]).toEqual([
+      expect([result.hits.map((hit) => hit.path), result.appliedOrder]).toEqual([
         [JOURNAL, QUOTE],
-        true,
+        ResultOrder.of('path'),
       ])
     })
 
-    it('leaves the date order available when sorted by modified', async () => {
+    it('applies the requested order when sorted by modified', async () => {
       const result = valueOf(await find(aRequest('roofing'), 'modified'))
 
-      expect(result.dateOrderUnavailable).toBe(false)
+      expect(result.appliedOrder).toEqual(ResultOrder.of('modified'))
     })
   })
 
@@ -204,16 +205,16 @@ describe('NoteGrep', () => {
       expect(result.total).toBe(1)
     })
 
-    it('leaves excluded notes out of the notes searched', async () => {
+    it('leaves excluded notes out of the notes admitted', async () => {
       const result = valueOf(await find(excluding('Quotes/**')))
 
-      expect(result.notesSearched).toBe(2)
+      expect(result.notesAdmitted).toBe(2)
     })
 
-    it('returns readNothing when it excludes every admitted note', async () => {
+    it('admits no note when it excludes every one', async () => {
       const result = valueOf(await find(excluding('**')))
 
-      expect(result.readNothing).toBe(true)
+      expect(result.notesAdmitted).toBe(0)
     })
   })
 })

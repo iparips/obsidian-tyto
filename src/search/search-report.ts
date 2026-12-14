@@ -1,5 +1,7 @@
 import { GlobMatches } from './models/glob-matches'
 import { GrepHits } from './grep/grep-hits'
+import { GrepRequest } from './grep/grep-request'
+import { ResultOrder } from './models/result-order'
 
 const ASSUMED_YEAR =
   "These daily notes' names carry no year, so each was given the latest such day up to a " +
@@ -59,32 +61,54 @@ export class SearchReport {
   // A narrowed grep that found nothing says so about the narrowing rather than
   // about the vault: "no notes contain X" reads as an answer to a question the
   // search never asked, and is what sends a model on to widen the pattern.
-  static ofGrep(pattern: string, result: GrepHits, scope?: string): string {
-    if (result.readNothing) return SearchReport.readNothing(scope)
-    if (result.total === 0) return SearchReport.foundNothing(pattern, result.notesSearched, scope)
+  static ofGrep(
+    request: GrepRequest,
+    requestedOrder: ResultOrder,
+    hits: GrepHits,
+    scope?: string,
+  ): string {
+    if (SearchReport.admittedNothing(request, hits)) return SearchReport.readNothing(scope)
+    if (hits.total === 0)
+      return SearchReport.foundNothing(request.pattern, hits.notesAdmitted, scope)
     return [
-      ...(result.dateOrderUnavailable ? [NO_DATE_ORDER] : []),
-      ...(result.yearAssumed ? [ASSUMED_YEAR] : []),
-      ...SearchReport.rows(result),
-      ...SearchReport.trimmedLine(result.hits.length, result),
+      ...(SearchReport.lostDateOrder(requestedOrder, hits) ? [NO_DATE_ORDER] : []),
+      ...(hits.yearAssumed ? [ASSUMED_YEAR] : []),
+      ...SearchReport.rows(request, hits),
+      ...SearchReport.trimmedLine(hits.hits.length, hits),
     ].join('\n')
   }
 
   // Leads with the span, so the model knows how many days it searched. A span is
   // not a glob, so a span that admitted nothing skips the pattern diagnosis.
-  static ofSpanGrep(pattern: string, result: GrepHits, scope: string): string {
-    if (result.readNothing)
+  static ofSpanGrep(
+    request: GrepRequest,
+    requestedOrder: ResultOrder,
+    hits: GrepHits,
+    scope: string,
+  ): string {
+    if (SearchReport.admittedNothing(request, hits))
       return `no daily notes are dated ${scope}, so nothing was read for the pattern`
-    if (result.total === 0) return SearchReport.ofGrep(pattern, result, scope)
+    if (hits.total === 0) return SearchReport.ofGrep(request, requestedOrder, hits, scope)
     return [
-      SearchReport.spanLine(result.notesSearched, scope),
-      SearchReport.ofGrep(pattern, result, scope),
+      SearchReport.spanLine(hits.notesAdmitted, scope),
+      SearchReport.ofGrep(request, requestedOrder, hits, scope),
     ].join('\n')
   }
 
-  private static spanLine(notesSearched: number, scope: string): string {
-    const notes = notesSearched === 1 ? 'daily note' : 'daily notes'
-    return `searched the ${notesSearched} ${notes} dated ${scope}`
+  // A narrowing that admitted no note at all, which is not the same answer as
+  // a text that is absent (FR6c). Reporting it as no match would tell the
+  // model its text is missing when what is wrong is its scope.
+  private static admittedNothing(request: GrepRequest, hits: GrepHits): boolean {
+    return hits.notesAdmitted === 0 && request.narrows()
+  }
+
+  private static lostDateOrder(requestedOrder: ResultOrder, hits: GrepHits): boolean {
+    return requestedOrder.ordersByNoteNameDate() && !hits.appliedOrder.ordersByNoteNameDate()
+  }
+
+  private static spanLine(notesAdmitted: number, scope: string): string {
+    const notes = notesAdmitted === 1 ? 'daily note' : 'daily notes'
+    return `searched the ${notesAdmitted} ${notes} dated ${scope}`
   }
 
   // The narrowing admitted no note, so nothing was read and the text was never
@@ -99,7 +123,7 @@ export class SearchReport {
 
   // Names how many notes were read, because a miss on a word the question used
   // is not a miss on what it asked: "highlights" is a judgement, not a word.
-  private static foundNothing(pattern: string, notesSearched: number, scope?: string): string {
+  private static foundNothing(pattern: string, notesAdmitted: number, scope?: string): string {
     if (scope === undefined)
       return (
         `no notes contain ${pattern}. ${WORDS_NOT_TOPICS}: grep once more for the words a ` +
@@ -107,16 +131,16 @@ export class SearchReport {
         'covers and read them'
       )
     return (
-      `no notes in ${scope} contain ${pattern}; the search read ${notesSearched} ` +
-      `${notesSearched === 1 ? 'note' : 'notes'} there and went no wider. ` +
+      `no notes in ${scope} contain ${pattern}; the search read ${notesAdmitted} ` +
+      `${notesAdmitted === 1 ? 'note' : 'notes'} there and went no wider. ` +
       `${WORDS_NOT_TOPICS}: grep that span once more for the words a note would use ` +
       'instead, as one alternation, or read those notes with read_note'
     )
   }
 
-  private static rows(result: GrepHits): string[] {
-    if (result.pathsOnly) return result.hits.map((hit) => hit.describePath())
-    return result.hits.map((hit) => hit.describe())
+  private static rows(request: GrepRequest, hits: GrepHits): string[] {
+    if (request.pathsOnly) return hits.hits.map((hit) => hit.describePath())
+    return hits.hits.map((hit) => hit.describe())
   }
 
   // Names the cap and the total, because a model told it saw everything answers

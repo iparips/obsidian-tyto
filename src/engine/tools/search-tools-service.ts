@@ -49,14 +49,15 @@ export class SearchToolsService {
     if (span.hasFailed()) return Refusal.of(span.message)
     const dating = DailyNoteDating.of(turn.dailyNoteFormat, today)
     const request = SearchToolsService.requestOf(call, span.value, dating)
-    const outcome = await this.noteGrep.find(request, SearchToolsService.grepOrderOf(call))
+    const order = SearchToolsService.grepOrderOf(call)
+    const outcome = await this.noteGrep.find(request, order)
     if (outcome.hasFailed()) return Refusal.of(outcome.message)
     this.recordFoundPaths(
       turn,
       outcome.value.hits.map((hit) => hit.path),
     )
     const tags = this.tagReader.findTagsMatching(request.pattern)
-    return SearchToolsService.reported(request, outcome.value, tags)
+    return SearchToolsService.reported(request, order, outcome.value, tags)
   }
 
   // Every path is openable, but a skill reading its own references is following
@@ -90,19 +91,21 @@ export class SearchToolsService {
 
   private static reported(
     request: GrepRequest,
+    order: ResultOrder,
     result: GrepHits,
     tags: TagListing,
   ): HarnessToolOutcome {
     const scope = request.scopeDescription()
     return new TextReturned(
-      `${SearchToolsService.reportOf(request, result, scope)}\n${TagReport.buildMatchingBlock(tags)}`,
+      `${SearchToolsService.reportOf(request, order, result)}\n${TagReport.buildMatchingBlock(tags)}`,
       ProgressLine.grepped(request.pattern, scope, result.total),
     )
   }
 
-  private static reportOf(request: GrepRequest, result: GrepHits, scope: string): string {
-    if (request.searchesASpan()) return SearchReport.ofSpanGrep(request.pattern, result, scope)
-    return SearchReport.ofGrep(request.pattern, result, request.narrows() ? scope : undefined)
+  private static reportOf(request: GrepRequest, order: ResultOrder, result: GrepHits): string {
+    const scope = request.scopeDescription()
+    if (request.searchesASpan()) return SearchReport.ofSpanGrep(request, order, result, scope)
+    return SearchReport.ofGrep(request, order, result, request.narrows() ? scope : undefined)
   }
 
   private static requestOf(
