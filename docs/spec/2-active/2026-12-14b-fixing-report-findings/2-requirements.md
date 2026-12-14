@@ -1,6 +1,6 @@
 ---
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Fixing The Code Health Report's Findings
@@ -24,8 +24,12 @@ Test code carries 207 ESLint findings, led by 61 test files past 120 lines, plus
   - A likely change touches fewer places, or one place instead of several.
   - A test can reach a branch it could not reach before.
 - A fix is not built when it only moves lines to satisfy a count. Signs of that: a function split into parts that are always called once, in order, from one place; a class that forwards calls without owning a concept; an options object wrapping parameters that do not travel together; a rename that says less than the old name. A finding that only such a fix would clear is suppressed in the source with its reason, after the user's review.
-- Every fix is a refactor: no change a user, the model or a test can observe. No existing assertion changes. A test's call sites and setup may change with the constructor or method it calls, and a test moves or renames with the code it tests.
-- The system prompt stays byte for byte, so the release-3 fixture test passes without being re-recorded.
+- Every fix is a refactor: no change a user, the model or a test can observe. No existing assertion changes its claim. A test's call sites and setup may change with the constructor or method it calls, and a test moves or renames with the code it tests.
+- Three exceptions the user chose after seeing the cost, all in sub-spec 4:
+  - MatchTally and OfferedTools change how some assertions read the value; the asserted value stays the same.
+  - GrepHits moves the read-nothing rule from NoteGrep to SearchReport, so four NoteGrep assertions change their claim, and one duplicate test is deleted.
+  - The sub-spec's design files list each changed assertion: 4-search.md, 8-model-request.md and 9-grep-hits.md.
+- The system prompt stays byte for byte, so the release-3 fixture test and the every-section fixture test pass without being re-recorded. The release-3 fixture is the prompt with no commands, skills or search, so it holds none of search-section.ts's text. every-section-prompt.txt, recorded before sub-spec 4 split the prompt, holds every section.
 - A split or rename keeps the rules in docs/developer/architecture/1-overview.md: dependency direction, construction only under src/wiring, Preact only under views/, and imports through a package's index.
 - New and renamed code follows the code-generation skill: names, the Fn suffix, Outcome over Result, file and function limits, and bundling parameters into a value only where they travel together.
 - A package that grows past 10 files from a split is split into sub-folders, counted as docs/developer/architecture/1-overview.md's Size section counts: files only, with index.ts and tests exempt. Engine's new layout goes in 4-the-turn.md's Engine's Folders table; session's, which no doc lists yet, gets a table of its own in 7-the-panel.md. Folders already past 10 files are split too, per D9.

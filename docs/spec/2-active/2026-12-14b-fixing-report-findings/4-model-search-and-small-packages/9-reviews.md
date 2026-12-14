@@ -134,7 +134,7 @@ None.
 
 ## For The Parent Spec
 
-Two notes the parent's root files need, left unedited here as the handover asked.
+Two notes the parent's root files needed. Both are now in 2-requirements.md's In Scope.
 
 - 2-requirements.md's In Scope, and the parent's Task references, name the release-3 fixture as the byte-for-byte guard for the system prompt. It is the prompt with no commands, skills or search, so it holds none of search-section.ts's text. This sub-spec records a second fixture, every-section-prompt.txt, before the split.
 - In Scope says no existing assertion changes. MatchTally and OfferedTools change the expression of some assertions while the asserted value stays the same, listed in design/4-search.md and design/8-model-request.md. GrepHits moves the read-nothing rule from NoteGrep to SearchReport, so four note-grep assertions change their claim: design/9-grep-hits.md. The user chose all three after seeing that cost; In Scope should say so.
