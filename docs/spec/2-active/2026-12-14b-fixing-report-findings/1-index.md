@@ -19,6 +19,7 @@ The files at this root are common to every sub-spec. Each sub-spec folder holds 
 - [2-requirements.md](2-requirements.md) - why now, what a fix may and may not change, for source and test code, and the references
 - [3-decisions.md](3-decisions.md) - scope, gating, the sub-specs, false positives and test-code limits: D1 to D17, all resolved
 - [4-acceptance-criteria.md](4-acceptance-criteria.md) - the checks a person runs: a spoken edit, a parked question, the panel, the report, the evals, the gate
+- [5-progress.md](5-progress.md) - which sub-specs are built, building or awaiting design review
 - [9-reviews.md](9-reviews.md) - what each stage review found and what became of each finding
 - [1-report-setup/1-index.md](1-report-setup/1-index.md) - sub-spec 1: report config, fallow config and the shared fakes; first, alone
 - [2-engine/1-index.md](2-engine/1-index.md) - sub-spec 2: engine source and tests, and anEngine
