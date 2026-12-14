@@ -13,19 +13,19 @@ Genuine: a reader looking for how the mock fakes Notice or Setting finds it by f
 
 The folder is src/testUtils/\_\_mocks\_\_/obsidian (new). Files import only their siblings, never the entry, so no import cycle forms.
 
-| Today, in obsidian.ts                                                        | New file in obsidian/   |
-| ---------------------------------------------------------------------------- | ----------------------- |
-| FileStats, TAbstractFile, TFile, TFolder, normalizePath                      | files.ts                |
-| EditorPosition, Editor, MarkdownFileInfo, MarkdownView                       | markdown-view.ts        |
-| Plugin                                                                       | plugin.ts               |
-| ItemView                                                                     | item-view.ts            |
-| PluginSettingTab                                                             | plugin-setting-tab.ts   |
-| Modal                                                                        | modal.ts                |
-| Notice, NOTICES                                                              | notice.ts               |
-| Setting                                                                      | setting.ts              |
-| Loc, Pos, TagCache, FrontMatterCache, CachedMetadata, MetadataCache, getAllTags, parseFrontMatterTags and its two helpers | metadata-cache.ts |
-| ListedFiles, DataAdapter, App, WorkspaceLeaf, Command, Workspace, Vault       | app.ts                  |
-| moment, REGISTERED_ICONS, addIcon                                            | stay in obsidian.ts     |
+| Today, in obsidian.ts                                                                                                     | New file in obsidian/ |
+| ------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| FileStats, TAbstractFile, TFile, TFolder, normalizePath                                                                   | files.ts              |
+| EditorPosition, Editor, MarkdownFileInfo, MarkdownView                                                                    | markdown-view.ts      |
+| Plugin                                                                                                                    | plugin.ts             |
+| ItemView                                                                                                                  | item-view.ts          |
+| PluginSettingTab                                                                                                          | plugin-setting-tab.ts |
+| Modal                                                                                                                     | modal.ts              |
+| Notice, NOTICES                                                                                                           | notice.ts             |
+| Setting                                                                                                                   | setting.ts            |
+| Loc, Pos, TagCache, FrontMatterCache, CachedMetadata, MetadataCache, getAllTags, parseFrontMatterTags and its two helpers | metadata-cache.ts     |
+| ListedFiles, DataAdapter, App, WorkspaceLeaf, Command, Workspace, Vault                                                   | app.ts                |
+| moment, REGISTERED_ICONS, addIcon                                                                                         | stay in obsidian.ts   |
 
 Ten files, at the folder limit. moment and the icons stay in the entry since they are a re-export and a two-line registry, and an eleventh file would pass the limit. Each type, class and function keeps its name and its comment, moved verbatim.
 
