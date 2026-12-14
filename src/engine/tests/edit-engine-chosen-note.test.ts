@@ -3,8 +3,6 @@ import { App } from 'obsidian'
 import { SessionRepository } from '../session-repository'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
 import { NoteChoiceService } from '../waiting/note-choice-service'
 import { NotesChosenByUserRepository } from '../turn/notes-chosen-by-user-repository'
 import { TurnCancellationController } from '../turn/turn-cancellation-controller'
@@ -12,14 +10,6 @@ import { Outcomes } from '../../shared/models/outcome'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider } from '../../model'
 import { AgentsMdRepository } from '../../agents'
-import {
-  AllowList,
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-} from '../../commands'
-import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
@@ -27,6 +17,7 @@ import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 const FRIDAY = '1 - Journal/Weekly/Week-35/08-28-Fri.md'
 const TODAY = '1 - Journal/Weekly/Week-36/09-03-Thu.md'
@@ -70,29 +61,12 @@ describe('EditEngine', () => {
     }
   }
 
-  const harnessOf = (): HarnessToolsService => {
-    const app = {
-      ...registry.asApp(),
-      workspace: workspace.asWorkspace(),
-    } as unknown as App
-    const commandRegistry = new ObsidianCommandRegistry(app)
-    const catalogue = new ObsidianCommandCatalogue(
-      commandRegistry,
-      new AllowList(['daily-notes:*']),
-    )
-    return new HarnessToolsService(
-      new ObsidianCommandRunner(app, catalogue, new OpenedNoteWait(app, 30), commandRegistry),
-      new NoteReader(vault.asVault()),
-      catalogue,
-      true,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-      ),
-      new DateToolService(),
-    )
-  }
+  const harnessOf = (): HarnessToolsService =>
+    aHarness({
+      vault,
+      app: { ...registry.asApp(), workspace: workspace.asWorkspace() } as unknown as App,
+      allowList: ['daily-notes:*'],
+    })
 
   // Picks the named path when it is offered and declines otherwise, so a test
   // states which note the user pointed at rather than wiring a choice per case.

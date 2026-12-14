@@ -1,20 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { App } from 'obsidian'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { TurnState } from '../tools/harness-result'
-import {
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-  AllowList,
-} from '../../commands'
-import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { aTurnState } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 const WEEK = '1 - Journal/Weekly/Week-35'
 const FRIDAY = `${WEEK}/04-09-Fri.md`
@@ -29,31 +19,8 @@ describe('HarnessToolsService', () => {
     turn = aTurnState()
   })
 
-  const toolsOf = (searchEnabled = true, skillsPathFn = () => ''): HarnessToolsService => {
-    const app = {} as App
-    const catalogue = new ObsidianCommandCatalogue(
-      new ObsidianCommandRegistry(app),
-      new AllowList([]),
-    )
-    return new HarnessToolsService(
-      new ObsidianCommandRunner(
-        app,
-        catalogue,
-        new OpenedNoteWait(app),
-        new ObsidianCommandRegistry(app),
-      ),
-      new NoteReader(vault.asVault()),
-      catalogue,
-      searchEnabled,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-        skillsPathFn,
-      ),
-      new DateToolService(),
-    )
-  }
+  const toolsOf = (searchEnabled = true, skillsPathFn = () => ''): HarnessToolsService =>
+    aHarness({ vault, searchEnabled, skillsPathFn })
 
   const glob = (pattern: string, args: Record<string, unknown> = {}) =>
     toolsOf().execute(aToolCall('glob_notes', { pattern, ...args }), turn)

@@ -1,28 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { App } from 'obsidian'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteEditor } from '../note-editing/note-editor'
 import { OpenNote } from '../note-editing/open-note'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { TurnState } from '../tools/harness-result'
 import { TextResult } from '../tools/harness-results'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
 import { ProgressLine } from '../progress-line'
-import {
-  AllowList,
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-} from '../../commands'
-import { NoteGlob, NoteGrep, NoteReader, TagReader } from '../../search'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 import { aToolCall } from '../../testUtils/builders'
 import { aTurnState } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 const THU = 'Journal/10-22-Thu.md'
 const FRI = 'Journal/10-23-Fri.md'
@@ -42,24 +32,8 @@ describe('HarnessToolsService', () => {
     turn = aTurnState()
   })
 
-  const toolsOf = (targetNoteWriter: TargetNoteWriter | null = null): HarnessToolsService => {
-    const app = {} as App
-    const registry = new ObsidianCommandRegistry(app)
-    const catalogue = new ObsidianCommandCatalogue(registry, new AllowList([]))
-    return new HarnessToolsService(
-      new ObsidianCommandRunner(app, catalogue, new OpenedNoteWait(app), registry),
-      new NoteReader(vault.asVault()),
-      catalogue,
-      true,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-      ),
-      new DateToolService(),
-      targetNoteWriter,
-    )
-  }
+  const toolsOf = (targetNoteWriter: TargetNoteWriter | null = null): HarnessToolsService =>
+    aHarness({ vault, targetNoteWriter })
 
   const readNotes = (paths: unknown, targetNoteWriter: TargetNoteWriter | null = null) =>
     toolsOf(targetNoteWriter).execute(aToolCall('read_note', { paths }), turn)

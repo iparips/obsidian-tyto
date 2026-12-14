@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
-import { App } from 'obsidian'
 import { EditEngine } from '../edit-engine'
 import { Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
@@ -11,17 +10,8 @@ import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import {
-  ObsidianCommandRunner,
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  OpenedNoteWait,
-  AllowList,
-} from '../../commands'
-import { NoteReader, NoteGlob, NoteGrep, TagReader } from '../../search'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 const FOUND = 'Quotes/roofing.md'
 const SKILLS = 'Meta/Skills'
@@ -37,24 +27,7 @@ describe('ConversationTurnRunner answer correction', () => {
   let sessions: ReturnType<typeof aSession>
 
   const aSearchingHarness = (vault: FakeVault): HarnessToolsService =>
-    new HarnessToolsService(
-      new ObsidianCommandRunner(
-        {} as App,
-        new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-        new OpenedNoteWait({} as App),
-        new ObsidianCommandRegistry({} as App),
-      ),
-      new NoteReader(vault.asVault()),
-      new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-      true,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-        () => SKILLS,
-      ),
-      new DateToolService(),
-    )
+    aHarness({ vault, skillsPathFn: () => SKILLS })
 
   beforeEach(() => {
     vi.clearAllMocks()

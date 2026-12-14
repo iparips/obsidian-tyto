@@ -1,16 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { App } from 'obsidian'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
-import {
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-  AllowList,
-} from '../../commands'
-import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
-import { SearchToolsService } from '../tools/search-tools-service'
 import { AgentsMdRepository } from '../../agents'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider } from '../../model'
@@ -20,32 +9,9 @@ import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aSession, aTextTurn } from '../../testUtils/builders'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
-const harnessClockedAt = (now: Date): HarnessToolsService => {
-  const app = {} as App
-  const catalogue = new ObsidianCommandCatalogue(
-    new ObsidianCommandRegistry(app),
-    new AllowList([]),
-  )
-  const vault = new FakeVault().asVault()
-  return new HarnessToolsService(
-    new ObsidianCommandRunner(
-      app,
-      catalogue,
-      new OpenedNoteWait(app),
-      new ObsidianCommandRegistry(app),
-    ),
-    new NoteReader(vault),
-    catalogue,
-    true,
-    new SearchToolsService(
-      new NoteGlob(vault),
-      new NoteGrep(vault),
-      new TagReader(vault, new FakeVault().asMetadataCache()),
-    ),
-    new DateToolService(() => now),
-  )
-}
+const harnessClockedAt = (now: Date): HarnessToolsService => aHarness({ nowFn: () => now })
 
 describe('EditEngine', () => {
   describe('when the model is asked', () => {

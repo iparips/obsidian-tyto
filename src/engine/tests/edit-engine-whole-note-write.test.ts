@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { SessionRepository } from '../session-repository'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
 import { NoteChoiceService } from '../waiting/note-choice-service'
 import { NotesChosenByUserRepository } from '../turn/notes-chosen-by-user-repository'
 import { TurnCancellationController } from '../turn/turn-cancellation-controller'
@@ -10,20 +8,13 @@ import { Outcomes } from '../../shared/models/outcome'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider } from '../../model'
 import { AgentsMdRepository } from '../../agents'
-import {
-  AllowList,
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-} from '../../commands'
-import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 const TODO = 'Lists/todo.md'
 const CONTENT = '# Todo\n\n- [x] milk\n- [ ] eggs\n'
@@ -80,23 +71,8 @@ describe('EditEngine', () => {
       .mockResolvedValue(Outcomes.success(aTextTurn('done')))
   }
 
-  const harnessOf = (): HarnessToolsService => {
-    const app = new FakeCommandRegistry().asApp()
-    const registry = new ObsidianCommandRegistry(app)
-    const catalogue = new ObsidianCommandCatalogue(registry, new AllowList([]))
-    return new HarnessToolsService(
-      new ObsidianCommandRunner(app, catalogue, new OpenedNoteWait(app, 0), registry),
-      new NoteReader(vault.asVault()),
-      catalogue,
-      true,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-      ),
-      new DateToolService(),
-    )
-  }
+  const harnessOf = (): HarnessToolsService =>
+    aHarness({ vault, app: new FakeCommandRegistry().asApp(), commandWaitMs: 0 })
 
   // Confirms the write when the user is asked about this note, and declines
   // otherwise, so a test states the answer rather than wiring a service.

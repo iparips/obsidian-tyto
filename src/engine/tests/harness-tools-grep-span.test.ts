@@ -1,20 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { App } from 'obsidian'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { TurnState } from '../tools/harness-result'
-import {
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-  AllowList,
-} from '../../commands'
-import { NoteGlob, NoteGrep, TagReader, NoteReader, DailyNoteFormat } from '../../search'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
+import { DailyNoteFormat } from '../../search'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { aTurnState } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 const FORMAT = new DailyNoteFormat('[Week-]WW/MM-DD-ddd')
 const CURRENT = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
@@ -36,32 +27,8 @@ describe('HarnessToolsService span grep', () => {
     turn = aTurnState(null, false, FORMAT)
   })
 
-  const toolsOf = (): HarnessToolsService => {
-    const app = {} as App
-    const catalogue = new ObsidianCommandCatalogue(
-      new ObsidianCommandRegistry(app),
-      new AllowList([]),
-    )
-    return new HarnessToolsService(
-      new ObsidianCommandRunner(
-        app,
-        catalogue,
-        new OpenedNoteWait(app),
-        new ObsidianCommandRegistry(app),
-      ),
-      new NoteReader(vault.asVault()),
-      catalogue,
-      true,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-        () => '',
-        () => new Date(2026, 10, 19),
-      ),
-      new DateToolService(),
-    )
-  }
+  const toolsOf = (): HarnessToolsService =>
+    aHarness({ vault, nowFn: () => new Date(2026, 10, 19) })
 
   const grep = (args: Record<string, unknown>) =>
     toolsOf().execute(aToolCall('grep_notes', { pattern: 'hard', ...args }), turn)

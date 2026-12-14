@@ -1,22 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { App } from 'obsidian'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { HarnessResult, TurnState } from '../tools/harness-result'
 import { HarnessResultKind } from '../tools/harness-result-kind'
 import { ChoiceRequest } from '../waiting/choice-request'
-import {
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-  AllowList,
-} from '../../commands'
-import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { aTurnState } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 const SHOPPING = 'Lists/shopping.md'
@@ -31,32 +21,8 @@ describe('HarnessToolsService', () => {
     turn = aTurnState()
   })
 
-  const toolsOf = (searchEnabled = true, choiceOffered = true): HarnessToolsService => {
-    const app = {} as App
-    const catalogue = new ObsidianCommandCatalogue(
-      new ObsidianCommandRegistry(app),
-      new AllowList([]),
-    )
-    return new HarnessToolsService(
-      new ObsidianCommandRunner(
-        app,
-        catalogue,
-        new OpenedNoteWait(app),
-        new ObsidianCommandRegistry(app),
-      ),
-      new NoteReader(vault.asVault()),
-      catalogue,
-      searchEnabled,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-      ),
-      new DateToolService(),
-      null,
-      choiceOffered,
-    )
-  }
+  const toolsOf = (searchEnabled = true, choiceOffered = true): HarnessToolsService =>
+    aHarness({ vault, searchEnabled, choiceOffered })
 
   const chooseNote = (paths: readonly string[]) =>
     toolsOf().execute(aToolCall('choose_note', { paths, purpose: 'add an item' }), turn)

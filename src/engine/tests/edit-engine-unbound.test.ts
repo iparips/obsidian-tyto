@@ -7,17 +7,7 @@ import { Outcomes } from '../../shared/models/outcome'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider } from '../../model'
 import { AgentsMdRepository } from '../../agents'
-import {
-  AllowList,
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-} from '../../commands'
 import { SkillRepository } from '../../skills'
-import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
@@ -25,6 +15,7 @@ import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 const DAILY = 'Journal/2026-09-02.md'
 const SKILLS_PATH = '0 - Meta/Skills'
@@ -68,23 +59,8 @@ describe('EditEngine', () => {
   const appOf = (): App =>
     ({ ...registry.asApp(), workspace: workspace.asWorkspace() }) as unknown as App
 
-  const harnessOf = (allowed: string[] = ['daily-notes:*']): HarnessToolsService => {
-    const app = appOf()
-    const commandRegistry = new ObsidianCommandRegistry(app)
-    const catalogue = new ObsidianCommandCatalogue(commandRegistry, new AllowList(allowed))
-    return new HarnessToolsService(
-      new ObsidianCommandRunner(app, catalogue, new OpenedNoteWait(app, 30), commandRegistry),
-      new NoteReader(vault.asVault()),
-      catalogue,
-      true,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-      ),
-      new DateToolService(),
-    )
-  }
+  const harnessOf = (allowed: string[] = ['daily-notes:*']): HarnessToolsService =>
+    aHarness({ vault, app: appOf(), allowList: allowed })
 
   const engineOf = (allowed: string[] = ['daily-notes:*']) =>
     anEngine(

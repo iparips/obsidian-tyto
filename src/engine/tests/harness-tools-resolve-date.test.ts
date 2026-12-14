@@ -1,28 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { App } from 'obsidian'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
 import { TurnState } from '../tools/harness-result'
-import {
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-  AllowList,
-} from '../../commands'
-import {
-  NoteGlob,
-  NoteGrep,
-  TagReader,
-  NoteReader,
-  DailyNoteFinder,
-  DailyNoteFormat,
-} from '../../search'
-import { SearchToolsService } from '../tools/search-tools-service'
+import { DailyNoteFinder, DailyNoteFormat } from '../../search'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { ToolCall } from '../../model/providers/models/tool-call'
 import { aTurnState } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 // Friday 2026-09-11, the day of the reported turn.
 const FRIDAY = new Date(2026, 8, 11)
@@ -43,30 +28,13 @@ describe('HarnessToolsService', () => {
     turn = aTurnState()
   })
 
-  const toolsOf = (searchEnabled = true, now = FRIDAY): HarnessToolsService => {
-    const app = {} as App
-    const catalogue = new ObsidianCommandCatalogue(
-      new ObsidianCommandRegistry(app),
-      new AllowList([]),
-    )
-    return new HarnessToolsService(
-      new ObsidianCommandRunner(
-        app,
-        catalogue,
-        new OpenedNoteWait(app),
-        new ObsidianCommandRegistry(app),
-      ),
-      new NoteReader(vault.asVault()),
-      catalogue,
+  const toolsOf = (searchEnabled = true, now = FRIDAY): HarnessToolsService =>
+    aHarness({
+      vault,
       searchEnabled,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-      ),
-      new DateToolService(() => now, new DailyNoteFinder(vault.asVault())),
-    )
-  }
+      nowFn: () => now,
+      dailyNoteFinder: new DailyNoteFinder(vault.asVault()),
+    })
 
   const resolveDate = (phrase: string, searchEnabled = true) =>
     toolsOf(searchEnabled).execute(aToolCall('resolve_date', { phrase }), turn)

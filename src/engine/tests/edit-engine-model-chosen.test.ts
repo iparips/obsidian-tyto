@@ -13,16 +13,6 @@ import { Outcomes } from '../../shared/models/outcome'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider } from '../../model'
 import { AgentsMdRepository } from '../../agents'
-import {
-  AllowList,
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  ObsidianCommandRunner,
-  OpenedNoteWait,
-} from '../../commands'
-import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
@@ -30,6 +20,7 @@ import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aSession, aTextTurn, aToolCall, aToolTurn, stepTextOf } from '../../testUtils/builders'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aHarness } from '../../testUtils/engine/harness-builder'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 const SHOPPING = 'Journal/Weekly/Week-36/shopping.md'
@@ -64,26 +55,14 @@ describe('EditEngine', () => {
       .withOpenNote(TODO, todoEditor)
   })
 
-  const harnessOf = (): HarnessToolsService => {
-    const app = {
-      ...new FakeCommandRegistry().asApp(),
-      workspace: new FakeWorkspace('note.md').asWorkspace(),
-    } as unknown as App
-    const registry = new ObsidianCommandRegistry(app)
-    const catalogue = new ObsidianCommandCatalogue(registry, new AllowList([]))
-    return new HarnessToolsService(
-      new ObsidianCommandRunner(app, catalogue, new OpenedNoteWait(app, 30), registry),
-      new NoteReader(vault.asVault()),
-      catalogue,
-      true,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-      ),
-      new DateToolService(),
-    )
-  }
+  const harnessOf = (): HarnessToolsService =>
+    aHarness({
+      vault,
+      app: {
+        ...new FakeCommandRegistry().asApp(),
+        workspace: new FakeWorkspace('note.md').asWorkspace(),
+      } as unknown as App,
+    })
 
   const engineOf = (
     buildChoice: (

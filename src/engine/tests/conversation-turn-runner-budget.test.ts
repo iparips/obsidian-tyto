@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
-import { App } from 'obsidian'
 import { EditEngine } from '../edit-engine'
 import { Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
@@ -10,18 +9,8 @@ import { ChatProvider } from '../../model'
 import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { HarnessToolsService } from '../tools/harness-tools-service'
-import {
-  ObsidianCommandRunner,
-  ObsidianCommandCatalogue,
-  ObsidianCommandRegistry,
-  OpenedNoteWait,
-  AllowList,
-} from '../../commands'
-import { NoteReader, NoteGlob, NoteGrep, TagReader } from '../../search'
-import { SearchToolsService } from '../tools/search-tools-service'
-import { DateToolService } from '../tools/date-tool-service'
 import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aSearchingHarness } from '../../testUtils/engine/harness-builder'
 
 const FOUND = 'Quotes/roofing.md'
 
@@ -32,25 +21,6 @@ describe('ConversationTurnRunner budget', () => {
   let complete: Mock<ChatProvider['complete']>
   let runningLow: Mock<(text: string) => void>
   let engine: EditEngine
-
-  const aSearchingHarness = (vault: FakeVault): HarnessToolsService =>
-    new HarnessToolsService(
-      new ObsidianCommandRunner(
-        {} as App,
-        new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-        new OpenedNoteWait({} as App),
-        new ObsidianCommandRegistry({} as App),
-      ),
-      new NoteReader(vault.asVault()),
-      new ObsidianCommandCatalogue(new ObsidianCommandRegistry({} as App), new AllowList([])),
-      true,
-      new SearchToolsService(
-        new NoteGlob(vault.asVault()),
-        new NoteGrep(vault.asVault()),
-        new TagReader(vault.asVault(), vault.asMetadataCache()),
-      ),
-      new DateToolService(),
-    )
 
   beforeEach(() => {
     vi.clearAllMocks()
