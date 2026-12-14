@@ -1,4 +1,4 @@
-import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
+import { TurnEndingKind } from '../../../model'
 import { EvalCase, TurnExpectations } from '../case/eval-case'
 import { RunRecord, TurnRecord } from '../run/run-record'
 import { CheckedAssertion } from './checked-assertion'

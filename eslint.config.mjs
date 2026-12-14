@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs'
 import obsidianmd from 'eslint-plugin-obsidianmd'
+import { TEST_FILES } from './test-files.mjs'
 
 // Every folder under src is a package, entered through its index.ts. testUtils
 // is the exception: it has no index, and tests import it by path.
@@ -50,8 +51,14 @@ export default [
   {
     // Code outside a package enters it through its index, which lists what it
     // offers. Models are imported by path, and views through views/index.ts.
+    // The eval harness source enters packages through their index, as any source does.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/testUtils/**'],
+    ignores: [
+      'src/testUtils/*.{ts,tsx}',
+      'src/testUtils/!(evals)/**',
+      'src/testUtils/evals/**/tests/**',
+      'src/**/*.eval.ts',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -89,7 +96,7 @@ export default [
     // `any` by construction, `expect(fake.method)` is how Vitest asserts on a
     // call, and a parked promise left unsettled is often the case under test.
     // The rules that police those shapes say nothing useful here.
-    files: ['**/tests/**/*.{ts,tsx}', 'src/testUtils/**/*.{ts,tsx}'],
+    files: TEST_FILES,
     rules: {
       '@typescript-eslint/unbound-method': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
@@ -131,7 +138,7 @@ export default [
   {
     // A fake builds the minimal TFile its subject reads. The rule's advice is
     // to narrow with instanceof, which a test double has no real file to be.
-    files: ['**/tests/**/*.{ts,tsx}', 'src/testUtils/**/*.{ts,tsx}'],
+    files: TEST_FILES,
     rules: {
       'obsidianmd/no-tfile-tfolder-cast': 'off',
     },

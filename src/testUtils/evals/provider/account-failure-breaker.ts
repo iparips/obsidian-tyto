@@ -1,10 +1,6 @@
-import {
-  ChatMessage,
-  ChatProvider,
-  ChatStreamListener,
-  ChatTurn,
-  OfferedTools,
-} from '../../../model/providers/types'
+import { ChatMessage } from '../../../model/providers/models/chat-message'
+import { ChatProvider, ChatStreamListener, OfferedTools } from '../../../model'
+import { ChatTurn } from '../../../model/providers/models/chat-turn'
 import { Outcome, Outcomes } from '../../../shared/models/outcome'
 import { ACCOUNT_FAILURES_TO_STOP } from '../eval-config'
 import { ProviderStatus } from './provider-status'

@@ -1,10 +1,6 @@
-import {
-  ChatMessage,
-  ChatProvider,
-  ChatStreamListener,
-  ChatTurn,
-  OfferedTools,
-} from '../../../model/providers/types'
+import { ChatMessage } from '../../../model/providers/models/chat-message'
+import { ChatProvider, ChatStreamListener, OfferedTools } from '../../../model'
+import { ChatTurn } from '../../../model/providers/models/chat-turn'
 import { Outcome } from '../../../shared/models/outcome'
 import { RETRY_DELAYS_MS } from '../eval-config'
 import { ProviderStatus } from './provider-status'

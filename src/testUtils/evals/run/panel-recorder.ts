@@ -1,15 +1,14 @@
-import { TurnProgressPublisher } from '../../../engine/turn-progress-publisher'
-import { TurnResult } from '../../../engine/turn/ending/turn-result'
-import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
-import { ChoiceRequest } from '../../../engine/waiting/choice-request'
-import { AnswerRequest } from '../../../engine/waiting/answer-request'
-import { PanelReducer } from '../../../session/panel-reducer/panel-reducer'
+import { TurnProgressPublisher, TurnResult, ChoiceRequest, AnswerRequest } from '../../../engine'
+import { TurnEndingKind } from '../../../model'
+import {
+  PanelReducer,
+  SessionListeners,
+  SessionProgress,
+  TranscriptRepository,
+} from '../../../session'
 import { PanelAction } from '../../../session/models/panel-action'
 import { INITIAL_PANEL_STATE, PanelItem, PanelState } from '../../../session/models/panel-state'
 import { PublishedAnswer } from './run-record'
-import { SessionListeners } from '../../../session/session-listeners'
-import { SessionProgress } from '../../../session/session-progress'
-import { TranscriptRepository } from '../../../session/transcript/transcript-repository'
 
 // The panel's half of a transcript: the entries the panel would show for one
 // turn, built by the shipped reducer from the channels the panel subscribes to.

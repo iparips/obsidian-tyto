@@ -5,8 +5,8 @@ export { TurnEndingService } from './turn-ending-service'
 export { TurnProgressPublisher } from './turn-progress-publisher'
 export { SilentTurnProgressPublisher } from './silent-turn-progress-publisher'
 export { NoteOpener, TargetNoteResolver, WorkspaceNoteLocator } from './note-binding'
-export { NoteEditor, TargetNoteWriter } from './note-editing'
-export { DateToolService, HarnessToolsService, SearchToolsService } from './tools'
+export { NoteEditor, PositionConverter, TargetNoteWriter } from './note-editing'
+export { DateToolService, HarnessToolsService, SearchToolsService, TOOL_SCHEMAS } from './tools'
 export { PartName, StepCharge, TranscriptWriter } from './transcript-writing'
 export {
   ModelCaller,
@@ -17,4 +17,4 @@ export {
   TurnResult,
   TurnRunnerFactory,
 } from './turn'
-export { ChoiceRequest, NoteChoiceService, UserQuestionService } from './waiting'
+export { AnswerRequest, ChoiceRequest, NoteChoiceService, UserQuestionService } from './waiting'

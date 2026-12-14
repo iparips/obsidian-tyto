@@ -1,6 +1,6 @@
 import { AnswerExpectation, ConversationExpectations, ReplyExpectation } from '../case/eval-case'
 import { PublishedAnswer, TurnRecord } from '../run/run-record'
-import { TurnResult } from '../../../engine/turn/ending/turn-result'
+import { TurnResult } from '../../../engine'
 import { CheckedAssertion } from './checked-assertion'
 
 // The conversation section: how the turn ended, and what its answer or reply said. Never the wording.

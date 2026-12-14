@@ -1,5 +1,5 @@
-import { TurnResult } from '../../engine/turn/ending/turn-result'
-import { TurnEndingKind } from '../../model/history/turn-ending-kind'
+import { TurnResult } from '../../engine'
+import { TurnEndingKind } from '../../model'
 import { Outcomes } from '../../shared/models/outcome'
 import { RecordedToolCall, RunRecord, TurnRecord } from './run/run-record'
 

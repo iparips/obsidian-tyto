@@ -1,3 +1,4 @@
+export { EngineAskers, EngineFactory } from './engine-factory'
 export { PluginScope } from './plugin-scope'
 export { SessionController } from './session-controller'
 export { SessionLeaf } from './session-leaf'

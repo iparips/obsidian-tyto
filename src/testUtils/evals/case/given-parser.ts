@@ -1,4 +1,4 @@
-import { OpenMode } from '../../../settings/settings'
+import { OpenMode } from '../../../settings'
 import { CaseFieldError } from './case-field-error'
 import { CaseFields } from './case-fields'
 import { GIVEN_KEYS } from './case-groups'

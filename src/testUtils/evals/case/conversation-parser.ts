@@ -1,4 +1,4 @@
-import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
+import { TurnEndingKind } from '../../../model'
 import { CaseFieldError } from './case-field-error'
 import { CaseFields } from './case-fields'
 import { AnswerExpectation, ConversationExpectations, ReplyExpectation } from './eval-case'

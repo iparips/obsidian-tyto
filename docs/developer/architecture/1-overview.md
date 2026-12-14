@@ -124,7 +124,9 @@ stay direct, and nothing imports its own package's index.
   Preact.
 - shared's index exports VaultFiles, and its models are imported by path, as
   any models folder's are. testUtils has no index: tests import it by path, and
-  its own imports are not checked.
+  its own imports are not checked, except the eval harness under
+  src/testUtils/evals. The harness is source, so it enters packages through
+  their index.
 - A subfolder that other packages reach has an index too. The package index
   re-exports it, naming every name, so the package's index alone shows what the
   package offers.

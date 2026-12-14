@@ -1,9 +1,11 @@
-import { EngineAskers } from '../../../wiring/engine-factory'
-import { NoteChoiceService } from '../../../engine/waiting/note-choice-service'
-import { UserQuestionService } from '../../../engine/waiting/user-question-service'
-import { ChoiceRequest } from '../../../engine/waiting/choice-request'
-import { AnswerRequest } from '../../../engine/waiting/answer-request'
-import { OpenMode } from '../../../settings/settings'
+import { EngineAskers } from '../../../wiring'
+import {
+  NoteChoiceService,
+  UserQuestionService,
+  ChoiceRequest,
+  AnswerRequest,
+} from '../../../engine'
+import { OpenMode } from '../../../settings'
 import { ScriptedAnswerLists } from '../case/eval-case'
 import { PanelRecorder } from './panel-recorder'
 

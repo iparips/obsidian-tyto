@@ -1,5 +1,5 @@
-import { OpenMode } from '../../../settings/settings'
-import { TurnEndingKind } from '../../../model/history/turn-ending-kind'
+import { OpenMode } from '../../../settings'
+import { TurnEndingKind } from '../../../model'
 
 // Flat, though the file groups it as test_intent, rationale, given, when and then: the parser maps the groups.
 export interface EvalCase {

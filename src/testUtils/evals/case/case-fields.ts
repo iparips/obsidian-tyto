@@ -68,7 +68,7 @@ export class CaseFields {
     const list = Array.isArray(value) ? value : [value]
     if (!list.every((entry) => typeof entry === 'string'))
       throw new CaseFieldError(this.fieldOf(key), 'must be text or a list of text')
-    return list as string[]
+    return list
   }
 
   readNumber(key: string, fallback: number): number {
