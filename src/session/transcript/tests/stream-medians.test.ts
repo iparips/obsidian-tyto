@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { StreamMedians } from '../models/stream-medians'
-import { ProviderCall } from '../models/transcript-record'
+import { ProviderCall } from '../models/record/provider-call'
 import { TokenUsage } from '../../../model/providers/models/token-usage'
 import { AnswerArrived, NoAnswerArrived } from '../../../model/providers/models/stream-timing'
 
@@ -48,6 +48,30 @@ describe('StreamMedians', () => {
       const medians = StreamMedians.of([])
 
       expect([medians.firstAnswerMs, medians.outputTokensPerSecond]).toEqual([null, null])
+    })
+  })
+
+  describe('describeFigures', () => {
+    it('phrases both medians when calls reached both', () => {
+      const medians = StreamMedians.of([answeredAt(2000, new TokenUsage(100, 150))])
+
+      expect(medians.describeFigures()).toEqual(['first answer 2.0 s median', '150 tok/s median'])
+    })
+
+    it('leaves out the first answer when no call answered', () => {
+      const thinkingOnly = new ProviderCall(
+        5000,
+        new TokenUsage(100, 150),
+        new NoAnswerArrived(0, 1000),
+      )
+
+      expect(StreamMedians.of([thinkingOnly]).describeFigures()).toEqual(['150 tok/s median'])
+    })
+
+    it('returns nothing when no call streamed', () => {
+      const buffered = new ProviderCall(5000, null)
+
+      expect(StreamMedians.of([buffered]).describeFigures()).toEqual([])
     })
   })
 })

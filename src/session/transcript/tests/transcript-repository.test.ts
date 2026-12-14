@@ -2,11 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { TurnEndingKind } from '../../../model'
 import { TranscriptRepository } from '../transcript-repository'
 import { RestoredCounts } from '../models/restored-counts'
-import { ProviderCall } from '../models/transcript-record'
 import { PartName, StepCharge } from '../../../engine'
-import { AnswerArrived } from '../../../model/providers/models/stream-timing'
-import { TokenUsage } from '../../../model/providers/models/token-usage'
-import { aTurnBudget } from '../../../testUtils/builders'
 import { ChatMessage } from '../../../model/providers/models/chat-message'
 
 // A recorded step holds only what it did not share with the steps around it, so
@@ -30,7 +26,7 @@ describe('TranscriptRepository', () => {
     transcript.recordCall(partsOf(systemPrompt, target), historyLength)
 
   const publishProgressLines = (count: number) => {
-    for (let index = 0; index < count; index++) transcript.progressLinePublished()
+    Array.from({ length: count }).forEach(() => transcript.progressLinePublished())
   }
 
   describe('when a session was restored', () => {
@@ -42,7 +38,9 @@ describe('TranscriptRepository', () => {
       recordCall(6)
 
       expect(
-        transcript.recordedSteps().map((step) => [step.history.first, step.history.last]),
+        transcript
+          .recordedSteps()
+          .map((step) => [step.ranges.history.first, step.ranges.history.last]),
       ).toEqual([[4, 5]])
     })
 
@@ -61,13 +59,13 @@ describe('TranscriptRepository', () => {
     it('starts the first recorded step past the restored progress lines', () => {
       recordCall(6)
 
-      expect(transcript.recordedSteps()[0].progressLines.first).toBe(3)
+      expect(transcript.recordedSteps()[0].ranges.progressLines.first).toBe(3)
     })
 
     it('numbers the first recorded step past the restored turns', () => {
       recordCall(6)
 
-      expect(transcript.recordedSteps()[0].turn).toBe(2)
+      expect(transcript.recordedSteps()[0].position.turn).toBe(2)
     })
 
     it('numbers the step after an ending one turn on from the restored turns', () => {
@@ -75,7 +73,7 @@ describe('TranscriptRepository', () => {
       transcript.recordEnding(TurnEndingKind.Replied, 6)
       recordCall(8)
 
-      expect(transcript.recordedSteps()[1].turn).toBe(3)
+      expect(transcript.recordedSteps()[1].position.turn).toBe(3)
     })
   })
 
@@ -85,7 +83,9 @@ describe('TranscriptRepository', () => {
       recordCall(3)
 
       expect(
-        transcript.recordedSteps().map((step) => [step.history.first, step.history.last]),
+        transcript
+          .recordedSteps()
+          .map((step) => [step.ranges.history.first, step.ranges.history.last]),
       ).toEqual([
         [0, 0],
         [1, 2],
@@ -98,7 +98,7 @@ describe('TranscriptRepository', () => {
       recordCall(3)
 
       const [first] = transcript.recordedSteps()
-      expect([first.progressLines.first, first.progressLines.last]).toEqual([0, 1])
+      expect([first.ranges.progressLines.first, first.ranges.progressLines.last]).toEqual([0, 1])
     })
 
     it('owns only the progress lines published between the recordings either side', () => {
@@ -112,7 +112,7 @@ describe('TranscriptRepository', () => {
       expect(
         transcript
           .recordedSteps()
-          .map((step) => [step.progressLines.first, step.progressLines.last]),
+          .map((step) => [step.ranges.progressLines.first, step.ranges.progressLines.last]),
       ).toEqual([
         [1, 2],
         [3, 3],
@@ -123,7 +123,7 @@ describe('TranscriptRepository', () => {
       recordCall(1)
       transcript.recordEnding(TurnEndingKind.Replied, 1)
 
-      expect(transcript.recordedSteps()[0].progressLines.isEmpty()).toBe(true)
+      expect(transcript.recordedSteps()[0].ranges.progressLines.isEmpty()).toBe(true)
     })
   })
 
@@ -133,7 +133,7 @@ describe('TranscriptRepository', () => {
 
       transcript.recordCharge(new StepCharge(2.5, 3, 20))
 
-      expect(transcript.recordedSteps()[0].charge).toEqual(new StepCharge(2.5, 3, 20))
+      expect(transcript.recordedSteps()[0].response.charge).toEqual(new StepCharge(2.5, 3, 20))
     })
 
     it('leaves the earlier steps charges alone', () => {
@@ -143,7 +143,7 @@ describe('TranscriptRepository', () => {
 
       transcript.recordCharge(new StepCharge(2.5, 4, 20))
 
-      expect(transcript.recordedSteps()[0].charge).toEqual(new StepCharge(1, 1, 20))
+      expect(transcript.recordedSteps()[0].response.charge).toEqual(new StepCharge(1, 1, 20))
     })
 
     it('records nothing when no step is open, since a charge with no step is a defect', () => {
@@ -159,19 +159,19 @@ describe('TranscriptRepository', () => {
       transcript.recordCharge(new StepCharge(1, 1, 20))
       transcript.recordCallEnded(3400, null)
 
-      expect(transcript.recordedSteps()[0].earlierTurnsSent).toEqual(earlier)
+      expect(transcript.recordedSteps()[0].request.earlierTurnsSent).toEqual(earlier)
     })
 
     it('records no earlier turns for a call made without them', () => {
       recordCall(1)
 
-      expect(transcript.recordedSteps()[0].earlierTurnsSent).toBeNull()
+      expect(transcript.recordedSteps()[0].request.earlierTurnsSent).toBeNull()
     })
 
     it('leaves a step uncharged when the provider call never reached the counter', () => {
       recordCall(1)
 
-      expect(transcript.recordedSteps()[0].charge).toBeNull()
+      expect(transcript.recordedSteps()[0].response.charge).toBeNull()
     })
   })
 
@@ -182,7 +182,7 @@ describe('TranscriptRepository', () => {
       transcript.recordEnding(TurnEndingKind.Exhausted, 1)
 
       const [only] = transcript.recordedSteps()
-      expect([only.progressLines.first, only.progressLines.last]).toEqual([0, 2])
+      expect([only.ranges.progressLines.first, only.ranges.progressLines.last]).toEqual([0, 2])
     })
 
     it('holds the kind and the step the harness decided it at', () => {
@@ -210,7 +210,9 @@ describe('TranscriptRepository', () => {
       recordCall(3)
 
       expect(
-        transcript.recordedSteps().map((step) => [step.history.first, step.history.last]),
+        transcript
+          .recordedSteps()
+          .map((step) => [step.ranges.history.first, step.ranges.history.last]),
       ).toEqual([
         [0, 0],
         [2, 2],
@@ -222,7 +224,9 @@ describe('TranscriptRepository', () => {
       transcript.recordEnding(TurnEndingKind.Replied, 1)
       recordCall(2)
 
-      expect(transcript.recordedSteps().map((step) => [step.turn, step.step])).toEqual([
+      expect(
+        transcript.recordedSteps().map((step) => [step.position.turn, step.position.step]),
+      ).toEqual([
         [0, 0],
         [1, 0],
       ])
@@ -235,7 +239,9 @@ describe('TranscriptRepository', () => {
       recordCall(2)
 
       expect(
-        transcript.recordedSteps().map((step) => step.partNamed('systemPrompt')?.version),
+        transcript
+          .recordedSteps()
+          .map((step) => step.request.parts.find((part) => part.name === 'systemPrompt')?.version),
       ).toEqual([1, 1])
       expect(
         transcript.recordedParts().filter((part) => part.name === 'systemPrompt'),
@@ -264,7 +270,9 @@ describe('TranscriptRepository', () => {
       recordCall(2, 'prompt', 'note v2')
 
       expect(
-        transcript.recordedSteps().map((step) => step.partNamed('sessionTarget')?.version),
+        transcript
+          .recordedSteps()
+          .map((step) => step.request.parts.find((part) => part.name === 'sessionTarget')?.version),
       ).toEqual([1, 2])
     })
   })
@@ -272,105 +280,6 @@ describe('TranscriptRepository', () => {
   describe('when nothing has been recorded', () => {
     it('reports itself empty, so the button has nothing to copy', () => {
       expect(transcript.isEmpty()).toBe(true)
-    })
-  })
-
-  describe('when a call is recorded with a budget', () => {
-    it('keeps the budget on the step', () => {
-      transcript.recordCall(partsOf('prompt'), 1, aTurnBudget({ callsLeft: 14 }))
-
-      expect(transcript.recordedSteps()[0].budget).toEqual({
-        callsLeft: 14,
-        allowance: 20,
-        batchedCallCost: 0.5,
-        runningLow: false,
-      })
-    })
-
-    it('keeps the budget once the step is charged', () => {
-      transcript.recordCall(partsOf('prompt'), 1, aTurnBudget({ callsLeft: 14 }))
-
-      transcript.recordCharge(new StepCharge(1, 7, 20))
-
-      expect(transcript.recordedSteps()[0].budget?.callsLeft).toBe(14)
-    })
-
-    it('adds no date message version when only the count changed', () => {
-      transcript.recordCall(partsOf('prompt'), 1, aTurnBudget({ callsLeft: 20 }))
-      transcript.recordCall(partsOf('prompt'), 2, aTurnBudget({ callsLeft: 19 }))
-
-      expect(transcript.recordedParts().filter((part) => part.name === 'dateMessage')).toHaveLength(
-        1,
-      )
-    })
-  })
-
-  describe('when a call is recorded without a budget', () => {
-    it('keeps the step budget null', () => {
-      recordCall(1)
-
-      expect(transcript.recordedSteps()[0].budget).toBeNull()
-    })
-  })
-
-  describe('when a provider call ends', () => {
-    describe('when a step is open', () => {
-      it('puts the duration and usage on the step', () => {
-        recordCall(1)
-
-        transcript.recordCallEnded(3400, new TokenUsage(5200, 140))
-
-        expect(transcript.recordedSteps()[0].providerCall).toEqual(
-          new ProviderCall(3400, new TokenUsage(5200, 140)),
-        )
-      })
-
-      it('puts the stream timing on the step beside the duration and usage', () => {
-        recordCall(1)
-
-        transcript.recordCallEnded(3400, null, new AnswerArrived(400, 1200, 3400))
-
-        expect(transcript.recordedSteps()[0].providerCall).toEqual(
-          new ProviderCall(3400, null, new AnswerArrived(400, 1200, 3400)),
-        )
-      })
-
-      it('keeps the duration once the step is charged', () => {
-        recordCall(1)
-        transcript.recordCallEnded(3400, null)
-
-        transcript.recordCharge(new StepCharge(1, 1, 20))
-
-        expect(transcript.recordedSteps()[0].providerCall).toEqual(new ProviderCall(3400, null))
-      })
-
-      it('keeps the duration once the next step closes its progress lines', () => {
-        recordCall(1)
-        transcript.recordCallEnded(3400, null)
-        publishProgressLines(2)
-
-        recordCall(2)
-
-        expect(transcript.recordedSteps()[0].providerCall).toEqual(new ProviderCall(3400, null))
-      })
-    })
-
-    describe('when the call returned no usage', () => {
-      it('puts the duration on the step with null usage', () => {
-        recordCall(1)
-
-        transcript.recordCallEnded(12000, null)
-
-        expect(transcript.recordedSteps()[0].providerCall).toEqual(new ProviderCall(12000, null))
-      })
-    })
-
-    describe('when no step was recorded', () => {
-      it('records nothing, since a call with no step is a defect', () => {
-        transcript.recordCallEnded(3400, null)
-
-        expect(transcript.recordedSteps()).toEqual([])
-      })
     })
   })
 })

@@ -1,4 +1,6 @@
-import { ProviderCall } from './transcript-record'
+import { ProviderCall } from './record/provider-call'
+import { Seconds } from './seconds'
+import { TokenRate } from './token-rate'
 
 // A call that never reached a figure is left out of its median, not counted as zero.
 export class StreamMedians {
@@ -13,6 +15,17 @@ export class StreamMedians {
       StreamMedians.median(calls.map((call) => call.getFirstAnswerMs())),
       StreamMedians.median(calls.map((call) => call.getOutputTokensPerSecond())),
     )
+  }
+
+  // Each median as the transcript and summary.md phrase it, left out where no call reached it.
+  describeFigures(): string[] {
+    const firstAnswer =
+      this.firstAnswerMs === null ? [] : [`first answer ${Seconds.of(this.firstAnswerMs)} median`]
+    const rate =
+      this.outputTokensPerSecond === null
+        ? []
+        : [`${TokenRate.of(this.outputTokensPerSecond)} median`]
+    return [...firstAnswer, ...rate]
   }
 
   // Of an even count, the mean of the middle two.

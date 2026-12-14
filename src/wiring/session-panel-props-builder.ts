@@ -5,7 +5,6 @@ import { EditEngine, SessionRepository } from '../engine'
 import { ActiveNote } from './active-note'
 import { EngineFactory } from './engine-factory'
 import {
-  InstructionListeners,
   SessionListeners,
   SessionProgress,
   TurnAskersService,
@@ -26,7 +25,6 @@ import { TranscriptTurn } from '../session/transcript/models/transcript-turn'
 // Everything one session publishes on and parks on, built together so the panel
 // and the engine reach the same set.
 interface SessionChannels {
-  listeners: InstructionListeners
   session: SessionListeners
   askers: TurnAskersService
   notices: TurnNotices
@@ -177,12 +175,11 @@ export class SessionPanelPropsBuilder {
   // parked one with.
   private static enginePanelProps(
     engine: EditEngine,
-    { listeners, session, askers, notices }: SessionChannels,
+    { session, askers, notices }: SessionChannels,
   ): EnginePanelProps {
     return {
       processUtterance: (text) => engine.processUtterance(text),
       cancelTurn: () => engine.cancelTurn(),
-      onInstructions: (listener) => listeners.subscribe(listener),
       onWarning: (listener) => session.warnings.subscribe(listener),
       onProgressLine: (listener) => session.steps.subscribe(listener),
       onTurnSpent: (listener) => session.spends.subscribe(listener),
@@ -202,7 +199,6 @@ export class SessionPanelPropsBuilder {
       () => leaf.reveal(),
     )
     return {
-      listeners: new InstructionListeners(),
       session: new SessionListeners(),
       notices,
       askers: new TurnAskersService(notices, this.settings.openMode),
@@ -211,7 +207,7 @@ export class SessionPanelPropsBuilder {
 
   private engineFor(
     modelProvider: MistralProvider,
-    { listeners, session, askers }: SessionChannels,
+    { session, askers }: SessionChannels,
     transcript: TranscriptRepository,
     sessions: SessionRepository,
   ): EditEngine {
@@ -239,7 +235,6 @@ type EnginePanelProps = Pick<
   SessionPanelProps,
   | 'processUtterance'
   | 'cancelTurn'
-  | 'onInstructions'
   | 'onWarning'
   | 'onProgressLine'
   | 'onTurnSpent'

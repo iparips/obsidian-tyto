@@ -1,20 +1,13 @@
 import { useEffect } from 'preact/hooks'
 import { PanelAction } from '../../models/panel-action'
-import {
-  AnswerReport,
-  RetargetReport,
-  ProgressLineReport,
-  TurnSpendReport,
-} from '../../session-listeners'
+import { AnswerReport, RetargetReport, ProgressLineReport } from '../../session-listeners'
+import { TurnSpendReport } from '../../models/panel-state'
 import { ModelCallPorts } from './useModelCalls'
 
 // What the engine reports as a turn runs. Each is a subscription returning its
 // own unsubscribe, so the panel holds none of them.
 export interface EngineEventPorts extends ModelCallPorts {
   onObsidianBackgrounded?(listener: () => void): () => void
-  // The plugin owns the subscription, so the engine reports a resolved chain
-  // without knowing the panel.
-  onInstructions?(listener: (text: string) => void): () => void
   // Said once as a turn nears its cap, so a user watching can stop it rather
   // than waiting for it to fail.
   onWarning?(listener: (text: string) => void): () => void
@@ -30,7 +23,7 @@ export interface EngineEventPorts extends ModelCallPorts {
   onTargetNoteChanged?(listener: (report: RetargetReport) => void): () => void
 }
 
-// Eight subscriptions the panel only forwards to the reducer, wired once. They
+// Seven subscriptions the panel only forwards to the reducer, wired once. They
 // share a shape, so listing them here leaves the component holding the state
 // and the markup rather than the plumbing.
 export const useEngineEvents = (
@@ -39,8 +32,6 @@ export const useEngineEvents = (
   endRecordingFn: () => void,
 ): void => {
   useEffect(() => ports.onObsidianBackgrounded?.(endRecordingFn), [])
-
-  useEffect(() => ports.onInstructions?.((text) => dispatchFn({ type: 'instructions', text })), [])
 
   useEffect(() => ports.onWarning?.((text) => dispatchFn({ type: 'warned', text })), [])
 

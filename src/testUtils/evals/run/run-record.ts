@@ -1,5 +1,5 @@
 import { TurnResult } from '../../../engine/turn/ending/turn-result'
-import { ProviderCall } from '../../../session/transcript/models/transcript-record'
+import { ProviderCall } from '../../../session/transcript/models/record/provider-call'
 
 export interface RecordedToolCall {
   name: string

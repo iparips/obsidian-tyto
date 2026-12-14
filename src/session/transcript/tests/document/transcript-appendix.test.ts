@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
 import { ToolCall } from '../../../../model/providers/models/tool-call'
 import { PanelEntry } from '../../../models/panel-state'
-import { StepRange, TranscriptPart } from '../../models/transcript-record'
-import { aStep, documentOf } from '../../../../testUtils/transcript-documents'
+import { StepRange } from '../../models/record/step-range'
+import { TranscriptPart } from '../../models/record/transcript-part'
+import { aStep, documentOf, noteContextWith } from '../../../../testUtils/transcript-documents'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -76,24 +77,11 @@ describe('Transcript', () => {
     // The note context is re-read from the editor every step, so a session that
     // edits one line would otherwise write the whole note again.
     it('writes a changed part as a diff against the version before it', () => {
-      const note = (extra: string) =>
-        [
-          'Note path: a.md',
-          '# Wednesday',
-          '',
-          '## Morning',
-          '- coffee',
-          '- standup',
-          '',
-          '## Evening',
-          '- dinner',
-          extra,
-        ].join('\n')
       const document = documentOf({
         entries: [{ kind: 'user', text: 'go' }],
         parts: [
-          new TranscriptPart('sessionTarget', 1, note('- walk')),
-          new TranscriptPart('sessionTarget', 2, note('- a great day')),
+          new TranscriptPart('sessionTarget', 1, noteContextWith('- walk')),
+          new TranscriptPart('sessionTarget', 2, noteContextWith('- a great day')),
         ],
       })
 
@@ -122,8 +110,8 @@ describe('Transcript', () => {
       const document = documentOf({
         entries: [{ kind: 'user', text: 'go' }],
         steps: [
-          aStep(0, new StepRange(0, 0), new StepRange(0, -1), 1),
-          aStep(1, new StepRange(1, 1), new StepRange(0, -1), 2),
+          aStep(0, new StepRange(0, 0), new StepRange(0, -1), { version: 1 }),
+          aStep(1, new StepRange(1, 1), new StepRange(0, -1), { version: 2 }),
         ],
         parts: [
           new TranscriptPart('systemPrompt', 1, 'prompt v1'),

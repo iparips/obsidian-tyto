@@ -6,7 +6,7 @@ import { CaseTally } from '../../report/case-tally'
 import { SuiteRun } from '../../results/suite-run'
 import { anEvalCase } from '../../eval-case-builder'
 import { aRunRecord } from '../../run-record-builder'
-import { ProviderCall } from '../../../../session/transcript/models/transcript-record'
+import { ProviderCall } from '../../../../session/transcript/models/record/provider-call'
 import { TokenUsage } from '../../../../model/providers/models/token-usage'
 import { AnswerArrived } from '../../../../model/providers/models/stream-timing'
 

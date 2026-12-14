@@ -6,7 +6,8 @@ import {
   twoSteps,
 } from '../../../../testUtils/transcript-documents'
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
-import { RecordedTurnStep } from '../../models/transcript-record'
+import { RecordedTurnStep } from '../../models/record/recorded-turn-step'
+import { RecordedRequest } from '../../models/record/recorded-request'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -99,15 +100,9 @@ describe('Transcript', () => {
       const earlier = [ChatMessage.user('what was hard'), ChatMessage.model('the swim')]
       const carrying = (step: RecordedTurnStep) =>
         new RecordedTurnStep(
-          step.turn,
-          step.step,
-          step.parts,
-          step.history,
-          step.progressLines,
-          null,
-          null,
-          null,
-          earlier,
+          step.position,
+          step.ranges,
+          new RecordedRequest(step.request.parts, null, earlier),
         )
       return documentOf({ ...session, steps: session.steps.map(carrying) })
     }

@@ -1,11 +1,12 @@
 import { ChatMessage } from '../../model/providers/models/chat-message'
-import {
-  ProviderCall,
-  RecordedEnding,
-  RecordedTurnStep,
-  StepRange,
-  TranscriptPart,
-} from './models/transcript-record'
+import { ProviderCall } from './models/record/provider-call'
+import { RecordedEnding } from './models/record/recorded-ending'
+import { RecordedRequest } from './models/record/recorded-request'
+import { RecordedTurnStep } from './models/record/recorded-turn-step'
+import { StepPosition } from './models/record/step-position'
+import { StepRange } from './models/record/step-range'
+import { StepRanges } from './models/record/step-ranges'
+import { TranscriptPart } from './models/record/transcript-part'
 import { PartName, TranscriptWriter, StepCharge } from '../../engine'
 import { TurnEndingKind, TurnBudget } from '../../model'
 import { RestoredCounts } from './models/restored-counts'
@@ -53,18 +54,17 @@ export class TranscriptRepository implements TranscriptWriter {
     earlierTurnsSent: readonly ChatMessage[] | null = null,
   ): void {
     this.closeOpenStep()
-    const step = new RecordedTurnStep(
-      this.turn,
-      this.stepsThisTurn(),
-      [...parts].map(([name, text]) => this.versionOf(name, text)),
-      new StepRange(this.historyStart(), historyLength - 1),
-      new StepRange(this.publishedProgressLines, this.publishedProgressLines - 1),
-      null,
-      budget,
-      null,
-      earlierTurnsSent,
+    this.steps.push(
+      new RecordedTurnStep(
+        new StepPosition(this.turn, this.stepsThisTurn()),
+        this.openRanges(historyLength),
+        new RecordedRequest(
+          [...parts].map(([name, text]) => this.versionOf(name, text)),
+          budget,
+          earlierTurnsSent,
+        ),
+      ),
     )
-    this.steps.push(step)
   }
 
   // Called from ConversationTurnRunner once the calls have run and the counter
@@ -127,7 +127,18 @@ export class TranscriptRepository implements TranscriptWriter {
   // runs to whatever has landed by the time the transcript is read.
   private closedAt(step: RecordedTurnStep, index: number): RecordedTurnStep {
     if (index < this.steps.length - 1) return step
-    return step.withProgressLines(step.progressLines.extendedTo(this.publishedProgressLines - 1))
+    return step.withProgressLines(
+      step.ranges.progressLines.extendedTo(this.publishedProgressLines - 1),
+    )
+  }
+
+  // A step opens on the history since the last one, and on no progress lines
+  // yet: closedAt extends them once the step's lines have landed.
+  private openRanges(historyLength: number): StepRanges {
+    return new StepRanges(
+      new StepRange(this.historyStart(), historyLength - 1),
+      new StepRange(this.publishedProgressLines, this.publishedProgressLines - 1),
+    )
   }
 
   private closeOpenStep(): void {
@@ -148,14 +159,14 @@ export class TranscriptRepository implements TranscriptWriter {
   }
 
   private stepsThisTurn(): number {
-    return this.steps.filter((step) => step.turn === this.turn).length
+    return this.steps.filter((step) => step.position.turn === this.turn).length
   }
 
   // Each step names only what is new since the one before, so the export walks
   // the history once and writes no message twice.
   private historyStart(): number {
     const previous = this.steps.at(-1)
-    const afterPrevious = previous ? previous.history.last + 1 : this.restored.messages
+    const afterPrevious = previous ? previous.ranges.history.last + 1 : this.restored.messages
     return Math.max(afterPrevious, this.historyAtLastEnding)
   }
 }

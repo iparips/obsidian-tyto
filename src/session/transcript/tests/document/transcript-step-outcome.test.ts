@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { TurnEndingKind } from '../../../../model'
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
-import { RecordedEnding, RecordedTurnStep, StepRange } from '../../models/transcript-record'
+import { RecordedEnding } from '../../models/record/recorded-ending'
+import { StepRange } from '../../models/record/step-range'
 import {
   aGlob,
-  aPart,
   aStep,
   documentOf,
   turnSectionOf,
+  twoRepliedTurns,
   twoSteps,
 } from '../../../../testUtils/transcript-documents'
 
@@ -20,24 +21,13 @@ describe('Transcript', () => {
     // step. The transcript then showed a stalled turn calling five tools.
     it('leaves the next turns work out of a turn that ended on a reply', () => {
       const document = documentOf({
-        items: [
-          { kind: 'turn', target: 'todo.md', entries: [{ kind: 'user', text: 'add milk' }] },
-          { kind: 'turn', target: 'todo.md', entries: [{ kind: 'user', text: 'ok' }] },
-        ],
+        ...twoRepliedTurns(),
         history: [
           ChatMessage.user('add milk'),
           ChatMessage.model('I need to load the skill first.'),
           ChatMessage.user('ok'),
           ChatMessage.modelToolCalls([aGlob('**/todo.md')]),
           ChatMessage.toolCallResult('c1', 'todo.md'),
-        ],
-        steps: [
-          new RecordedTurnStep(0, 0, aPart(1), new StepRange(0, 0), new StepRange(0, -1)),
-          new RecordedTurnStep(1, 0, aPart(1), new StepRange(2, 2), new StepRange(0, -1)),
-        ],
-        endings: [
-          new RecordedEnding(0, TurnEndingKind.Replied, 0),
-          new RecordedEnding(1, TurnEndingKind.Replied, 0),
         ],
       })
 
@@ -46,23 +36,12 @@ describe('Transcript', () => {
 
     it('keeps the reply that did end the turn', () => {
       const document = documentOf({
-        items: [
-          { kind: 'turn', target: 'todo.md', entries: [{ kind: 'user', text: 'add milk' }] },
-          { kind: 'turn', target: 'todo.md', entries: [{ kind: 'user', text: 'ok' }] },
-        ],
+        ...twoRepliedTurns(),
         history: [
           ChatMessage.user('add milk'),
           ChatMessage.model('I need to load the skill first.'),
           ChatMessage.user('ok'),
           ChatMessage.modelToolCalls([aGlob('**/todo.md')]),
-        ],
-        steps: [
-          new RecordedTurnStep(0, 0, aPart(1), new StepRange(0, 0), new StepRange(0, -1)),
-          new RecordedTurnStep(1, 0, aPart(1), new StepRange(2, 2), new StepRange(0, -1)),
-        ],
-        endings: [
-          new RecordedEnding(0, TurnEndingKind.Replied, 0),
-          new RecordedEnding(1, TurnEndingKind.Replied, 0),
         ],
       })
 
@@ -123,6 +102,19 @@ describe('Transcript', () => {
 
       expect(document).toContain('- Outcome: stuck')
       expect(document).toContain('Error (chat): Tyto was refused the same thing twice')
+    })
+  })
+
+  // The last step has no step after it to carry what followed, so a retarget
+  // appended once the session went idle is written in its Harness block.
+  describe('a retarget after the session went idle', () => {
+    it("writes the note in the Harness block of the session's last step", () => {
+      const session = twoSteps()
+      const moved = ChatMessage.system('The session moved to Lists/todo.md.')
+
+      const document = documentOf({ ...session, history: [...session.history, moved] })
+
+      expect(document).toContain('- The session moved to Lists/todo.md.\n- Outcome: exhausted')
     })
   })
 })

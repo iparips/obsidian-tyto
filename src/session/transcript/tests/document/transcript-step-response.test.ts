@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { TurnEndingKind } from '../../../../model'
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
-import { RecordedEnding, StepRange } from '../../models/transcript-record'
+import { RecordedEnding } from '../../models/record/recorded-ending'
+import { StepRange } from '../../models/record/step-range'
 import { StepCharge } from '../../../../engine'
 import { aGlob, aStep, documentOf } from '../../../../testUtils/transcript-documents'
-import { ProviderCall } from '../../models/transcript-record'
+import { ProviderCall } from '../../models/record/provider-call'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.

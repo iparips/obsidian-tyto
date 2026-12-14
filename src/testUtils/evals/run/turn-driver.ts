@@ -62,7 +62,7 @@ export class TurnDriver {
       timedOut,
       providerCalls: run.transcript
         .recordedSteps()
-        .flatMap((step) => (step.providerCall ? [step.providerCall] : [])),
+        .flatMap((step) => (step.response.providerCall ? [step.response.providerCall] : [])),
     }
   }
 

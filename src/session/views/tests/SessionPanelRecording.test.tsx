@@ -1,44 +1,25 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/preact'
+import { act, screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
-import { ChoiceRequest, SessionPanel, RecorderPort, SessionPanelProps } from '../SessionPanel'
-import { Utterance } from '../../../recorder'
-import { Attempt, Outcomes } from '../../../shared/models/outcome'
+import { ChoiceRequest, SessionPanelProps } from '../SessionPanel'
+import { Outcomes } from '../../../shared/models/outcome'
 import { PanelItem } from '../../models/panel-state'
 import { TurnResult } from '../../../engine'
 import { aTurnResult } from '../../../testUtils/builders'
+import { SessionPanelHarness } from '../../../testUtils/session-panel-harness'
 
 describe('SessionPanel', () => {
-  let recorder: RecorderPort
-  let transcribe: Mock<(blob: Blob, mimeType: string) => Promise<Attempt<string>>>
-  let processUtterance: Mock<(text: string) => Promise<TurnResult>>
+  let harness: SessionPanelHarness
   let recordHistory: Mock<(entries: readonly PanelItem[]) => void>
 
   beforeEach(() => {
     vi.clearAllMocks()
-    recorder = {
-      start: vi.fn().mockResolvedValue(Outcomes.success(undefined)),
-      stop: vi.fn().mockResolvedValue(new Utterance(new Blob(['a']), 'audio/webm')),
-      cancel: vi.fn(),
-      stream: vi.fn().mockReturnValue(null),
-    }
-    transcribe = vi.fn().mockResolvedValue(Outcomes.success('spoken words'))
-    processUtterance = vi.fn().mockResolvedValue(aTurnResult(Outcomes.success('made the edit')))
+    harness = new SessionPanelHarness()
     recordHistory = vi.fn()
   })
 
   const renderPanel = (overrides: Partial<SessionPanelProps> = {}) =>
-    render(
-      <SessionPanel
-        noteName="note"
-        recorder={recorder}
-        transcribe={transcribe}
-        processUtterance={processUtterance}
-        onObsidianBackgrounded={() => () => undefined}
-        recordHistory={recordHistory}
-        {...overrides}
-      />,
-    )
+    harness.render({ recordHistory, ...overrides })
 
   const runTurn = async () => {
     await userEvent.type(screen.getByRole('textbox'), 'add a heading')
@@ -98,7 +79,7 @@ describe('SessionPanel', () => {
   describe('when a turn is running', () => {
     it('records the utterance before the model is called, so an eviction keeps it', async () => {
       let settle: (result: TurnResult) => void = () => undefined
-      processUtterance.mockReturnValue(new Promise((resolve) => (settle = resolve)))
+      harness.processUtteranceFn.mockReturnValue(new Promise((resolveFn) => (settle = resolveFn)))
       renderPanel()
 
       await runTurn()
@@ -131,7 +112,7 @@ describe('SessionPanel', () => {
     })
 
     it('records the error when the turn failed', async () => {
-      processUtterance.mockResolvedValue(
+      harness.processUtteranceFn.mockResolvedValue(
         aTurnResult(Outcomes.failure('chat', 'the provider failed')),
       )
       renderPanel()
@@ -153,7 +134,7 @@ describe('SessionPanel', () => {
     })
 
     it('records the cancellation when the user stopped the turn', async () => {
-      processUtterance.mockResolvedValue(aTurnResult(Outcomes.cancelled('chat', [])))
+      harness.processUtteranceFn.mockResolvedValue(aTurnResult(Outcomes.cancelled('chat', [])))
       renderPanel()
 
       await runTurn()
@@ -193,7 +174,7 @@ describe('SessionPanel', () => {
   describe('when the panel is closed mid-turn', () => {
     it('records the turn that ended after the unmount, which no effect could', async () => {
       let settle: (result: TurnResult) => void = () => undefined
-      processUtterance.mockReturnValue(new Promise((resolve) => (settle = resolve)))
+      harness.processUtteranceFn.mockReturnValue(new Promise((resolveFn) => (settle = resolveFn)))
       const view = renderPanel()
       await runTurn()
 
@@ -220,10 +201,10 @@ describe('SessionPanel', () => {
   describe('when two actions are dispatched in one tick', () => {
     it('records what the second action left rather than the first twice', async () => {
       let askPanel: (request: ChoiceRequest) => Promise<string | null> = () => Promise.resolve(null)
-      processUtterance.mockReturnValue(new Promise(() => undefined))
+      harness.processUtteranceFn.mockReturnValue(new Promise(() => undefined))
       renderPanel({
-        onChoiceRequested: (listener) => {
-          askPanel = listener
+        onChoiceRequested: (listenerFn) => {
+          askPanel = listenerFn
           return () => undefined
         },
       })
@@ -232,21 +213,7 @@ describe('SessionPanel', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
-      expect(lastRecorded()).toEqual([
-        {
-          kind: 'turn',
-          target: null,
-          entries: [
-            { kind: 'user', text: 'add a heading' },
-            {
-              kind: 'choice',
-              candidates: ['a.md'],
-              pending: false,
-              text: 'Declined every note offered',
-            },
-          ],
-        },
-      ])
+      expect(lastRecorded()).toEqual([DECLINED_CHOICE_TURN])
     })
   })
 
@@ -254,7 +221,7 @@ describe('SessionPanel', () => {
     // What eviction leaves behind is whatever was last recorded, so the record
     // taken mid-turn is what the next session opens on.
     const evictedMidTurn = async (): Promise<readonly PanelItem[]> => {
-      processUtterance.mockReturnValue(new Promise(() => undefined))
+      harness.processUtteranceFn.mockReturnValue(new Promise(() => undefined))
       const view = renderPanel()
       await runTurn()
       view.unmount()
@@ -278,3 +245,13 @@ describe('SessionPanel', () => {
     })
   })
 })
+
+// Written out rather than built, so the record the case expects is on the page.
+const DECLINED_CHOICE_TURN = {
+  kind: 'turn',
+  target: null,
+  entries: [
+    { kind: 'user', text: 'add a heading' },
+    { kind: 'choice', candidates: ['a.md'], pending: false, text: 'Declined every note offered' },
+  ],
+}

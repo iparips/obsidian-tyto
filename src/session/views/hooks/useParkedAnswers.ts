@@ -17,7 +17,7 @@ export interface ParkedAnswerPorts {
   onQuestionAsked?(listener: (request: QuestionRequest) => Promise<string>): () => void
 }
 
-export interface ParkedAnswers {
+interface ParkedAnswers {
   // A path when the user picked one, null when they declined every candidate.
   settleChoice: (chosen: string | null) => void
   settleQuestion: (answer: string) => void
@@ -41,7 +41,7 @@ export const useParkedAnswers = (
           candidates: [...request.candidates],
           purpose: request.purpose,
         })
-        return new Promise<string | null>((resolve) => (answerChoice.current = resolve))
+        return new Promise<string | null>((resolveFn) => (answerChoice.current = resolveFn))
       }),
     [],
   )
@@ -54,7 +54,7 @@ export const useParkedAnswers = (
           text: request.question,
           suggestions: [...request.suggestions],
         })
-        return new Promise<string>((resolve) => (answerQuestion.current = resolve))
+        return new Promise<string>((resolveFn) => (answerQuestion.current = resolveFn))
       }),
     [],
   )
@@ -74,9 +74,9 @@ const settle = <T>(
   value: T,
   reportFn: () => void,
 ): void => {
-  const resolve = held.current
-  if (!resolve) return
+  const resolveFn = held.current
+  if (!resolveFn) return
   held.current = null
   reportFn()
-  resolve(value)
+  resolveFn(value)
 }

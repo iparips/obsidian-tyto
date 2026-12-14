@@ -1,39 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/preact'
 import { useRecordingLevel } from '../useRecordingLevel'
-
-// happy-dom has no Web Audio, so the graph reads a fake analyser. These cover
-// the lifecycle, not the numbers: only a person with a microphone can say the
-// bars follow a voice.
-class FakeAnalyser {
-  fftSize = 2048
-  reading = 128
-
-  getByteTimeDomainData(samples: Uint8Array): void {
-    samples.fill(this.reading)
-  }
-}
-
-class FakeAudioContext {
-  static instances: FakeAudioContext[] = []
-  readonly analyser = new FakeAnalyser()
-  readonly close = vi.fn()
-  readonly resume = vi.fn()
-  sources = 0
-
-  constructor() {
-    FakeAudioContext.instances.push(this)
-  }
-
-  createAnalyser(): FakeAnalyser {
-    return this.analyser
-  }
-
-  createMediaStreamSource(): { connect(): void; disconnect(): void } {
-    this.sources += 1
-    return { connect: () => undefined, disconnect: () => undefined }
-  }
-}
+import { FakeAudioContext } from '../../../../testUtils/fake-audio-context'
 
 describe('useRecordingLevel', () => {
   let pendingFrames: (() => void)[]

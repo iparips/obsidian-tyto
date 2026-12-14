@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { RecordedTurnStep, StepRange } from '../../models/transcript-record'
-import { aPart, aStep, documentOf, lineOrderIn } from '../../../../testUtils/transcript-documents'
+import { StepRange } from '../../models/record/step-range'
+import { aStep, documentOf, lineOrderIn } from '../../../../testUtils/transcript-documents'
+import {
+  aPanelTurn,
+  aProgressEntry,
+  aProgressLine,
+  aUserEntry,
+} from '../../../../testUtils/panel-entries'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -10,25 +16,10 @@ describe('Transcript', () => {
       const document = documentOf({
         entries: [
           { kind: 'user', text: 'go' },
-          {
-            kind: 'progress',
-            lines: [
-              {
-                label: 'Loaded agent instructions',
-                detail: 'vault root',
-                refused: false,
-                note: null,
-                wroteDirect: false,
-              },
-              {
-                label: 'Globbed',
-                detail: '**/a.md',
-                refused: false,
-                note: null,
-                wroteDirect: false,
-              },
-            ],
-          },
+          aProgressEntry(
+            aProgressLine('Loaded agent instructions', 'vault root'),
+            aProgressLine('Globbed', '**/a.md'),
+          ),
         ],
         steps: [aStep(0, new StepRange(0, 0), new StepRange(1, 1))],
       })
@@ -56,42 +47,29 @@ describe('Transcript', () => {
     // the end of the slice is the session's line count and only its start keeps
     // the previous turn's lines out.
     describe('on a turn that spent no steps', () => {
-      const aLine = (label: string) => ({
-        label,
-        detail: '',
-        refused: false,
-        note: null,
-        wroteDirect: false,
-      })
+      const aLine = (label: string) => aProgressLine(label, '')
+      const NOTE = 'Journal/09-09-Wed.md'
 
       const twoTurns = (secondTurnLines: string[]) => [
-        {
-          kind: 'turn' as const,
-          target: 'Journal/09-09-Wed.md',
-          entries: [
-            { kind: 'user' as const, text: 'first' },
-            {
-              kind: 'progress' as const,
-              lines: [aLine('Ran a command'), aLine('Edited the note')],
-            },
-          ],
-        },
-        {
-          kind: 'turn' as const,
-          target: 'Journal/09-09-Wed.md',
-          entries: [
-            { kind: 'user' as const, text: 'second' },
+        aPanelTurn(
+          [aUserEntry('first'), aProgressEntry(aLine('Ran a command'), aLine('Edited the note'))],
+          NOTE,
+        ),
+        aPanelTurn(
+          [
+            aUserEntry('second'),
             ...(secondTurnLines.length === 0
               ? []
-              : [{ kind: 'progress' as const, lines: secondTurnLines.map(aLine) }]),
+              : [aProgressEntry(...secondTurnLines.map(aLine))]),
           ],
-        },
+          NOTE,
+        ),
       ]
 
       it('prints only its own lines', () => {
         const document = documentOf({
           items: twoTurns(['Loaded agent instructions']),
-          steps: [new RecordedTurnStep(0, 0, aPart(), new StepRange(0, 0), new StepRange(0, 1))],
+          steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 1))],
         })
 
         const setup = document.slice(document.indexOf('### Setup', document.indexOf('second')))
@@ -103,7 +81,7 @@ describe('Transcript', () => {
       it('leaves the previous turn`s command and edit in the previous turn', () => {
         const document = documentOf({
           items: twoTurns(['Loaded agent instructions']),
-          steps: [new RecordedTurnStep(0, 0, aPart(), new StepRange(0, 0), new StepRange(0, 1))],
+          steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 1))],
         })
 
         const secondTurnAt = document.indexOf('Utterance: second')
@@ -114,7 +92,7 @@ describe('Transcript', () => {
       it('prints no Setup block when it produced no lines of its own', () => {
         const document = documentOf({
           items: twoTurns([]),
-          steps: [new RecordedTurnStep(0, 0, aPart(), new StepRange(0, 0), new StepRange(0, 1))],
+          steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 1))],
         })
 
         expect(document.slice(document.indexOf('Utterance: second'))).not.toContain('### Setup')

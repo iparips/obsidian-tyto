@@ -15,7 +15,7 @@ transcript-record.ts holds five classes: TranscriptPart, StepRange, ProviderCall
 | RecordedTurnStep.partNamed, called by tests only | deleted; transcript-repository.test finds the part with parts.find                                                       |
 | TranscriptSession exported, read only in file    | export kept: TranscriptSourceBuilder and the tests now build it with settings                                            |
 
-StepRange.isEmpty and extendedTo are called in production, by transcript-turn-section.ts and transcript-repository.ts. Sub-spec 1's type-aware fallow is expected to clear them; any it leaves gets a fallow-ignore-next-line comment naming its caller.
+StepRange.isEmpty and extendedTo are called in production, by transcript-turn-section.ts and transcript-repository.ts. Sub-spec 1's type-aware fallow clears both, so neither takes a comment.
 
 ## Grouping The Record (D3.4)
 
@@ -48,7 +48,7 @@ TranscriptSource's seven group the same way: steps, endings and parts are what T
 | steps, endings, parts            | record: TranscriptRecord(steps, endings, parts) (new), in record/transcript-record.ts |
 | stepsOfTurn, endingOfTurn        | move to TranscriptRecord, which holds what they read                               |
 
-Gain, Change: a field added to a step goes in the one group that owns it, not in four nine-argument lists, and each transcript block reads the one group it writes from. Readers change from step.turn to step.position.turn and the like: about 33 sites in src/session and src/testUtils, and transcript-documents.ts's aStep, which gains an optional turn so the tests building turn 1 use it rather than the constructor.
+Gain, Change: a field added to a step goes in the one group that owns it, not in four nine-argument lists, and each transcript block reads the one group it writes from. Readers change from step.turn to step.position.turn and the like: about 33 sites in src/session and src/testUtils, and transcript-documents.ts's aStep, which gains an optional turn so the tests building turn 1 use it rather than the constructor. TranscriptRepository.recordCall came to 21 lines with the groups, so opening a step's ranges moves into a private openRanges(historyLength).
 
 ## StreamMedians, For Sub-spec 5
 

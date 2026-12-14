@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { RecordingAudioGraph } from './recording-audio-graph'
 
-export interface RecordingLevel {
+interface RecordingLevel {
   // 0 to 1, held at rest where the user has asked for less animation.
   level: number
   // The recent levels, oldest first, so a flat trail reads as a dead mic where
@@ -16,7 +16,7 @@ export interface RecordingLevel {
 const AT_REST = 0
 // How many bars the trail holds, and how often one is taken. The frame loop runs
 // at the display's rate, which would fill the trail in under half a second.
-export const TRAIL_BARS = 24
+const TRAIL_BARS = 24
 const SAMPLE_EVERY_MS = 100
 const AT_REST_TRAIL: readonly number[] = Array.from({ length: TRAIL_BARS }, () => AT_REST)
 // Long enough for a permission prompt the user answers, short enough that a
@@ -66,6 +66,8 @@ export const useRecordingLevel = (
 
   // One frame's work: count the clock, read the level, and let go once there is
   // nothing left to read.
+  // The placeholder is overwritten on the next line before anything reads it.
+  /* v8 ignore next */
   const readFrame = useRef(() => {})
   readFrame.current = () => {
     const stream = readStream.current()

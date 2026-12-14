@@ -1,7 +1,7 @@
 import { ComponentChildren } from 'preact'
 import { Phase } from '../models/panel-state'
 
-export interface InputRowProps {
+interface InputRowProps {
   phase: Phase
   // Takes the instruction field's place while recording, so the row keeps its
   // shape and the buttons stay under the thumb that reached for them.

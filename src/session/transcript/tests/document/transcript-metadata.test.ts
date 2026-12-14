@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { RecordedTurnStep, ProviderCall, StepRange } from '../../models/transcript-record'
+import { RecordedTurnStep } from '../../models/record/recorded-turn-step'
+import { ProviderCall } from '../../models/record/provider-call'
+import { StepRange } from '../../models/record/step-range'
 import { aStep, documentOf } from '../../../../testUtils/transcript-documents'
 import { TokenUsage } from '../../../../model/providers/models/token-usage'
 import { AnswerArrived } from '../../../../model/providers/models/stream-timing'

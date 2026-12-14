@@ -5,7 +5,7 @@ import { RunPassed } from '../../check/run-outcome'
 import { anEvalCase } from '../../eval-case-builder'
 import { aRecordedCall, aRunRecord } from '../../run-record-builder'
 import { RunSpend } from '../../spend/run-spend'
-import { ProviderCall } from '../../../../session/transcript/models/transcript-record'
+import { ProviderCall } from '../../../../session/transcript/models/record/provider-call'
 import { TokenUsage } from '../../../../model/providers/models/token-usage'
 
 const PRICE = { promptUsdPerMillion: 0.3, completionUsdPerMillion: 1.2 }

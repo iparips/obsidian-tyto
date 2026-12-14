@@ -1,5 +1,5 @@
 import { TokenUsage } from '../../../model/providers/models/token-usage'
-import { ProviderCall } from '../../../session/transcript/models/transcript-record'
+import { ProviderCall } from '../../../session/transcript/models/record/provider-call'
 import { ModelPrice } from '../eval-config'
 import { RunRecord } from '../run/run-record'
 import { RefusalCounts } from './refusal-counts'

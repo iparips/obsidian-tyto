@@ -1,7 +1,7 @@
 import { ChatMessage } from '../../../model/providers/models/chat-message'
 import { PanelItem } from '../../models/panel-state'
 import { TytoSettings } from '../../../settings'
-import { RecordedEnding, RecordedTurnStep, TranscriptPart } from './transcript-record'
+import { TranscriptRecord } from './record/transcript-record'
 
 // Where the transcript is copied from and when, so the document is a pure
 // function of its inputs and the clock is the caller's problem.
@@ -9,6 +9,7 @@ export interface TranscriptSession {
   copiedAt: Date
   pluginVersion: string
   notePath: string | null
+  settings: TytoSettings
 }
 
 // Everything one transcript is made of, gathered where the panel and the store
@@ -17,19 +18,8 @@ export interface TranscriptSession {
 export class TranscriptSource {
   constructor(
     readonly session: TranscriptSession,
-    readonly settings: TytoSettings,
     readonly entries: readonly PanelItem[],
     readonly chatHistory: readonly ChatMessage[],
-    readonly steps: readonly RecordedTurnStep[],
-    readonly endings: readonly RecordedEnding[],
-    readonly parts: readonly TranscriptPart[],
+    readonly record: TranscriptRecord,
   ) {}
-
-  stepsOfTurn(turn: number): readonly RecordedTurnStep[] {
-    return this.steps.filter((step) => step.turn === turn)
-  }
-
-  endingOfTurn(turn: number): RecordedEnding | null {
-    return this.endings.find((ending) => ending.turn === turn) ?? null
-  }
 }

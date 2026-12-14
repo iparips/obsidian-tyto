@@ -13,7 +13,7 @@ The component is one 100-line arrow function in a 143-line file. Of its body, 22
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | runTurn, a local async closure, lines 82 to 103              | useTurnRunner(ports, targetNote, dispatchFn) in views/hooks, returning runTurnFn |
 | processUtterance, notifySucceeded, notifyFailed on the props | TurnRunnerPorts (new), which SessionPanelProps extends like its six other ports  |
-| fireAndForget, a local closure; its parameter handler        | a module function above the component, parameter handlerFn                       |
+| fireAndForget, a local closure; its parameter handler        | a module function in views/fire-and-forget.ts, parameter handlerFn               |
 | the four entry handlers passed one by one to HistoryList     | one EntryPorts value, built once                                                 |
 | copyTranscript, pickSuggestion, sendDraft, record, cancel    | stay: each reads the panel's own state or a sibling hook's result                |
 
@@ -31,7 +31,7 @@ export const useTurnRunner = (
 ): ((text: string, transcriptionMs?: number) => Promise<void>)
 ```
 
-The props' comments on notifySucceeded and notifyFailed move with them onto TurnRunnerPorts. The body moves byte for byte, with dispatch renamed dispatchFn and props renamed ports.
+The props' comments on notifySucceeded and notifyFailed move with them onto TurnRunnerPorts. Moved byte for byte, the body ran to 22 lines, so it splits once: endingActionOf maps the result onto its panel action, and notifyEnding raises the notice. fireAndForget takes a file of its own because, above the component, it left SessionPanel.tsx at 121 lines.
 
 Gain, Find: what the panel does with a turn's result, the ending's entry and the notice it raises, is one hook named for it, the way useRecording owns what a recording does. Its five branches become testable through renderHook, without the panel's markup.
 
@@ -90,21 +90,21 @@ HistoryEntry's remaining length is its three conditional controls. D3.3 proposes
 
 ## Hooks And The Obsidian View
 
-| File                                        | Today                                                            | New                                                                                             |
-| ------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| hooks/useParkedAnswers.ts                   | resolve lambdas, lines 44 and 57; resolve in settle              | resolveFn                                                                                       |
-| hooks/useParkedAnswers.ts                   | settle clears held.current, a parameter's property               | unchanged, suppressed per D3.3                                                                  |
-| hooks/useParkedAnswers.ts                   | ParkedAnswers exported, unread                                   | export dropped                                                                                  |
-| hooks/useEngineEvents.ts                    | progressLine and turnSpent dispatch lambdas untested             | tests that publish each                                                                         |
-| hooks/useRecording.ts, useRecordingLevel.ts | useRef(() => {}) initial values never run                        | v8 ignore comments, per D3.6                                                                    |
-| hooks/useRecording.ts, useRecordingLevel.ts | Recording, RecordingLevel, TRAIL_BARS exported, unread           | exports dropped                                                                                 |
-| obsidian/session-view.tsx                   | field markdownRender                                             | markdownRenderFn                                                                                |
-| obsidian/session-view.tsx                   | getViewType, getDisplayText, getIcon untested                    | one test each                                                                                   |
-| obsidian/session-view.tsx                   | RestoreSessionFn exported, unread                                | export dropped                                                                                  |
-| obsidian/entry-markdown-render.ts           | 18.75% covered                                                   | tests over a vi.mock of obsidian that adds Component and MarkdownRenderer                       |
-| TytoOwl.tsx                                 | dangerouslySetInnerHTML, line 46                                 | fallow-ignore-next-line naming TYTO_OWL_PATHS, per D3                                           |
-| EntryProgress.tsx, PendingEntry.tsx         | SHOW_WAIT_FROM_SECONDS, SHOW_COUNT_FROM_SECONDS exported, unread | exports dropped                                                                                 |
-| InputRow, RecordingStrip, EntryText         | Props types exported, unread                                     | exports dropped                                                                                 |
-| hooks/recording-audio-graph.ts              | listenTo, readLevel, close reported unused                       | called by useRecordingLevel through graph.current; fallow-ignore if type-aware mode leaves them |
+| File                                        | Today                                                            | New                                                                                           |
+| ------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| hooks/useParkedAnswers.ts                   | resolve lambdas, lines 44 and 57; resolve in settle              | resolveFn                                                                                     |
+| hooks/useParkedAnswers.ts                   | settle clears held.current, a parameter's property               | unchanged, suppressed per D3.3                                                                |
+| hooks/useParkedAnswers.ts                   | ParkedAnswers exported, unread                                   | export dropped                                                                                |
+| hooks/useEngineEvents.ts                    | progressLine and turnSpent dispatch lambdas untested             | tests that publish each                                                                       |
+| hooks/useRecording.ts, useRecordingLevel.ts | useRef(() => {}) initial values never run                        | v8 ignore comments, per D3.6                                                                  |
+| hooks/useRecording.ts, useRecordingLevel.ts | Recording, RecordingLevel, TRAIL_BARS exported, unread           | exports dropped                                                                               |
+| obsidian/session-view.tsx                   | field markdownRender                                             | markdownRenderFn                                                                              |
+| obsidian/session-view.tsx                   | getViewType, getDisplayText, getIcon untested                    | one test each                                                                                 |
+| obsidian/session-view.tsx                   | RestoreSessionFn exported, unread                                | inlined into the constructor parameter: dropping the export alone left a private-type leak    |
+| obsidian/entry-markdown-render.ts           | 18.75% covered                                                   | tests over a vi.mock of obsidian that adds Component and MarkdownRenderer                     |
+| TytoOwl.tsx                                 | dangerouslySetInnerHTML, line 46                                 | fallow-ignore-next-line security-sink, with a comment naming TYTO_OWL_PATHS, per D3           |
+| EntryProgress.tsx, PendingEntry.tsx         | SHOW_WAIT_FROM_SECONDS, SHOW_COUNT_FROM_SECONDS exported, unread | exports dropped                                                                               |
+| InputRow, RecordingStrip, EntryText         | Props types exported, unread                                     | exports dropped                                                                               |
+| hooks/recording-audio-graph.ts              | listenTo, readLevel, close reported unused                       | called by useRecordingLevel through graph.current; type-aware mode clears them, so no comment |
 
 Gain, Test for every untested line. entry-markdown-render's tests mock obsidian in their own file, so sub-spec 1's shared mock is not touched.

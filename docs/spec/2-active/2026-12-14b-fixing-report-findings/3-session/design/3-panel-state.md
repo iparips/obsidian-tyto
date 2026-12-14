@@ -19,21 +19,21 @@ panel-action.ts keeps PanelAction as one exported union, now the union of five n
 | ProgressAction | progressLine, turnSpent, modelCallEnded                                 | ProgressEntries       |
 | AskingAction   | choiceRequested, choiceAnswered, questionAsked, questionAnswered        | AskedEntries          |
 
-| Today                                                     | New                                                                                        |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| PanelReducer.reduce, 22 cases                             | reduce asks four family guards in turn and hands the rest to AskedEntries.reduce           |
-| PanelReducer.withNothingToRetry                           | PanelControls.withNothingToRetry, beside its only two callers                              |
-| five turnEnded calls, then each ending's entry            | TurnEndings.reduce calls AskedEntries.turnEnded once, then switches on the entry to add    |
-| PanelReducer.withExhaustedEnding(state, summary, message) | TurnEndings.withExhaustedEnding(ended, summary, message), taking the already settled state |
-| PanelReducer.cancelledText                                | TurnEndings.cancelledText                                                                  |
-| ProgressEntries.withProgressLine, withSpend, withWait     | unchanged, plus ProgressEntries.reduce and handles                                         |
-| AskedEntries.choiceAnswered, questionAnswered, turnEnded  | unchanged, plus AskedEntries.reduce; the two asking cases' literals move in byte for byte  |
+| Today                                                     | New                                                                                                                                                       |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PanelReducer.reduce, 22 cases                             | reduce asks four family guards in turn and hands the rest to AskedEntries.reduce                                                                          |
+| PanelReducer.withNothingToRetry                           | PanelControls.withNothingToRetry, beside its only two callers                                                                                             |
+| five turnEnded calls, then each ending's entry            | TurnEndings.reduce calls AskedEntries.turnEnded once, then switches on the entry to add                                                                   |
+| PanelReducer.withExhaustedEnding(state, summary, message) | TurnEndings.withExhaustedEnding(ended, summary, message), taking the already settled state                                                                |
+| PanelReducer.cancelledText                                | TurnEndings.cancelledText                                                                                                                                 |
+| ProgressEntries.withProgressLine, withSpend, withWait     | unchanged, plus ProgressEntries.reduce and handles                                                                                                        |
+| AskedEntries.choiceAnswered, questionAnswered, turnEnded  | unchanged, plus AskedEntries.reduce; the two asking cases' literals move into private choiceRequested and questionAsked, which keep reduce under 20 lines |
 
-Each family class carries a guard, handles(action: PanelAction): action is XAction, which checks action.type against a record declared `{ summary: true, ... } satisfies Record<EndingAction['type'], true>`. The compiler holds the record to its union both ways, and the last call, AskedEntries.reduce, compiles only while every action has a family.
+Each family class but AskedEntries carries a guard, handles(action: PanelAction): action is XAction, which checks action.type against a record declared `{ summary: true, ... } satisfies Record<EndingAction['type'], true>`. The compiler holds the record to its union both ways, and the last call, AskedEntries.reduce, compiles only while every action has a family. AskedEntries has no guard, since it takes what the four guards leave and nothing would call one.
 
 ```typescript
 // src/session/panel-reducer/turn-endings.ts (new); PanelControls, ReportedEntries alike,
-// and ProgressEntries and AskedEntries gain the same pair.
+// and ProgressEntries gains the same pair. AskedEntries gains reduce alone.
 export class TurnEndings {
   static handles(action: PanelAction): action is EndingAction
   static reduce(state: PanelState, action: EndingAction): PanelState

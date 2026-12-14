@@ -2,6 +2,7 @@ import { TytoSettings } from '../../settings'
 import { PanelItem } from '../models/panel-state'
 import { SessionRepository } from '../../engine'
 import { TranscriptRepository } from './transcript-repository'
+import { TranscriptRecord } from './models/record/transcript-record'
 import { TranscriptSource } from './models/transcript-source'
 
 // Where the two halves of a transcript meet: what the panel showed, and what
@@ -22,13 +23,15 @@ export class TranscriptSourceBuilder {
         copiedAt: new Date(),
         pluginVersion: this.pluginVersion,
         notePath: this.sessions.targetNote(),
+        settings: this.settings,
       },
-      this.settings,
       entries,
       this.sessions.chatHistory(),
-      this.transcript.recordedSteps(),
-      this.transcript.recordedEndings(),
-      this.transcript.recordedParts(),
+      new TranscriptRecord(
+        this.transcript.recordedSteps(),
+        this.transcript.recordedEndings(),
+        this.transcript.recordedParts(),
+      ),
     )
   }
 }

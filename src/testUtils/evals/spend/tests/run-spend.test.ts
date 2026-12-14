@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { RunSpend } from '../run-spend'
 import { aRecordedCall, aRunRecord } from '../../run-record-builder'
-import { ProviderCall } from '../../../../session/transcript/models/transcript-record'
+import { ProviderCall } from '../../../../session/transcript/models/record/provider-call'
 import { TokenUsage } from '../../../../model/providers/models/token-usage'
 
 const PRICE = { promptUsdPerMillion: 0.3, completionUsdPerMillion: 1.2 }
