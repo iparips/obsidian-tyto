@@ -42,7 +42,7 @@ const harnessOver = (vault: FakeVault, searchEnabled: boolean): HarnessToolsServ
 | folderPaths, lines 193 to 200: a for loop up parentOf | folderPaths: the note paths flatMapped through ancestorsOf, in a Set                     |
 | (none)                                                | private static ancestorsOf(path): string[], every non-empty prefix of the path's folders |
 | process(file, fn), line 209                           | process(file, modifyFn)                                                                  |
-| five members fallow reports unused                    | one fallow-ignore-file unused-class-member comment naming Vault, D14                     |
+| three members fallow reports unused                   | one fallow-ignore-file unused-class-member comment naming Vault, D14                     |
 
 Genuine: ancestorsOf names what the loop computed, so a reader sees "every folder above a note" without tracing the loop. The empty-prefix filter keeps a leading-slash path answering what parentOf's loop answered. modifyFn says the argument is a function, where fn said nothing more than a function.
 
@@ -52,7 +52,7 @@ Genuine: ancestorsOf names what the loop computed, so a reader sees "every folde
 | --------------------------------------------------------------- | ---------------------------------------------------- |
 | on(name, callback), line 30                                     | on(name, callbackFn)                                 |
 | listener in offref, finishesOpening, announcesOpenWithoutEditor | listenerFn in each                                   |
-| five members fallow reports unused                              | one fallow-ignore-file comment naming Workspace, D14 |
+| three members fallow reports unused                             | one fallow-ignore-file comment naming Workspace, D14 |
 
 The field openListeners keeps its plural name, a list of callbacks.
 
@@ -77,7 +77,7 @@ export interface LeafListener {
 
 ## The Other Fakes
 
-fake-adapter.ts, fake-editor.ts and fake-session-workspace.ts change only by one fallow-ignore-file comment each, naming DataAdapter, Editor and Workspace. grep on 2026-12-14 found a production caller for every one of the 21 members, so none is deleted.
+fake-adapter.ts, fake-editor.ts and fake-session-workspace.ts change only by one fallow-ignore-file comment each, naming DataAdapter, Editor and Workspace. Type-aware mode confirms four of D14's 21 members used, and the new getFolderByPath test calls a fifth. grep on 2026-12-14 found a production caller for each of the 16 left, so none is deleted.
 
 ## transcript-documents.ts
 

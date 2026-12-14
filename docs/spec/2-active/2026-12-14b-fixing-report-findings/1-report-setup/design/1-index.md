@@ -32,7 +32,7 @@ What sub-specs 2 to 5 see once this lands, against reports/priorities.md of 2026
 | max-lines on test files of 121 to 240 lines                     | the test block's 240 limit (D11)                               |
 | max-lines on builders.ts, fake-vault.ts, the obsidian mock      | the same limit: src/testUtils is in the test block             |
 | `current` naming finding, useParkedAnswers.ts line 73           | the naming filter (D7)                                         |
-| 21 fake members, D14: 4 cleared by type-aware mode              | one fallow-ignore-file comment per fake for the other 17       |
+| 21 fake members, D14: type-aware mode and a new test clear 5    | one fallow-ignore-file comment per fake for the other 16       |
 | builders.ts clone and EnginePartsOptions                        | 3-test-helpers.md                                              |
 | fake-vault loop and `fn`, fake-workspace's four names           | 3-test-helpers.md                                              |
 | Union-variant unused members and the 28 unused types            | type-aware mode (D1.5); two members left for D5's suppressions |

@@ -3,7 +3,7 @@ created: 2026-12-14
 updated: 2026-12-14
 ---
 
-# Reviews: Sub-spec 1, Report Setup And Shared Test Helpers
+# Design Review: Sub-spec 1, Report Setup And Shared Test Helpers
 
 ## Design Review
 
@@ -56,37 +56,6 @@ Fixed: each figure corrected where it appeared.
 The reviewer grepped production code for all 21 fake members and found a caller for each.
 
 Fixed: the assumption is removed; build step 7 still re-greps before adding the comments.
-
-## Build
-
-2026-12-14. Every task landed, one commit each, bun run verify green on each.
-
-### Report Totals
-
-bun run report against the commit before this sub-spec, then after its last commit.
-
-| Count               | Before | After |
-| ------------------- | ------ | ----- |
-| Source files listed | 105    | 97    |
-| Test files listed   | 115    | 86    |
-| Source unused       | 59     | 11    |
-| Test unused         | 31     | 0     |
-| Source complexity   | 2      | 8     |
-| Test eslint         | 207    | 153   |
-
-The nine files hold only what task 11 expects: anEngine's CRAP, length and complexity in builders.ts, and twoSteps's length in transcript-documents.ts. The seven fakes, their tests and the obsidian mock are off the list.
-
-### Findings Gained Outside This Sub-spec
-
-- Six source functions gained a large-function finding, per D1.6: search-section.ts's rules, SessionPanel, reduce in panel-reducer.ts, useRecording, useRecordingLevel and useEngineEvents. Each already carries the ESLint length finding for the same function.
-- None other. A first run showed session-panel-props-builder.ts and instruction-listeners.ts losing coverage; a rerun of the same tree did not. Coverage of the panel's listener props varies between full runs of one tree, 14 or 23 of 33 functions, so their coverage findings can come and go between reports.
-
-### Where The Build Left The Design
-
-- Type-aware mode reads tsconfig.type-aware.json at best effort, not tsconfig.json at complete: D1.5.
-- The config lifts fallow's large-function limit for tests: D1.6.
-- The mock split showed five members nothing calls, which were deleted with Modal: design/4-obsidian-mock.md.
-- Type-aware mode clears 4 of D14's 21 fake members, and the new getFolderByPath test a fifth, so the D14 comments cover 16.
 
 ## Notes For The Parent Spec
 

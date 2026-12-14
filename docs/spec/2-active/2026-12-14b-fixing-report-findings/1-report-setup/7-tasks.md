@@ -17,6 +17,6 @@ One commit each, every one leaving bun run verify green. Run bun run report only
 8. FakeMarkdownLeaf's LeafListener, per D1.3.
 9. transcript-documents.ts: aGlobLine, and TranscriptCase per D1.4.
 10. The obsidian mock split, per [design/4-obsidian-mock.md](design/4-obsidian-mock.md), with eslint.config.mjs's override glob widened in the same commit.
-11. Run bun run report. Confirm the nine files hold only twoSteps's length finding (D1.2) and anEngine's three, and that no file outside this sub-spec gained a finding. Record the totals in [9-reviews.md](9-reviews.md)'s build section.
+11. Run bun run report. Confirm the nine files hold only twoSteps's length finding (D1.2) and anEngine's three, and that no file outside this sub-spec gained a finding. Record the totals in [9-reviews-build.md](9-reviews-build.md)'s build section.
 
 No eslint-disable comment is built here. [design/7-suppressions.md](design/7-suppressions.md) lists them for sub-spec 6, as D13's are.
