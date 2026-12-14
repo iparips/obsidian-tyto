@@ -16,14 +16,16 @@ export class DailyNoteFormat {
 
   // Null for an undated note: no match, no round-tripping year, and no ISO date in the name.
   dateOf(path: string, today: Date): NoteDate | null {
+    return this.findDateInTail(path, today) ?? DailyNoteFormat.dateByIsoInName(path)
+  }
+
+  // Null where the path has no tail as long as the format, or the tail does not parse.
+  private findDateInTail(path: string, today: Date): NoteDate | null {
     const tail = this.getTail(path)
-    if (tail !== null) {
-      const dated = this.hasYearToken()
-        ? this.dateWithYear(path, tail)
-        : this.dateByYearRule(path, tail, today)
-      if (dated !== null) return dated
-    }
-    return DailyNoteFormat.dateByIsoInName(path)
+    if (tail === null) return null
+    return this.hasYearToken()
+      ? this.dateWithYear(path, tail)
+      : this.dateByYearRule(path, tail, today)
   }
 
   // As many trailing segments as the format has, .md stripped.

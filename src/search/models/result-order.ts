@@ -71,16 +71,16 @@ export class ResultOrder {
   // day is not older than one that does. Ties, and the undated, read in path order.
   private sortedByDate<T>(
     items: readonly T[],
-    dateOf: (item: T) => string | null,
-    pathOf: (item: T) => string,
+    dateOfFn: (item: T) => string | null,
+    pathOfFn: (item: T) => string,
   ): T[] {
-    const byPath = (left: T, right: T) => pathOf(left).localeCompare(pathOf(right))
+    const byPath = (left: T, right: T) => pathOfFn(left).localeCompare(pathOfFn(right))
     const direction = this.ascending ? 1 : -1
     const byDate = (left: T, right: T) =>
-      direction * (dateOf(left) as string).localeCompare(dateOf(right) as string) ||
+      direction * (dateOfFn(left) as string).localeCompare(dateOfFn(right) as string) ||
       byPath(left, right)
-    const dated = items.filter((item) => dateOf(item) !== null).sort(byDate)
-    const undated = items.filter((item) => dateOf(item) === null).sort(byPath)
+    const dated = items.filter((item) => dateOfFn(item) !== null).sort(byDate)
+    const undated = items.filter((item) => dateOfFn(item) === null).sort(byPath)
     return [...dated, ...undated]
   }
 }

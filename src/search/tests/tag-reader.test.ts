@@ -131,8 +131,9 @@ describe('TagReader', () => {
   describe('when more tags exist than the cap', () => {
     beforeEach(() => {
       vault.withTags(JOURNAL, ['#health'])
-      for (let index = 0; index < MAX_TAG_RESULTS; index++)
-        vault.withNote(`Notes/${index}.md`, '').withTags(`Notes/${index}.md`, [`#tag-${index}`])
+      Array.from({ length: MAX_TAG_RESULTS }, (_, index) => index).forEach((index) =>
+        vault.withNote(`Notes/${index}.md`, '').withTags(`Notes/${index}.md`, [`#tag-${index}`]),
+      )
       vault.withTags(QUOTE, ['#health'])
     })
 
