@@ -34,7 +34,7 @@ const RULES = {
       types: ['function'],
       format: null,
       suffix: ['Fn'],
-      filter: { regex: '^on[A-Z]', match: false },
+      filter: { regex: '^(on[A-Z]|current$)', match: false },
     },
   ],
 }
@@ -65,6 +65,7 @@ export default [
     },
     rules: {
       ...RULES,
+      'max-lines': ['warn', { max: 240, skipBlankLines: true, skipComments: true }],
       'max-lines-per-function': 'off',
       'tests/max-lines-per-function': RULES['max-lines-per-function'],
     },
