@@ -7,7 +7,7 @@ updated: 2026-12-14
 
 ## Design Review
 
-2026-12-14. Verdict: not ready. Ready after fixes, once the user settled E1 and E2 and left E3 to E10 to their recommendations.
+2026-12-14. Verdict: not ready. Ready after fixes, once the user settled E1, E2 and E6 and left the rest to their recommendations.
 
 ### Des-1: Commit 7 misses two test files and miscounts the publisher sites [fixed]
 
@@ -43,7 +43,7 @@ Fixed: aHarness takes choiceOffered, commandWaitMs and dailyNoteFinder, with sta
 
 E1 is blocking and E2 to E9 are open; "engine/tests stays one folder" was an assumption resting on a reading of D9.
 
-Parked: E1 to E10 in 3-decisions.md, the folder question as E10. Settled 2026-12-14: E1 and E2 by the user, E3 to E10 by default.
+Parked: E1 to E10 in 3-decisions.md, the folder question as E10. Settled 2026-12-14: E1, E2 and E6 by the user (E6: suppress all four loops), the rest by default.
 
 ### Des-7: Checked assumptions are still listed [fixed]
 

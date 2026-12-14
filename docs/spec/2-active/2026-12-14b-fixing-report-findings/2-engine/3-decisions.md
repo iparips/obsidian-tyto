@@ -5,7 +5,7 @@ updated: 2026-12-14
 
 # Decisions: Sub-spec 2, Engine
 
-The parent's [3-decisions.md](../3-decisions.md) holds D1 to D17, all resolved. These are this sub-spec's, numbered E so the two sets never share a number. Under the parent's In Scope rule (commit 41ae685), a fix is built only where a reader finds a behaviour faster, a likely change touches fewer places, or a test reaches a new branch. Anything else is suppressed with a reason after the user's review: E3 to E6 and E8. An `[resolved by default]` decision left unanswered takes its recommendation.
+The parent's [3-decisions.md](../3-decisions.md) holds D1 to D17, all resolved. These are this sub-spec's, numbered E so the two sets never share a number. Under the parent's In Scope rule (commit 41ae685), a fix is built only where a reader finds a behaviour faster, a likely change touches fewer places, or a test reaches a new branch. Anything else is suppressed with a reason after the user's review: E3 to E6 and E8. E1, E2 and E6 were answered by the user on 2026-12-14; the rest, left unanswered, took their recommendations.
 
 ## Design
 
@@ -70,16 +70,16 @@ Scenario: a reader opens target-resolution.ts to learn what resolving the target
 
 Recommend one file per union, suppressed. Sub-spec 4 does the same for outcome.ts and stream-timing.ts.
 
-### E6: Which loops stay loops? [resolved by default]
+### E6: Which loops stay loops? [resolved]
 
-| Site                                  | Fix                                                           |
-| ------------------------------------- | ------------------------------------------------------------- |
-| ConversationTurnRunner.run, a while   | Recursion, runUntilEnded: the ending is recorded in one place |
-| ToolCallExecutor.executeToolCalls     | Suppress: each call finishes before the next is guarded       |
-| WorkspaceNoteLocator.loadUntilShowing | Suppress: loads one leaf at a time, stops at the first match  |
-| SpokenToolCall.objectLength           | Suppress: counts braces, stops at the one closing the call    |
+| Site                                  | Fix                                                          |
+| ------------------------------------- | ------------------------------------------------------------ |
+| ConversationTurnRunner.run, a while   | Suppress: steps until the budget is spent or a step ends it  |
+| ToolCallExecutor.executeToolCalls     | Suppress: each call finishes before the next is guarded      |
+| WorkspaceNoteLocator.loadUntilShowing | Suppress: loads one leaf at a time, stops at the first match |
+| SpokenToolCall.objectLength           | Suppress: counts braces, stops at the one closing the call   |
 
-A forEach cannot await in turn, and a reduce over promises hides the early stop. Recommend the table.
+A forEach cannot await in turn, and a reduce over promises hides the early stop. Resolved 2026-12-14: the user chose to suppress all four, since recursion reads worse than the while.
 
 ### E7: Is dead code deleted rather than tested? [resolved by default]
 

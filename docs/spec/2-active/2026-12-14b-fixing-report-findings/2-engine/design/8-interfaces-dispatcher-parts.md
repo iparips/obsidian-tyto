@@ -84,4 +84,4 @@ Renames, each a whole-repo rename per the skill's Completing A Rename:
 | SearchAnswerVerdict      | ReplyCorrection        | turn/ending/reply-correction.ts             |
 | ApplyResult              | WriteOutcome           | note-editing/target-note-writer.ts          |
 
-ToolCallExecutor gains a private runOrRefuse, NoteEditTool a private static refusalOf, ConversationTurnRunner a private runUntilEnded, and SearchToolsService a private recordFoundPaths. Being private, their signatures are the builder's, within four parameters.
+ToolCallExecutor gains a private runOrRefuse, NoteEditTool a private static refusalOf, and SearchToolsService a private recordFoundPaths. Being private, their signatures are the builder's, within four parameters.

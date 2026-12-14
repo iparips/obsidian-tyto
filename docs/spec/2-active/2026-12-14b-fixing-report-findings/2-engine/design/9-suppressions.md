@@ -27,6 +27,7 @@ Only the rows the user accepts in [../3-decisions.md](../3-decisions.md) carry o
 | tools/note-reading/note-read-outcome.ts        | file                                 | max-classes-per-file            | NoteReadOutcome's three states                                      | E5       |
 | skill-gating/skill-declaration-outcome.ts      | file                                 | max-classes-per-file            | SkillDeclarationOutcome's two states                                | E5       |
 | skill-gating/applicable-skills.ts              | file                                 | max-classes-per-file            | ApplicableSkills's two states and its factory                       | E5       |
+| turn/conversation-turn-runner.ts               | run's while and the return inside it | no-restricted-syntax, max-depth | Steps until the budget is spent or a step ends the turn             | E6       |
 | turn/tool-call-executor.ts                     | executeToolCalls's for-of            | no-restricted-syntax            | Each call finishes before the next is guarded                       | E6       |
 | note-binding/workspace-note-locator.ts         | loadUntilShowing's for-of and its if | no-restricted-syntax, max-depth | Loads one leaf at a time and stops at the first match               | E6       |
 | turn/ending/spoken-tool-call.ts                | objectLength's for and its ifs       | no-restricted-syntax, max-depth | Counts braces and stops at the one that closes the call             | E6       |

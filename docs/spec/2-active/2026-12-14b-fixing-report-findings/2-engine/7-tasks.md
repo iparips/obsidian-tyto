@@ -24,24 +24,23 @@ One commit per row, each leaving `bun run test`, `bun run lint` and `tsc` green 
 | 13  | Open a turn through TurnOpener                      | TurnOpener, CurrentTurnRepository's constructor, OpenableResolution, TurnRunnerFactory.build, modelServiceFor, executorFor; new tests                                                                                                                              |                     |
 | 14  | Pull four concepts out of ToolDispatcher            | ToolCallGate, AnswerFromSearchTool, SkillLoadTool, TargetNoteMover; new tests                                                                                                                                                                                      | E9                  |
 | 15  | Name the per-call guards and the edit refusals      | ToolCallExecutor.runOrRefuse, NoteEditTool.refusalOf, SearchToolsService.recordFoundPaths                                                                                                                                                                          |                     |
-| 16  | Run the turn loop by recursion                      | ConversationTurnRunner.runUntilEnded                                                                                                                                                                                                                               | E6                  |
-| 17  | Test the queue's rejection and the silent publisher | utterance-queue.test.ts, silent-turn-progress-publisher.test.ts                                                                                                                                                                                                    |                     |
-| 18  | Suppress union members fallow cannot trace          | fallow-ignore comments on whatever type-aware mode leaves, each after a grep shows the union call                                                                                                                                                                  |                     |
-| 19  | Split the long engine test files                    | The five splits and their fixtures; E8's answeringByToolChoice                                                                                                                                                                                                     | E8                  |
-| 20  | Find a note's editor through MarkdownViews          | note-binding/note-opener.ts                                                                                                                                                                                                                                        | sub-spec 4's commit |
+| 16  | Test the queue's rejection and the silent publisher | utterance-queue.test.ts, silent-turn-progress-publisher.test.ts                                                                                                                                                                                                    |                     |
+| 17  | Suppress union members fallow cannot trace          | fallow-ignore comments on whatever type-aware mode leaves, each after a grep shows the union call                                                                                                                                                                  |                     |
+| 18  | Split the long engine test files                    | The five splits and their fixtures; E8's answeringByToolChoice                                                                                                                                                                                                     | E8                  |
+| 19  | Find a note's editor through MarkdownViews          | note-binding/note-opener.ts                                                                                                                                                                                                                                        | sub-spec 4's commit |
 
 ## Why This Order
 
 - 1 and 2 first: every later constructor change then edits one builder rather than 17 test files.
 - 3 to 6 are moves: a reviewer reads them as renames of paths, with no logic in the diff.
 - 7 before 12 to 14: the new classes take the interface rather than the class, so none is written twice.
-- 19 late: the splits move tests that 7, 12 and 13 have already shortened, so fewer files cross 240 and the halves are cut once.
-- 20 last: it waits on sub-spec 4's MarkdownViews.findShowing.
+- 18 late: the splits move tests that 7, 12 and 13 have already shortened, so fewer files cross 240 and the halves are cut once.
+- 19 last: it waits on sub-spec 4's MarkdownViews.findShowing.
 
 ## Checks Before Handing Back
 
 - `bun run test` and `bun run lint` green after every commit.
 - The tool-order test commit 4 adds passes before the move and after 4, 8 and 12, and so does the release-3 prompt fixture.
 - A repo-wide grep for each old name returns nothing after 8, 9 and 10.
-- Each split test family has the same count of tests before and after 19.
+- Each split test family has the same count of tests before and after 18.
 - `bun run report`, run once at the end in this build's own worktree, lists no engine file except for the findings in [design/9-suppressions.md](design/9-suppressions.md).

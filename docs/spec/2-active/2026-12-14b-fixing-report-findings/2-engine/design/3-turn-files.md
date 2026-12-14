@@ -23,14 +23,11 @@ modelServiceFor and executorFor join askersFor as the family that builds one tur
 
 ## turn/conversation-turn-runner.ts
 
-| Concern          | Today                                 | New                                                     | Test   |
-| ---------------- | ------------------------------------- | ------------------------------------------------------- | ------ |
-| run's while loop | Loop with a return inside; depth 2    | `runUntilEnded(spend)`: recursive, returns an EndedTurn | change |
-| Ending recorded  | Two calls to recordEndingAndGetResult | One, in run, on what runUntilEnded returns              | change |
-| Constructor      | 8 params                              | Unchanged                                               | E3     |
-| Publisher calls  | spentFn, runningLowFn                 | publishSpend, publishRunningLow                         | E1     |
-
-runUntilEnded checks exhaustion first, so the order of checks matches the while: a step only while unspent, the summary request after.
+| Concern          | Today                              | New                             | Test |
+| ---------------- | ---------------------------------- | ------------------------------- | ---- |
+| run's while loop | Loop with a return inside; depth 2 | Kept, suppressed                | E6   |
+| Constructor      | 8 params                           | Unchanged                       | E3   |
+| Publisher calls  | spentFn, runningLowFn              | publishSpend, publishRunningLow | E1   |
 
 ## turn/tool-call-executor.ts
 
