@@ -11,12 +11,12 @@ The entry kinds and what a turn holds are in
 Each turn writes itself down twice: once for the model to continue from, once
 for a person to read.
 
-|                     | ChatMessage list                  | PanelEntry list                     |
-| ------------------- | --------------------------------- | ----------------------------------- |
-| Held by             | SessionRepository [Engine]        | the panel's reducer [Session Views] |
-| Written by          | call sites in engine              | dispatches in views                 |
-| Read by             | the model, on the next request    | the reader, on screen               |
-| Survives an unmount | yes, nothing about it is Preact's | no, it is Preact state              |
+|                     | ChatMessage list                  | PanelEntry list                      |
+| ------------------- | --------------------------------- | ------------------------------------ |
+| Held by             | SessionRepository [Engine]        | PanelReducer [Session Panel Reducer] |
+| Written by          | call sites in engine              | dispatches in views                  |
+| Read by             | the model, on the next request    | the reader, on screen                |
+| Survives an unmount | yes, nothing about it is Preact's | no, it is Preact state               |
 
 No file writes both. The engine cannot see the entries, and the panel cannot
 see the tool results.
@@ -155,6 +155,30 @@ Both are about what the engine does with the note the user opens, so they read
 as engine's, and wiring owns no behaviour. Moving them means engine declares a
 port and wiring registers it, the way the transcript cycle closes. Neither rule
 has a test today, which is the other half of the cost.
+
+## Session's Folders
+
+Session is large enough to split by concept, and transcript holds folders of
+its own.
+
+| Folder                   | Holds                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| (root)                   | The channels a turn reports through, the askers and notices, and the session record's store |
+| models                   | The panel's values, its actions, and the session record                                     |
+| panel-reducer            | PanelReducer and the action families it hands each action to                                |
+| transcript               | Transcript, TranscriptRepository and the builder where the two meet                         |
+| transcript/models        | The source a document is built from, and the units its lines are written in                 |
+| transcript/models/record | What TranscriptRepository records of each turn step, part and ending                        |
+| transcript/document      | The document's sections other than a turn's                                                 |
+| transcript/document/turn | One conversation turn's section and its turn steps                                          |
+| views                    | SessionPanel, its header and its input row                                                  |
+| views/history            | The history list: turns, entries and the pending line                                       |
+| views/hooks              | The hooks the panel subscribes and records through                                          |
+| views/obsidian           | What extends an Obsidian class rather than rendering Preact                                 |
+
+The placement test: a value wiring reads goes in a models folder, since that is
+the only path lint lets it import. A component rendered inside the history list
+goes in views/history.
 
 ## References
 

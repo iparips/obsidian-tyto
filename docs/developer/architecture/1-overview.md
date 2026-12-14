@@ -146,8 +146,9 @@ a mutable collection surviving across calls, not the presence of methods.
 
 Files group by concept rather than by kind, and a value object sits beside the
 service that reads it. Views are the one exception: views holds the Preact
-components, views/hooks the subscription hooks, and views/obsidian what extends
-an Obsidian class rather than rendering Preact.
+components, views/history the history list's, views/hooks the subscription
+hooks, and views/obsidian what extends an Obsidian class rather than rendering
+Preact.
 
 A smaller package adds models, views and tests only when there is enough to
 fill each.
