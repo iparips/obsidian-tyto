@@ -88,3 +88,20 @@ select
   selects and zooms into a folder, opening it and its ancestors
   selects a file and opens its ancestors, leaving zoom
 ```
+
+## UrlState
+
+```text
+read
+  reads every choice and the path
+  reads hatchBy none as no hatching
+  drops values the page does not know
+write
+  writes no hatching as none, with slashes in the path left literal
+```
+
+## TreemapLayout.inset
+
+```text
+shrinks a rect by the same amount on every side
+```

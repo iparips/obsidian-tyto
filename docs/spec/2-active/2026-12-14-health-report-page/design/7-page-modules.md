@@ -59,6 +59,8 @@ export class TreePane {
 }
 // coverage-section.mjs (new): the details pane's Coverage section, create(node, data), a folder's
 // combined with CoverageSummary.combine, which the bundle takes from scripts/report-page.
+// url-state.mjs (new): mount(data, stateRepository) keeps the address and the state in step;
+// read(search, data) and write(state) are the pure halves.
 // size-section.mjs (new): the details pane's Size section, create(node) returning its elements.
 // dom.mjs (new): createElement and textContent helpers the panes share, the not-run and note
 // paragraphs, and a cell's display value.

@@ -4,6 +4,7 @@ import { PageStateRepository } from './page-state-repository.mjs'
 import { PaneDividers } from './pane-dividers.mjs'
 import { Toolbar } from './toolbar.mjs'
 import { TreePane } from './tree-pane.mjs'
+import { UrlState } from './url-state.mjs'
 
 const data = JSON.parse(document.getElementById('report-data').textContent)
 const stateRepository = new PageStateRepository({
@@ -16,6 +17,7 @@ const stateRepository = new PageStateRepository({
   sortByValue: false,
   expanded: new Set(['src']),
 })
+UrlState.mount(data, stateRepository)
 const panes = [
   ['toolbar', Toolbar],
   ['tree', TreePane],

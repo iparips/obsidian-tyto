@@ -58,6 +58,19 @@ toggleExpanded(path)
 
 - page-state-repository.test.mjs: six tests.
 
+## UrlState (Page, new)
+
+```text
+read(search, data)
+  [y] every choice and the path
+  [y] hatchBy none
+  [y] unknown values dropped
+write(state)
+  [y] none for no hatching, literal slashes
+```
+
+- url-state.test.mjs: four tests. Gaps: mount and restore touch history and were checked in Chrome: load from an address, click, back twice, forward.
+
 ## The Panes (Page, new)
 
 Toolbar, TreePane, MapPane, DetailsPane, CoverageSection, SizeSection, PaneDividers and main.mjs touch the DOM and have no unit test. Each acceptance check exercised them in Chrome on 2026-12-14:
