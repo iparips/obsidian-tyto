@@ -1,5 +1,5 @@
-import { GlobResult } from './models/glob-result'
-import { GrepResult } from './grep/grep-result'
+import { GlobMatches } from './models/glob-matches'
+import { GrepHits } from './grep/grep-hits'
 
 const ASSUMED_YEAR =
   "These daily notes' names carry no year, so each was given the latest such day up to a " +
@@ -12,7 +12,7 @@ const WORDS_NOT_TOPICS = 'Grep matches the words you give it, not what the notes
 // What the model reads back from a search. Specified here rather than left to
 // each searcher, because the result string is what the model acts on.
 export class SearchReport {
-  static ofGlob(pattern: string, result: GlobResult): string {
+  static ofGlob(pattern: string, result: GlobMatches): string {
     if (result.total === 0) return SearchReport.noGlobMatch(pattern)
     return [...result.paths, ...SearchReport.trimmedLine(result.paths.length, result)].join('\n')
   }
@@ -59,7 +59,7 @@ export class SearchReport {
   // A narrowed grep that found nothing says so about the narrowing rather than
   // about the vault: "no notes contain X" reads as an answer to a question the
   // search never asked, and is what sends a model on to widen the pattern.
-  static ofGrep(pattern: string, result: GrepResult, scope?: string): string {
+  static ofGrep(pattern: string, result: GrepHits, scope?: string): string {
     if (result.readNothing) return SearchReport.readNothing(scope)
     if (result.total === 0) return SearchReport.foundNothing(pattern, result.notesSearched, scope)
     return [
@@ -72,7 +72,7 @@ export class SearchReport {
 
   // Leads with the span, so the model knows how many days it searched. A span is
   // not a glob, so a span that admitted nothing skips the pattern diagnosis.
-  static ofSpanGrep(pattern: string, result: GrepResult, scope: string): string {
+  static ofSpanGrep(pattern: string, result: GrepHits, scope: string): string {
     if (result.readNothing)
       return `no daily notes are dated ${scope}, so nothing was read for the pattern`
     if (result.total === 0) return SearchReport.ofGrep(pattern, result, scope)
@@ -114,14 +114,14 @@ export class SearchReport {
     )
   }
 
-  private static rows(result: GrepResult): string[] {
+  private static rows(result: GrepHits): string[] {
     if (result.pathsOnly) return result.hits.map((hit) => hit.describePath())
     return result.hits.map((hit) => hit.describe())
   }
 
   // Names the cap and the total, because a model told it saw everything answers
   // "are there others?" differently from one told it saw ten of forty (FR13).
-  private static trimmedLine(shown: number, result: GlobResult | GrepResult): string[] {
+  private static trimmedLine(shown: number, result: GlobMatches | GrepHits): string[] {
     if (!result.wasTrimmed()) return []
     return [`showing the first ${shown} of ${result.total}; narrow the pattern to see the rest`]
   }

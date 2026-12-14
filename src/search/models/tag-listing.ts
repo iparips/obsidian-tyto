@@ -1,9 +1,9 @@
 import { TagCount } from './tag-count'
 
 // The total is held beside the rows rather than derived from them, in the shape
-// GlobResult holds: the rows are what survived the cap, and the total is what
+// GlobMatches holds: the rows are what survived the cap, and the total is what
 // the model must be told about.
-export class TagListResult {
+export class TagListing {
   constructor(
     readonly tags: readonly TagCount[],
     readonly total: number,

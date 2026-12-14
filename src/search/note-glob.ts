@@ -1,5 +1,5 @@
 import { TFile, Vault } from 'obsidian'
-import { GlobResult } from './models/glob-result'
+import { GlobMatches } from './models/glob-matches'
 import { PathPattern } from './models/path-pattern'
 import { ResultOrder } from './models/result-order'
 
@@ -12,10 +12,10 @@ export const MAX_GLOB_RESULTS = 50
 export class NoteGlob {
   constructor(private vault: Vault) {}
 
-  find(pattern: string, order: ResultOrder): GlobResult {
+  find(pattern: string, order: ResultOrder): GlobMatches {
     const matched = NoteGlob.matching(this.vault.getMarkdownFiles(), pattern)
     const sorted = order.sorted(matched, { path: (file) => file.path, modified: NoteGlob.mtimeOf })
-    return new GlobResult(NoteGlob.capped(sorted), matched.length)
+    return new GlobMatches(NoteGlob.capped(sorted), matched.length)
   }
 
   private static matching(files: readonly TFile[], pattern: string): TFile[] {

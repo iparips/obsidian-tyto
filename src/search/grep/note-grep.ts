@@ -2,7 +2,7 @@ import { TFile, Vault } from 'obsidian'
 import { Attempt, Outcomes } from '../../shared/models/outcome'
 import { AdmittedPaths } from './admitted-paths'
 import { GrepRequest } from './grep-request'
-import { GrepResult } from './grep-result'
+import { GrepHits } from './grep-hits'
 import { ResultOrder, SortKeys } from '../models/result-order'
 import { SearchHit } from './search-hit'
 import { NoteExcerpt } from './note-excerpt'
@@ -34,7 +34,7 @@ const SORT_KEYS: SortKeys<DatedHit> = {
 export class NoteGrep {
   constructor(private vault: Vault) {}
 
-  async find(request: GrepRequest, order: ResultOrder): Promise<Attempt<GrepResult>> {
+  async find(request: GrepRequest, order: ResultOrder): Promise<Attempt<GrepHits>> {
     const expression = NoteGrep.compiled(request.pattern)
     if (expression === null) return NoteGrep.invalid(request.pattern)
     const files = this.vault.getMarkdownFiles()
@@ -55,12 +55,12 @@ export class NoteGrep {
     }
   }
 
-  private static invalid(pattern: string): Attempt<GrepResult> {
+  private static invalid(pattern: string): Attempt<GrepHits> {
     return Outcomes.failure('apply', `${pattern} is not a valid regular expression`)
   }
 
-  private static readNothing(request: GrepRequest): GrepResult {
-    return new GrepResult([], 0, request.pathsOnly, request.narrows())
+  private static readNothing(request: GrepRequest): GrepHits {
+    return new GrepHits([], 0, request.pathsOnly, request.narrows())
   }
 
   private async searched(
@@ -69,7 +69,7 @@ export class NoteGrep {
     request: GrepRequest,
     order: ResultOrder,
     selection: AdmittedPaths,
-  ): Promise<GrepResult> {
+  ): Promise<GrepHits> {
     const scanned = await Promise.all(
       files.map((file) => this.scan(file, expression, request, selection.getDateOf(file.path))),
     )
@@ -122,10 +122,10 @@ export class NoteGrep {
     notesSearched: number,
     spanAssumedAYear: boolean,
     dateOrderUnavailable: boolean,
-  ): GrepResult {
+  ): GrepHits {
     const shown = found.slice(0, NoteGrep.capOf(request)).map((dated) => dated.hit)
     const yearAssumed = spanAssumedAYear || shown.some((hit) => hit.date?.yearAssumed === true)
-    return new GrepResult(
+    return new GrepHits(
       shown,
       total,
       request.pathsOnly,

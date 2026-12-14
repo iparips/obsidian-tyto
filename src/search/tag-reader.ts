@@ -1,6 +1,6 @@
 import { getAllTags, MetadataCache, TFile, Vault } from 'obsidian'
 import { TagCount } from './models/tag-count'
-import { TagListResult } from './models/tag-list-result'
+import { TagListing } from './models/tag-listing'
 
 // Fifty, mirroring MAX_GLOB_RESULTS: a vocabulary trimmed shorter than that
 // stops being the vault's conventions and starts being a sample.
@@ -22,20 +22,20 @@ export class TagReader {
 
   // A null filter lists everything. The filter is applied after the tally, so a
   // filtered row still carries its whole-vault count.
-  findTags(filter: string | null): TagListResult {
+  findTags(filter: string | null): TagListing {
     const tallied = this.tallyNotesPerTag()
     const matching = TagReader.sorted(tallied).filter((row) => TagReader.matches(row, filter))
-    return new TagListResult(matching.slice(0, MAX_TAG_RESULTS), matching.length)
+    return new TagListing(matching.slice(0, MAX_TAG_RESULTS), matching.length)
   }
 
   // Tags whose name, with or without its #, the grep's pattern matches case-insensitively.
   // Compiled without g, so test() carries no lastIndex from one tag to the next.
-  findTagsMatching(pattern: string): TagListResult {
+  findTagsMatching(pattern: string): TagListing {
     const expression = TagReader.compiled(pattern)
-    if (expression === null) return new TagListResult([], 0)
+    if (expression === null) return new TagListing([], 0)
     const sorted = TagReader.sorted(this.tallyNotesPerTag())
     const matching = sorted.filter((row) => TagReader.isTagMatchedBy(expression, row.tag))
-    return new TagListResult(matching.slice(0, MAX_GREP_TAGS), matching.length)
+    return new TagListing(matching.slice(0, MAX_GREP_TAGS), matching.length)
   }
 
   private static isTagMatchedBy(expression: RegExp, tag: string): boolean {

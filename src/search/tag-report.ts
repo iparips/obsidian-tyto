@@ -1,12 +1,12 @@
 import { TagCount } from './models/tag-count'
-import { TagListResult } from './models/tag-list-result'
+import { TagListing } from './models/tag-listing'
 
 // What the model reads back from a tag listing. A second reporter beside
 // SearchReport rather than a third method on it: a row is a count and a name
 // where a glob row is a path, and the empty case is a statement about the vault
 // rather than about a pattern.
 export class TagReport {
-  static buildReport(filter: string | null, result: TagListResult): string {
+  static buildReport(filter: string | null, result: TagListing): string {
     if (result.total === 0) return TagReport.buildEmptyMessage(filter)
     const rows = result.tags.map(TagReport.buildRow)
     return [...rows, ...TagReport.buildTrimmedLine(rows.length, result)].join('\n')
@@ -14,7 +14,7 @@ export class TagReport {
 
   // The block every grep result ends with. A fixed header, even with nothing under it, so the
   // model knows the tags were checked rather than wondering whether they were.
-  static buildMatchingBlock(result: TagListResult): string {
+  static buildMatchingBlock(result: TagListing): string {
     if (result.total === 0) return 'matching tags: none'
     const rows = result.tags.map(TagReport.buildRow)
     const more = result.total - rows.length
@@ -36,7 +36,7 @@ export class TagReport {
 
   // Points at the filter rather than at a pattern, since narrowing a tag
   // listing is the one thing the filter argument does.
-  private static buildTrimmedLine(shown: number, result: TagListResult): string[] {
+  private static buildTrimmedLine(shown: number, result: TagListing): string[] {
     if (!result.wasTrimmed()) return []
     return [`showing the top ${shown} of ${result.total} tags; narrow with filter to see the rest`]
   }

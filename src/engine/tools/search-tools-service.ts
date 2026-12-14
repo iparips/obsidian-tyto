@@ -9,10 +9,10 @@ import {
   DailyNoteSpan,
   DailyNoteDating,
   GrepRequest,
-  GrepResult,
+  GrepHits,
 } from '../../search'
 import { ResultOrder } from '../../search/models/result-order'
-import { TagListResult } from '../../search/models/tag-list-result'
+import { TagListing } from '../../search/models/tag-listing'
 import { HarnessToolOutcome, Refusal, TurnState } from './outcomes/harness-tool-outcome'
 import { TextReturned } from './outcomes/harness-tool-outcomes'
 import { ProgressLine } from '../progress-line'
@@ -89,8 +89,8 @@ export class SearchToolsService {
 
   private static reported(
     request: GrepRequest,
-    result: GrepResult,
-    tags: TagListResult,
+    result: GrepHits,
+    tags: TagListing,
   ): HarnessToolOutcome {
     const scope = request.scopeDescription()
     return new TextReturned(
@@ -99,7 +99,7 @@ export class SearchToolsService {
     )
   }
 
-  private static reportOf(request: GrepRequest, result: GrepResult, scope: string): string {
+  private static reportOf(request: GrepRequest, result: GrepHits, scope: string): string {
     if (request.searchesASpan()) return SearchReport.ofSpanGrep(request.pattern, result, scope)
     return SearchReport.ofGrep(request.pattern, result, request.narrows() ? scope : undefined)
   }

@@ -1,5 +1,5 @@
 export { NoteGlob } from './note-glob'
-export { GrepRequest, GrepResult, NoteGrep, SearchHit } from './grep'
+export { GrepRequest, GrepHits, NoteGrep, SearchHit } from './grep'
 export { NoteReader } from './note-reader'
 export { SearchReport } from './search-report'
 export { TagReader } from './tag-reader'

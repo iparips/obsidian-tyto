@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { SearchReport } from '../search-report'
-import { GlobResult } from '../models/glob-result'
-import { GrepResult } from '../grep/grep-result'
+import { GlobMatches } from '../models/glob-matches'
+import { GrepHits } from '../grep/grep-hits'
 import { SearchHit } from '../grep/search-hit'
 import { NoteDate } from '../daily-notes/note-date'
 
-const NOTHING = new GlobResult([], 0)
+const NOTHING = new GlobMatches([], 0)
 
 // A glob matches notes, never folders, so a folder-shaped pattern always
 // matches nothing. Told only "no notes match", the model retries variants of
@@ -65,7 +65,7 @@ describe('SearchReport', () => {
 
   describe('when the glob matches notes', () => {
     it('lists the paths when notes match', () => {
-      const report = SearchReport.ofGlob('Journal/*.md', new GlobResult(['Journal/a.md'], 1))
+      const report = SearchReport.ofGlob('Journal/*.md', new GlobMatches(['Journal/a.md'], 1))
 
       expect(report).toBe('Journal/a.md')
     })
@@ -74,7 +74,7 @@ describe('SearchReport', () => {
   describe('ofSpanGrep', () => {
     const SPAN = '2026-10-19 to 2026-11-19'
     const HIT = new SearchHit('1 - Journal/Weekly/Week-47/11-18-Wed.md', 1, 'a hard week')
-    const found = (yearAssumed = false) => new GrepResult([HIT], 1, false, false, 31, yearAssumed)
+    const found = (yearAssumed = false) => new GrepHits([HIT], 1, false, false, 31, yearAssumed)
 
     it('leads with the span and the dated notes searched, then the hits', () => {
       expect(SearchReport.ofSpanGrep('hard', found(), SPAN)).toBe(
@@ -90,7 +90,7 @@ describe('SearchReport', () => {
     })
 
     it('says no daily notes are dated in the span when nothing was read', () => {
-      const nothing = new GrepResult([], 0, false, true)
+      const nothing = new GrepHits([], 0, false, true)
 
       expect(SearchReport.ofSpanGrep('hard', nothing, SPAN)).toBe(
         `no daily notes are dated ${SPAN}, so nothing was read for the pattern`,
@@ -98,7 +98,7 @@ describe('SearchReport', () => {
     })
 
     it('keeps the grep miss line, with its count of notes read, when nothing matched', () => {
-      const missed = new GrepResult([], 0, false, false, 31)
+      const missed = new GrepHits([], 0, false, false, 31)
 
       expect(SearchReport.ofSpanGrep('hard', missed, SPAN)).toBe(
         SearchReport.ofGrep('hard', missed, SPAN),
@@ -120,7 +120,7 @@ describe('SearchReport', () => {
 
     describe('when hits are found', () => {
       it("writes a dated hit's date before the match count when excerpts are wanted", () => {
-        const result = new GrepResult([DATED], 1, false)
+        const result = new GrepHits([DATED], 1, false)
 
         expect(SearchReport.ofGrep('walk', result)).toBe(
           `${ENTRY} (2026-11-14, 2 matches): walked Saltmarsh Point`,
@@ -128,19 +128,19 @@ describe('SearchReport', () => {
       })
 
       it('writes the path, then its date in parentheses, when paths alone are wanted', () => {
-        const result = new GrepResult([DATED], 1, true)
+        const result = new GrepHits([DATED], 1, true)
 
         expect(SearchReport.ofGrep('walk', result)).toBe(`${ENTRY} (2026-11-14)`)
       })
 
       it("writes an undated hit's row as today", () => {
-        const result = new GrepResult([new SearchHit('Reference/Walks.md', 1, 'a walk')], 1, false)
+        const result = new GrepHits([new SearchHit('Reference/Walks.md', 1, 'a walk')], 1, false)
 
         expect(SearchReport.ofGrep('walk', result)).toBe('Reference/Walks.md (1 match): a walk')
       })
 
       it('leads with the line saying the vault dates no notes when the date order is unavailable', () => {
-        const result = new GrepResult([DATED], 1, false, false, 5, false, true)
+        const result = new GrepHits([DATED], 1, false, false, 5, false, true)
 
         expect(SearchReport.ofGrep('walk', result).split('\n')[0]).toBe(
           'This vault dates no notes, because the Daily notes core plugin is off, so these are in ' +
@@ -149,7 +149,7 @@ describe('SearchReport', () => {
       })
 
       it('leads with the assumed-year line when a year was assumed with no span', () => {
-        const result = new GrepResult([DATED], 1, false, false, 5, true)
+        const result = new GrepHits([DATED], 1, false, false, 5, true)
 
         expect(SearchReport.ofGrep('walk', result)).toBe(
           `${ASSUMED_YEAR}\n${ENTRY} (2026-11-14, 2 matches): walked Saltmarsh Point`,
@@ -158,13 +158,13 @@ describe('SearchReport', () => {
     })
 
     it('writes no date lines when nothing was found', () => {
-      const result = new GrepResult([], 0, false, false, 5, true)
+      const result = new GrepHits([], 0, false, false, 5, true)
 
       expect(SearchReport.ofGrep('walk', result)).not.toContain(ASSUMED_YEAR)
     })
 
     it('writes the span line, then the assumed-year line once, then the rows, in a span', () => {
-      const result = new GrepResult([DATED], 1, false, false, 31, true)
+      const result = new GrepHits([DATED], 1, false, false, 31, true)
 
       expect(SearchReport.ofSpanGrep('walk', result, '2026-11-01 to 2026-11-19')).toBe(
         [

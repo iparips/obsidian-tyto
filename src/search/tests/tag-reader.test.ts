@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { MAX_GREP_TAGS, MAX_TAG_RESULTS, TagReader } from '../tag-reader'
 import { TagCount } from '../models/tag-count'
-import { TagListResult } from '../models/tag-list-result'
+import { TagListing } from '../models/tag-listing'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 
 const JOURNAL = '1 - Journal/Weekly/Week-35/04-09-Fri.md'
@@ -231,13 +231,13 @@ describe('TagReader', () => {
     it('returns an empty result when no tag matches', () => {
       vault.withTags(JOURNAL, ['#roofing'])
 
-      expect(findTagsMatching('walk')).toEqual(new TagListResult([], 0))
+      expect(findTagsMatching('walk')).toEqual(new TagListing([], 0))
     })
 
     it('returns an empty result when the expression will not compile', () => {
       vault.withTags(JOURNAL, ['#roofing'])
 
-      expect(findTagsMatching('roof(')).toEqual(new TagListResult([], 0))
+      expect(findTagsMatching('roof(')).toEqual(new TagListing([], 0))
     })
   })
 })

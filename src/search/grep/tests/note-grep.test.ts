@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { NoteGrep } from '../note-grep'
 import { GrepRequest } from '../grep-request'
-import { GrepResult } from '../grep-result'
+import { GrepHits } from '../grep-hits'
 import { ResultOrder } from '../../models/result-order'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { Attempt } from '../../../shared/models/outcome'
@@ -11,7 +11,7 @@ import { NoteDate } from '../../daily-notes/note-date'
 const QUOTE = 'Quotes/roofing.md'
 const JOURNAL = '1 - Journal/Weekly/Week-35/04-09-Fri.md'
 
-const valueOf = (outcome: Attempt<GrepResult>): GrepResult => {
+const valueOf = (outcome: Attempt<GrepHits>): GrepHits => {
   if (outcome.hasFailed()) throw new Error(outcome.message)
   return outcome.value
 }
