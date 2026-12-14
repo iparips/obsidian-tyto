@@ -84,4 +84,12 @@ describe('TreemapLayout', () => {
       expect(boxes.map((box) => box.height)).toEqual([0, 0])
     })
   })
+
+  describe('inset', () => {
+    it('shrinks a rect by the same amount on every side', () => {
+      const rect = { x: 10, y: 20, width: 100, height: 50 }
+
+      expect(TreemapLayout.inset(rect, 2)).toEqual({ x: 12, y: 22, width: 96, height: 46 })
+    })
+  })
 })

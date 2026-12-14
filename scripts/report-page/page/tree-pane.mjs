@@ -54,7 +54,7 @@ export class TreePane {
       [
         TreePane.createArrow(node, state, stateRepository),
         Dom.create('span', { class: 'name', text: node.path.split('/').pop() }),
-        Dom.create('span', { class: 'value', text: Dom.formatValue(cell) }),
+        Dom.create('span', { class: `value ${cell.band ?? ''}`, text: Dom.formatValue(cell) }),
       ],
     )
   }

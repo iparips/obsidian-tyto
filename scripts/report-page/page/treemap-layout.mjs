@@ -30,6 +30,10 @@ export class TreemapLayout {
     }
   }
 
+  static inset({ x, y, width, height }, by) {
+    return { x: x + by, y: y + by, width: width - 2 * by, height: height - 2 * by }
+  }
+
   // Adds to the row while its worst aspect ratio improves, then lays the row on the short side.
   static squarify(nodes, rect) {
     const total = nodes.reduce((sum, node) => sum + FolderTree.getSize(node), 0)

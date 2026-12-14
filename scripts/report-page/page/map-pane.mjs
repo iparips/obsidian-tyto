@@ -4,6 +4,7 @@ import { TreemapLayout } from './treemap-layout.mjs'
 
 const MIN_LABEL = { width: 40, height: 14 }
 const CHAR_WIDTH = 6.5
+const HEADER = 16
 
 // The zoomed folder's subtree as a squarified treemap: files filled by the colour category and
 // hatched by the second, folders as frames. A breadcrumb above it zooms back out.
@@ -44,7 +45,18 @@ export class MapPane {
     return Dom.createSvg('svg', { width: rect.width, height: rect.height }, [
       MapPane.createPatterns(),
       ...boxes.flatMap((box) => MapPane.createBox(box, view)),
+      ...MapPane.createSelection(boxes.find((box) => box.path === state.selected)),
     ])
+  }
+
+  // Drawn last and inset, so neither children nor the map's edge hide it; the halo parts it from red.
+  static createSelection(box) {
+    if (!box) return []
+    const inset = (by) => TreemapLayout.inset(MapPane.getShape(box), by)
+    return [
+      Dom.createSvg('rect', { ...inset(1.5), class: 'selection' }),
+      Dom.createSvg('rect', { ...inset(3.5), class: 'selection-halo' }),
+    ]
   }
 
   static findCategories(data, state) {
@@ -54,24 +66,15 @@ export class MapPane {
 
   // Sparse is a 45-degree line every 8px; dense adds a 135-degree one, every 4px.
   static createPatterns() {
-    const pattern = (id, step) =>
-      Dom.createSvg(
-        'pattern',
-        {
-          id,
-          width: step,
-          height: step,
-          patternUnits: 'userSpaceOnUse',
-          patternTransform: 'rotate(45)',
-        },
-        [
-          Dom.createSvg('line', { class: 'hatch-line', x1: 0, y1: 0, x2: 0, y2: step }),
-          ...(id === 'dense'
-            ? [Dom.createSvg('line', { class: 'hatch-line', x1: 0, y1: 0, x2: step, y2: 0 })]
-            : []),
-        ],
-      )
-    return Dom.createSvg('defs', {}, [pattern('sparse', 8), pattern('dense', 4)])
+    const line = (x2, y2) => Dom.createSvg('line', { class: 'hatch-line', x1: 0, y1: 0, x2, y2 })
+    const pattern = (id, step, lines) => {
+      const props = { id, width: step, height: step, patternUnits: 'userSpaceOnUse' }
+      return Dom.createSvg('pattern', { ...props, patternTransform: 'rotate(45)' }, lines)
+    }
+    return Dom.createSvg('defs', {}, [
+      pattern('sparse', 8, [line(0, 8)]),
+      pattern('dense', 4, [line(0, 4), line(4, 0)]),
+    ])
   }
 
   static createBox(box, view) {
@@ -81,7 +84,8 @@ export class MapPane {
     if (box.isFolder)
       return [
         rect('frame'),
-        ...MapPane.createLabel(box, `${node.name} ${Dom.formatValue(cell)}`, 12),
+        MapPane.createFrameHead(box),
+        ...MapPane.createLabel(box, `${node.name} ${Dom.formatValue(cell)}`, 12, 'folder'),
       ]
     return [
       rect(`box ${cell.band ?? 'absent'}`),
@@ -92,11 +96,10 @@ export class MapPane {
 
   // Selectable, with the path and colour value as its tooltip.
   static createRect(box, cell, kind, view) {
-    const selected = box.path === view.state.selected ? ' selected' : ''
     const text = `${box.path}\n${view.colour.label}: ${Dom.formatValue(cell)}`
     const props = {
       ...MapPane.getShape(box),
-      class: `${kind}${selected}`,
+      class: kind,
       onclick: () => view.stateRepository.select(box.path, box.isFolder),
     }
     return Dom.createSvg('rect', props, [Dom.createSvg('title', { text })])
@@ -115,11 +118,22 @@ export class MapPane {
     return [Dom.createSvg('rect', { ...MapPane.getShape(box), fill, 'pointer-events': 'none' })]
   }
 
-  static createLabel(box, text, baseline) {
+  // The strip TreemapLayout leaves above a folder's children, filled so its label reads.
+  static createFrameHead(box) {
+    const height = Math.min(HEADER, box.height)
+    return Dom.createSvg('rect', { ...MapPane.getShape(box), height, class: 'frame-head' })
+  }
+
+  static createLabel(box, text, baseline, kind = 'file') {
     if (box.width < MIN_LABEL.width || box.height < MIN_LABEL.height) return []
-    const fits = text.slice(0, Math.floor((box.width - 6) / CHAR_WIDTH))
+    const fits = Dom.truncate(text, Math.floor((box.width - 6) / CHAR_WIDTH))
     return [
-      Dom.createSvg('text', { class: 'map-label', x: box.x + 4, y: box.y + baseline, text: fits }),
+      Dom.createSvg('text', {
+        class: `map-label ${kind}`,
+        x: box.x + 4,
+        y: box.y + baseline,
+        text: fits,
+      }),
     ]
   }
 }

@@ -47,15 +47,29 @@ export class CoverageSection {
   }
 
   static createTable(coverage, crap) {
-    const row = (term, value) => [
+    const row = (term, children) => [
       Dom.create('dt', { text: term }),
-      Dom.create('dd', { text: value }),
+      Dom.create('dd', {}, children),
     ]
-    const describe = ({ pct, covered, total }) => `${pct}% (${covered} of ${total})`
     return Dom.create('dl', {}, [
-      ...METRICS.flatMap((metric) => row(metric, describe(coverage[metric]))),
-      ...row('highest CRAP', CoverageSection.describeCrap(crap)),
+      ...METRICS.flatMap((metric) => row(metric, CoverageSection.createMetric(coverage[metric]))),
+      ...row('highest CRAP', [CoverageSection.describeCrap(crap)]),
     ])
+  }
+
+  static createMetric({ pct, covered, total }) {
+    const level = CoverageSection.getLevel(pct)
+    const fill = Dom.create('span', { style: `width: ${pct}%` })
+    return [
+      Dom.create('span', { class: `bar ${level}` }, [fill]),
+      `${pct}% (${covered} of ${total})`,
+    ]
+  }
+
+  // The bar is green from 80%, ochre from 50%, and red below.
+  static getLevel(pct) {
+    if (pct >= 80) return 'good'
+    return pct >= 50 ? 'moderate' : 'high'
   }
 
   // fallow scores only files with functions, so a file without one has no CRAP.

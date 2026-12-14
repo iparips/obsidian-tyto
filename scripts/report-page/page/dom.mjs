@@ -23,6 +23,32 @@ export class Dom {
     return element.setAttribute(key, String(value))
   }
 
+  static truncate(text, room) {
+    return text.length > room ? `${text.slice(0, room - 1)}…` : text
+  }
+
+  // Copies a repo-relative path, which an IDE's go-to-file takes as pasted.
+  static createCopyButton(path) {
+    const icon = Dom.createSvg('svg', { width: 12, height: 12, viewBox: '0 0 12 12' }, [
+      Dom.createSvg('rect', { x: 3.5, y: 3.5, width: 7, height: 7, rx: 1.5 }),
+      Dom.createSvg('path', { d: 'M8.5 1.5h-6a1 1 0 0 0-1 1v6' }),
+    ])
+    const button = Dom.create('button', { class: 'copy', title: `Copy ${path}` }, [icon])
+    button.addEventListener('click', (event) => {
+      event.stopPropagation()
+      navigator.clipboard.writeText(path).then(
+        () => Dom.flash(button, 'copied'),
+        () => Dom.flash(button, 'failed'),
+      )
+    })
+    return button
+  }
+
+  static flash(button, state) {
+    button.classList.add(state)
+    setTimeout(() => button.classList.remove(state), 1200)
+  }
+
   static createNote(text) {
     return Dom.create('p', { class: 'note', text })
   }

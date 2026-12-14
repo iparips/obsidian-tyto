@@ -19,7 +19,7 @@ export class DetailsPane {
     const files = FolderTree.listFiles(node)
     const view = { data, state, stateRepository }
     return [
-      Dom.create('h1', { text: node.path }),
+      DetailsPane.createTitle(node),
       ...ids.flatMap((id) =>
         DetailsPane.createCategory(
           data.categories.find((c) => c.id === id),
@@ -31,6 +31,15 @@ export class DetailsPane {
       ...CoverageSection.create(node, data),
       ...SizeSection.create(node),
     ]
+  }
+
+  // Only a file's path is worth copying, to open it in an IDE.
+  static createTitle(node) {
+    if (FolderTree.isFolder(node)) return Dom.create('h1', { text: node.path })
+    return Dom.create('h1', { class: 'path-head' }, [
+      Dom.create('span', { text: node.path }),
+      Dom.createCopyButton(node.path),
+    ])
   }
 
   static createCategory(category, node, files, view) {
@@ -61,9 +70,9 @@ export class DetailsPane {
       onclick: () => view.stateRepository.select(file.path, false),
     })
     const items = isChanges
-      ? [`${cell.value} commits in the window`]
-      : DetailsPane.groupFindings(findings)
-    return [Dom.create('h3', {}, [link]), Dom.create('ul', {}, items.map(DetailsPane.createItem))]
+      ? [Dom.create('li', { text: `${cell.value} commits in the window` })]
+      : DetailsPane.sortByGroup(findings).map(DetailsPane.createFindingItem)
+    return [Dom.create('h3', {}, [link]), Dom.create('ul', {}, items)]
   }
 
   static listFindings(file, category, window) {
@@ -71,26 +80,21 @@ export class DetailsPane {
     return (category.windowed ? findings?.[window] : findings) ?? []
   }
 
-  // Grouped as the tool groups them, such as by ESLint rule, each with its line and message.
-  static groupFindings(findings) {
+  // Grouped as the tool groups them, such as by ESLint rule.
+  static sortByGroup(findings) {
     const groups = [...new Set(findings.map((finding) => finding.group))]
-    return groups.flatMap((group) =>
-      findings.filter((finding) => finding.group === group).map(DetailsPane.describeFinding),
-    )
+    return groups.flatMap((group) => findings.filter((finding) => finding.group === group))
   }
 
   // ESLint's title is its rule, which the group already names.
-  static describeFinding({ line, group, title, message }) {
+  static createFindingItem({ line, group, title, message }) {
+    const span = (kind, text) => Dom.create('span', { class: `finding-${kind}`, text })
     const parts = [
-      line === null ? '' : `line ${line}`,
-      group,
-      title === group ? '' : title,
+      line === null ? null : span('line', String(line)),
+      span('group', group),
+      title && title !== group ? span('title', title) : null,
       message,
     ]
-    return parts.filter(Boolean).join(' · ')
-  }
-
-  static createItem(text) {
-    return Dom.create('li', { text })
+    return Dom.create('li', {}, parts.filter(Boolean))
   }
 }

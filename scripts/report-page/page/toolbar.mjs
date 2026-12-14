@@ -5,14 +5,27 @@ import { FolderTree } from './folder-tree.mjs'
 export class Toolbar {
   static mount(element, data, stateRepository) {
     element.append(
+      Dom.create('span', { class: 'brand', text: 'Code health' }),
       ...Toolbar.createChoices(data, stateRepository),
       Toolbar.createTestToggle(data, stateRepository),
       Toolbar.createStatus(data),
     )
     const legend = document.getElementById('legend')
-    const drawLegend = (state) => legend.replaceChildren(...Toolbar.createLegend(data, state))
-    drawLegend(stateRepository.get())
-    stateRepository.subscribe(drawLegend)
+    const draw = (state) => {
+      legend.replaceChildren(...Toolbar.createLegend(data, state))
+      Toolbar.syncControls(element, state)
+    }
+    draw(stateRepository.get())
+    stateRepository.subscribe(draw)
+  }
+
+  // The address can change the choices too, by back, forward or an edit, so the controls follow.
+  static syncControls(element, state) {
+    const [colour, hatch, window] = element.querySelectorAll('select')
+    colour.value = state.colourBy
+    hatch.value = state.hatchBy ?? ''
+    window.value = state.window
+    element.querySelector('input[type="checkbox"]').checked = state.excludeTests
   }
 
   static createChoices(data, stateRepository) {
