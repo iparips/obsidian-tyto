@@ -14,6 +14,18 @@ bun run report
 - It exits 0 when every tool ran, findings or not. It exits 1 when a tool failed or a step was skipped because its input failed, and prints the last 20 lines of each failed step's log.
 - A step that does not return within its timeout is stopped and counts as failed: 10 minutes for coverage, 2 for the rest.
 
+## Where To Start
+
+Open reports/index.html in a browser. It works from disk, with no server and no network.
+
+- The tree on the left lists src's folders and files, each with its value in the chosen category. Sort it to put the worst first at each level.
+- The map in the middle sizes each file by lines of code and colours it by the chosen category: grey, ochre from moderate, red from high. Lay a second category over it as hatching: sparse stripes at moderate, crosshatch at high. The legend states each category's levels.
+- The panel on the right lists the findings for the selected folder or file, and a file's coverage with a link to its vitest page.
+- Exclude test files is on when the page opens. Turned off, it adds tests and src/testUtils. ESLint and coverage do not cover tests, and say so.
+- A category whose tool did not run says so rather than showing zero.
+
+The categories are fallow's complexity, duplication, unused code, security and hotspots, ESLint's warnings, and commits per file in a churn window. The page's highest CRAP uses measured coverage; viz.html, which cannot take coverage, estimates it, so the two can disagree. Believe the page.
+
 ## Setting Up The City
 
 The city needs Java 22 or newer, Node 22.19 or newer, and CodeCharta's ccsh, installed once per machine:
@@ -40,8 +52,9 @@ Five windows, each dated once when the run starts. fallow's hotspots and the git
 
 ```text
 reports/
+  index.html               the page to start from: every finding, by folder and file
   summary.txt              the table printed at the end, with each window's date
-  logs/<step>.log          each step's stdout and stderr
+  logs/<step>.log          each step's stdout and stderr; report-page's holds its error's stack, if it failed
   coverage/                coverage-final.json, lcov.info, and the HTML report at index.html
   fallow/                  health, hotspots-<window>, dupes, dead-code, architecture: .md and .json
                            security.json, viz.html

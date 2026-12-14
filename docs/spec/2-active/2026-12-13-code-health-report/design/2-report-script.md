@@ -9,7 +9,7 @@ scripts/report.mjs (new), run by bun, beside scripts/evals.mjs and in its style:
 
 ## Steps
 
-In order. Each spawns with stdin ignored and its stdout and stderr written to reports/logs/<step>.log.
+In order. Each spawns with stdin ignored and its stdout and stderr written to reports/logs/<step>.log, except report-page, which runs in the script's process and writes only an error's stack to its log.
 
 | Step                | Command                                                                                             | Needs          |
 | ------------------- | --------------------------------------------------------------------------------------------------- | -------------- |
@@ -23,6 +23,7 @@ In order. Each spawns with stdin ignored and its stdout and stderr written to re
 | fallow-viz          | fallow viz --out reports/fallow/viz.html --no-open                                                  |                |
 | eslint              | eslint --config eslint.report.config.mjs --format json --output-file reports/eslint/report.json src |                |
 | eslint-html         | the same with --format html --output-file reports/eslint/report.html                                |                |
+| report-page         | in process: ReportPageWriter.write, see 2026-12-14-health-report-page                               |                |
 | city-source         | ccsh unifiedparser src -e '/tests/,testUtils/,\.d\.ts$'                                             | city           |
 | city-coverage       | ccsh coverageimport --format=lcov reports/coverage/lcov.info                                        | city, coverage |
 | city-files          | git -c core.quotepath=off ls-files -- <scope>                                                       | city           |
