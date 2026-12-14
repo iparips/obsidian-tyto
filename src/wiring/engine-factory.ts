@@ -5,6 +5,7 @@ import {
   NoteEditor,
   TargetNoteWriter,
   HarnessToolsService,
+  ModelCaller,
   TargetNoteResolver,
   TurnProgressPublisher,
   TurnRunnerFactory,
@@ -123,7 +124,7 @@ export class EngineFactory {
       targetNoteWriter,
       harnessToolsService,
       progress,
-      modelProvider,
+      new ModelCaller(modelProvider, progress, transcript),
       new TurnEndingService(sessions, targetNoteWriter),
       new NoteOpener(this.scope.app, new OpenedNoteWait(this.scope.app)),
       askers.noteChoiceService ??
@@ -132,7 +133,6 @@ export class EngineFactory {
       askers.userQuestionService ?? (() => UserQuestionService.unanswered()),
       transcript,
       () => this.scope.settings.maxTurnSteps,
-      undefined,
       new DailyNoteFormatReader(this.scope.app.vault),
     )
   }

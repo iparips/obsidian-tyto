@@ -4,8 +4,8 @@ What one model call is made of, the order the messages go in, and where skills
 and folder instructions enter. Covers model, apart from the providers
 [3-capture.md](3-capture.md) reaches for transcription.
 
-The loop decides when to ask, ModelService gathers what the ask needs, and
-PromptFactory turns that into messages. PromptFactory is the prompt package's
+The loop decides when to ask, ModelRequestFactory gathers what the ask needs,
+PromptFactory turns that into messages, and ModelCaller makes the call. PromptFactory is the prompt package's
 entry point: nothing outside reaches the sections behind it.
 
 ## What Reaches One Ask
@@ -30,6 +30,7 @@ sequenceDiagram
     participant Runner as ConversationTurnRunner [Engine Turn]
     participant Counter as IterationCounter [Engine Turn Spending]
     participant Model as ModelService [Engine Turn]
+    participant Request as ModelRequestFactory [Engine Turn]
     participant CurrentTurn as CurrentTurnRepository [Engine Turn]
     participant Session as SessionRepository [Engine]
     participant Abridger as HistoryAbridger [Model History]
@@ -38,6 +39,7 @@ sequenceDiagram
     participant System as SystemPrompt [Model Prompt]
     participant Messages as Date Budget and Note messages [Model Prompt]
     participant Harness as HarnessToolsService [Engine Tools]
+    participant Caller as ModelCaller [Engine Turn]
     participant Provider as ChatProvider [Model Providers]
 
     Runner->>Counter: budget
@@ -46,15 +48,17 @@ sequenceDiagram
     Runner->>Model: askModel(TurnBudget)
 
     Note over Model,Harness: GATHER THE INPUTS INTO ONE VALUE
-    Model->>CurrentTurn: targetNote
-    Model->>CurrentTurn: skills
-    Model->>CurrentTurn: agentMdChain
     Model->>Session: sessionHistory
     Model->>Abridger: abridge(SessionHistory)
     Abridger-->>Model: AbridgedHistory
     Note over Model,Abridger: Earlier turns abridged by how far back they are, the current turn whole
-    Model->>Harness: allowedCommands
-    Note over Model: They travel as one ModelRequest with the budget, not as seven arguments
+    Model->>Request: build(budget, history)
+    Request->>CurrentTurn: targetNote
+    Request->>CurrentTurn: skills
+    Request->>CurrentTurn: agentMdChain
+    Request->>Harness: allowedCommands
+    Request-->>Model: ModelRequest
+    Note over Model,Request: They travel as one ModelRequest with the budget, not as seven arguments
 
     Note over Model,Provider: BUILD THE MESSAGES
     Model->>Prompt: build(ModelRequest)
@@ -72,12 +76,15 @@ sequenceDiagram
     Note over Model,Prompt: Named parts, so a recorded step says which message was which
 
     Note over Model,Provider: CALL OUT
-    Model->>Harness: getToolCallSchemas(definesSkills)
-    Note over Model,Harness: Fixed for the turn, so no tool drops out part way through
+    Model->>Request: getToolSchemas
+    Request->>Harness: getToolCallSchemas(definesSkills)
+    Note over Request,Harness: Fixed for the turn, so no tool drops out part way through
     Model->>Cancel: signal
-    Model->>Provider: complete(messages, schemas, signal, stopwatch, toolChoice)
-    Note over Model,Provider: A ReplyStopwatch per call, told as each chunk arrives
-    Provider-->>Model: Outcome of ChatTurn
+    Model->>Caller: call(messages, tools, signal, toolChoice)
+    Caller->>Provider: complete(messages, schemas, signal, stopwatch, toolChoice)
+    Note over Caller,Provider: A ReplyStopwatch per call, told as each chunk arrives
+    Provider-->>Caller: Outcome of ChatTurn
+    Caller-->>Model: Outcome of ChatTurn
     Model-->>Runner: Outcome of ChatTurn
 ```
 
@@ -90,7 +97,7 @@ rather than the edits retried.
 
 ## Timing A Call
 
-ModelService holds the clock, and the provider sees the chunks. Each call gets a ReplyStopwatch, passed to complete beside the abort signal, which the provider tells as the request goes out and as each chunk arrives, marking whether it carried the answer. Thinking chunks do not count as the answer.
+ModelCaller holds the clock, and the provider sees the chunks. Each call gets a ReplyStopwatch, passed to complete beside the abort signal, which the provider tells as the request goes out and as each chunk arrives, marking whether it carried the answer. Thinking chunks do not count as the answer.
 
 The stopwatch is read whatever complete returned, so a cancelled call keeps the times it reached. A ChatTurn cannot carry them, since a cancel returns none. The step's ProviderCall holds the StreamTiming, and the transcript derives the first answer and the output rate from it.
 

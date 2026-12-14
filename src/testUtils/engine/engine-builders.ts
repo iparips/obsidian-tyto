@@ -5,6 +5,7 @@ import { TargetNoteWriter } from '../../engine/note-editing/target-note-writer'
 import { TargetNoteResolver } from '../../engine/note-binding/target-note-resolver'
 import { TurnProgressPublisher } from '../../engine/turn-progress-publisher'
 import { TurnRunnerFactory } from '../../engine/turn/turn-runner-factory'
+import { ModelCaller } from '../../engine/turn/model-caller'
 import { SessionRepository } from '../../engine/session-repository'
 import { TranscriptWriter } from '../../engine/transcript-writing/transcript-writer'
 import { NoteChoiceService } from '../../engine/waiting/note-choice-service'
@@ -116,14 +117,13 @@ const aTurnRunnerFactory = (parts: EngineParts): TurnRunnerFactory =>
     parts.targetNoteWriter,
     parts.harnessToolsService,
     parts.progress,
-    parts.modelProvider,
+    new ModelCaller(parts.modelProvider, parts.progress, parts.transcript, parts.nowMsFn),
     new TurnEndingService(parts.sessions, parts.targetNoteWriter),
     parts.noteOpener,
     parts.noteChoiceService,
     parts.userQuestionService,
     parts.transcript,
     undefined,
-    parts.nowMsFn,
     parts.dailyNoteFormatReader,
   )
 

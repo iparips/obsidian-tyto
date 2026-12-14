@@ -17,9 +17,10 @@ import { UserQuestionService } from '../waiting/user-question-service'
 import { SessionRepository } from '../session-repository'
 import { TranscriptWriter } from '../transcript-writing/transcript-writer'
 import { Attempt, Outcomes } from '../../shared/models/outcome'
-import { ChatProvider } from '../../model'
 import { TurnEndingService } from '../turn-ending-service'
 import { ModelService } from './model-service'
+import { ModelCaller } from './model-caller'
+import { ModelRequestFactory } from './model-request-factory'
 import { ToolCallExecutor } from './tool-call-executor'
 import { DailyNoteFormatReader, DailyNoteFormat } from '../../search'
 
@@ -33,7 +34,7 @@ export class TurnRunnerFactory {
     private targetNoteWriter: TargetNoteWriter,
     private harnessToolsService: HarnessToolsService,
     private turnProgressPublisher: TurnProgressPublisher,
-    private modelProvider: ChatProvider,
+    private modelCaller: ModelCaller,
     private turnEnding: TurnEndingService,
     // Null where nothing can open a note, which is every test that exercises the
     // guards rather than the workspace.
@@ -55,8 +56,6 @@ export class TurnRunnerFactory {
     // Read per turn rather than snapshotted, so an edit in settings reaches the
     // next turn of a session already open.
     private readMaxIterationsFn: () => number | undefined = () => undefined,
-    // Milliseconds from an arbitrary origin, handed to each turn's ModelService.
-    private nowMsFn: () => number = () => performance.now(),
     // Read once per turn, and only with search on. Null dates no note.
     private dailyNoteFormatReader: DailyNoteFormatReader | null = null,
   ) {}
@@ -115,17 +114,7 @@ export class TurnRunnerFactory {
     return new ConversationTurnRunner(
       repository,
       cancellationController,
-      new ModelService(
-        this.sessionRepository,
-        repository,
-        cancellationController,
-        this.modelProvider,
-        this.harnessToolsService,
-        this.transcriptRepository,
-        this.targetNoteWriter,
-        this.turnProgressPublisher,
-        this.nowMsFn,
-      ),
+      this.modelServiceFor(repository, cancellationController),
       new ToolCallExecutor(
         this.sessionRepository,
         repository,
@@ -136,6 +125,19 @@ export class TurnRunnerFactory {
       this.turnProgressPublisher,
       this.transcriptRepository,
       this.readMaxIterationsFn(),
+    )
+  }
+
+  private modelServiceFor(
+    repository: CurrentTurnRepository,
+    cancellationController: TurnCancellationController,
+  ): ModelService {
+    return new ModelService(
+      this.sessionRepository,
+      cancellationController,
+      new ModelRequestFactory(repository, this.harnessToolsService, this.targetNoteWriter),
+      this.modelCaller,
+      this.transcriptRepository,
     )
   }
 

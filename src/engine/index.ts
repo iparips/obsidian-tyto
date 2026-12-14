@@ -9,6 +9,7 @@ export { NoteEditor, TargetNoteWriter } from './note-editing'
 export { DateToolService, HarnessToolsService, SearchToolsService } from './tools'
 export { PartName, StepCharge, TranscriptWriter } from './transcript-writing'
 export {
+  ModelCaller,
   NotesChosenByUserRepository,
   TurnCancellationController,
   TurnResult,

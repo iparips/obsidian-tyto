@@ -1,3 +1,4 @@
+export { ModelCaller } from './model-caller'
 export { NotesChosenByUserRepository } from './repositories'
 export { TurnCancellationController } from './turn-cancellation-controller'
 export { TurnRunnerFactory } from './turn-runner-factory'
