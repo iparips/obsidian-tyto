@@ -5,14 +5,19 @@ updated: 2026-12-14
 
 # Sub-spec 2: Engine
 
-| Stage  | Reviewed | Findings |
-| ------ | -------- | -------- |
-| Design | no       |          |
-| Build  | no       |          |
+| Stage  | Reviewed   | Findings                           |
+| ------ | ---------- | ---------------------------------- |
+| Design | 2026-12-14 | 12: 11 fixed, 1 parked (E1 to E10) |
+| Build  | no         |                                    |
 
-Requirements, decisions and acceptance criteria are the parent's: [../1-index.md](../1-index.md).
+Requirements and acceptance criteria are the parent's: [../1-index.md](../1-index.md).
 
-- [0-prompt-design.md](0-prompt-design.md) - the prompt handing this sub-spec's design to a fresh session
+- [0-prompt-design.md](0-prompt-design.md) - the prompt handing this sub-spec's design to a fresh session; spent
+- [3-decisions.md](3-decisions.md) - E1 to E10, open for the user: the publisher interface (blocking), the TurnResult rename, the suppressions and the tests folder
+- [design/1-index.md](design/1-index.md) - the design: goal, how each fix is judged, and its files
+- [unit-tests/1-index.md](unit-tests/1-index.md) - new tests, the shared test helpers, and the 30 test files
+- [7-tasks.md](7-tasks.md) - the build order, one commit per row
+- [9-reviews.md](9-reviews.md) - the design review's findings, and what the parent spec needs
 
 Fixes src/engine: 31 source files and 30 test files with findings. Runs after sub-spec 1, beside 3, 4 and 5.
 
@@ -26,3 +31,5 @@ Fixes src/engine: 31 source files and 30 test files with findings. Runs after su
 
 - engine/turn is past 10 files and is split into sub-folders, and engine/tools is at 10 so a split there adds a sub-folder; 4-the-turn.md's Engine's Folders table is updated (D9)
 - engine has the most test code per line of source, 2.7 to 1, and src/engine/tests the longest test files: edit-engine-harness.test.ts at 947 lines
+- Eight edits land in files sub-specs 3, 5 and 6 own, six of them only if E1 lands here, listed in [design/5-layout.md](design/5-layout.md)
+- The ESLint suppressions land in sub-spec 6, per [design/9-suppressions.md](design/9-suppressions.md)
