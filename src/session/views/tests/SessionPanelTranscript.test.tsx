@@ -8,6 +8,7 @@ import { TurnResult } from '../../../engine'
 import { aClock, aTurnResult } from '../../../testUtils/builders'
 import { Utterance } from '../../../recorder'
 import { TranscriptSource } from '../../transcript/models/transcript-source'
+import { TranscriptRecord } from '../../transcript/models/record/transcript-record'
 
 // The panel supplies what the user saw and the builder supplies what the model
 // was sent, so this is the one case that holds the two halves together.
@@ -41,13 +42,15 @@ describe('SessionPanel transcript copy', () => {
         onObsidianBackgrounded={() => () => undefined}
         transcriptOf={(entries) =>
           new TranscriptSource(
-            { copiedAt: new Date(2026, 8, 10, 15, 25), pluginVersion: '0.1.0', notePath: 'a.md' },
-            DEFAULT_SETTINGS,
+            {
+              copiedAt: new Date(2026, 8, 10, 15, 25),
+              pluginVersion: '0.1.0',
+              notePath: 'a.md',
+              settings: DEFAULT_SETTINGS,
+            },
             entries,
             [],
-            [],
-            [],
-            [],
+            new TranscriptRecord([], [], []),
           )
         }
         {...overrides}

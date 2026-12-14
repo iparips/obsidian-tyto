@@ -19,7 +19,8 @@ export class TranscriptMetadata {
   }
 
   private static rows(source: TranscriptSource): [string, string][] {
-    const { session, settings } = source
+    const { session } = source
+    const { settings } = session
     return [
       ['Copied', LocalTimestamp.of(session.copiedAt)],
       ['Plugin', `Tyto ${session.pluginVersion}`],
@@ -41,14 +42,16 @@ export class TranscriptMetadata {
 
   private static turns(source: TranscriptSource): string {
     const turns = source.entries.filter((item) => item.kind === 'turn').length
-    return `${TranscriptMetadata.count(turns, 'conversation turn')}, ${TranscriptMetadata.count(source.steps.length, 'turn step')}`
+    return `${TranscriptMetadata.count(turns, 'conversation turn')}, ${TranscriptMetadata.count(source.record.steps.length, 'turn step')}`
   }
 
   // Failed and cancelled calls count: a call that hung and errored is the
   // strongest evidence of a slow provider.
   private static modelTime(source: TranscriptSource): string {
-    const durations = source.steps
-      .flatMap((step) => (step.providerCall ? [step.providerCall.durationMs] : []))
+    const durations = source.record.steps
+      .flatMap((step) =>
+        step.response.providerCall ? [step.response.providerCall.durationMs] : [],
+      )
       .sort((a, b) => a - b)
     if (durations.length === 0) return 'none timed'
     const total = durations.reduce((sum, duration) => sum + duration, 0)
@@ -58,7 +61,9 @@ export class TranscriptMetadata {
   // Each piece left out where no call reached its figure, so a session that never streamed reads as before.
   private static streamMedians(source: TranscriptSource): string {
     const medians = StreamMedians.of(
-      source.steps.flatMap((step) => (step.providerCall ? [step.providerCall] : [])),
+      source.record.steps.flatMap((step) =>
+        step.response.providerCall ? [step.response.providerCall] : [],
+      ),
     )
     const firstAnswer =
       medians.firstAnswerMs === null

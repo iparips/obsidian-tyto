@@ -301,7 +301,7 @@ describe('SessionPanelPropsBuilder', () => {
         onObsidianBackgrounded,
       )
 
-      expect(props.transcriptOf?.([])?.steps).toEqual([])
+      expect(props.transcriptOf?.([])?.record.steps).toEqual([])
     })
 
     it('restores the chat history so the next record carries it back', async () => {

@@ -4,9 +4,13 @@ import { DEFAULT_SETTINGS, TytoSettings } from '../settings/settings'
 import { PanelEntry, PanelItem, ProgressLine } from '../session/models/panel-state'
 import { TranscriptSource } from '../session/transcript/models/transcript-source'
 import { RecordedEnding } from '../session/transcript/models/record/recorded-ending'
+import { RecordedRequest } from '../session/transcript/models/record/recorded-request'
 import { RecordedTurnStep } from '../session/transcript/models/record/recorded-turn-step'
+import { StepPosition } from '../session/transcript/models/record/step-position'
 import { StepRange } from '../session/transcript/models/record/step-range'
+import { StepRanges } from '../session/transcript/models/record/step-ranges'
 import { TranscriptPart } from '../session/transcript/models/record/transcript-part'
+import { TranscriptRecord } from '../session/transcript/models/record/transcript-record'
 import { Transcript } from '../session/transcript/transcript'
 
 // Transcript documents built from what a case states, shared by the tests that
@@ -19,8 +23,18 @@ export const aPart = (version = 1) => [
   new TranscriptPart('sessionTarget', 1, 'note context'),
 ]
 
-export const aStep = (step: number, history: StepRange, progressLines: StepRange, version = 1) =>
-  new RecordedTurnStep(0, step, aPart(version), history, progressLines)
+export const aStep = (
+  step: number,
+  history: StepRange,
+  progressLines: StepRange,
+  version = 1,
+  turn = 0,
+) =>
+  new RecordedTurnStep(
+    new StepPosition(turn, step),
+    new StepRanges(history, progressLines),
+    new RecordedRequest(aPart(version)),
+  )
 
 export const aGlob = (pattern: string) => new ToolCall('c1', 'glob_notes', { pattern })
 
@@ -49,13 +63,15 @@ export const documentOf = (transcriptCase: TranscriptCase) =>
         pluginVersion: '0.1.0',
         notePath:
           transcriptCase.notePath === undefined ? 'Journal/09-09-Wed.md' : transcriptCase.notePath,
+        settings: { ...DEFAULT_SETTINGS, ...transcriptCase.settings },
       },
-      { ...DEFAULT_SETTINGS, ...transcriptCase.settings },
       transcriptCase.items ?? turnOf(transcriptCase.entries),
       transcriptCase.history ?? [],
-      transcriptCase.steps ?? [],
-      transcriptCase.endings ?? [],
-      transcriptCase.parts ?? [],
+      new TranscriptRecord(
+        transcriptCase.steps ?? [],
+        transcriptCase.endings ?? [],
+        transcriptCase.parts ?? [],
+      ),
     ),
   )
 

@@ -26,7 +26,7 @@ export class Transcript {
       '',
       ...Transcript.buildBeforeFirstTurn(source.entries),
       ...TranscriptTurn.split(source.entries).flatMap((turn) => sections.build(turn)),
-      ...TranscriptAppendix.build(source.parts, skills),
+      ...TranscriptAppendix.build(source.record.parts, skills),
     ]
       .join('\n')
       .replace(/\n{3,}/g, '\n\n')

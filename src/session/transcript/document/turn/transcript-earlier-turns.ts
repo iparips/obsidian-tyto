@@ -7,7 +7,7 @@ export class TranscriptEarlierTurns {
   // Empty for a turn with no first step, and for the first turn when nothing was cut.
   static build(turnIndex: number, firstStep: RecordedTurnStep | undefined): string[] {
     if (!firstStep) return []
-    const sent = firstStep.earlierTurnsSent
+    const sent = firstStep.request.earlierTurnsSent
     if (sent === null) return turnIndex === 0 ? [] : ['Earlier turns: sent as stored', '']
     return [
       '### Earlier turns as sent',

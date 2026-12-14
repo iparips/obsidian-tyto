@@ -49,11 +49,16 @@ export class TranscriptTurnStep {
     repeats: RepeatedCalls,
   ): string[] {
     return [
-      `### Turn step ${step.step + 1}`,
+      `### Turn step ${step.position.step + 1}`,
       '',
       ...TranscriptTurnStep.request(step, history.sent, skills),
       '',
-      ...TranscriptTurnStep.response(history.answered, step.charge, step.providerCall, repeats),
+      ...TranscriptTurnStep.response(
+        history.answered,
+        step.response.charge,
+        step.response.providerCall,
+        repeats,
+      ),
       '',
       ...TranscriptTurnStep.harness(progressLines, ending, history.harnessNotes),
     ]
@@ -66,13 +71,15 @@ export class TranscriptTurnStep {
     sent: readonly ChatMessage[],
     skills: LoadedSkills,
   ): string[] {
-    const cited = step.parts.map((part) => `${PART_LABELS[part.name]} v${part.version}`).join(', ')
+    const cited = step.request.parts
+      .map((part) => `${PART_LABELS[part.name]} v${part.version}`)
+      .join(', ')
     const calls = sent.flatMap((message) => message.toolCalls)
     const carried = sent.filter((message) => !message.hasToolCalls() && !isModelText(message))
     return [
       'Request to model',
       `- ${cited}`,
-      ...turnBudgetLines(step.budget),
+      ...turnBudgetLines(step.request.budget),
       ...carried.flatMap((message) => requestLines(message, calls, skills)),
     ]
   }

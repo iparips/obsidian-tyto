@@ -5,6 +5,9 @@ import { StepRange } from '../../models/record/step-range'
 import { TurnBudget } from '../../../../model'
 import { aTurnBudget } from '../../../../testUtils/builders'
 import { aPart, documentOf, twoSteps } from '../../../../testUtils/transcript-documents'
+import { StepPosition } from '../../models/record/step-position'
+import { StepRanges } from '../../models/record/step-ranges'
+import { RecordedRequest } from '../../models/record/recorded-request'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -35,7 +38,11 @@ describe('Transcript', () => {
 
     describe('the budget line in the Request block', () => {
       const aStepSent = (budget: TurnBudget | null) =>
-        new RecordedTurnStep(0, 0, aPart(), new StepRange(0, 0), new StepRange(0, -1), null, budget)
+        new RecordedTurnStep(
+          new StepPosition(0, 0),
+          new StepRanges(new StepRange(0, 0), new StepRange(0, -1)),
+          new RecordedRequest(aPart(), budget),
+        )
 
       const requestOf = (budget: TurnBudget | null): string[] => {
         const lines = documentOf({

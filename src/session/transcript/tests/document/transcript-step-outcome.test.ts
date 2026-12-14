@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { TurnEndingKind } from '../../../../model'
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
 import { RecordedEnding } from '../../models/record/recorded-ending'
-import { RecordedTurnStep } from '../../models/record/recorded-turn-step'
 import { StepRange } from '../../models/record/step-range'
 import {
   aGlob,
-  aPart,
   aStep,
   documentOf,
   turnSectionOf,
@@ -34,8 +32,8 @@ describe('Transcript', () => {
           ChatMessage.toolCallResult('c1', 'todo.md'),
         ],
         steps: [
-          new RecordedTurnStep(0, 0, aPart(1), new StepRange(0, 0), new StepRange(0, -1)),
-          new RecordedTurnStep(1, 0, aPart(1), new StepRange(2, 2), new StepRange(0, -1)),
+          aStep(0, new StepRange(0, 0), new StepRange(0, -1)),
+          aStep(0, new StepRange(2, 2), new StepRange(0, -1), 1, 1),
         ],
         endings: [
           new RecordedEnding(0, TurnEndingKind.Replied, 0),
@@ -59,8 +57,8 @@ describe('Transcript', () => {
           ChatMessage.modelToolCalls([aGlob('**/todo.md')]),
         ],
         steps: [
-          new RecordedTurnStep(0, 0, aPart(1), new StepRange(0, 0), new StepRange(0, -1)),
-          new RecordedTurnStep(1, 0, aPart(1), new StepRange(2, 2), new StepRange(0, -1)),
+          aStep(0, new StepRange(0, 0), new StepRange(0, -1)),
+          aStep(0, new StepRange(2, 2), new StepRange(0, -1), 1, 1),
         ],
         endings: [
           new RecordedEnding(0, TurnEndingKind.Replied, 0),

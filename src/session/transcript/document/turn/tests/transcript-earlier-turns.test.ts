@@ -5,18 +5,15 @@ import { StepRange } from '../../../models/record/step-range'
 import { ChatMessage } from '../../../../../model/providers/models/chat-message'
 import { ToolCall } from '../../../../../model/providers/models/tool-call'
 import { aPart } from '../../../../../testUtils/transcript-documents'
+import { StepPosition } from '../../../models/record/step-position'
+import { StepRanges } from '../../../models/record/step-ranges'
+import { RecordedRequest } from '../../../models/record/recorded-request'
 
 const aStepSent = (earlierTurnsSent: ChatMessage[] | null) =>
   new RecordedTurnStep(
-    1,
-    0,
-    aPart(),
-    new StepRange(0, 0),
-    new StepRange(0, -1),
-    null,
-    null,
-    null,
-    earlierTurnsSent,
+    new StepPosition(1, 0),
+    new StepRanges(new StepRange(0, 0), new StepRange(0, -1)),
+    new RecordedRequest(aPart(), null, earlierTurnsSent),
   )
 
 describe('TranscriptEarlierTurns', () => {

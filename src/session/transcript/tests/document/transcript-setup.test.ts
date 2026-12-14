@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { RecordedTurnStep } from '../../models/record/recorded-turn-step'
 import { StepRange } from '../../models/record/step-range'
-import { aPart, aStep, documentOf, lineOrderIn } from '../../../../testUtils/transcript-documents'
+import { aStep, documentOf, lineOrderIn } from '../../../../testUtils/transcript-documents'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.
@@ -92,7 +91,7 @@ describe('Transcript', () => {
       it('prints only its own lines', () => {
         const document = documentOf({
           items: twoTurns(['Loaded agent instructions']),
-          steps: [new RecordedTurnStep(0, 0, aPart(), new StepRange(0, 0), new StepRange(0, 1))],
+          steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 1))],
         })
 
         const setup = document.slice(document.indexOf('### Setup', document.indexOf('second')))
@@ -104,7 +103,7 @@ describe('Transcript', () => {
       it('leaves the previous turn`s command and edit in the previous turn', () => {
         const document = documentOf({
           items: twoTurns(['Loaded agent instructions']),
-          steps: [new RecordedTurnStep(0, 0, aPart(), new StepRange(0, 0), new StepRange(0, 1))],
+          steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 1))],
         })
 
         const secondTurnAt = document.indexOf('Utterance: second')
@@ -115,7 +114,7 @@ describe('Transcript', () => {
       it('prints no Setup block when it produced no lines of its own', () => {
         const document = documentOf({
           items: twoTurns([]),
-          steps: [new RecordedTurnStep(0, 0, aPart(), new StepRange(0, 0), new StepRange(0, 1))],
+          steps: [aStep(0, new StepRange(0, 0), new StepRange(0, 1))],
         })
 
         expect(document.slice(document.indexOf('Utterance: second'))).not.toContain('### Setup')

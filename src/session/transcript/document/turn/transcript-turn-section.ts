@@ -27,7 +27,7 @@ export class TranscriptTurnSection {
   ) {}
 
   build(turn: TranscriptTurn): string[] {
-    const steps = this.source.stepsOfTurn(turn.index)
+    const steps = this.source.record.stepsOfTurn(turn.index)
     // Built per turn rather than per document, since the window a repeat is
     // judged in is the turn.
     const repeats = RepeatedCalls.of(
@@ -54,7 +54,7 @@ export class TranscriptTurnSection {
   private setup(turn: number, steps: readonly RecordedTurnStep[]): string[] {
     const before = this.progressLines.slice(
       this.previousTurnEndedAt(turn),
-      steps[0]?.progressLines.first ?? this.progressLines.length,
+      steps[0]?.ranges.progressLines.first ?? this.progressLines.length,
     )
     if (before.length === 0) return []
     return ['### Setup', '', ...before.map(TranscriptEntryLines.line), '']
@@ -64,11 +64,11 @@ export class TranscriptTurnSection {
   // nothing carries an empty range, so the search skips it rather than slicing
   // from a last that sits below its first.
   private previousTurnEndedAt(turn: number): number {
-    const earlier = this.source.steps.filter(
-      (step) => step.turn < turn && !step.progressLines.isEmpty(),
+    const earlier = this.source.record.steps.filter(
+      (step) => step.position.turn < turn && !step.ranges.progressLines.isEmpty(),
     )
     const last = earlier.at(-1)
-    return last ? last.progressLines.last + 1 : 0
+    return last ? last.ranges.progressLines.last + 1 : 0
   }
 
   // The step's own answer opens the next step's history slice, so a step is
@@ -80,7 +80,7 @@ export class TranscriptTurnSection {
     repeats: RepeatedCalls,
   ): string[] {
     const last = at === steps.length - 1
-    const ending = last ? this.source.endingOfTurn(step.turn) : null
+    const ending = last ? this.source.record.endingOfTurn(step.position.turn) : null
     return TranscriptTurnStep.build(
       step,
       {
@@ -101,7 +101,7 @@ export class TranscriptTurnSection {
   private callsOf(step: RecordedTurnStep, next: RecordedTurnStep | undefined): CallsOfStep {
     const answered = next ? this.slice(next) : this.tail(step)
     return new CallsOfStep(
-      step.step,
+      step.position.step,
       answered.flatMap((message) => message.toolCalls),
       resultsByCallId(answered),
     )
@@ -112,7 +112,7 @@ export class TranscriptTurnSection {
   // before it closed. The last has no such step, so a retarget appended once
   // the session went idle is only written if its Harness block says it.
   private harnessNotesAfter(step: RecordedTurnStep): readonly ChatMessage[] {
-    if (step !== this.source.steps.at(-1)) return []
+    if (step !== this.source.record.steps.at(-1)) return []
     return this.tail(step).filter((message) => message.isSystem())
   }
 
@@ -145,12 +145,15 @@ export class TranscriptTurnSection {
   }
 
   private progressLinesOf(step: RecordedTurnStep): ProgressLine[] {
-    if (step.progressLines.isEmpty()) return []
-    return this.progressLines.slice(step.progressLines.first, step.progressLines.last + 1)
+    if (step.ranges.progressLines.isEmpty()) return []
+    return this.progressLines.slice(
+      step.ranges.progressLines.first,
+      step.ranges.progressLines.last + 1,
+    )
   }
 
   private slice(step: RecordedTurnStep): readonly ChatMessage[] {
-    return this.source.chatHistory.slice(step.history.first, step.history.last + 1)
+    return this.source.chatHistory.slice(step.ranges.history.first, step.ranges.history.last + 1)
   }
 
   // What a step got back when no step of its own turn follows it: the messages
@@ -158,13 +161,13 @@ export class TranscriptTurnSection {
   // session rather than running to the end of the history, since a turn that
   // replied is followed by the next turn's work and that belongs to that turn.
   private tail(step: RecordedTurnStep): readonly ChatMessage[] {
-    return this.source.chatHistory.slice(step.history.last + 1, this.nextStepStartsAt(step))
+    return this.source.chatHistory.slice(step.ranges.history.last + 1, this.nextStepStartsAt(step))
   }
 
   // Undefined where nothing follows, which slices to the end of the history.
   private nextStepStartsAt(step: RecordedTurnStep): number | undefined {
-    const at = this.source.steps.indexOf(step)
-    return this.source.steps[at + 1]?.history.first
+    const at = this.source.record.steps.indexOf(step)
+    return this.source.record.steps[at + 1]?.ranges.history.first
   }
 }
 
