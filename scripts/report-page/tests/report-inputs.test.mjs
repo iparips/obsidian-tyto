@@ -23,6 +23,7 @@ const STEPS = [
   'eslint',
 ]
 const ran = { ran: true, outcome: 'ran', note: '' }
+const config = { testFiles: [] }
 
 describe('ReportInputs', () => {
   describe('read', () => {
@@ -44,7 +45,13 @@ describe('ReportInputs', () => {
     it('reads each input whose step ran', () => {
       const outcomes = new Map(STEPS.map((step) => [step, ran]))
 
-      const inputs = ReportInputs.read(outcomes, ['week'], 'reports', root)
+      const inputs = ReportInputs.read({
+        outcomes,
+        windows: ['week'],
+        out: 'reports',
+        root,
+        config,
+      })
 
       expect(inputs).toEqual({
         scope: [],
@@ -66,9 +73,31 @@ describe('ReportInputs', () => {
         ['fallow-health', { ran: false, outcome: 'skipped', note: 'coverage did not run' }],
       ])
 
-      const inputs = ReportInputs.read(outcomes, ['week'], 'reports', root)
+      const inputs = ReportInputs.read({
+        outcomes,
+        windows: ['week'],
+        out: 'reports',
+        root,
+        config,
+      })
 
       expect([inputs.eslint, inputs.health]).toEqual([null, null])
+    })
+
+    it('marks the scope file a config test glob matches as a test', () => {
+      mkdirSync(join(root, 'src/alpha/spec'), { recursive: true })
+      writeFileSync(join(root, 'src/alpha/spec/one.spec.ts'), 'a')
+      const testConfig = { testFiles: ['src/**/spec/**'] }
+
+      const inputs = ReportInputs.read({
+        outcomes: new Map(),
+        windows: [],
+        out: 'reports',
+        root,
+        config: testConfig,
+      })
+
+      expect(inputs.scope).toEqual([{ path: 'src/alpha/spec/one.spec.ts', lines: 1, isTest: true }])
     })
   })
 })

@@ -1,12 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { minimatch } from 'minimatch'
 
 const SOURCE = /\.tsx?$/
 const DECLARATION = /\.d\.ts$/
 
 // The page's scope: every .ts and .tsx under src less declarations, tests included.
 export class ScopeFiles {
-  static list(root) {
+  static list(root, testFiles) {
     return readdirSync(join(root, 'src'), { recursive: true })
       .map((relative) => `src/${relative.split('\\').join('/')}`)
       .filter((path) => SOURCE.test(path) && !DECLARATION.test(path))
@@ -14,13 +15,12 @@ export class ScopeFiles {
       .map((path) => ({
         path,
         lines: ScopeFiles.countLines(readFileSync(join(root, path), 'utf8')),
-        isTest: ScopeFiles.isTest(path),
+        isTest: ScopeFiles.isTest(path, testFiles),
       }))
   }
 
-  // The coverage config's exclude list: a tests folder anywhere, and src/testUtils.
-  static isTest(path) {
-    return path.split('/').includes('tests') || path.startsWith('src/testUtils/')
+  static isTest(path, testFiles) {
+    return testFiles.some((glob) => minimatch(path, glob))
   }
 
   static countLines(text) {

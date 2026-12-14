@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config'
+import { TEST_FILES } from './test-files.mjs'
 
 export default defineConfig({
   resolve: {
@@ -20,7 +21,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['**/tests/**', 'src/testUtils/**', '**/*.d.ts'],
+      exclude: [...TEST_FILES, '**/*.d.ts'],
       reporter: ['json', 'lcov', 'html', 'text-summary'],
       reportsDirectory: 'reports/coverage',
     },

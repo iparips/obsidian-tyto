@@ -2,6 +2,7 @@
 // tool could not run, never on findings. docs/developer/3-code-health-report.md has more.
 import { spawn, spawnSync } from 'node:child_process'
 import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import reportConfig from '../report.config.mjs'
 import { ReportPageWriter } from './report-page/report-page-writer.mjs'
 
 const OUT = 'reports'
@@ -93,6 +94,7 @@ function buildSteps() {
           windows: WINDOWS,
           out: OUT,
           root: process.cwd(),
+          config: reportConfig,
         }),
     },
   ]

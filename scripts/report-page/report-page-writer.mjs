@@ -8,8 +8,8 @@ import { ReportInputs } from './report-inputs.mjs'
 
 // The report-page step's whole body: read what ran, join it, and write the page and priorities.
 export class ReportPageWriter {
-  static async write({ outcomes, dates, windows, out, root }) {
-    const inputs = ReportInputs.read(outcomes, windows, out, root)
+  static async write({ outcomes, dates, windows, out, root, config }) {
+    const inputs = ReportInputs.read({ outcomes, windows, out, root, config })
     const changes = ChangeCounts.read(dates)
     const data = PageData.build(inputs, changes, root, dates)
     writeFileSync(resolve(root, out, 'index.html'), await PageHtml.build(data))
