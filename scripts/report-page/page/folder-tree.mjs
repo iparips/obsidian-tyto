@@ -1,14 +1,18 @@
 const NOT_RUN = { state: 'notRun' }
 const NOT_IN_SCOPE = { state: 'notInScope' }
 
-// src's folders and files, rebuilt when the test toggle changes, so every sum and the map's
+// The report scope's three choices, as filters on a FileEntry.
+export const SCOPES = {
+  source: (file) => !file.isTest,
+  test: (file) => file.isTest,
+  all: () => true,
+}
+
+// src's folders and files, rebuilt when the report scope changes, so every sum and the map's
 // layout see the same files. A file's size is its lines, minimum 1, so an empty file still shows.
 export class FolderTree {
-  static build(files, excludeTests) {
-    return FolderTree.buildFolder(
-      'src',
-      files.filter((file) => !(excludeTests && file.isTest)),
-    )
+  static build(files, scope) {
+    return FolderTree.buildFolder('src', files.filter(SCOPES[scope]))
   }
 
   static buildFolder(path, files) {

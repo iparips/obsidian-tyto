@@ -21,7 +21,7 @@ Open reports/index.html in a browser. It works from disk, with no server and no 
 - The tree on the left lists src's folders and files, each with its value in the chosen category. Sort it to put the worst first at each level.
 - The map in the middle sizes each file by lines of code and colours it by the chosen category: grey, ochre from moderate, red from high. Lay a second category over it as hatching: sparse stripes at moderate, crosshatch at high. The legend states each category's levels.
 - The panel on the right lists the findings for the selected folder or file, and a file's coverage with a link to its vitest page.
-- Exclude test files is on when the page opens. Turned off, it adds tests and src/testUtils. ESLint and coverage do not cover tests, and say so.
+- Report scope picks Source files, Test files or All files, and opens on Source files. Test files are tests folders and src/testUtils. ESLint and coverage do not cover tests, and say so.
 - A category whose tool did not run says so rather than showing zero.
 
 The categories are fallow's complexity, duplication, unused code, security and hotspots, ESLint's warnings, and commits per file in a churn window. The page's highest CRAP uses measured coverage; viz.html, which cannot take coverage, estimates it, so the two can disagree. Believe the page.
@@ -43,7 +43,7 @@ Five windows, each dated once when the run starts. fallow's hotspots and the pag
 ```text
 reports/
   index.html               the page to start from: every finding, by folder and file
-  priorities.md            the source files to fix first, ranked, with each one's findings
+  priorities.md            the files to fix first, source then test, ranked, with each one's findings
   summary.txt              the table printed at the end, with each window's date
   logs/<step>.log          each step's stdout and stderr; report-page's holds its error's stack, if it failed
   coverage/                coverage-final.json, lcov.info, and the HTML report at index.html
@@ -59,7 +59,7 @@ reports/
 
 ## Working From The Priorities
 
-reports/priorities.md ranks source files by what their findings cost, raised by how often each file changed in the last quarter. It lists every source file with a finding, highest score first, in three sections: Priority 1 to fix first, Priority 2 next, Priority 3 when passing. Each file lists its findings worst first, with the lines to start at. Work down it from the top, fix a file whole, and run bun run report again to re-rank. The weights are stated at the top of the file.
+reports/priorities.md ranks source files by what their findings cost, raised by how often each file changed in the last quarter. It lists every file with a finding, source code first and then test code, each highest score first in three sections: Priority 1 to fix first, Priority 2 next, Priority 3 when passing. Each file lists its findings worst first, with the lines to start at. A source file also lists its coverage gaps: functions no test runs, and, under 80% of lines covered, every uncovered run of lines. Work down it from the top, fix a file whole, and run bun run report again to re-rank. The weights are stated at the top of the file.
 
 ## Reading It On GitHub
 

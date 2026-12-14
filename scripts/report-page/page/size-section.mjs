@@ -1,7 +1,7 @@
 import { Dom } from './dom.mjs'
 import { FolderTree } from './folder-tree.mjs'
 
-// The selected node's size, under the test toggle. Lines of code are non-blank lines, the
+// The selected node's size, under the report scope. Lines of code are non-blank lines, the
 // measure that sizes the map's boxes.
 export class SizeSection {
   static create(node) {

@@ -9,15 +9,14 @@ const data = {
 describe('UrlState', () => {
   describe('read', () => {
     it('reads every choice and the path', () => {
-      const search =
-        '?path=src/engine&colourBy=changes&hatchBy=complexity&window=year&excludeTests=false'
+      const search = '?path=src/engine&colourBy=changes&hatchBy=complexity&window=year&scope=all'
 
       expect(UrlState.read(search, data)).toEqual({
         choices: {
           colourBy: 'changes',
           hatchBy: 'complexity',
           window: 'year',
-          excludeTests: false,
+          scope: 'all',
         },
         path: 'src/engine',
       })
@@ -31,7 +30,7 @@ describe('UrlState', () => {
     })
 
     it('drops values the page does not know', () => {
-      const search = '?colourBy=speed&hatchBy=x&window=decade&excludeTests=maybe'
+      const search = '?colourBy=speed&hatchBy=x&window=decade&scope=maybe'
 
       expect(UrlState.read(search, data)).toEqual({ choices: {}, path: 'src' })
     })
@@ -44,11 +43,11 @@ describe('UrlState', () => {
         colourBy: 'complexity',
         hatchBy: null,
         window: 'month',
-        excludeTests: true,
+        scope: 'source',
       }
 
       expect(UrlState.write(state)).toBe(
-        'path=src/main.ts&colourBy=complexity&hatchBy=none&window=month&excludeTests=true',
+        'path=src/main.ts&colourBy=complexity&hatchBy=none&window=month&scope=source',
       )
     })
   })

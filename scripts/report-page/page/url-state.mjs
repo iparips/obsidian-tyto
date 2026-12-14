@@ -1,4 +1,4 @@
-import { FolderTree } from './folder-tree.mjs'
+import { FolderTree, SCOPES } from './folder-tree.mjs'
 import { Toolbar } from './toolbar.mjs'
 
 // Keeps the address in step with the page's choices and selection, so back, forward and an
@@ -30,7 +30,7 @@ export class UrlState {
       colourBy: pick('colourBy', categories),
       hatchBy: params.get('hatchBy') === 'none' ? null : pick('hatchBy', categories),
       window: pick('window', windows),
-      excludeTests: { true: true, false: false }[params.get('excludeTests')],
+      scope: pick('scope', Object.keys(SCOPES)),
     }
     const defined = Object.entries(choices).filter(([, value]) => value !== undefined)
     return { choices: Object.fromEntries(defined), path: params.get('path') ?? 'src' }
@@ -43,15 +43,14 @@ export class UrlState {
       colourBy: state.colourBy,
       hatchBy: state.hatchBy ?? 'none',
       window: state.window,
-      excludeTests: String(state.excludeTests),
+      scope: state.scope,
     })
     return params.toString().replaceAll('%2F', '/')
   }
 
   // A path the tree lacks moves up to the nearest folder it has; a file zooms to its folder.
   static restore({ choices, path }, data, stateRepository) {
-    const excludeTests = choices.excludeTests ?? stateRepository.get().excludeTests
-    const root = FolderTree.build(data.files, excludeTests)
+    const root = FolderTree.build(data.files, choices.scope ?? stateRepository.get().scope)
     const selected = Toolbar.findNearest(root, path)
     const zoom = Toolbar.findNearest(root, selected, true)
     stateRepository.update({ ...choices, zoom })

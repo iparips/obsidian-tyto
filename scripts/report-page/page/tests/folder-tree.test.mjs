@@ -10,7 +10,7 @@ describe('FolderTree', () => {
     it('nests src/alpha/beta/one.ts under src, alpha and beta', () => {
       const one = aFileEntry({ path: 'src/alpha/beta/one.ts', lines: 4 })
 
-      expect(FolderTree.build([one], true)).toEqual({
+      expect(FolderTree.build([one], 'source')).toEqual({
         path: 'src',
         name: 'src',
         size: 4,
@@ -27,11 +27,11 @@ describe('FolderTree', () => {
       })
     })
 
-    it('leaves out test files, and a folder left empty, when excludeTests', () => {
+    it('leaves out test files, and a folder left empty, in the source scope', () => {
       const one = aFileEntry({ path: 'src/one.ts', lines: 4 })
       const test = aFileEntry({ path: 'src/tests/one.test.ts', isTest: true })
 
-      expect(FolderTree.build([one, test], true)).toEqual({
+      expect(FolderTree.build([one, test], 'source')).toEqual({
         path: 'src',
         name: 'src',
         size: 4,
@@ -40,10 +40,11 @@ describe('FolderTree', () => {
       })
     })
 
-    it('keeps test files when excludeTests is off', () => {
+    it('keeps only test files in the test scope', () => {
+      const one = aFileEntry({ path: 'src/one.ts', lines: 4 })
       const test = aFileEntry({ path: 'src/one.test.ts', lines: 3, isTest: true })
 
-      expect(FolderTree.build([test], false)).toEqual({
+      expect(FolderTree.build([one, test], 'test')).toEqual({
         path: 'src',
         name: 'src',
         size: 3,
@@ -52,13 +53,20 @@ describe('FolderTree', () => {
       })
     })
 
+    it('keeps every file in the all scope', () => {
+      const one = aFileEntry({ path: 'src/one.ts', lines: 4 })
+      const test = aFileEntry({ path: 'src/one.test.ts', lines: 3, isTest: true })
+
+      expect(FolderTree.build([one, test], 'all').files).toEqual([one, test])
+    })
+
     it('sums every file beneath a folder into its size', () => {
       const files = [
         aFileEntry({ path: 'src/a/one.ts', lines: 4 }),
         aFileEntry({ path: 'src/a/b/two.ts', lines: 6 }),
       ]
 
-      expect(FolderTree.build(files, true).folders[0].size).toBe(10)
+      expect(FolderTree.build(files, 'source').folders[0].size).toBe(10)
     })
   })
 
@@ -71,7 +79,7 @@ describe('FolderTree', () => {
             cells: { eslint: cell, hotspots: { week: cell } },
           }),
         ),
-        false,
+        'all',
       )
 
     it('returns a file its own cell for the chosen window', () => {
@@ -120,7 +128,7 @@ describe('FolderTree', () => {
     it('lists the folder and every folder beneath it', () => {
       const root = FolderTree.build(
         [aFileEntry({ path: 'src/a/b/one.ts' }), aFileEntry({ path: 'src/c/two.ts' })],
-        true,
+        'source',
       )
 
       expect(FolderTree.listFolders(root).map((folder) => folder.path)).toEqual([
@@ -134,7 +142,7 @@ describe('FolderTree', () => {
 
   describe('find', () => {
     const one = aFileEntry({ path: 'src/a/b/one.ts' })
-    const root = FolderTree.build([one], true)
+    const root = FolderTree.build([one], 'source')
 
     it('finds a folder and a file by path', () => {
       expect([

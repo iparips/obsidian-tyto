@@ -6,7 +6,7 @@ const METRICS = ['statements', 'branches', 'functions', 'lines']
 const NOT_RUN = { state: 'notRun' }
 const NOT_IN_SCOPE = { state: 'notInScope' }
 
-// The selected node's coverage, a folder's combined from its files under the test toggle, with
+// The selected node's coverage, a folder's combined from its files under the report scope, with
 // the highest CRAP beneath it and a link to the vitest page.
 export class CoverageSection {
   static create(node, data) {

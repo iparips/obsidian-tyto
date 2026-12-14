@@ -7,7 +7,7 @@ export class Toolbar {
     element.append(
       Dom.create('span', { class: 'brand', text: 'Code health' }),
       ...Toolbar.createChoices(data, stateRepository),
-      Toolbar.createTestToggle(data, stateRepository),
+      Toolbar.createScope(data, stateRepository),
       Toolbar.createStatus(data),
     )
     const legend = document.getElementById('legend')
@@ -21,11 +21,11 @@ export class Toolbar {
 
   // The address can change the choices too, by back, forward or an edit, so the controls follow.
   static syncControls(element, state) {
-    const [colour, hatch, window] = element.querySelectorAll('select')
+    const [colour, hatch, window, scope] = element.querySelectorAll('select')
     colour.value = state.colourBy
     hatch.value = state.hatchBy ?? ''
     window.value = state.window
-    element.querySelector('input[type="checkbox"]').checked = state.excludeTests
+    scope.value = state.scope
   }
 
   static createChoices(data, stateRepository) {
@@ -44,13 +44,15 @@ export class Toolbar {
     ]
   }
 
-  static createTestToggle(data, stateRepository) {
-    const checkbox = Dom.create('input', {
-      type: 'checkbox',
-      checked: '',
-      onchange: (event) => Toolbar.setExcludeTests(data, stateRepository, event.target.checked),
-    })
-    return Dom.create('label', {}, [checkbox, ' Exclude test files'])
+  static createScope(data, stateRepository) {
+    const options = [
+      ['source', 'Source files'],
+      ['test', 'Test files'],
+      ['all', 'All files'],
+    ]
+    const onchange = (event) => Toolbar.setScope(data, stateRepository, event.target.value)
+    const select = Toolbar.createSelect(stateRepository.get().scope, options, onchange)
+    return Dom.create('label', { text: 'Report scope ' }, [select])
   }
 
   static createSelect(value, options, onchange) {
@@ -79,11 +81,11 @@ export class Toolbar {
   }
 
   // A test file or folder that drops out moves the selection and zoom up to the nearest one left.
-  static setExcludeTests(data, stateRepository, excludeTests) {
-    const root = FolderTree.build(data.files, excludeTests)
+  static setScope(data, stateRepository, scope) {
+    const root = FolderTree.build(data.files, scope)
     const { selected, zoom } = stateRepository.get()
     stateRepository.update({
-      excludeTests,
+      scope,
       selected: Toolbar.findNearest(root, selected),
       zoom: Toolbar.findNearest(root, zoom, true),
     })
@@ -107,13 +109,20 @@ export class Toolbar {
         ...swatch('high', 'high'),
       ]),
     ]
-    if (!state.hatchBy) return colour
     const hatchSwatches = [...swatch('sparse', 'moderate'), ...swatch('dense', 'high')]
-    return [
-      ...colour,
-      Toolbar.describeCategory(data, 'Hatch', state.hatchBy),
-      Dom.create('span', {}, hatchSwatches),
-    ]
+    const hatch = state.hatchBy
+      ? [
+          Toolbar.describeCategory(data, 'Hatch', state.hatchBy),
+          Dom.create('span', {}, hatchSwatches),
+        ]
+      : []
+    return [...colour, ...hatch, ...Toolbar.describeScope(state.scope)]
+  }
+
+  // In Test files every ESLint and coverage cell reads not in scope, which needs saying.
+  static describeScope(scope) {
+    if (scope !== 'test') return []
+    return [Dom.create('span', { text: 'ESLint and coverage do not cover test files.' })]
   }
 
   static describeCategory(data, role, id) {

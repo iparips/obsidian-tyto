@@ -11,7 +11,7 @@ const stateRepository = new PageStateRepository({
   colourBy: 'complexity',
   hatchBy: null,
   window: 'month',
-  excludeTests: true,
+  scope: 'source',
   selected: 'src',
   zoom: 'src',
   sortByValue: false,
