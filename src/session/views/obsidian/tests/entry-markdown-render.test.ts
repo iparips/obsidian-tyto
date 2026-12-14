@@ -2,13 +2,17 @@ import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { App, MarkdownRenderer } from 'obsidian'
 import { entryMarkdownRender } from '../entry-markdown-render'
 
+const { unloadFn } = vi.hoisted(() => ({ unloadFn: vi.fn() }))
+
 // The shared mock has no renderer, so this file adds Component and
 // MarkdownRenderer over it rather than widening every suite's obsidian.
-vi.mock('obsidian', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock('obsidian', async (importOriginalFn) => ({
+  ...(await importOriginalFn<object>()),
   Component: class {
-    load = vi.fn()
-    unload = vi.fn()
+    load(): void {}
+    unload(): void {
+      unloadFn()
+    }
   },
   MarkdownRenderer: { render: vi.fn().mockResolvedValue(undefined) },
 }))
@@ -75,11 +79,10 @@ describe('entryMarkdownRender', () => {
   describe('when cleaned up', () => {
     it('unloads the component the render attached its children to', () => {
       const cleanup = renderInto()
-      const child = vi.mocked(MarkdownRenderer.render).mock.lastCall?.[4]
 
       cleanup()
 
-      expect(child?.unload).toHaveBeenCalled()
+      expect(unloadFn).toHaveBeenCalledOnce()
     })
 
     it('stops opening links', () => {
