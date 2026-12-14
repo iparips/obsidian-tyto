@@ -4,7 +4,7 @@ import { RepeatedRefusalCounter } from './spending/repeated-refusal-counter'
 import { SessionRepository } from '../session-repository'
 import { ToolDispatcher } from '../tool-dispatcher'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { CurrentTurnRepository } from './current-turn-repository'
+import { CurrentTurnRepository } from './repositories/current-turn-repository'
 import { ProgressLine } from '../progress-line'
 import { ToolCallOutcome } from '../tool-call-outcome'
 
@@ -47,16 +47,26 @@ export class ToolCallExecutor {
     let answerEndingTheTurn: string | null = null
     const targetAtStepStart = this.sessionRepository.targetNote()
     for (const call of toolCalls) {
-      if (this.hasTargetMovedFrom(targetAtStepStart)) this.refuseAfterMove(call, targetAtStepStart)
-      else if (this.isSecondEditIn(call, editApplied)) this.refuseSecondEdit(call)
-      else if (this.isRepeatedLookup(call)) this.refuseRepeatedLookup(call, refusals)
-      else {
-        const answered = await this.executeToolCall(call, refusals)
-        answerEndingTheTurn = answerEndingTheTurn ?? answered
-      }
+      const answered = await this.runOrRefuse(call, targetAtStepStart, editApplied, refusals)
+      answerEndingTheTurn = answerEndingTheTurn ?? answered
       editApplied = editApplied || call.isEditTool()
     }
     return answerEndingTheTurn
+  }
+
+  // The guards in the order they apply: a moved target, then a second edit,
+  // then a repeated lookup. A call none of them stops runs.
+  private async runOrRefuse(
+    call: ToolCall,
+    targetAtStepStart: string | null,
+    editApplied: boolean,
+    refusals: RepeatedRefusalCounter,
+  ): Promise<string | null> {
+    if (this.hasTargetMovedFrom(targetAtStepStart)) this.refuseAfterMove(call, targetAtStepStart)
+    else if (this.isSecondEditIn(call, editApplied)) this.refuseSecondEdit(call)
+    else if (this.isRepeatedLookup(call)) this.refuseRepeatedLookup(call, refusals)
+    else return this.executeToolCall(call, refusals)
+    return null
   }
 
   // The step's own target, not the last call's: the note ModelService read at
@@ -96,7 +106,7 @@ export class ToolCallExecutor {
   }
 
   private refuse(call: ToolCall, reason: string): void {
-    this.turnProgressPublisher.publishProgressLineFn(ProgressLine.refused(call.name, reason))
+    this.turnProgressPublisher.publishProgressLine(ProgressLine.refused(call.name, reason))
     this.sessionRepository.appendChatMessage(ChatMessage.toolCallRefusal(call.id, reason))
   }
 

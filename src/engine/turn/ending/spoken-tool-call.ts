@@ -1,4 +1,4 @@
-import { TOOL_SCHEMAS } from '../../tools/tool-schemas'
+import { TOOL_SCHEMAS } from '../../tools/schemas/tool-schemas'
 
 // A tool name followed by a JSON object, which is a call the model wrote as
 // prose rather than emitting: `grep_notes{"pattern": "x"}`. The brace may follow

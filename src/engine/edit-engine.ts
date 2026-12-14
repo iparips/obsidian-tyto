@@ -26,7 +26,7 @@ export class EditEngine {
   followActiveNote(path: string | null): void {
     if (path === this.sessionRepository.targetNote()) return
     this.sessionRepository.bindTo(path)
-    this.turnProgressPublisher.sessionRetargetedFn(path)
+    this.turnProgressPublisher.publishSessionRetargeted(path)
   }
 
   // Ignored between turns: a cancel that arrives after the turn finished has

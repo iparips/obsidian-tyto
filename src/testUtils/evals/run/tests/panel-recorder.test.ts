@@ -20,8 +20,8 @@ describe('PanelRecorder', () => {
     const recorder = new PanelRecorder('add milk', NOTE, new TranscriptRepository())
     const publisher = recorder.buildPublisher()
 
-    publisher.publishProgressLineFn(ProgressLine.read('a.md'))
-    publisher.publishProgressLineFn(ProgressLine.read('b.md'))
+    publisher.publishProgressLine(ProgressLine.read('a.md'))
+    publisher.publishProgressLine(ProgressLine.read('b.md'))
 
     const [turn] = recorder.getItems()
     expect(turn.kind === 'turn' && turn.entries[1]).toEqual({
@@ -33,7 +33,7 @@ describe('PanelRecorder', () => {
   it('records the model answer as an answer entry with its sources', () => {
     const recorder = new PanelRecorder('which walk', NOTE, new TranscriptRepository())
 
-    recorder.buildPublisher().publishModelAnswerFn('Saltmarsh Point', ['a.md'])
+    recorder.buildPublisher().publishModelAnswer('Saltmarsh Point', ['a.md'])
 
     const [turn] = recorder.getItems()
     expect(turn.kind === 'turn' && turn.entries[1]).toEqual({
@@ -47,7 +47,7 @@ describe('PanelRecorder', () => {
     const recorder = new PanelRecorder('add it', NOTE, new TranscriptRepository())
     const publisher = recorder.buildPublisher()
 
-    publisher.publishProgressLineFn(ProgressLine.read('a.md'))
+    publisher.publishProgressLine(ProgressLine.read('a.md'))
     recorder.recordQuestion(new AnswerRequest('which list?'))
 
     const [turn] = recorder.getItems()
@@ -62,7 +62,7 @@ describe('PanelRecorder', () => {
     const recorder = new PanelRecorder('which walk', NOTE, new TranscriptRepository())
 
     recorder.recordUtterance('tell me more')
-    recorder.buildPublisher().publishModelAnswerFn('Saltmarsh Point', ['a.md'])
+    recorder.buildPublisher().publishModelAnswer('Saltmarsh Point', ['a.md'])
 
     expect(recorder.getItems()[1]).toEqual({
       kind: 'turn',
@@ -98,7 +98,7 @@ describe('PanelRecorder', () => {
     it('relabels the open turn on a turn move', () => {
       const recorder = new PanelRecorder('add milk', NOTE, new TranscriptRepository())
 
-      recorder.buildPublisher().turnRetargetedFn('Lists/shopping.md')
+      recorder.buildPublisher().publishTurnRetargeted('Lists/shopping.md')
 
       const [turn] = recorder.getItems()
       expect(turn.kind === 'turn' && turn.target).toBe('Lists/shopping.md')
@@ -107,7 +107,7 @@ describe('PanelRecorder', () => {
     it('leaves the open turn labelled on a session move', () => {
       const recorder = new PanelRecorder('add milk', NOTE, new TranscriptRepository())
 
-      recorder.buildPublisher().sessionRetargetedFn('Lists/shopping.md')
+      recorder.buildPublisher().publishSessionRetargeted('Lists/shopping.md')
 
       const [turn] = recorder.getItems()
       expect(turn.kind === 'turn' && turn.target).toBe(NOTE)

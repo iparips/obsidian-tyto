@@ -1,25 +1,19 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { Outcome, Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider, ChatStreamListener, StreamChunkKind } from '../../model'
 import { AnswerArrived, NoAnswerArrived } from '../../model/providers/models/stream-timing'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
 import { TokenUsage } from '../../model/providers/models/token-usage'
-import {
-  aClock,
-  aSession,
-  aTextTurn,
-  aToolCall,
-  aToolTurn,
-  anEngine,
-} from '../../testUtils/builders'
+import { aClock, aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 import { WrittenCallEnd } from '../../testUtils/transcript-writing/written-call-end'
 import { EditEngine } from '../edit-engine'
+import { anEngine } from '../../testUtils/engine/engine-builders'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 // ModelService is built only inside TurnRunnerFactory, so its clock is driven
 // through the engine and read back off the transcript.
@@ -40,7 +34,7 @@ describe('EditEngine call timing', () => {
         sessions: aSession(),
         noteLocator: new FakeNoteLocator().withOpenNote('note.md', new FakeEditor('# Budget')),
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
-        progress: TurnProgressPublisher.silent(),
+        progress: new SilentTurnProgressPublisher(),
         transcript,
         nowMsFn,
       },
@@ -69,8 +63,8 @@ describe('EditEngine call timing', () => {
       engine = anEngineReading(aClock(0, 5000))
       complete.mockImplementation(
         (_messages, _tools, signal) =>
-          new Promise<Outcome<ChatTurn>>((resolve) =>
-            signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat'))),
+          new Promise<Outcome<ChatTurn>>((resolveFn) =>
+            signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat'))),
           ),
       )
     })
@@ -219,10 +213,10 @@ describe('EditEngine call timing', () => {
       const engine = anEngineReading(aClock(0, 0, 2000, 5000))
       complete.mockImplementation(
         (_messages, _tools, signal, listener) =>
-          new Promise<Outcome<ChatTurn>>((resolve) => {
+          new Promise<Outcome<ChatTurn>>((resolveFn) => {
             listener?.markRequestSent()
             listener?.markChunkArrived('answer')
-            signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat')))
+            signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat')))
           }),
       )
       const run = engine.processUtterance('rename it')

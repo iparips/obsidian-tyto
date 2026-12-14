@@ -35,7 +35,7 @@ export class TargetNoteResolver {
   // though it ran without them.
   private async collectVaultInstructions(): Promise<AgentsMdChain> {
     const chain = await this.agentsMdRepository.resolveVaultWide()
-    this.turnProgressPublisher.instructionsResolvedFn(chain)
+    this.turnProgressPublisher.publishInstructionsResolved(chain)
     return chain
   }
 
@@ -63,7 +63,7 @@ export class TargetNoteResolver {
   // passed down rather than held, so no chain reaches another target (FR8, FR13).
   private async collectAgentMdInstructions(note: OpenNote): Promise<AgentsMdChain> {
     const chain = await this.agentsMdRepository.resolveFor(note.path)
-    this.turnProgressPublisher.instructionsResolvedFn(chain)
+    this.turnProgressPublisher.publishInstructionsResolved(chain)
     return chain
   }
 }

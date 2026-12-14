@@ -15,7 +15,7 @@ Counted per docs/developer/architecture/1-overview.md's Size section: files only
 | turn                    | 12    | 10  | Six repositories out to turn/repositories; adds turn-opener, model-request-factory, model-caller, tool-dispatcher-factory                                              |
 | turn/repositories (new) | 0     | 6   | current-turn-repository, lookups-answered-repository, notes-chosen-by-user-repository, notes-opened-counter, notes-read-repository, paths-returned-by-vault-repository |
 | turn/ending             | 6     | 6   | turn-result.ts to turn-ending.ts (E2), search-answer-verdict.ts to reply-correction.ts                                                                                 |
-| tools                   | 10    | 8   | Out: tool-schemas, the three harness-result files. In: answer-from-search-tool, skill-load-tool                                                                        |
+| tools                   | 10    | 9   | Out: tool-schemas, the three harness-result files. In: answer-from-search-tool, skill-load-tool, ask-user-tool                                                         |
 | tools/schemas (new)     | 0     | 9   | The seven group files, tool-schemas.ts, tool-catalogue.ts                                                                                                              |
 | tools/outcomes (new)    | 0     | 3   | harness-tool-outcome.ts, harness-tool-outcomes.ts, harness-tool-outcome-kind.ts                                                                                        |
 | note-binding            | 5     | 6   | Adds target-note-mover.ts                                                                                                                                              |
@@ -24,12 +24,12 @@ The turn/repositories split follows the doc's own description of turn, "the loop
 
 ## Tests That Move
 
-Tests follow their classes (E10): each folder's tests sit in its own tests/ folder. New tests go straight to their class's folder; commit 19 moves the 31 existing ones, a pure rename with import paths fixed. Folders marked new gain a tests/ folder.
+Tests follow their classes (E10): each folder's tests sit in its own tests/ folder. New tests go straight to their class's folder; commit 19 moves the 33 existing ones, a pure rename with import paths fixed. Folders marked new gain a tests/ folder.
 
 | To                            | Files from engine/tests                                                                                                                                                |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| engine/tests (stay)           | The 17 edit-engine-*.test.ts, progress-line, session-repository, tool-call-outcome                                                                                     |
-| turn/tests (new)              | conversation-turn-runner-answer-correction, -budget, -endings, reply-stopwatch, turn-cancellation-controller                                                           |
+| engine/tests (stay)           | The 27 edit-engine-*.test.ts after commit 18's splits, progress-line, session-repository, tool-call-outcome                                                            |
+| turn/tests (new)              | conversation-turn-runner-answer-correction, -budget, -endings, -endings-refused, reply-stopwatch, turn-cancellation-controller                                         |
 | turn/repositories/tests (new) | current-turn-repository, lookups-answered-repository, notes-chosen-by-user-repository, notes-opened-counter, notes-read-repository, paths-returned-by-vault-repository |
 | turn/spending/tests (new)     | iteration-counter, repeated-refusal-counter                                                                                                                            |
 | tools/tests                   | harness-tools-choose, -glob, -grep, -grep-span, -list-tags, -open, -read, -read-several, -resolve-date                                                                 |
@@ -65,7 +65,7 @@ In the same file, "Everything under turn dies with the turn. The one repository 
 
 Line 10, "The turn's return type is TurnResult", is sub-spec 6's to change with the rename (E2).
 
-AGENTS.md line 59 (CLAUDE.md links to it): "lives in TurnRunnerFactory" becomes "lives in TurnOpener".
+AGENTS.md line 59 (CLAUDE.md links to it): "Everything under engine/turn dies with the turn" becomes "Everything under engine/turn/repositories", since turn now holds session-scoped classes too, and "lives in TurnRunnerFactory" becomes "lives in TurnOpener".
 
 docs/developer/architecture/5-asking-the-model.md:
 

@@ -4,10 +4,11 @@ import { ChatProvider } from '../../model'
 import { AgentsMdChain, AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
-import { aSession, aTextTurn, anEngine } from '../../testUtils/builders'
+import { aSession, aTextTurn } from '../../testUtils/builders'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { SessionRepository } from '../session-repository'
+import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aProgressPublisher } from '../../testUtils/engine/progress-publisher-builder'
 
 const NOTE = 'Journal/2026/today.md'
 
@@ -32,13 +33,9 @@ describe('EditEngine', () => {
         sessions: aSession(notePath),
         noteLocator: new FakeNoteLocator().withOpenNote(notePath, editor),
         agentsMdRepository: new AgentsMdRepository(vault.asVault()),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          (chain: AgentsMdChain) => reported.push(chain),
-          () => undefined,
-          () => undefined,
-        ),
+        progress: aProgressPublisher({
+          publishInstructionsResolved: (chain: AgentsMdChain) => reported.push(chain),
+        }),
       },
     )
 
@@ -52,13 +49,9 @@ describe('EditEngine', () => {
         sessions: new SessionRepository(null),
         noteLocator: new FakeNoteLocator(),
         agentsMdRepository: new AgentsMdRepository(vault.asVault()),
-        progress: new TurnProgressPublisher(
-          () => undefined,
-          () => undefined,
-          (chain: AgentsMdChain) => reported.push(chain),
-          () => undefined,
-          () => undefined,
-        ),
+        progress: aProgressPublisher({
+          publishInstructionsResolved: (chain: AgentsMdChain) => reported.push(chain),
+        }),
       },
     )
 

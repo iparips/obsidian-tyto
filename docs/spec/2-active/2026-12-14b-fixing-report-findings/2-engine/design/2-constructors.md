@@ -14,9 +14,9 @@ Verified on 2026-12-14: TurnRunnerFactory's constructor takes 15 parameters, anE
 | Class                  | Today | New | What moved out, and where                                                        |
 | ---------------------- | ----- | --- | -------------------------------------------------------------------------------- |
 | TurnProgressPublisher  | 10    | 0   | Becomes an interface; SilentTurnProgressPublisher is the no-op (E1)              |
-| TurnRunnerFactory      | 15    | 14  | provider and nowMsFn into ModelCaller; opening a turn into TurnOpener            |
+| TurnRunnerFactory      | 15    | 12  | provider and nowMsFn into ModelCaller; TurnOpener and ToolDispatcherFactory in   |
 | ModelService           | 9     | 5   | Request assembly into ModelRequestFactory; the timed call into ModelCaller       |
-| ToolDispatcher         | 11    | 12  | Four concepts out, injected (E9); file 253 to ~115                               |
+| ToolDispatcher         | 11    | 12  | Five concepts out, injected (E9); file 253 to 120                                |
 | ToolDispatcherFactory  | new   | 7   | Builds the dispatcher and its parts each turn (E9)                               |
 | ConversationTurnRunner | 8     | 8   | Nothing: seven collaborators and one allowance (E3)                              |
 | CurrentTurnRepository  | 8     | 6   | The counter built inside; note and instructions as one resolution                |
@@ -34,7 +34,7 @@ It is an interface rather than a class because it has two production implementat
 ## TurnRunnerFactory: Two Parts Leave
 
 - ModelCaller takes modelProvider and nowMsFn, which only buildTurn used, to hand to ModelService. ModelCaller is session-scoped, so wiring builds it once and the factory holds it. Net: one parameter fewer.
-- TurnOpener takes what build does before the loop exists: resolve the target, refuse a path no editor can show, list skills, read the daily-note format, and build CurrentTurnRepository. It owns the two session-scoped repositories the factory holds today, pathsReturnedByVault and skillsRead. The factory builds it in its constructor from parameters it already has, since the dispatcher still needs targetNoteResolver and skillRepository.
+- TurnOpener takes what build does before the loop exists: resolve the target, refuse a path no editor can show, list skills, read the daily-note format, and build CurrentTurnRepository. It owns the two session-scoped repositories the factory holds today, pathsReturnedByVault and skillsRead. Wiring builds it, and ToolDispatcherFactory, and passes both in, so the parameters only they read leave the factory.
 
 Why it reads better: test and find. The refusal of a canvas path and the search-off skip of the daily-note read are reachable today only by running a whole EditEngine; TurnOpener's tests reach each directly. A reader looking for "what does a turn open on" opens one 50-line file.
 
