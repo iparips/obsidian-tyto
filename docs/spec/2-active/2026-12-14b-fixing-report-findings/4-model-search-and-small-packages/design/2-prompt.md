@@ -63,9 +63,23 @@ export const CHOOSING_RULES: readonly string[] = ['Choosing and opening:' /* lin
 
 GLOBBING_RULES, SEARCH_RESULT_RULES, TAGGING_RULES and ANSWER_RULES follow the same shape. Folder count: system-prompt-sections keeps its 8 files; search-rules holds 6.
 
-## models-role.ts And skill-section.ts
+## models-role.ts
 
-Proposed suppressions, per D4.5. No text moves.
+Per D4.5. build's 54 lines of rules become five constants in system-prompt-sections/role-rules.ts (new), declaration-only, one per run of rules on one subject. Each run is contiguous in today's array, so build joins them in today's order and the text is unchanged: both fixtures hold this section, since it is always sent.
+
+| Constant         | Today's lines | Opens with                                              |
+| ---------------- | ------------- | ------------------------------------------------------- |
+| EDIT_SCOPE_RULES | 7-14          | You edit one markdown note through the provided tools   |
+| CLARIFYING_RULES | 15-21         | If the instruction is ambiguous                         |
+| WRITING_RULES    | 22-35         | Adding is not replacing                                 |
+| REPORTING_RULES  | 36-45         | Only claim an edit you actually made                    |
+| TOOL_CALL_RULES  | 46-58         | Every tool call goes through the tool-calling interface |
+
+build returns `[...EDIT_SCOPE_RULES, ...CLARIFYING_RULES, ...WRITING_RULES, ...REPORTING_RULES, ...TOOL_CALL_RULES, ModelsRole.reach(commands, searchEnabled), SUMMARY_LINE].join('\n')`, where SUMMARY_LINE is today's line 60. CLARIFYING_RULES, not ASKING_RULES, since offering-rules.ts already exports that name. Gain R: a reader looking for the rule on refusals finds TOOL_CALL_RULES by name rather than reading 54 lines. system-prompt-sections holds 9 files.
+
+## skill-section.ts
+
+rules is one subject, each paragraph building on the last, so it is suppressed per D4.5. No text moves.
 
 ## system-prompt.test.ts
 
@@ -83,4 +97,4 @@ Proposed suppressions, per D4.5. No text moves.
 | system-prompt-asking.test.ts         | 228, 242, 860                                   |
 | system-prompt-context.test.ts        | 965, 995, 1065, 1125                            |
 
-A file still over 240 moves one whole describe to its neighbour. The helpers at today's lines 36 to 57 go to src/testUtils/system-prompt-texts.ts, since the repo keeps shared test helpers in testUtils, not in tests folders.
+A file still over 240 moves one whole describe to its neighbour. The helpers at today's lines 36 to 57, and withSearch at 614, which the describes at 613 and 738 both use, go to src/testUtils/model/system-prompt-texts.ts, since the repo keeps shared test helpers in testUtils, not in tests folders.

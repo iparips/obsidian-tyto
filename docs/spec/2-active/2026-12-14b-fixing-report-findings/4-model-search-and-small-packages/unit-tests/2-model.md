@@ -25,6 +25,12 @@ nothing on
 
 The every-section test is green against today's code before search-section.ts changes. It is the only guard on the search, skill and command text.
 
+## ModelsRole
+
+### build
+
+No new cases. Both fixtures hold its whole text, since it is always sent, so a byte moved by the split fails them.
+
 ## SearchSection
 
 ### rules
@@ -52,7 +58,7 @@ Today's describes already reach each branch: reasoning effort set and unset, too
 
 ### of
 
-Test file: src/model/providers/tests/offered-tools.test.ts (new). Built only if D4.1 is answered OfferedTools.
+Test file: src/model/providers/tests/offered-tools.test.ts (new).
 
 ```text
 of(schemas, choice = 'auto') -> OfferedTools(schemas, choice)
@@ -65,11 +71,36 @@ no choice given
   lists the schemas with none callable
 ```
 
+## ModelCapabilities
+
+### hasCommands and definesSkills
+
+Test file: src/model/tests/model-capabilities.test.ts (new). hasCommands moves from ModelRequest, whose prompt tests reached it only through the prompt.
+
+```text
+no commands
+  hasCommands is false
+a command
+  hasCommands is true
+no skills
+  definesSkills is false
+a skill
+  definesSkills is true
+```
+
+## HarnessToolsService.buildCapabilities and ToolCatalogue.offer
+
+Test files: harness-tools-service's existing tests and tool-catalogue.test.ts. buildCapabilities replaces getToolCallSchemas, so its cases are today's schema cases, reached through offeredSchemasOf. One new case in tool-catalogue.test.ts: offer with 'none' carries the choice beside the same schemas.
+
 ## ChatProvider.complete Callers And Forwarders
 
-### ModelService.ask, RetryingChatProvider.complete, AccountFailureBreaker.complete
+Per method, with its test file, in [5-callers.md](5-callers.md).
 
-Under D4.1 only. No new cases: the engine and eval tests in [../design/6-handoffs.md](../design/6-handoffs.md) keep covering each, with their calls and mocks reshaped as listed there.
+## CalendarSpan
+
+### describe, with nameOf and weeksOf
+
+Test file: src/model/tests/relative-date-resolver.test.ts. No new cases: its month, year and rolling cases assert describe's whole text, one per branch of nameOf, and the year case is weeksOf's blank branch.
 
 ## RelativeDateResolver
 

@@ -10,13 +10,15 @@ Clears the findings in 33 source and 13 test files under model, search, settings
 Every fix is a refactor, so design-format.md's Behaviour change, Behaviour sequence and Logging sections are dropped. Each reshaped file gets a Today | New table instead.
 
 - [2-prompt.md](2-prompt.md) - search-section.ts split by the prompt's headings, the fixture that guards it, and the system-prompt test split
-- [3-model.md](3-model.md) - the provider, the stream reader, OfferedTools, the date values and the small model sweeps
+- [3-model.md](3-model.md) - the provider, the stream reader, the date values and the small model sweeps
 - [4-search.md](4-search.md) - the grep sub-folder, GrepNarrowing, MatchTally, the Result renames and the search tests
 - [5-small-packages.md](5-small-packages.md) - settings, skills, agents, commands, recorder and shared
-- [6-handoffs.md](6-handoffs.md) - edits in other sub-specs' files, fallow comments this build lands, and union members for D5
+- [6-handoffs.md](6-handoffs.md) - edits in other sub-specs' files, choiceOffered's deletion, and the fallow comments this build lands
 - [7-suppressions.md](7-suppressions.md) - the ESLint suppressions sub-spec 6 adds when it promotes the rules: file, line, rule, reason
 - [../unit-tests/1-index.md](../unit-tests/1-index.md) - the unit-test plan
 - [../7-tasks.md](../7-tasks.md) - the build order
+- [8-model-request.md](8-model-request.md) - D4.1: ModelRequest as capabilities, AGENTS.md chain, step and history; the tools built from the capabilities
+- [9-grep-hits.md](9-grep-hits.md) - GrepHits keeps only what a grep found; the report reads how it was asked off the request
 
 ## Genuine Gains
 
@@ -41,7 +43,7 @@ Read on 2026-12-14, before this design.
 ## What Does Not Change
 
 - Wiring: no class this sub-spec reshapes is constructed in src/wiring. GrepRequest and SearchHit are built in engine, listed in [6-handoffs.md](6-handoffs.md).
-- The architecture docs: none names a file this design moves. 1-overview.md changes only if D4.2 takes the shared helper.
+- The architecture docs: none names a file this design moves. 1-overview.md changes for D4.2's shared helper and its shared node, per 5-small-packages.md; 2-vocabulary.md and 5-asking-the-model.md for D4.1, per 8-model-request.md.
 
 ## Out Of Scope
 

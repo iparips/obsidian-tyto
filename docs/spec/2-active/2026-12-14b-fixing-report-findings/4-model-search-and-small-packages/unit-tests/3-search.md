@@ -65,7 +65,29 @@ Test file: src/search/grep/tests/search-hit.test.ts (moved). It keeps the dated 
 
 ### find, and the matches sort key
 
-Test files: src/search/grep/tests/note-grep.test.ts and note-grep-dated.test.ts (split). No new cases. The sort key's read of hit.tally.count is reached by the `sort: matches` case.
+Test files: src/search/grep/tests/note-grep.test.ts and note-grep-dated.test.ts (split). No new cases. The sort key's read of hit.tally.count is reached by the `sort: matches` case. The read-nothing, notesSearched and dateOrderUnavailable assertions change as [../design/9-grep-hits.md](../design/9-grep-hits.md) lists.
+
+## SearchReport
+
+### ofGrep and ofSpanGrep, with admittedNothing and lostDateOrder
+
+Test file: src/search/tests/search-report.test.ts. The read-nothing rule moves here from NoteGrep, so its branches gain cases; the date-order caveat keeps its case, reached through two orders.
+
+```text
+admittedNothing = hits.notesAdmitted === 0 && request.narrows()
+lostDateOrder   = requested by note_name_date && applied is not
+```
+
+```text
+no note admitted, request narrowed
+  says the narrowing matched none
+no note admitted, request not narrowed
+  reports the miss, not an empty narrowing
+date order asked, path order applied
+  leads with the date-order line
+```
+
+The first and third are today's cases rebuilt; the second is new, from note-grep.test.ts's case at 201.
 
 ## DailyNoteFormat
 

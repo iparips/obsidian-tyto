@@ -11,25 +11,13 @@ Every decision below is non-blocking: the build order puts each affected commit 
 
 ## Design
 
-### Decisions
+### D4.1: Does ChatProvider.complete take its tools as one value? [resolved 2026-12-14]
 
-### D4.1: Does ChatProvider.complete take its tools as one value? [open]
+complete had five parameters, and ModelRequest nine, with the system prompt and the tool list read from the same settings by two routes that never met.
 
-complete has five parameters: the messages, the tool schemas, an abort signal, a stream listener and a tool choice. The tool choice says what the model may do with the tools it lists, so the two travel together. ChatProvider is model's interface, but its implementers and callers sit in engine (sub-spec 2), the eval harness (sub-spec 5) and 25 test files, 20 of them engine tests sub-spec 2 is splitting at the same time.
+The user chose one value for the tools, and went further: ModelRequest carries four parts, ModelCapabilities, the AGENTS.md chain, StepContext and the chat history, and the tool list is built from the capabilities the prompt reads. [design/8-model-request.md](design/8-model-request.md) has the shapes and the sites. Built last.
 
-Scenario: a turn runs out of steps and asks the model for a summary with the tools listed but none callable.
-
-- OfferedTools: model-service.ts sends `OfferedTools.of(schemas, 'none')`, and a test reads `offered.choice`. A forced tool choice later changes one class.
-- Suppress: the call stays `complete(messages, schemas, signal, listener, 'none')`, and the three implementers each carry a max-params suppression.
-
-| Option       | Cost                                                                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OfferedTools | Edits model-service.ts, two eval providers and about 15 test lines in sub-specs 2 and 5's files; six expected values change their expression, not their claim |
-| Suppress     | Three suppressions; the pairing of tools and choice stays implicit in a fifth positional argument                                                             |
-
-Recommend OfferedTools, built as this sub-spec's last commit after sub-specs 2 and 5 are on main, so its edits land on their final test files. Genuine because a concept the code already has, the ToolChoice comment's "what a request lets the model do with the tools it lists", gets a class.
-
-### D4.2: Is the cached-read clone in skills and agents shared or suppressed? [open]
+### D4.2: Is the cached-read clone in skills and agents shared or suppressed? [resolved 2026-12-14: shared]
 
 SkillRepository and AgentsMdRepository each hold the same eight-line readFile: find the file, cachedRead it, null on failure. Both packages depend on nothing. The only package both may reach is shared, which today holds only models and has no index.
 
@@ -43,9 +31,9 @@ Scenario: a later change wants a vault file read through read rather than cached
 | Shared helper | shared stops being models-only and gains an index; 1-overview.md's package table, diagram and Entering A Package rule change |
 | Suppress      | Two copies of eight lines that a reader must keep in step                                                                    |
 
-Recommend suppressing: two packages that depend on nothing by design would gain a dependency for eight lines of Obsidian API calls, and the read policy has not changed since both were written.
+Recommended suppressing. The user chose the shared helper: skills and agents both depend on shared, through VaultFiles.readCached, per [design/5-small-packages.md](design/5-small-packages.md).
 
-### D4.3: Are union files split one class per file? [open]
+### D4.3: Are union files split one class per file? [resolved 2026-12-14: keep whole]
 
 outcome.ts holds Success, Failure, Cancelled and Outcomes; stream-timing.ts holds NoChunkArrived, NoAnswerArrived and AnswerArrived. Each file is one union and its states, 71 and 21 lines. src/engine/note-binding/target-resolution.ts has the same shape in sub-spec 2.
 
@@ -59,25 +47,27 @@ Scenario: a reader wants to know what a cancelled outcome carries.
 | Split      | Seven files where two were; every import of the states changes             |
 | Keep whole | A max-classes-per-file suppression per file, which sub-spec 2 should match |
 
-Recommend keeping both whole with a suppression: the states are read against each other, and no split meets a genuine-improvement test. Say so to sub-spec 2 so target-resolution.ts is judged the same way.
+Recommend keeping both whole with a suppression: the states are read against each other, and no split meets a genuine-improvement test. Say so to sub-spec 2 so target-resolution.ts is judged the same way. The user took the recommendation.
 
-### D4.4: Are value objects past max-params suppressed? [open]
+### D4.4: Are value objects past max-params suppressed? [resolved 2026-12-14]
 
-Four values take more than four constructor parameters: ModelRequest 9, GrepHits (today GrepResult) 7, ChatMessage 5 and CalendarSpan 5. NoteGrep's searched (5 params, 22 lines, two of them the call to capped) and capped (6) pass GrepHits' fields through. ModelRequest's own comment says it exists so the arguments travel together; ChatMessage and CalendarSpan are built only through named static factories.
+Three values take more than four constructor parameters: GrepHits (today GrepResult) 7, ChatMessage 5 and CalendarSpan 5. NoteGrep's searched (5 params, 22 lines, two of them the call to capped) and capped (6) pass GrepHits' fields through. ModelRequest is no longer here: D4.1 gives it four. ChatMessage and CalendarSpan are built only through named static factories.
 
 Scenario: a later grep gains a fifth fact the report must state, such as a skipped folder.
 
 - Suppress: GrepHits gains an eighth field and NoteGrep.capped a seventh parameter.
 - Bundle: the facts go in a GrepCoverage value of readNothing, notesSearched, yearAssumed and dateOrderUnavailable, which share no concept beyond being reported.
 
-| Option   | Cost                                                                                |
-| -------- | ----------------------------------------------------------------------------------- |
-| Suppress | Six suppressions, each saying the value is the bundle or is built through factories |
-| Bundle   | Options objects over fields that do not travel together, which the parent rules out |
+| Option   | Cost                                                                                 |
+| -------- | ------------------------------------------------------------------------------------ |
+| Suppress | Five suppressions, each saying the value is the bundle or is built through factories |
+| Bundle   | Options objects over fields that do not travel together, which the parent rules out  |
 
-Recommend suppressing all six. SearchHit and GrepRequest are not here: each has a genuine split, in [design/4-search.md](design/4-search.md).
+Recommend suppressing all five. SearchHit and GrepRequest are not here: each has a genuine split, in [design/4-search.md](design/4-search.md).
 
-### D4.5: Are models-role.ts and skill-section.ts split like search-section.ts? [open]
+The user went further for GrepHits: it drops pathsOnly and readNothing, which the report reads off the request, renames notesSearched to notesAdmitted and returns the applied order in place of dateOrderUnavailable, per [design/9-grep-hits.md](design/9-grep-hits.md). CalendarSpan stores phrase, unit, first and last and writes its text in describe, per [design/3-model.md](design/3-model.md), so it needs no suppression. GrepHits' remaining five parameters, ChatMessage, searched and capped are suppressed.
+
+### D4.5: Are models-role.ts and skill-section.ts split like search-section.ts? [resolved 2026-12-14]
 
 ModelsRole.build is 58 lines and SkillSection.rules 34, each mostly an array of prompt lines. D6 split search-section.ts by its headings. These two have no headings: their text is one paragraph of rules each.
 
@@ -93,7 +83,9 @@ Scenario: someone edits the rule about adding versus replacing text.
 
 Recommend suppressing: the split is the "parts called once, in order, from one place" shape the parent rules out, and the prompt gives no headings to name the parts by.
 
-### D4.6: Are the loops over a stream suppressed? [open]
+On reading the text, ModelsRole's rules fall into runs on one subject each: editing scope, clarifying, writing, reporting and tool calls. The user chose to split ModelsRole into those five constants, in today's order, and to suppress SkillSection, whose paragraphs build on each other. [design/2-prompt.md](design/2-prompt.md) has the split.
+
+### D4.6: Are the loops over a stream suppressed? [resolved 2026-12-14]
 
 Three loops read a stream: ServerSentEvents.readData and readEvents, and MistralProvider.readStream. An async stream has no map or forEach. Array.fromAsync with a map function would replace two of them, but needs lib ES2024 in tsconfig.json, which no sub-spec owns. readEvents loops over reader.read(), which nothing replaces without recursion. The ifs inside readData's loop carry two max-depth findings.
 
@@ -102,16 +94,14 @@ Three loops read a stream: ServerSentEvents.readData and readEvents, and Mistral
 | Suppress        | Five suppressions, three loops and two depths, each naming the stream       |
 | Array.fromAsync | A tsconfig change for two of the three; readEvents is suppressed regardless |
 
-Recommend suppressing all five: for await is the one way to read a stream in order, and a reader knows it.
+Recommend suppressing all five: for await is the one way to read a stream in order, and a reader knows it. The user took the recommendation.
 
-### D4.7: Is the password field's no-param-reassign suppressed? [open]
+### D4.7: Is the password field's no-param-reassign suppressed? [resolved 2026-12-14: setAttribute]
 
 settings-tab.tsx sets `text.inputEl.type = 'password'` inside Obsidian's addText callback. Obsidian hands the component over to be configured; setAttribute('type', 'password') would clear the rule while saying the same thing.
 
-Recommend suppressing with that reason: the rewrite only dodges the rule.
+Recommended suppressing. The user chose setAttribute: it masks the field the same way and passes the linter.
 
-### Assumptions
+### D4.8: choiceOffered is deleted as unused [resolved 2026-12-14]
 
-- fallow's type-aware mode, which sub-spec 1 turns on, clears the unused union members listed in [design/6-handoffs.md](design/6-handoffs.md). Whatever it leaves is suppressed with a fallow-ignore comment naming the union, after a grep shows the production caller.
-- Sub-spec 1 has set the test file limit to 240 (D11) before this build starts. Ten of the thirteen test files then carry no max-lines finding; system-prompt, mistral-provider and note-grep stay over.
-- Sub-spec 2 switches note-opener.ts to MarkdownViews once this sub-spec exports it. If it does not, the clone stays and sub-spec 6's gate fails on it.
+HarnessToolsService and ToolCatalogue take a choiceOffered flag that withholds choose_note. It dates from when auto open mode removed the tool; the mode now acts in TurnAskersService, choose_note is always offered, and no production caller passes the flag. One test sets it false. The user chose to delete it, with its parameter in ToolCatalogue, its builder field and the test that sets it. [design/6-handoffs.md](design/6-handoffs.md) lists the sites.

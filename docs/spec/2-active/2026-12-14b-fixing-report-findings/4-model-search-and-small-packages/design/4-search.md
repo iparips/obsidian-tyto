@@ -9,18 +9,17 @@ Search's eight files with findings. Two genuine splits, GrepNarrowing and MatchT
 
 ## Findings And Their Fixes
 
-| File                             | Finding                                 | Fix                                              | Gain     |
-| -------------------------------- | --------------------------------------- | ------------------------------------------------ | -------- |
-| models/grep-request.ts           | constructor, 7 params                   | GrepNarrowing takes the four narrowings          | R        |
-| models/search-hit.ts             | constructor, 5 params                   | MatchTally takes score and matchesOutsideExcerpt | R, C     |
-| models/search-hit.ts             | describePath unused                     | Called in SearchReport.rows: per D5              | D5       |
-| models/grep-result.ts            | Result suffix                           | Rename GrepHits                                  | M        |
-| models/grep-result.ts            | constructor, 7 params                   | Suppress                                         | S (D4.4) |
-| models/glob-result.ts            | Result suffix; wasTrimmed unused        | Rename GlobMatches; wasTrimmed per D5            | M, D5    |
-| models/tag-list-result.ts        | Result suffix                           | Rename TagListing                                | M        |
-| note-grep.ts                     | searched: 22 lines, 5 params; capped: 6 | Suppress                                         | S (D4.4) |
-| models/result-order.ts           | dateOf, pathOf; SortField unused export | dateOfFn, pathOfFn; drop the export              | M        |
-| daily-notes/daily-note-format.ts | max-depth, line 24                      | Extract findDateInTail                           | R        |
+| File                             | Finding                                 | Fix                                               | Gain     |
+| -------------------------------- | --------------------------------------- | ------------------------------------------------- | -------- |
+| models/grep-request.ts           | constructor, 7 params                   | GrepNarrowing takes the four narrowings           | R        |
+| models/search-hit.ts             | constructor, 5 params                   | MatchTally takes score and matchesOutsideExcerpt  | R, C     |
+| models/grep-result.ts            | Result suffix                           | Rename GrepHits                                   | M        |
+| models/grep-result.ts            | constructor, 7 params                   | Five facts, per 9-grep-hits.md; suppress the rest | R, C, S  |
+| models/glob-result.ts            | Result suffix                           | Rename GlobMatches                                | M        |
+| models/tag-list-result.ts        | Result suffix                           | Rename TagListing                                 | M        |
+| note-grep.ts                     | searched: 22 lines, 5 params; capped: 6 | Suppress; capped passes appliedOrder              | S (D4.4) |
+| models/result-order.ts           | dateOf, pathOf                          | dateOfFn, pathOfFn                                | M        |
+| daily-notes/daily-note-format.ts | max-depth, line 24                      | Extract findDateInTail                            | R        |
 
 ## The New Layout
 
@@ -99,7 +98,7 @@ dateOf's nested if becomes `return this.findDateInTail(path, today) ?? DailyNote
 
 ## Tests
 
-- note-grep.test.ts, 320 counted lines, splits in two. note-grep.test.ts keeps the describes at 41 to 258; note-grep-dated.test.ts takes 259 onwards: spans, formats, dating and exclusion. The vault fixture and helpers at lines 11 to 40 move to src/testUtils/note-grep-fixtures.ts.
+- note-grep.test.ts, 320 counted lines, splits in two. note-grep.test.ts keeps the describes at 41 to 258; note-grep-dated.test.ts takes 259 onwards: spans, formats, dating and exclusion. The vault fixture and helpers at lines 11 to 40 move to src/testUtils/search/note-grep-fixtures.ts.
 - grep-request.test.ts: the describes at 14 to 199 test narrowing and move to grep-narrowing.test.ts, building GrepNarrowing. The selectAdmitted and datesNotes describes, at 200 and 253, stay and build GrepRequest with a GrepNarrowing.
 - note-grep.test.ts builds GrepRequest with the old shape in aRequest at line 39 and at 275, 283, 297, 323, 334, 343 and 422; each takes a GrepNarrowing. It reads `hit.score` at 57 and `matchesOutsideExcerpt` at 101, 107 and 115, which become `hit.tally.count` and `hit.tally.outsideExcerpt`.
 - Those four reads are assertions whose expression changes while the value asserted does not. The parent forbids changing an assertion; this is the narrowest reading that lets MatchTally exist, and the build's self-review lists each one for the user.

@@ -56,6 +56,21 @@ Test file: src/settings/views/tests/AllowedEntries.test.tsx, unchanged. It rende
 
 Test file: src/settings/views/tests/CommandPicker.test.tsx, unchanged. It covers the matches rendering, adding one and the overflow note through the picker.
 
+## VaultFiles
+
+### readCached
+
+Test file: src/shared/tests/vault-files.test.ts (new), against a FakeVault; the failed read spies on its cachedRead with `vi.spyOn(vault, 'cachedRead').mockRejectedValue(new Error())`, since FakeVault never throws.
+
+```text
+a file at the path
+  returns its contents
+no file at the path
+  returns null
+a read that fails
+  returns null
+```
+
 ## AgentsMdRepository
 
 ### readFolder
@@ -92,7 +107,7 @@ a deferred leaf, whose view is not a MarkdownView
   returns nothing rather than throwing
 ```
 
-Built on src/testUtils/fake-markdown-leaves.ts.
+Built on src/testUtils/obsidian/fake-markdown-leaves.ts.
 
 ## OpenedNoteWait
 
