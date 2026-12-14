@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ToolCatalogue } from '../tool-schemas'
-import { ToolSchema } from '../../../model'
+import { TOOL_SCHEMAS } from '../tool-schemas'
+import { ToolCatalogue } from '../tool-catalogue'
+import { ToolSchema } from '../../../../model'
 
 const schemaFor = (name: string, skillsExist: boolean): ToolSchema =>
   ToolCatalogue.forCapabilities(true, true, true, skillsExist).find(
@@ -127,5 +128,27 @@ describe('ToolCatalogue', () => {
         'content',
       ])
     })
+  })
+})
+
+describe('TOOL_SCHEMAS', () => {
+  it('lists the tools in the release order', () => {
+    expect(TOOL_SCHEMAS.map((schema) => schema.name)).toEqual([
+      'replace_text',
+      'insert_text',
+      'insert_at',
+      'write_note',
+      'load_skill',
+      'run_command',
+      'glob_notes',
+      'grep_notes',
+      'read_note',
+      'answer_from_search',
+      'open_note',
+      'choose_note',
+      'resolve_date',
+      'list_tags',
+      'ask_user',
+    ])
   })
 })

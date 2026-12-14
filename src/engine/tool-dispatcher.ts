@@ -22,7 +22,7 @@ import { AnswerRequest } from './waiting/answer-request'
 import { ModelAnswer } from './tools/model-answer'
 import { ChoiceRequest } from './waiting/choice-request'
 import { ProgressLine } from './progress-line'
-import { TOOL_SCHEMAS } from './tools/tool-schemas'
+import { TOOL_SCHEMAS } from './tools/schemas/tool-schemas'
 import { RequiredArgumentsChecker } from './argument-checking/required-arguments-checker'
 
 // Long enough to carry any real tool name, short enough that a reasoning
