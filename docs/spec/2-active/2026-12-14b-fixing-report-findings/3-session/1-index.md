@@ -28,7 +28,7 @@ Fixes src/session: 37 source files and 22 test files with findings. Runs after s
 - The duplicate export TurnSpendReport, in models/panel-state.ts and session-listeners.ts, which fallow reports but reports/priorities.md does not
 - session's construction sites in src/wiring/session-panel-props-builder.ts, for the classes it reshapes; wiring's own findings stay with sub-spec 6
 - Import lines only, in nine files under src/testUtils that name moved session paths: eight in evals, sub-spec 5's, and transcript-documents.ts, sub-spec 1's
-- Two new test helpers: src/testUtils/session-panel-harness.tsx and progress-lines.ts
+- New test helpers in src/testUtils: session-panel-harness.tsx, panel-entries.ts, fake-analyser.ts and fake-audio-context.ts; and builders added to transcript-documents.ts, sub-spec 1's built file
 
 ## Hands On
 

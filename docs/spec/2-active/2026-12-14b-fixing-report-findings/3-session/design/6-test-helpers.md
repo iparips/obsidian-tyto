@@ -43,7 +43,7 @@ Five tests write a ProgressLine out field by field, or through a helper of their
 | transcript-entries.test, two 7-line literals                           | the shared builder                                        |
 
 ```typescript
-// src/testUtils/progress-lines.ts (new)
+// src/testUtils/panel-entries.ts (new)
 export const aProgressLine = (
   label: string,
   detail: string,
@@ -62,9 +62,9 @@ Gain, Change: a field ProgressLine gains is defaulted once. The cases name only 
 | transcript-repository.test.ts, 289 | transcript-repository.test (to line 277); transcript-repository-calls.test (the call describes from line 278)                                                                                                                             |
 | session-snapshot.test.ts, 263      | session-snapshot.test (round trips, the factory, panel entries); session-snapshot-messages.test (message, refusal, history written, read and rebuilt)                                                                                     |
 
-Each split follows describe blocks, so no case changes. The build counts each file after the harness lands, and splits SessionPanelEndings.test by the panel-closed and failure describes if it is still over 240. If D3.1 is declined, panel-reducer.test splits by the same five groups under panel-reducer- prefixed names.
+Each split follows describe blocks, so no case changes. The build counts each file after the harness lands, and splits SessionPanelEndings.test by the panel-closed and failure describes if it is still over 240.
 
-If D3.2 is taken, SessionPanel.test's describe for instruction files, line 412, is deleted with the channel it drives; if declined, it goes to SessionPanel.test with the idle and rendered describes.
+D3.2 was taken, so SessionPanel.test's describe for instruction files, line 412, is deleted with the channel it drives.
 
 ## Mechanical Test Fixes
 
@@ -76,6 +76,38 @@ If D3.2 is taken, SessionPanel.test's describe for instruction files, line 412, 
 | text-diff.test.ts longestCommon        | nested for, the reference implementation | unchanged, suppressed per D3.5           |
 | EntryProgress.test, panel-reducer.test | local five-parameter builders            | deleted for aProgressLine                |
 
-## Left As They Are
+## Fake Data Builders (D3.7)
 
-The test functions over 20 lines whose length is a literal the case asserts on: transcript-step-outcome (24, 23), transcript-setup (35, 23), transcript-appendix (26), transcript-step-tool-calls (21), transcript-earlier-turns (33), HistoryTurn.test (22), session-snapshot.test's twelve-kinds round trip (27), and SessionPanelRecording's two-dispatch case (28). Hoisting the fixture or the expected array into a const above the case moves the lines a reader needs out of the case they explain. D3.7 proposes suppressing them.
+The ten test functions over 20 lines are long because of a fixture written out field by field. The user chose builders over suppressing them. Each builder names the fixture, so the case shows only what its assertion reads.
+
+| Case, lines today                             | Builder                                                                                 | About |
+| --------------------------------------------- | --------------------------------------------------------------------------------------- | ----- |
+| transcript-step-outcome, two cases, 24 and 23 | twoRepliedTurns(), the items, steps and endings both cases share; each adds its history | 12    |
+| transcript-setup, 35                          | aProgressEntry(...lines) with aProgressLine                                             | 18    |
+| transcript-setup's twoTurns, 23               | aPanelTurn(entries) and aProgressEntry                                                  | 12    |
+| transcript-appendix, 26                       | noteContextWith(extra), the note text the case builds inline today                      | 14    |
+| transcript-step-tool-calls, 21                | aRepeatedGrep(pattern), the history of one call made twice                              | 14    |
+| transcript-earlier-turns, 33                  | aGrepExchange(pattern, result), the four messages sent                                  | 26    |
+| HistoryTurn.test, 22                          | aPanelTurn with aUserEntry(text, transcriptionMs) and aProgressEntry                    | 14    |
+| session-snapshot.test's twelve kinds, 27      | oneOfEachPanelEntry()                                                                   | 4     |
+| SessionPanelRecording's two dispatches, 28    | aPanelTurn and aChoiceEntry(candidates, text) for the expected record                   | 18    |
+
+```typescript
+// src/testUtils/panel-entries.ts (new), which also takes aProgressLine above.
+export const aProgressEntry = (...lines: ProgressLine[]): PanelEntry
+export const aUserEntry = (text: string, transcriptionMs?: number): PanelEntry
+export const aChoiceEntry = (candidates: string[], text: string, pending = false): PanelEntry
+export const aPanelTurn = (entries: PanelEntry[], target: string | null = null): PanelTurn
+export const oneOfEachPanelEntry = (): PanelEntry[]
+// src/testUtils/transcript-documents.ts, beside aStep and twoSteps.
+export const twoRepliedTurns = (): Pick<TranscriptCase, 'items' | 'steps' | 'endings'>
+export const aRepeatedGrep = (pattern: string): ChatMessage[]
+export const aGrepExchange = (pattern: string, result: string): ChatMessage[]
+export const noteContextWith = (extra: string): string
+```
+
+aProgressLine lives in panel-entries.ts too. transcript-earlier-turns stays near 26: its expected array is 22 lines of the rendered block, the assertion itself, and a builder producing it would repeat FencedListItem's logic in the test. That one case keeps a tests/max-lines-per-function suppression, in design/7-suppressions.md.
+
+useRecordingLevel.test's FakeAnalyser and FakeAudioContext move to src/testUtils/fake-analyser.ts and fake-audio-context.ts, one class each, clearing max-classes-per-file. Their close and resume names keep the parent's D13 suppression.
+
+Gain, Change: a field a panel entry or a recorded step gains is defaulted once, and oneOfEachPanelEntry is the place a thirteenth entry kind gets added.

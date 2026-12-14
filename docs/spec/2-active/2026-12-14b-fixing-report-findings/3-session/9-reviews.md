@@ -21,11 +21,12 @@ One round, by a fresh reviewer in a subagent, 2026-12-14. Verdict before fixes: 
 - Des-10 [fixed] The held commits had no place in the order. H1 follows step 4, H2 opens step 8, H3 joins step 12; the instruction describe has a home if D3.2 is declined.
 - Des-11 [fixed] LocalTimestamp's offset is reached only by stubbing formatToParts to return no zone name, as the reviewer's scratch test showed; both files now say so.
 - Des-12 [fixed] Counts: 21 actions, ten long test functions, eleven comments under D3.7. 1-overview.md's views folders gain views/history in step 2.
-- Des-13 [parked] D3.1 to D3.7 are open for the user. D3.2 edits wiring beyond the construction sites the design prompt allowed, so it needs the user's approval on that ground too.
+- Des-13 [parked, since answered] D3.1 to D3.7 were open for the user. All are now resolved in 3-decisions.md, with D3.8 added by the user; D3.2's wiring edits were approved with it.
 
 ## Parent Files
 
-No parent file was edited. Two notes for the user:
+No parent file was edited. Three notes for the user:
 
 - The parent's 3-session/1-index.md Hands On promised TranscriptMetadata's streamMedians through session's index. That shape does not fit the harness, which holds provider calls and no TranscriptSource; this sub-spec's index now names StreamMedians.describeFigures instead.
+- D3.8, the user's 60-line limit for .tsx functions and the rule keeping hooks out of .tsx files, edits eslint.report.config.mjs, which sub-spec 1 owned and has already built. design/7-suppressions.md gives the block and hands it to sub-spec 6, which promotes the rules; the parent's decisions should record it.
 - 7-the-panel.md and 1-overview.md sit outside this folder, so the design words their changes and the build applies them.

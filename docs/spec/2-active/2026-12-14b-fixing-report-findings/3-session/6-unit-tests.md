@@ -32,6 +32,10 @@ The transcript document tests assert on the rendered document, by the convention
 
 No new case. HistoryEntry.test passes the four handlers as separate props in 17 renders, lines 28 to 175: each becomes ports={{ ... }}. HistoryList and HistoryTurn tests pass none, so they are unchanged.
 
+### The record groups (D3.4)
+
+No new case. transcript-repository.test's assertions read the grouped paths, recordedSteps()[0].response.charge and the like, and so check withCharge, withProviderCall and withProgressLines through the groups. The document tests build steps through aStep, or the grouped constructor where they set a budget or earlier turns.
+
 ### RecordedTurnStep.partNamed, deleted
 
 transcript-repository.test lines 238 and 267 find the part with parts.find((part) => part.name === name).

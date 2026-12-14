@@ -32,13 +32,13 @@ Mechanical fixes carry none: an export nothing imports dropped, a Fn suffix, a l
 
 ## The Answer On PanelReducer And SessionPanel
 
-PanelReducer.reduce splits by action family, five unions with a reducer each, and reduce dispatches on the family. Finding one case is no faster than today: it is a grep either way, and now one hop further. What gets faster is the family: every way a turn ends sits in one switch that settles the asked entries once, where today five cases each repeat it. Because the gain is real but partial, the split is held for review as D3.1.
+PanelReducer.reduce splits by action family, five unions with a reducer each, and reduce dispatches on the family. Finding one case is no faster than today: it is a grep either way, and now one hop further. What gets faster is the family: every way a turn ends sits in one switch that settles the asked entries once, where today five cases each repeat it. The gain is real but partial; the user took the split in D3.1.
 
-SessionPanel's body loses runTurn to a useTurnRunner hook that declares its own ports, the repo's hook pattern. That is a genuine Find gain, and it brings the file under 120 lines. The 76 lines left are seven hook calls, five handlers and the markup of three regions. Splitting further passes hook results through props, which only moves lines, so D3.3 proposes suppressing the function length there and at thirteen other components, hooks and switches.
+SessionPanel's body loses runTurn to a useTurnRunner hook that declares its own ports, the repo's hook pattern. That is a genuine Find gain, and it brings the file under 120 lines. The 76 lines left are seven hook calls, five handlers and the markup of three regions. Splitting further passes hook results through props, which only moves lines. Under D3.8 a component is held to 60 lines, so SessionPanel is the one component left over; D3.3 proposes suppressing it, the entry-lines switch, and any of the four long hooks the build finds no real seam in.
 
 ## Out Of Scope
 
-- src/wiring's own findings, including session-panel-props-builder.ts's: sub-spec 6. This sub-spec edits that file's import lines and, if D3.2 is taken, the instructions channel's seven lines.
+- src/wiring's own findings, including session-panel-props-builder.ts's: sub-spec 6. This sub-spec edits that file's import lines and the instructions channel's seven lines (D3.2).
 - The clone's test side in src/testUtils/evals/page/summary-markdown.ts: sub-spec 5 deletes it once StreamMedians.describeFigures lands.
 - ESLint suppression comments: sub-spec 6 writes them with the rules' promotion, per [7-suppressions.md](7-suppressions.md).
 - Union variants' unused members elsewhere, the obsidian mock's own findings: sub-specs 2, 4 and 1.

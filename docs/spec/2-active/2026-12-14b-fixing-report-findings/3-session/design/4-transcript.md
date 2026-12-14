@@ -9,17 +9,46 @@ updated: 2026-12-14
 
 transcript-record.ts holds five classes: TranscriptPart, StepRange, ProviderCall, RecordedTurnStep and RecordedEnding. Each moves byte for byte to its own file under a new transcript/models/record/ folder, named for the class.
 
-| Today                                         | New                                                                  |
-| --------------------------------------------- | -------------------------------------------------------------------- |
-| transcript/models/transcript-record.ts         | transcript/models/record/transcript-part.ts, step-range.ts, provider-call.ts, recorded-turn-step.ts, recorded-ending.ts |
-| RecordedTurnStep.partNamed, called by tests only | deleted; transcript-repository.test finds the part with parts.find |
-| RecordedTurnStep's constructor, 9 parameters  | unchanged, suppressed per D3.4                                        |
-| TranscriptSource's constructor, 7 parameters  | unchanged, suppressed per D3.4                                        |
-| TranscriptSession exported, read only in file | export dropped                                                        |
-
-Gain, Find: the record is what TranscriptRepository writes, and each value is now found by its name. record/ sits under models/, so the seven evals files importing ProviderCall by path stay legal.
+| Today                                            | New                                                                                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| transcript/models/transcript-record.ts           | record/transcript-part.ts, step-range.ts, provider-call.ts, recorded-turn-step.ts, recorded-ending.ts                    |
+| RecordedTurnStep.partNamed, called by tests only | deleted; transcript-repository.test finds the part with parts.find                                                       |
+| TranscriptSession exported, read only in file    | export kept: TranscriptSourceBuilder and the tests now build it with settings                                            |
 
 StepRange.isEmpty and extendedTo are called in production, by transcript-turn-section.ts and transcript-repository.ts. Sub-spec 1's type-aware fallow is expected to clear them; any it leaves gets a fallow-ignore-next-line comment naming its caller.
+
+## Grouping The Record (D3.4)
+
+RecordedTurnStep's nine constructor parameters group by when each is set and which part of the transcript reads it. Each with method today repeats all nine.
+
+| Today, on RecordedTurnStep                   | New value (record/)                                | Set                                         | Read by                                  |
+| -------------------------------------------- | -------------------------------------------------- | ------------------------------------------- | ---------------------------------------- |
+| turn, step                                   | StepPosition(turn, step)                           | when the step opens                         | the turn filters and sections            |
+| history, progressLines                       | StepRanges(history, progressLines)                 | opens; progressLines extended as lines land | TurnStepHistoryReader, the Harness block |
+| parts, budget, earlierTurnsSent              | RecordedRequest(parts, budget, earlierTurnsSent)   | once, when the step opens                   | TranscriptStepRequest, earlier turns     |
+| charge, providerCall                         | RecordedResponse(charge, providerCall)             | later, by withCharge and withProviderCall   | TranscriptStepResponse, the metadata     |
+
+```typescript
+// src/session/transcript/models/record/recorded-turn-step.ts
+constructor(readonly position: StepPosition, readonly ranges: StepRanges,
+  readonly request: RecordedRequest, readonly response: RecordedResponse)
+withProgressLines(progressLines: StepRange): RecordedTurnStep  // via ranges.withProgressLines
+withCharge(charge: StepCharge): RecordedTurnStep                // via response.withCharge
+withProviderCall(providerCall: ProviderCall): RecordedTurnStep  // via response.withProviderCall
+// record/recorded-response.ts: what a step opens with, before either is charged.
+static none(): RecordedResponse
+```
+
+TranscriptSource's seven group the same way: steps, endings and parts are what TranscriptRepository recorded, and settings joins the session, since the metadata table is the only reader of either and reads both.
+
+| Today, on TranscriptSource       | New                                                                                |
+| -------------------------------- | ---------------------------------------------------------------------------------- |
+| session, settings                | session: TranscriptSession, which gains settings                                   |
+| entries, chatHistory             | unchanged                                                                          |
+| steps, endings, parts            | record: TranscriptRecord(steps, endings, parts) (new), in record/transcript-record.ts |
+| stepsOfTurn, endingOfTurn        | move to TranscriptRecord, which holds what they read                               |
+
+Gain, Change: a field added to a step goes in the one group that owns it, not in four nine-argument lists, and each transcript block reads the one group it writes from. Readers change from step.turn to step.position.turn and the like: about 33 sites in src/session and src/testUtils, and transcript-documents.ts's aStep, which gains an optional turn so the tests building turn 1 use it rather than the constructor.
 
 ## StreamMedians, For Sub-spec 5
 

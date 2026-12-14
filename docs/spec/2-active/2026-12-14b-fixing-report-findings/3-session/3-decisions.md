@@ -11,7 +11,9 @@ Requirements decisions are the parent's, D1 to D17 in [../3-decisions.md](../3-d
 
 ### Decisions
 
-### D3.1: Does PanelReducer.reduce split by action family? [open]
+### D3.1: Does PanelReducer.reduce split by action family? [resolved 2026-12-14]
+
+Split by family. The user took the recommendation: the endings' repeat is a real change cost, and two of the five families already have their class.
 
 reduce is one switch over 21 actions, complexity 22. [design/3-panel-state.md](design/3-panel-state.md) splits it into five family reducers behind compiler-checked guards. Scenario: a reader asks what turnCancelled does.
 
@@ -23,9 +25,9 @@ reduce is one switch over 21 actions, complexity 22. [design/3-panel-state.md](d
 | Split          | Three new classes, five guard records; one hop more to reach a single case |
 | Keep, suppress | complexity and length suppressed in sub-spec 6; the five-way repeat stays  |
 
-Recommend splitting: the endings' repeat is a real change cost, and two of the five families already have their class.
+### D3.2: Is the dead instructions channel deleted? [resolved 2026-12-14]
 
-### D3.2: Is the dead instructions channel deleted? [open]
+Deleted. The user chose it, which also approves the seven wiring-line edits beyond the construction sites the design prompt allowed.
 
 InstructionListeners is built in wiring and subscribed by useEngineEvents, but nothing calls its publish: session-progress reports instructions as a step line. Its coverage finding is its untested publish and subscribe. Scenario: a reader traces where an instructions entry comes from.
 
@@ -37,37 +39,27 @@ InstructionListeners is built in wiring and subscribed by useEngineEvents, but n
 | Delete        | Seven wiring lines and one SessionPanel describe deleted; outside the class-reshape remit the prompt gave wiring |
 | Keep and test | A tested channel nothing feeds, which a reader takes for a live path                                             |
 
-Recommend deleting: removing code nothing reaches changes no behaviour, and the reader stops following a dead path.
+### D3.3: Are SessionPanel, the four long hooks and the entry-lines switch suppressed? [resolved 2026-12-14]
 
-### D3.3: Are the remaining long components, hooks and the entry-lines switch suppressed? [open]
+Suppressed, after the build looks for a real seam in each hook. The user took the recommendation.
 
-After the genuine fixes, fourteen functions stay over 20 lines, listed in [design/7-suppressions.md](design/7-suppressions.md). Each is markup, a hook's closure over its refs, or a switch over a union. Scenario: a reader opens InputRow.
+Under D3.8's limits, seven sites stay over, listed with their values in [design/7-suppressions.md](design/7-suppressions.md): SessionPanel at about 76 lines against 60, useEngineEvents, useParkedAnswers, useRecording and useRecordingLevel at 37 to 67 against 20, settle's one parameter write, and the entry-lines switch. Scenario: a reader opens useRecordingLevel.
 
-- Suppress: they read the phase's controls in one function.
-- Split: each region becomes a component called once from one place, taking the parent's state as props.
+- Suppress: they read the meter's refs, effects and frame loop in one closure.
+- Split: the hook becomes two, such as the frame loop and the audio graph's lifecycle, each under 20 lines where the seam allows.
 
-| Option   | Cost                                                                         |
-| -------- | ---------------------------------------------------------------------------- |
-| Suppress | Fourteen comments in sub-spec 6, each with its reason                        |
-| Split    | About fifteen components called once; props re-declare what the parent holds |
+| Option   | Cost                                                                     |
+| -------- | ------------------------------------------------------------------------ |
+| Suppress | Seven comments in sub-spec 6, each with its reason                       |
+| Split    | A design pass over four hooks; a seam that is not there only moves lines |
 
-Recommend suppressing: the split is the requirements' "parts always called once, in order, from one place".
+### D3.4: Are the two record constructors' parameters suppressed? [resolved 2026-12-14]
 
-### D3.4: Are the two record constructors' parameters suppressed? [open]
+Grouped instead, the user's choice. RecordedTurnStep takes a position, its ranges, what was sent and what came back; TranscriptSource takes the session with its settings, the entries, the chat history and the record. Both reach four parameters, so nothing is suppressed. About 33 readers change their path, per [design/4-transcript.md](design/4-transcript.md).
 
-RecordedTurnStep takes nine and TranscriptSource seven. Both are values whose fields are their constructors' parameters. Scenario: a field is added to RecordedTurnStep.
+### D3.5: Are TextDiff's index loops suppressed? [resolved 2026-12-14]
 
-- Suppress: the constructor and the three with methods each gain it, four places, as today.
-- Bundle: an options object, or turn and step as a pair, which no other caller builds or reads together.
-
-| Option   | Cost                                                                      |
-| -------- | ------------------------------------------------------------------------- |
-| Suppress | Two comments in sub-spec 6                                                |
-| Bundle   | Every test constructing a step rewritten; an object over unrelated fields |
-
-Recommend suppressing.
-
-### D3.5: Are TextDiff's index loops suppressed? [open]
+Suppressed. The user took the recommendation.
 
 commonLines, lengthTable and between walk two arrays by index, and the test's longestCommon mirrors the table. Scenario: a reader checks the diff against the textbook algorithm.
 
@@ -81,7 +73,9 @@ commonLines, lengthTable and between walk two arrays by index, and the test's lo
 
 Recommend suppressing.
 
-### D3.6: Are the no-op ref initial values ignored for coverage? [open]
+### D3.6: Are the no-op ref initial values ignored for coverage? [resolved 2026-12-14]
+
+Ignored. The user took the recommendation.
 
 useRecording line 91 and useRecordingLevel line 69 initialise a ref to () => {} and assign the real function on the next line. The initial value never runs. Scenario: a reader asks why the line is uncovered.
 
@@ -95,7 +89,9 @@ useRecording line 91 and useRecordingLevel line 69 initialise a ref to () => {} 
 
 Recommend ignoring.
 
-### D3.7: Are the test cases long by their literals suppressed? [open]
+### D3.7: Are the test cases long by their literals suppressed? [resolved 2026-12-14]
+
+Neither: the user chose fake data builders, per [design/6-test-helpers.md](design/6-test-helpers.md). The Web Audio fakes move to testUtils. One case, transcript-earlier-turns', stays over by its expected output and keeps a suppression.
 
 Ten test functions run 21 to 35 lines because of a fixture or an expected array, listed in [design/6-test-helpers.md](design/6-test-helpers.md). useRecordingLevel.test holds two fake classes the hook builds together. Scenario: a reader checks what a case expects.
 
@@ -109,9 +105,12 @@ Ten test functions run 21 to 35 lines because of a fixture or an expected array,
 
 Recommend suppressing.
 
+### D3.8: How long may a component be? [resolved 2026-12-14]
+
+60 lines for a function in a .tsx file, the user's choice, since markup is long but shallow; complexity stays at 10. Hooks keep 20: they are .ts files, and a new rule forbids defining a use-prefixed function in a .tsx file, so no hook can shelter under the component limit. Both are handed to sub-spec 6 for eslint.report.config.mjs, per [design/7-suppressions.md](design/7-suppressions.md).
+
 ### Assumptions
 
-- Whichever of this sub-spec, sub-spec 1 and sub-spec 5 merges second resolves the import lines the moves change in their files, listed in [7-tasks.md](7-tasks.md) step 1.
+- This sub-spec merges before sub-spec 5, which takes the import-line edits in its files from the merge, as agreed with sub-spec 5's session.
 - Sub-spec 5's C13 calls StreamMedians.describeFigures at transcript/models/stream-medians.ts, as its 2-source-fixes.md names it, checked 2026-12-14.
-- Sub-spec 1's type-aware fallow clears StepRange's and the audio graph's members; any left get a fallow-ignore here.
-- Sub-spec 1's 240-line test limit and its `current` filter (D7, D11) have landed before this build.
+- Sub-spec 1 has landed its 240-line test limit, its `current` filter (D7, D11) and type-aware fallow, which clears StepRange's and the audio graph's members; any left get a fallow-ignore here.

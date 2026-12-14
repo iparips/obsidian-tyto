@@ -5,7 +5,7 @@ updated: 2026-12-14
 
 # Panel State And Session Channels
 
-## PanelReducer, By Action Family (D3.1, Held)
+## PanelReducer, By Action Family (D3.1, Taken)
 
 reduce is one switch over 21 action types, 82 lines, complexity 22. Five of its cases end a turn and each opens with AskedEntries.turnEnded; three hand off to ProgressEntries and two to AskedEntries.
 
@@ -42,7 +42,7 @@ export class TurnEndings {
 
 Gain, Change. What every turn ending does, settling the open choice and question, is written once rather than five times, so a sixth ending cannot forget it. The asked and progress families' cases sit beside the helpers they already call.
 
-What it does not buy: a reader after one case takes one hop more, the guard, than today's search of one switch. That is why the split is held for review rather than built by default. Declined in the decision, the alternative suppresses complexity and length on reduce.
+What it does not buy: a reader after one case takes one hop more, the guard, than today's search of one switch. The user took the split in D3.1 with that cost known.
 
 ## ProgressEntries' Clone
 
@@ -71,7 +71,7 @@ Gain, Find for PanelItems: transcript-turn.ts and useRecordedHistory call PanelI
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | session-listeners.ts holds SessionListeners and Asker       | asker.ts holds Asker; turn-askers-service.ts imports it from there; not exported from the index |
 | TurnSpendReport declared in session-listeners.ts            | deleted; useEngineEvents.ts imports it from models/panel-state instead                          |
-| InstructionListeners, onInstructions, 'instructions' action | deleted if D3.2 is taken                                                                        |
+| InstructionListeners, onInstructions, 'instructions' action | deleted (D3.2)                                                                                  |
 
 TurnSpendReport is D17's duplicate export. Keeping panel-state's copy leaves the declaration with the panel's other report shapes, TurnWaitReport and ProgressLine. The comment on session-listeners' copy moves onto it.
 
