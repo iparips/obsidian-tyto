@@ -17,7 +17,7 @@ type FolderNode = {
   files: FileEntry[]
 }
 export class FolderTree {
-  static build(files: FileEntry[], excludeTests: boolean): FolderNode // rooted at src
+  static build(files: FileEntry[], scope: 'source' | 'test' | 'all'): FolderNode // rooted at src
   static getCell(node: FolderNode | FileEntry, category: Category, window: WindowName): Cell
   static find(root: FolderNode, path: string): FolderNode | FileEntry | null
   static listFiles(node: FolderNode | FileEntry): FileEntry[]
@@ -38,7 +38,7 @@ type PageState = {
   colourBy: CategoryId
   hatchBy: CategoryId | null
   window: WindowName
-  excludeTests: boolean
+  scope: 'source' | 'test' | 'all'
   selected: string
   zoom: string
   sortByValue: boolean

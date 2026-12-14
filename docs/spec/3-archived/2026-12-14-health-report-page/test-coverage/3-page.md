@@ -10,8 +10,8 @@ Tests sit in scripts/report-page/page/tests/. Markers are in [1-index.md](1-inde
 ## FolderTree (Page, new)
 
 ```text
-build(files, excludeTests)
-  [y] drop test files when excludeTests
+build(files, scope)
+  [y] source, test and all scopes each keep their files
   [y] nest each file under its folders, dropping empty ones
   [y] a folder's size sums its children
 getCell(node, category, window)

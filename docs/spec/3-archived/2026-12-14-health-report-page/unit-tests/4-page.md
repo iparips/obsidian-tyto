@@ -13,15 +13,16 @@ scripts/report-page/page/tests/. FileEntry fixtures come from a builder, aFileEn
 
 ```text
 pseudocode
-  keep files, less tests when excludeTests
+  keep the files the scope takes: source, test or all
   nest each under its folders from src down
   a folder's size is the sum of its files' lines
 ```
 
 ```text
 nests src/alpha/beta/one.ts under src, alpha and beta
-excludeTests leaves out test files, and a folder left empty
-excludeTests off keeps them
+leaves out test files, and a folder left empty, in the source scope
+keeps only test files in the test scope
+keeps every file in the all scope
 a folder's size sums every file beneath it
 ```
 

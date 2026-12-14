@@ -118,12 +118,14 @@ fromEslint
 
 ```text
 rank
+  ranks only test files when asked for them
   leaves out test files and files with no findings
   ranks a heavier category above several lighter findings
   breaks a tie by path
   gives each file the priority its score reaches
 score
   raises the cost by a tenth for each commit in the quarter
+  weighs an untested function below low line coverage
   weighs a naming or loop rule below a shape rule
   lists findings heaviest category first, then by line
 ```
@@ -134,5 +136,22 @@ score
 names an input that did not run
 writes one line for a message repeated on several lines
 places a file in the priority its score reaches, and marks an empty one
+ranks test files in a part of their own, numbered with a T
 heads each ranked file with its score and facts
+```
+
+## CoverageGaps.toFindings
+
+```text
+finds nothing where coverage did not run or the file is not in scope
+lists each function no test runs
+lists line coverage under the floor with every uncovered run
+finds nothing for line coverage at the floor
+```
+
+## CoverageSummary, gaps
+
+```text
+findUntestedFunctions names an anonymous function by its line alone
+findUncoveredLines joins uncovered statements with no covered line between them into one run
 ```

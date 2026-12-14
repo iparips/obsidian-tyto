@@ -151,3 +151,16 @@ render(data)
 ```
 
 - priorities-markdown.test.mjs: four tests. The real file was read after a full bun run report on 2026-12-14.
+
+## CoverageGaps (Report, new)
+
+```text
+toFindings(coverage)
+  [y] not run or not in scope: none
+  [y] untested functions
+  [y] low line coverage with runs
+  [y] at the floor: none
+```
+
+- coverage-gaps.test.mjs: four tests. CoverageSummary's two gap finders have a test each in coverage-summary.test.mjs.
+- PriorityRanking gained tests for ranking test files apart and for the untested-function weight; PrioritiesMarkdown one for the test part.

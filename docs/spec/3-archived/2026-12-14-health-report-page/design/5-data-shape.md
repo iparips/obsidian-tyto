@@ -22,7 +22,10 @@ type Cell = { value: number; band: BandLevel } | { state: 'notRun' | 'notInScope
 type Finding = { line: number | null; title: string; message: string; group: string }
 // Counts kept beside the percentage, so the page can combine a folder's files as istanbul does.
 type CoverageMetric = { covered: number; total: number; pct: number }
-type Coverage = Record<'statements' | 'branches' | 'functions' | 'lines', CoverageMetric>
+type Coverage = Record<'statements' | 'branches' | 'functions' | 'lines', CoverageMetric> & {
+  untestedFunctions: { line: number; name: string | null }[] // null for istanbul's anonymous
+  uncoveredLines: [number, number][] // runs, first and last line
+}
 type InputStatus = { ran: boolean; step: string; outcome: string; note: string }
 
 type FileEntry = {
