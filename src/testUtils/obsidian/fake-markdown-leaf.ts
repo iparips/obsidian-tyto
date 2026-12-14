@@ -2,6 +2,12 @@
 // Production calls these members through the WorkspaceLeaf this fake is cast to (D14).
 import { Editor, MarkdownView, TFile } from 'obsidian'
 
+// What a leaf tells the tabs holding it.
+export interface LeafListener {
+  recordLoad(path: string): void
+  recordSave(path: string): void
+}
+
 // One markdown tab, in the two states Obsidian 1.7.2 puts it in. A deferred
 // leaf's view is a stand-in holding neither file nor editor, and loading it
 // replaces that view in place rather than handing back a new leaf.
@@ -15,8 +21,7 @@ export class FakeMarkdownLeaf {
     readonly path: string,
     private editor: Editor,
     private deferred: boolean,
-    private onLoadFn: (path: string) => void,
-    private onSaveFn: (path: string) => void = () => undefined,
+    private listener: LeafListener,
   ) {
     this.view = deferred ? {} : this.loadedView()
   }
@@ -26,7 +31,7 @@ export class FakeMarkdownLeaf {
   }
 
   async loadIfDeferred(): Promise<void> {
-    this.onLoadFn(this.path)
+    this.listener.recordLoad(this.path)
     if (!this.deferred) return
     this.deferred = false
     this.view = this.loadedView()
@@ -40,7 +45,7 @@ export class FakeMarkdownLeaf {
     view.editor = this.editor
     view.save = async () => {
       this.saves += 1
-      this.onSaveFn(this.path)
+      this.listener.recordSave(this.path)
     }
     return view
   }

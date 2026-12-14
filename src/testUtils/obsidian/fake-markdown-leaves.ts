@@ -1,12 +1,12 @@
 import { Editor } from 'obsidian'
 import { FakeEditor } from './fake-editor'
-import { FakeMarkdownLeaf } from './fake-markdown-leaf'
+import { FakeMarkdownLeaf, LeafListener } from './fake-markdown-leaf'
 
 // The markdown tabs a fake workspace holds: which paths are open, which are
 // deferred, and the editor each answers with. A leaf per path is kept rather
 // than rebuilt per call, so a load that mutates a view is visible to the search
 // that re-reads it.
-export class FakeMarkdownLeaves {
+export class FakeMarkdownLeaves implements LeafListener {
   private readonly paths: string[] = []
   private readonly deferred = new Set<string>()
   private readonly editors = new Map<string, Editor>()
@@ -81,7 +81,7 @@ export class FakeMarkdownLeaves {
     return editor
   }
 
-  private recordSave(path: string): void {
+  recordSave(path: string): void {
     const editor = this.fileEditors.get(path)
     if (!editor) return
     this.saveFn(path, editor.content)
@@ -91,18 +91,12 @@ export class FakeMarkdownLeaves {
   private leafOf(path: string): FakeMarkdownLeaf {
     const existing = this.leaves.get(path)
     if (existing) return existing
-    const leaf = new FakeMarkdownLeaf(
-      path,
-      this.editorOf(path),
-      this.deferred.has(path),
-      (p) => this.recordLoad(p),
-      (p) => this.recordSave(p),
-    )
+    const leaf = new FakeMarkdownLeaf(path, this.editorOf(path), this.deferred.has(path), this)
     this.leaves.set(path, leaf)
     return leaf
   }
 
-  private recordLoad(path: string): void {
+  recordLoad(path: string): void {
     this.loaded.push(path)
     this.deferred.delete(path)
   }
