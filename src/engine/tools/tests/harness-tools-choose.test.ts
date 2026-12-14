@@ -6,7 +6,7 @@ import { ChoiceRequest } from '../../waiting/choice-request'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../../testUtils/builders'
 import { aTurnState } from '../../../testUtils/engine/engine-builders'
-import { aHarness } from '../../../testUtils/engine/harness-builder'
+import { aHarness, offeredSchemasOf } from '../../../testUtils/engine/harness-builder'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 const SHOPPING = 'Lists/shopping.md'
@@ -136,7 +136,7 @@ describe('HarnessToolsService', () => {
 
   describe('when search is disabled', () => {
     it('omits choose_note from the schemas when search is disabled', () => {
-      expect(namesOf(toolsOf(false).getToolCallSchemas())).not.toContain('choose_note')
+      expect(namesOf(offeredSchemasOf(toolsOf(false)))).not.toContain('choose_note')
     })
 
     it('refuses the call when search is disabled', async () => {
@@ -155,11 +155,11 @@ describe('HarnessToolsService', () => {
   // that asks.
   describe('when the choosing tool is offered', () => {
     it('offers open_note beside it, since choosing and opening are separate calls', () => {
-      expect(namesOf(toolsOf().getToolCallSchemas())).toContain('open_note')
+      expect(namesOf(offeredSchemasOf(toolsOf()))).toContain('open_note')
     })
 
     it('offers choose_note when the vault asks which note', () => {
-      expect(namesOf(toolsOf().getToolCallSchemas())).toContain('choose_note')
+      expect(namesOf(offeredSchemasOf(toolsOf()))).toContain('choose_note')
     })
   })
 })
@@ -167,4 +167,4 @@ describe('HarnessToolsService', () => {
 const EIGHT = Array.from({ length: 8 }, (_, index) => `Journal/note-${index}.md`)
 const NINE = Array.from({ length: 9 }, (_, index) => `Journal/note-${index}.md`)
 
-const namesOf = (schemas: { name: string }[]) => schemas.map((schema) => schema.name)
+const namesOf = (schemas: readonly { name: string }[]) => schemas.map((schema) => schema.name)

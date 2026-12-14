@@ -7,7 +7,7 @@ import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../../testUtils/builders'
 import { ToolCall } from '../../../model/providers/models/tool-call'
 import { aTurnState } from '../../../testUtils/engine/engine-builders'
-import { aHarness } from '../../../testUtils/engine/harness-builder'
+import { aHarness, offeredSchemasOf } from '../../../testUtils/engine/harness-builder'
 
 // Friday 2026-09-11, the day of the reported turn.
 const FRIDAY = new Date(2026, 8, 11)
@@ -40,7 +40,7 @@ describe('HarnessToolsService', () => {
     toolsOf(searchEnabled).execute(aToolCall('resolve_date', { phrase }), turn)
 
   const namesOf = (tools: HarnessToolsService) =>
-    tools.getToolCallSchemas().map((schema) => schema.name)
+    offeredSchemasOf(tools).map((schema) => schema.name)
 
   describe('when a date phrase is resolved', () => {
     it('answers with the date, the weekday and the week the phrase named', async () => {

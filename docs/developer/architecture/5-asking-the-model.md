@@ -18,7 +18,7 @@ constructing what does not, so the turn-scoped boundary is one class.
 | SessionRepository          | Session | The chat history as turns, each with its ending |
 | CurrentTurnRepository      | Turn    | Target note, skills, AGENTS.md chain            |
 | TurnCancellationController | Turn    | The abort signal the provider takes             |
-| HarnessToolsService        | Session | Tool schemas, allowed commands                  |
+| HarnessToolsService        | Session | The model capabilities                          |
 | ChatProvider               | Session | The completion itself                           |
 
 Only the history and the harness reach are session-scoped. An editor handle
@@ -39,6 +39,7 @@ sequenceDiagram
     participant System as SystemPrompt [Model Prompt]
     participant Messages as Date Budget and Note messages [Model Prompt]
     participant Harness as HarnessToolsService [Engine Tools]
+    participant Catalogue as ToolCatalogue [Engine Tools]
     participant Caller as ModelCaller [Engine Turn]
     participant Provider as ChatProvider [Model Providers]
 
@@ -56,9 +57,9 @@ sequenceDiagram
     Request->>CurrentTurn: targetNote
     Request->>CurrentTurn: skills
     Request->>CurrentTurn: agentMdChain
-    Request->>Harness: allowedCommands
+    Request->>Harness: buildCapabilities(skills)
     Request-->>Model: ModelRequest
-    Note over Model,Request: They travel as one ModelRequest with the budget, not as seven arguments
+    Note over Model,Request: One ModelRequest of four parts: capabilities, AGENTS.md chain, step context and history
 
     Note over Model,Provider: BUILD THE MESSAGES
     Model->>Prompt: build(ModelRequest)
@@ -76,12 +77,12 @@ sequenceDiagram
     Note over Model,Prompt: Named parts, so a recorded step says which message was which
 
     Note over Model,Provider: CALL OUT
-    Model->>Request: getToolSchemas
-    Request->>Harness: getToolCallSchemas(definesSkills)
-    Note over Request,Harness: Fixed for the turn, so no tool drops out part way through
+    Model->>Catalogue: offer(capabilities, toolChoice)
+    Catalogue-->>Model: OfferedTools
+    Note over Model,Catalogue: Fixed for the turn, so no tool drops out part way through
     Model->>Cancel: signal
-    Model->>Caller: call(messages, tools, signal, toolChoice)
-    Caller->>Provider: complete(messages, schemas, signal, stopwatch, toolChoice)
+    Model->>Caller: call(messages, offered, signal)
+    Caller->>Provider: complete(messages, offered, signal, stopwatch)
     Note over Caller,Provider: A ReplyStopwatch per call, told as each chunk arrives
     Provider-->>Caller: Outcome of ChatTurn
     Caller-->>Model: Outcome of ChatTurn

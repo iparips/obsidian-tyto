@@ -97,7 +97,7 @@ describe('EditEngine', () => {
 
       await f.engineOf([], false).processUtterance('edit')
 
-      expect(f.completeFn.mock.calls[0][1].map((schema) => schema.name)).toEqual([
+      expect(f.completeFn.mock.calls[0][1].schemas.map((schema) => schema.name)).toEqual([
         'replace_text',
         'insert_text',
         'insert_at',

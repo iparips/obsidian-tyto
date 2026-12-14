@@ -1,11 +1,10 @@
 import { ToolCall } from '../../model/providers/models/tool-call'
-import { ToolSchema, Today } from '../../model'
+import { ModelCapabilities, Today } from '../../model'
 import { ObsidianCommandRunner, ObsidianCommandCatalogue } from '../../commands'
 import { NoteReader } from '../../search'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NotesOpenedCounter } from '../turn/repositories/notes-opened-counter'
-import { AllowedObsidianCommand } from '../../commands/models/allowed-obsidian-command'
-import { ToolCatalogue } from './schemas/tool-catalogue'
+import { Skill } from '../../skills'
 import { HarnessToolOutcome, Refusal, TurnState } from './outcomes/harness-tool-outcome'
 import { ObsidianCommandRan, NoteOpenRequested } from './outcomes/harness-tool-outcomes'
 import { SearchToolsService } from './search-tools-service'
@@ -33,14 +32,6 @@ export class HarnessToolsService {
     this.noteReadToolService = new NoteReadToolService(noteReader, targetNoteWriter)
   }
 
-  allowedCommands(): readonly AllowedObsidianCommand[] {
-    return this.commandCatalogue.resolve()
-  }
-
-  hasWhitelistedCommands(): boolean {
-    return this.allowedCommands().length > 0
-  }
-
   hasSearchEnabled(): boolean {
     return this.searchEnabled
   }
@@ -49,14 +40,10 @@ export class HarnessToolsService {
     return this.dateToolService.today()
   }
 
-  // The offered set is fixed for a turn: one budget bounds the cost, so no tool
-  // drops out part way through and a model never sees the list change under it.
-  getToolCallSchemas(skillsExist = false): ToolSchema[] {
-    return ToolCatalogue.forCapabilities(
-      this.hasWhitelistedCommands(),
-      this.searchEnabled,
-      skillsExist,
-    )
+  // The command catalogue is resolved once per call, so the prompt and the tool
+  // list a step is sent are built from the same commands.
+  buildCapabilities(skills: readonly Skill[]): ModelCapabilities {
+    return new ModelCapabilities(this.commandCatalogue.resolve(), this.searchEnabled, skills)
   }
 
   // A disabled flow refuses here as well as being absent from the schemas, so

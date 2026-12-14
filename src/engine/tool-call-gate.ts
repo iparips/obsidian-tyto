@@ -8,6 +8,7 @@ import { CurrentTurnRepository } from './turn/repositories/current-turn-reposito
 import { TurnProgressPublisher } from './turn-progress-publisher'
 import { ProgressLine } from './progress-line'
 import { TOOL_SCHEMAS } from './tools/schemas/tool-schemas'
+import { ToolCatalogue } from './tools/schemas/tool-catalogue'
 import { RequiredArgumentsChecker } from './argument-checking/required-arguments-checker'
 
 // Long enough to carry any real tool name, short enough that a reasoning
@@ -63,9 +64,10 @@ export class ToolCallGate {
   // What this turn was actually sent, so the refusal lists the tools the model
   // can act on rather than every name the catalogue defines.
   private offeredToolNames(): string[] {
-    return this.harnessToolsService
-      .getToolCallSchemas(this.currentTurnRepository.definesSkills())
-      .map((schema) => schema.name)
+    const skills = this.currentTurnRepository.skills()
+    return ToolCatalogue.offer(this.harnessToolsService.buildCapabilities(skills)).schemas.map(
+      (schema) => schema.name,
+    )
   }
 
   // A tool run on a missing argument reads it as "undefined" and reports on

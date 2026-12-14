@@ -5,7 +5,7 @@ import { TurnState } from '../outcomes/harness-tool-outcome'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { ToolCall } from '../../../model/providers/models/tool-call'
 import { aTurnState } from '../../../testUtils/engine/engine-builders'
-import { aHarness } from '../../../testUtils/engine/harness-builder'
+import { aHarness, offeredSchemasOf } from '../../../testUtils/engine/harness-builder'
 
 const JOURNAL = '1 - Journal/Weekly/Week-35/04-09-Fri.md'
 
@@ -57,11 +57,9 @@ describe('HarnessToolsService listing tags', () => {
     })
 
     it('omits list_tags from the schemas, so it is absent as well as refused', () => {
-      expect(
-        toolsOf(false)
-          .getToolCallSchemas()
-          .map((schema) => schema.name),
-      ).not.toContain('list_tags')
+      expect(offeredSchemasOf(toolsOf(false)).map((schema) => schema.name)).not.toContain(
+        'list_tags',
+      )
     })
   })
 

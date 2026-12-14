@@ -139,12 +139,10 @@ describe('ConversationTurnRunner endings', () => {
     const SUMMARY_REQUEST = 20
     const SUMMARY = 'Added five items to note.md. Raise Turn step budget to 30 to finish.'
 
-    // The one stub that reads the tool choice, so ChatProvider.complete's five
+    // The one stub that reads the tool choice, so ChatProvider.complete's
     // parameters are spelt out once.
     const answeringByToolChoice = (answerFn: (toolChoice?: ToolChoice) => Outcome<ChatTurn>) =>
-      complete.mockImplementation(async (_messages, _tools, _signal, _listener, toolChoice) =>
-        answerFn(toolChoice),
-      )
+      complete.mockImplementation(async (_messages, offered) => answerFn(offered.choice))
 
     const spendsTheBudgetThenAnswers = (summaryAnswer: Outcome<ChatTurn>) =>
       answeringByToolChoice((toolChoice) =>
@@ -160,13 +158,16 @@ describe('ConversationTurnRunner endings', () => {
       })
 
       it('sends tool choice none, with the turn tools still listed', () => {
-        const [, tools, , , toolChoice] = complete.mock.calls[SUMMARY_REQUEST]
+        const [, offered] = complete.mock.calls[SUMMARY_REQUEST]
 
-        expect([tools, toolChoice]).toEqual([complete.mock.calls[0][1], 'none'])
+        expect([offered.schemas, offered.choice]).toEqual([
+          complete.mock.calls[0][1].schemas,
+          'none',
+        ])
       })
 
       it('sends tool choice auto on an ordinary turn step', () => {
-        expect(complete.mock.calls[0][4]).toBe('auto')
+        expect(complete.mock.calls[0][1].choice).toBe('auto')
       })
 
       it('sends the budget message with no calls left', () => {

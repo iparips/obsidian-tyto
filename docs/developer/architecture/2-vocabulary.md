@@ -122,14 +122,16 @@ Exhausted and Stuck are recorded apart. A turn that runs out asks the model once
 
 ## Words this file settles
 
-| Concept                            | Word          | Not                                 |
-| ---------------------------------- | ------------- | ----------------------------------- |
-| One utterance and its consequences | Turn          | Conversation turn, in prose         |
-| One model call                     | Turn step     | Iteration, step                     |
-| One line of the panel's list       | Progress line | Turn step, panel step, step         |
-| The entry collecting those lines   | progress      | steps                               |
-| The note a turn writes to          | Target        | Bound note, open note, current note |
-| The session moving note            | Retarget      | Rebind, note change                 |
+| Concept                                                                         | Word               | Not                                 |
+| ------------------------------------------------------------------------------- | ------------------ | ----------------------------------- |
+| One utterance and its consequences                                              | Turn               | Conversation turn, in prose         |
+| One model call                                                                  | Turn step          | Iteration, step                     |
+| One line of the panel's list                                                    | Progress line      | Turn step, panel step, step         |
+| The entry collecting those lines                                                | progress           | steps                               |
+| The note a turn writes to                                                       | Target             | Bound note, open note, current note |
+| The session moving note                                                         | Retarget           | Rebind, note change                 |
+| What this vault lets the model do this turn: allowed commands, search, skills   | Model capabilities | Tool capabilities, capabilities     |
+| Where the turn stands at one turn step: target note, turn number, today, budget | Step context       | Turn context, turn metadata         |
 
 ## References
 

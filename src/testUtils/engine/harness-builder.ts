@@ -1,4 +1,6 @@
 import { App } from 'obsidian'
+import { ToolCatalogue } from '../../engine/tools/schemas/tool-catalogue'
+import { ToolSchema } from '../../model'
 import { HarnessToolsService } from '../../engine/tools/harness-tools-service'
 import { SearchToolsService } from '../../engine/tools/search-tools-service'
 import { DateToolService } from '../../engine/tools/date-tool-service'
@@ -84,3 +86,7 @@ export const noHarness = (): HarnessToolsService => aHarness({ searchEnabled: fa
 // Search on, over the given vault, for a test that drives a lookup tool
 // through a whole turn rather than only the edit tools.
 export const aSearchingHarness = (vault: FakeVault): HarnessToolsService => aHarness({ vault })
+
+// The schemas a turn defining no skills is offered, as ModelService builds them.
+export const offeredSchemasOf = (tools: HarnessToolsService): readonly ToolSchema[] =>
+  ToolCatalogue.offer(tools.buildCapabilities([])).schemas

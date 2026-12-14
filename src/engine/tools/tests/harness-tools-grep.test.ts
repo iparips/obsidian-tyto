@@ -4,7 +4,7 @@ import { TurnState } from '../outcomes/harness-tool-outcome'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../../testUtils/builders'
 import { aTurnState } from '../../../testUtils/engine/engine-builders'
-import { aHarness } from '../../../testUtils/engine/harness-builder'
+import { aHarness, offeredSchemasOf } from '../../../testUtils/engine/harness-builder'
 
 const QUOTE = 'Quotes/roofing.md'
 
@@ -26,7 +26,7 @@ describe('HarnessToolsService', () => {
     toolsOf().execute(aToolCall('grep_notes', { pattern, ...args }), turn)
 
   const namesOf = (tools: HarnessToolsService) =>
-    tools.getToolCallSchemas().map((schema) => schema.name)
+    offeredSchemasOf(tools).map((schema) => schema.name)
 
   describe('when a grep matches notes', () => {
     it('runs a grep when grep_notes is called, naming the note and its count', async () => {

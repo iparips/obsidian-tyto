@@ -1,4 +1,10 @@
-import { ToolParameters, ToolSchema } from '../../../model'
+import {
+  ModelCapabilities,
+  OfferedTools,
+  ToolChoice,
+  ToolParameters,
+  ToolSchema,
+} from '../../../model'
 import {
   ANSWER_FROM_SEARCH,
   APPLICABLE_SKILLS,
@@ -22,17 +28,23 @@ import { TOOL_SCHEMAS } from './tool-schemas'
 // a vault allowing no commands and disabling search is offered the release 3
 // tools exactly (NFR8).
 export class ToolCatalogue {
-  static forCapabilities(
-    commandsAllowed: boolean,
-    searchEnabled: boolean,
-    // What decides whether the guarded schemas carry applicable_skills, so a
-    // vault defining none sees the release 3 schemas unchanged. Which tools are
-    // offered no longer turns on it.
-    skillsExist = false,
-  ): ToolSchema[] {
+  // The offered set is fixed for a turn: one budget bounds the cost, so no tool
+  // drops out part way through and a model never sees the list change under it.
+  static offer(capabilities: ModelCapabilities, choice: ToolChoice = 'auto'): OfferedTools {
+    return OfferedTools.of(ToolCatalogue.buildSchemas(capabilities), choice)
+  }
+
+  // Whether the vault defines skills decides whether the guarded schemas carry
+  // applicable_skills, so a vault defining none sees the release 3 schemas
+  // unchanged. Which tools are offered no longer turns on it.
+  private static buildSchemas(capabilities: ModelCapabilities): ToolSchema[] {
+    const { searchEnabled } = capabilities
+    const commandsAllowed = capabilities.hasCommands()
     return TOOL_SCHEMAS.filter((schema) =>
       ToolCatalogue.isOffered(schema.name, commandsAllowed, searchEnabled),
-    ).map((schema) => (skillsExist ? ToolCatalogue.buildSchemaDeclaringSkills(schema) : schema))
+    ).map((schema) =>
+      capabilities.definesSkills() ? ToolCatalogue.buildSchemaDeclaringSkills(schema) : schema,
+    )
   }
 
   // Added only where the vault defines skills, so a vault defining none is

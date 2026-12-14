@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { TOOL_SCHEMAS } from '../tool-schemas'
 import { ToolCatalogue } from '../tool-catalogue'
-import { ToolSchema } from '../../../../model'
+import { ModelCapabilities, ToolSchema } from '../../../../model'
+import { AllowedObsidianCommand } from '../../../../commands/models/allowed-obsidian-command'
+import { Skill } from '../../../../skills'
+
+// One allowed command, so the command tools are offered as they were before.
+const capabilitiesOf = (searchEnabled: boolean, skillsExist: boolean) =>
+  new ModelCapabilities(
+    [new AllowedObsidianCommand('daily-notes', 'Open today')],
+    searchEnabled,
+    skillsExist ? [new Skill('journal', 'Writes the daily note.', 'Skills/journal.md')] : [],
+  )
 
 const schemaFor = (name: string, skillsExist: boolean): ToolSchema =>
-  ToolCatalogue.forCapabilities(true, true, skillsExist).find(
+  ToolCatalogue.offer(capabilitiesOf(true, skillsExist)).schemas.find(
     (schema) => schema.name === name,
   ) as ToolSchema
 
@@ -15,7 +25,7 @@ const sortFieldsOf = (name: string): unknown =>
   (schemaFor(name, false).parameters.properties.sort as { enum: string[] }).enum
 
 const namesOffered = (searchEnabled: boolean) =>
-  ToolCatalogue.forCapabilities(true, searchEnabled, false).map((schema) => schema.name)
+  ToolCatalogue.offer(capabilitiesOf(searchEnabled, false)).schemas.map((schema) => schema.name)
 
 describe('ToolCatalogue', () => {
   describe('when searching is on', () => {
@@ -126,6 +136,19 @@ describe('ToolCatalogue', () => {
       expect(Object.keys(schemaFor('insert_at', false).parameters.properties)).toEqual([
         'location',
         'content',
+      ])
+    })
+  })
+
+  describe('when the tools are offered with none callable', () => {
+    it('carries the choice beside the same schemas', () => {
+      const capabilities = capabilitiesOf(true, false)
+
+      const offered = ToolCatalogue.offer(capabilities, 'none')
+
+      expect([offered.schemas, offered.choice]).toEqual([
+        ToolCatalogue.offer(capabilities).schemas,
+        'none',
       ])
     })
   })

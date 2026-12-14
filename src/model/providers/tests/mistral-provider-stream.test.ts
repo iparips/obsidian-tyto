@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MistralProvider } from '../mistral-provider'
+import { OfferedTools } from '../models/offered-tools'
 import { Outcomes } from '../../../shared/models/outcome'
 import { ChatMessage } from '../models/chat-message'
 import { TokenUsage } from '../models/token-usage'
@@ -33,7 +34,7 @@ describe('MistralProvider', () => {
 
   describe('when the chat reply streams', () => {
     const complete = (listener?: ChatStreamListener) =>
-      provider.complete([ChatMessage.user('hi')], TOOLS, undefined, listener)
+      provider.complete([ChatMessage.user('hi')], OfferedTools.of(TOOLS), undefined, listener)
 
     const replyText = async (listener?: ChatStreamListener) => {
       const outcome = await complete(listener)

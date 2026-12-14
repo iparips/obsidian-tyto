@@ -16,21 +16,22 @@ export class PromptFactory {
     return new ModelRequestParts(
       SystemPrompt.build(
         request.agentsMdChain,
-        request.allowedCommands,
-        request.skills,
-        request.searchEnabled,
+        request.capabilities.commands,
+        request.capabilities.skills,
+        request.capabilities.searchEnabled,
       ),
       // Today is read per call rather than per session, so a turn running past
       // midnight resolves against the day it is on.
-      DateMessage.build(request.today),
+      DateMessage.build(request.step.today),
       PromptFactory.sessionTarget(request),
-      BudgetMessage.build(request.budget),
+      BudgetMessage.build(request.step.budget),
     )
   }
 
   private static sessionTarget(request: ModelRequest): ChatMessage {
-    return request.note
-      ? NoteContextMessage.build(request.note, request.turnNumber)
-      : NoNoteBoundMessage.build(request.hasCommands(), request.searchEnabled)
+    const { capabilities, step } = request
+    return step.note
+      ? NoteContextMessage.build(step.note, step.turnNumber)
+      : NoNoteBoundMessage.build(capabilities.hasCommands(), capabilities.searchEnabled)
   }
 }

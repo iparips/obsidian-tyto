@@ -4,7 +4,7 @@ import { TurnState } from '../outcomes/harness-tool-outcome'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../../testUtils/builders'
 import { aTurnState } from '../../../testUtils/engine/engine-builders'
-import { aHarness } from '../../../testUtils/engine/harness-builder'
+import { aHarness, offeredSchemasOf } from '../../../testUtils/engine/harness-builder'
 
 const WEEK = '1 - Journal/Weekly/Week-35'
 const FRIDAY = `${WEEK}/04-09-Fri.md`
@@ -26,7 +26,7 @@ describe('HarnessToolsService', () => {
     toolsOf().execute(aToolCall('glob_notes', { pattern, ...args }), turn)
 
   const namesOf = (tools: HarnessToolsService) =>
-    tools.getToolCallSchemas().map((schema) => schema.name)
+    offeredSchemasOf(tools).map((schema) => schema.name)
 
   describe('when a glob matches notes', () => {
     it('runs a glob when glob_notes is called, listing one path per line', async () => {

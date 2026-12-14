@@ -2,6 +2,7 @@ import { Attempt, Outcome } from '../../shared/models/outcome'
 import { ChatMessage } from './models/chat-message'
 import { ChatTurn } from './models/chat-turn'
 import { ToolCall } from './models/tool-call'
+import { OfferedTools } from './models/offered-tools'
 
 export interface TranscriptionProvider {
   // No signal, so an Attempt: a cancel discards the recording before it is sent.
@@ -23,14 +24,13 @@ export interface ChatProvider {
   // The signal is optional so a caller with nothing to cancel stays unchanged.
   complete(
     messages: ChatMessage[],
-    tools: ToolSchema[],
+    offered: OfferedTools,
     signal?: AbortSignal,
     listener?: ChatStreamListener,
-    toolChoice?: ToolChoice,
   ): Promise<Outcome<ChatTurn>>
 }
 
-export { ChatMessage, ChatTurn, ToolCall }
+export { ChatMessage, ChatTurn, OfferedTools, ToolCall }
 
 export interface ToolSchema {
   name: string

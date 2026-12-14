@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { PromptFactory } from '../prompt-factory'
 import { ModelRequest } from '../../model-request'
+import { ModelCapabilities } from '../../model-capabilities'
+import { StepContext } from '../../step-context'
 import { Today } from '../../today'
 import { AgentsMdChain } from '../../../agents'
 import { DateMessage } from '../date-message'
@@ -11,7 +13,12 @@ import { aTurnBudget } from '../../../testUtils/builders'
 import { EarlierTurnsSection } from '../system-prompt-sections/earlier-turns-section'
 
 const aRequest = (today?: Today, budget: TurnBudget = aTurnBudget()): ModelRequest =>
-  new ModelRequest(null, [], new AgentsMdChain([]), [], [], false, 1, today, budget)
+  new ModelRequest(
+    new ModelCapabilities([], false, []),
+    new AgentsMdChain([]),
+    new StepContext(null, 1, today, budget),
+    [],
+  )
 
 describe('PromptFactory', () => {
   describe('build', () => {

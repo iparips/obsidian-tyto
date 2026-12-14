@@ -1,7 +1,7 @@
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
 import { StreamTiming } from '../../model/providers/models/stream-timing'
-import { ChatProvider, ToolChoice, ToolSchema } from '../../model'
+import { ChatProvider, OfferedTools } from '../../model'
 import { Outcome } from '../../shared/models/outcome'
 import { TranscriptWriter } from '../transcript-writing/transcript-writer'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
@@ -20,14 +20,13 @@ export class ModelCaller {
 
   async call(
     messages: ChatMessage[],
-    tools: ToolSchema[],
+    offered: OfferedTools,
     signal: AbortSignal,
-    toolChoice: ToolChoice,
   ): Promise<Outcome<ChatTurn>> {
     this.turnProgressPublisher.publishModelCallStarted()
     const startedAtMs = this.nowMsFn()
     const stopwatch = new ReplyStopwatch(this.nowMsFn)
-    const answer = await this.modelProvider.complete(messages, tools, signal, stopwatch, toolChoice)
+    const answer = await this.modelProvider.complete(messages, offered, signal, stopwatch)
     const durationMs = this.nowMsFn() - startedAtMs
     this.recordCallEnded(durationMs, answer, stopwatch.getTiming())
     this.turnProgressPublisher.publishModelCallEnded(durationMs)

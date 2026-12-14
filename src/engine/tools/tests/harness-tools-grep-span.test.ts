@@ -5,7 +5,7 @@ import { DailyNoteFormat } from '../../../search'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../../testUtils/builders'
 import { aTurnState } from '../../../testUtils/engine/engine-builders'
-import { aHarness } from '../../../testUtils/engine/harness-builder'
+import { aHarness, offeredSchemasOf } from '../../../testUtils/engine/harness-builder'
 
 const FORMAT = new DailyNoteFormat('[Week-]WW/MM-DD-ddd')
 const CURRENT = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
@@ -141,9 +141,7 @@ describe('HarnessToolsService span grep', () => {
 
   describe('when the grep_notes schema is offered', () => {
     it('declares from and to as strings, neither required', () => {
-      const schema = toolsOf()
-        .getToolCallSchemas()
-        .find((offered) => offered.name === 'grep_notes')
+      const schema = offeredSchemasOf(toolsOf()).find((offered) => offered.name === 'grep_notes')
 
       const { from, to } = schema?.parameters.properties ?? {}
 

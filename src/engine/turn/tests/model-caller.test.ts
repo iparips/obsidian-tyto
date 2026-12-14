@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { Outcomes } from '../../../shared/models/outcome'
-import { ChatProvider } from '../../../model'
+import { ChatProvider, OfferedTools } from '../../../model'
 import { TokenUsage } from '../../../model/providers/models/token-usage'
 import { NoChunkArrived } from '../../../model/providers/models/stream-timing'
 import { aClock, aTextTurn } from '../../../testUtils/builders'
@@ -30,7 +30,8 @@ describe('ModelCaller', () => {
     )
   })
 
-  const call = (signal = new AbortController().signal) => caller.call([], [], signal, 'none')
+  const call = (signal = new AbortController().signal) =>
+    caller.call([], OfferedTools.of([], 'none'), signal)
 
   describe('when the provider answers', () => {
     beforeEach(() => {
@@ -58,7 +59,12 @@ describe('ModelCaller', () => {
 
       await call(signal)
 
-      expect(complete).toHaveBeenCalledExactlyOnceWith([], [], signal, expect.anything(), 'none')
+      expect(complete).toHaveBeenCalledExactlyOnceWith(
+        [],
+        OfferedTools.of([], 'none'),
+        signal,
+        expect.anything(),
+      )
     })
   })
 

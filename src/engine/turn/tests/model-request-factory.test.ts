@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import { AgentsMdChain } from '../../../agents'
-import { Skill } from '../../../skills'
 import { aTurnBudget } from '../../../testUtils/builders'
 import { aHarness } from '../../../testUtils/engine/harness-builder'
 import { FakeEditor } from '../../../testUtils/obsidian/fake-editor'
@@ -36,7 +35,7 @@ describe('ModelRequestFactory', () => {
 
         const request = await factory.build(aTurnBudget(), [])
 
-        expect(request.note).toBeNull()
+        expect(request.step.note).toBeNull()
       })
     })
 
@@ -54,21 +53,6 @@ describe('ModelRequestFactory', () => {
         await new ModelRequestFactory(repository, aHarness(), writer).build(aTurnBudget(), [])
 
         expect(getDetails).toHaveBeenCalledExactlyOnceWith(note, true)
-      })
-    })
-  })
-
-  describe('getToolSchemas', () => {
-    describe('when the vault defines skills', () => {
-      it('offers the guarded schemas carrying applicable_skills', () => {
-        const repository = new CurrentTurnRepository(new NoNoteBound(), [
-          new Skill('journal', 'Writes the daily note.', 'Skills/journal.md'),
-        ])
-        const factory = new ModelRequestFactory(repository, aHarness(), aWriterReturning().writer)
-
-        const grep = factory.getToolSchemas().find((schema) => schema.name === 'grep_notes')
-
-        expect(grep?.parameters.required).toContain('applicable_skills')
       })
     })
   })

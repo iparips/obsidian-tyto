@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TurnDriver } from '../turn-driver'
 import { SampleVault } from '../../vault/sample-vault'
-import { ChatMessage, ChatProvider, ChatTurn, ToolSchema } from '../../../../model/providers/types'
+import { ChatMessage, ChatProvider, ChatTurn } from '../../../../model/providers/types'
 import { Outcomes } from '../../../../shared/models/outcome'
 import { aTextTurn, aToolCall, aToolTurn } from '../../../builders'
 import { anEvalCase } from '../../eval-case-builder'
@@ -54,7 +54,7 @@ describe('TurnDriver', () => {
 
   const sentAt = (call: number): ChatMessage[] => complete.mock.calls[call][0]
   const toolsAt = (call: number): string[] =>
-    (complete.mock.calls[call][1] as ToolSchema[]).map((schema) => schema.name)
+    complete.mock.calls[call][1].schemas.map((schema) => schema.name)
   const systemPromptAt = (call: number): string => sentAt(call)[0].content
 
   describe('drive', () => {

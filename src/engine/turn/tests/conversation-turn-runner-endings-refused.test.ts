@@ -58,7 +58,7 @@ describe('ConversationTurnRunner endings', () => {
 
       await engine.processUtterance('hello')
 
-      expect(complete.mock.calls.map((call) => call[4])).toEqual(['auto'])
+      expect(complete.mock.calls.map((call) => call[1].choice)).toEqual(['auto'])
     })
   })
 

@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { RetryingChatProvider } from '../retrying-chat-provider'
-import { ChatProvider, ChatStreamListener, ChatTurn } from '../../../../model/providers/types'
+import {
+  ChatProvider,
+  ChatStreamListener,
+  ChatTurn,
+  OfferedTools,
+} from '../../../../model/providers/types'
 import { Outcome, Outcomes } from '../../../../shared/models/outcome'
 import { aTextTurn } from '../../../builders'
 
@@ -23,7 +28,7 @@ describe('RetryingChatProvider', () => {
       const outcome = await new RetryingChatProvider(
         { complete: answering(SUCCESS) },
         waitFn,
-      ).complete([], [])
+      ).complete([], OfferedTools.of([]))
 
       expect(waitFn).not.toHaveBeenCalled()
       expect(outcome).toBe(SUCCESS)
@@ -35,7 +40,7 @@ describe('RetryingChatProvider', () => {
       const outcome = await new RetryingChatProvider(
         { complete: answering(failed(429), SUCCESS) },
         waitFn,
-      ).complete([], [])
+      ).complete([], OfferedTools.of([]))
 
       expect(waitFn).toHaveBeenCalledWith(2000)
       expect(outcome).toBe(SUCCESS)
@@ -45,7 +50,7 @@ describe('RetryingChatProvider', () => {
       const outcome = await new RetryingChatProvider(
         { complete: answering(failed(500), SUCCESS) },
         () => Promise.resolve(),
-      ).complete([], [])
+      ).complete([], OfferedTools.of([]))
 
       expect(outcome).toBe(SUCCESS)
     })
@@ -53,7 +58,10 @@ describe('RetryingChatProvider', () => {
     it('returns a 400 at once, since a retry cannot fix the request', async () => {
       const complete = answering(failed(400), SUCCESS)
 
-      await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete([], [])
+      await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete(
+        [],
+        OfferedTools.of([]),
+      )
 
       expect(complete).toHaveBeenCalledTimes(1)
     })
@@ -65,7 +73,7 @@ describe('RetryingChatProvider', () => {
       const outcome = await new RetryingChatProvider(
         { complete: answering(failed(429), failed(429), failed(429), last) },
         waitFn,
-      ).complete([], [])
+      ).complete([], OfferedTools.of([]))
 
       expect(waitFn.mock.calls).toEqual([[2000], [4000], [8000]])
       expect(outcome).toBe(last)
@@ -74,7 +82,10 @@ describe('RetryingChatProvider', () => {
     it('returns a cancelled outcome at once', async () => {
       const complete = answering(Outcomes.cancelled('chat'), SUCCESS)
 
-      await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete([], [])
+      await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete(
+        [],
+        OfferedTools.of([]),
+      )
 
       expect(complete).toHaveBeenCalledTimes(1)
     })
@@ -85,15 +96,12 @@ describe('RetryingChatProvider', () => {
 
         await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete(
           [],
-          [],
-          undefined,
-          undefined,
-          'none',
+          OfferedTools.of([], 'none'),
         )
 
         expect(complete.mock.calls).toEqual([
-          [[], [], undefined, undefined, 'none'],
-          [[], [], undefined, undefined, 'none'],
+          [[], OfferedTools.of([], 'none'), undefined, undefined],
+          [[], OfferedTools.of([], 'none'), undefined, undefined],
         ])
       })
     })
@@ -106,12 +114,12 @@ describe('RetryingChatProvider', () => {
 
         await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete(
           [],
-          [],
+          OfferedTools.of([]),
           undefined,
           LISTENER,
         )
 
-        expect(complete.mock.calls).toEqual([[[], [], undefined, LISTENER, undefined]])
+        expect(complete.mock.calls).toEqual([[[], OfferedTools.of([]), undefined, LISTENER]])
       })
 
       it('passes it to each retry', async () => {
@@ -119,12 +127,12 @@ describe('RetryingChatProvider', () => {
 
         await new RetryingChatProvider({ complete }, () => Promise.resolve()).complete(
           [],
-          [],
+          OfferedTools.of([]),
           undefined,
           LISTENER,
         )
 
-        expect(complete.mock.calls[1]).toEqual([[], [], undefined, LISTENER, undefined])
+        expect(complete.mock.calls[1]).toEqual([[], OfferedTools.of([]), undefined, LISTENER])
       })
     })
   })

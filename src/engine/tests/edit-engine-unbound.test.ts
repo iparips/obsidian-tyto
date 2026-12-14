@@ -126,7 +126,7 @@ describe('EditEngine', () => {
 
       await engineOf().processUtterance('what is in my vault')
 
-      expect(complete.mock.calls[0][1].map((schema) => schema.name)).toContain('insert_at')
+      expect(complete.mock.calls[0][1].schemas.map((schema) => schema.name)).toContain('insert_at')
     })
 
     it('answers from a listing when no note is open', async () => {

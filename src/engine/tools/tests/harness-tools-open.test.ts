@@ -6,7 +6,7 @@ import { MatchTally, SearchHit } from '../../../search'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../../testUtils/builders'
 import { aTurnState } from '../../../testUtils/engine/engine-builders'
-import { aHarness } from '../../../testUtils/engine/harness-builder'
+import { aHarness, offeredSchemasOf } from '../../../testUtils/engine/harness-builder'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 
@@ -125,11 +125,9 @@ describe('HarnessToolsService', () => {
 
   describe('when search is disabled', () => {
     it('omits open_note from the schemas when search is disabled', () => {
-      expect(
-        toolsOf(false)
-          .getToolCallSchemas()
-          .map((schema) => schema.name),
-      ).not.toContain('open_note')
+      expect(offeredSchemasOf(toolsOf(false)).map((schema) => schema.name)).not.toContain(
+        'open_note',
+      )
     })
 
     it('refuses the open when search is disabled', async () => {

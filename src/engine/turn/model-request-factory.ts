@@ -1,5 +1,5 @@
 import { ChatMessage } from '../../model/providers/models/chat-message'
-import { ModelRequest, NoteDetails, ToolSchema, TurnBudget } from '../../model'
+import { ModelRequest, NoteDetails, StepContext, TurnBudget } from '../../model'
 import { HarnessToolsService } from '../tools/harness-tools-service'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
 import { CurrentTurnRepository } from './repositories/current-turn-repository'
@@ -15,21 +15,18 @@ export class ModelRequestFactory {
   // The reach is read here rather than deeper down, so every message the turn
   // sends states the same one.
   async build(budget: TurnBudget, chatHistory: readonly ChatMessage[]): Promise<ModelRequest> {
-    return new ModelRequest(
+    const step = new StepContext(
       await this.targetNoteDetails(),
-      this.currentTurnRepository.skills(),
-      this.currentTurnRepository.agentMdChain(),
-      chatHistory,
-      this.harnessToolsService.allowedCommands(),
-      this.harnessToolsService.hasSearchEnabled(),
       this.currentTurnRepository.turnNumber,
       this.harnessToolsService.today(),
       budget,
     )
-  }
-
-  getToolSchemas(): ToolSchema[] {
-    return this.harnessToolsService.getToolCallSchemas(this.currentTurnRepository.definesSkills())
+    return new ModelRequest(
+      this.harnessToolsService.buildCapabilities(this.currentTurnRepository.skills()),
+      this.currentTurnRepository.agentMdChain(),
+      step,
+      chatHistory,
+    )
   }
 
   // Through the writer rather than off the handle the turn holds: a tab that

@@ -14,8 +14,7 @@ import {
   ChatProvider,
   ChatStreamListener,
   ChatTurn,
-  ToolChoice,
-  ToolSchema,
+  OfferedTools,
   TranscriptionProvider,
 } from './types'
 
@@ -44,12 +43,11 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
 
   async complete(
     messages: ChatMessage[],
-    tools: ToolSchema[],
+    offered: OfferedTools,
     signal?: AbortSignal,
     listener?: ChatStreamListener,
-    toolChoice: ToolChoice = 'auto',
   ): Promise<Outcome<ChatTurn>> {
-    const body = JSON.stringify(this.buildPayload(messages, tools, toolChoice))
+    const body = JSON.stringify(this.buildPayload(messages, offered))
     listener?.markRequestSent()
     const turn = await this.request(
       'chat',
@@ -61,7 +59,7 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
     return Outcomes.success(turn.value as ChatTurn)
   }
 
-  private buildPayload(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice) {
+  private buildPayload(messages: ChatMessage[], offered: OfferedTools) {
     return {
       model: this.editModel,
       // A message saying nothing is dropped rather than sent: the API rejects
@@ -70,8 +68,8 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
       messages: messages
         .filter((message) => !message.saysNothing())
         .map(MistralMapper.toApiMessage),
-      tools: tools.map(MistralMapper.toApiTool),
-      tool_choice: toolChoice,
+      tools: offered.schemas.map(MistralMapper.toApiTool),
+      tool_choice: offered.choice,
       ...(this.reasoningEffort === '' ? {} : { reasoning_effort: this.reasoningEffort }),
       stream: true,
     }

@@ -14,6 +14,7 @@ import { TranscriptWriter } from '../transcript-writing/transcript-writer'
 import { TurnCancellationController } from './turn-cancellation-controller'
 import { ModelRequestFactory } from './model-request-factory'
 import { ModelCaller } from './model-caller'
+import { ToolCatalogue } from '../tools/schemas/tool-catalogue'
 
 // One of the two outward calls a step makes. The loop that decides when to make
 // it is ConversationTurnRunner; what it calls back is ToolCallExecutor.
@@ -55,12 +56,11 @@ export class ModelService {
     const parts = PromptFactory.build(request)
     // Recorded before the call rather than after it, so a step the provider
     // failed on still says what it was sent.
-    this.recordCall(parts, history, request.budget)
+    this.recordCall(parts, history, request.step.budget)
     return this.modelCaller.call(
       parts.asMessagesAround(request.chatHistory),
-      this.modelRequestFactory.getToolSchemas(),
+      ToolCatalogue.offer(request.capabilities, toolChoice),
       this.turnCancellationController.signal(),
-      toolChoice,
     )
   }
 
