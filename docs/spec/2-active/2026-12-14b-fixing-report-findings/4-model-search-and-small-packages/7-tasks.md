@@ -20,7 +20,7 @@ The build runs on main in the main checkout. Each commit leaves bun run typechec
 ## Model
 
 5. The date values: UnresolvedDate to its own file, hasFailed deleted from the three date classes, CalendarSpan reshaped to phrase, unit, first and last, the union comment and the test helper updated. [3-model.md](design/3-model.md).
-6. Model sweeps: delete ToolCall.numberArgument, drop TURN_SIZE_CAP's export and SkillFrontmatter's, add history-turn.test.ts's answerCall helper.
+6. Model sweeps: delete ToolCall.numberArgument, drop TURN_SIZE_CAP's export, add history-turn.test.ts's answerCall helper. SkillFrontmatter keeps its export: commit 15 moves the parser that reads it to its own file, which clears the unused-export finding.
 7. MistralProvider: buildPayload, failureOf, and D3's fallow comment on the fetch. Split mistral-provider.test.ts in two, with builders in src/testUtils/model/mistral-responses.ts.
 
 ## Search

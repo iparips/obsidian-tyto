@@ -80,6 +80,9 @@ describe('HistoryTurn', () => {
   })
 
   describe('withOnlyUtteranceAndReply', () => {
+    const answerCall = (id: string, sources: string[]) =>
+      new ToolCall(id, 'answer_from_search', { answer: 'x', sources })
+
     const REPLY = ChatMessage.model('the swim')
 
     it('keeps the utterance and the reply of a replied turn, and no call', () => {
@@ -97,11 +100,8 @@ describe('HistoryTurn', () => {
     })
 
     it('appends the sources of the accepted answer, ignoring a refused one before it', () => {
-      const refused = new ToolCall('a1', 'answer_from_search', { answer: 'x', sources: ['c.md'] })
-      const accepted = new ToolCall('a2', 'answer_from_search', {
-        answer: 'x',
-        sources: ['a.md', 'b'],
-      })
+      const refused = answerCall('a1', ['c.md'])
+      const accepted = answerCall('a2', ['a.md', 'b'])
       const turn = HistoryTurn.of(
         [
           UTTERANCE,
@@ -121,7 +121,7 @@ describe('HistoryTurn', () => {
     })
 
     it('keeps the reply alone when the accepted answer named no sources', () => {
-      const answer = new ToolCall('a1', 'answer_from_search', { answer: 'x', sources: [] })
+      const answer = answerCall('a1', [])
       const turn = HistoryTurn.of(
         [
           UTTERANCE,

@@ -165,11 +165,6 @@ export class ToolCall {
     return this.args[key] === true
   }
 
-  numberArgument(key: string): number | undefined {
-    const value = this.args[key]
-    return typeof value === 'number' ? value : undefined
-  }
-
   stringsArgument(key: string): string[] {
     const value = this.args[key]
     if (!Array.isArray(value)) return []

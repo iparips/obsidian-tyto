@@ -4,7 +4,7 @@ import { SessionHistory } from './session-history'
 import { HistoryTurn } from './history-turn'
 
 // Stored characters past which a finished turn is treated as one level older (D4).
-export const TURN_SIZE_CAP = 20_000
+const TURN_SIZE_CAP = 20_000
 
 // What a request sends of the stored history. It cuts only between turns, so
 // every request of a turn sends the same earlier turns and shares their prefix.
