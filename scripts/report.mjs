@@ -2,6 +2,7 @@
 // tool could not run, never on findings. docs/developer/3-code-health-report.md has more.
 import { spawn, spawnSync } from 'node:child_process'
 import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { ReportPageWriter } from './report-page/report-page-writer.mjs'
 
 const OUT = 'reports'
 const WORK = `${OUT}/city/work`
@@ -104,6 +105,18 @@ function buildSteps() {
     },
     eslint('eslint', 'json', 'report.json'),
     eslint('eslint-html', 'html', 'report.html'),
+    // No needs: it runs when an input failed, and reads each one's outcome from results.
+    {
+      name: 'report-page',
+      inProcess: () =>
+        ReportPageWriter.write({
+          outcomes: results,
+          dates,
+          windows: WINDOWS,
+          out: OUT,
+          root: process.cwd(),
+        }),
+    },
     ...buildCitySteps(),
   ]
 }
@@ -238,7 +251,7 @@ async function runStep(step) {
       fatal: results.get(blocker).fatal,
     })
   const started = Date.now()
-  const exit = await runProcess(step)
+  const exit = await (step.inProcess ? runInProcess(step) : runProcess(step))
   return record(step, { ...classify(step, exit), seconds: (Date.now() - started) / 1000 })
 }
 
@@ -252,6 +265,18 @@ function classify(step, { code, note }) {
 function record(step, result) {
   results.set(step.name, { ran: false, fatal: false, code: '', seconds: 0, note: '', ...result })
   process.stdout.write(`${step.name}: ${results.get(step.name).outcome}\n`)
+}
+
+// The log holds only the error's stack, so it is empty when the step ran.
+async function runInProcess(step) {
+  try {
+    await step.inProcess()
+    writeFileSync(`${OUT}/logs/${step.name}.log`, '')
+    return { code: 0 }
+  } catch (error) {
+    writeFileSync(`${OUT}/logs/${step.name}.log`, `${error.stack ?? error}\n`)
+    return { code: 1, note: error.message }
+  }
 }
 
 // Detached, so a timeout kills the whole group: ccsh is a shim that starts Java.
