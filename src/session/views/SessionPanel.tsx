@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import { TurnResult } from '../../engine'
-import { HistoryList } from './HistoryList'
+import { HistoryList } from './history/HistoryList'
 import { PanelItem } from '../models/panel-state'
 import { PanelHeader } from './PanelHeader'
 import {

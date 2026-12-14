@@ -1,12 +1,12 @@
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { PanelItem } from '../models/panel-state'
-import { LoadedSkills } from './loaded-skills'
-import { TranscriptEntryLines } from './transcript-entry-lines'
+import { LoadedSkills } from './document/loaded-skills'
+import { TranscriptEntryLines } from './document/transcript-entry-lines'
 import { TranscriptSource } from './models/transcript-source'
 import { TranscriptTurn } from './models/transcript-turn'
-import { TranscriptAppendix } from './transcript-appendix'
-import { TranscriptMetadata } from './transcript-metadata'
-import { TranscriptTurnSection } from './transcript-turn-section'
+import { TranscriptAppendix } from './document/transcript-appendix'
+import { TranscriptMetadata } from './document/transcript-metadata'
+import { TranscriptTurnSection } from './document/turn/transcript-turn-section'
 
 // The session as Markdown: panel entries, recorded steps and settings in, one
 // string out. Pure, with no clipboard and no Preact, so the format is testable

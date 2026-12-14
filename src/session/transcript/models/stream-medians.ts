@@ -1,4 +1,4 @@
-import { ProviderCall } from './transcript-record'
+import { ProviderCall } from './record/provider-call'
 
 // A call that never reached a figure is left out of its median, not counted as zero.
 export class StreamMedians {

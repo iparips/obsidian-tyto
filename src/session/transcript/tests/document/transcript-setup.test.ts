@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { RecordedTurnStep, StepRange } from '../../models/transcript-record'
+import { RecordedTurnStep } from '../../models/record/recorded-turn-step'
+import { StepRange } from '../../models/record/step-range'
 import { aPart, aStep, documentOf, lineOrderIn } from '../../../../testUtils/transcript-documents'
 
 // The format is what a failed session is filed as, so the cases assert on the

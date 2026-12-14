@@ -1,11 +1,9 @@
 import { ChatMessage } from '../../model/providers/models/chat-message'
-import {
-  ProviderCall,
-  RecordedEnding,
-  RecordedTurnStep,
-  StepRange,
-  TranscriptPart,
-} from './models/transcript-record'
+import { ProviderCall } from './models/record/provider-call'
+import { RecordedEnding } from './models/record/recorded-ending'
+import { RecordedTurnStep } from './models/record/recorded-turn-step'
+import { StepRange } from './models/record/step-range'
+import { TranscriptPart } from './models/record/transcript-part'
 import { PartName, TranscriptWriter, StepCharge } from '../../engine'
 import { TurnEndingKind, TurnBudget } from '../../model'
 import { RestoredCounts } from './models/restored-counts'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { StreamMedians } from '../models/stream-medians'
-import { ProviderCall } from '../models/transcript-record'
+import { ProviderCall } from '../models/record/provider-call'
 import { TokenUsage } from '../../../model/providers/models/token-usage'
 import { AnswerArrived, NoAnswerArrived } from '../../../model/providers/models/stream-timing'
 

@@ -3,7 +3,7 @@ import { SpendJson } from '../spend-json'
 import { CaseSpend } from '../case-spend'
 import { RunSpend } from '../run-spend'
 import { aRecordedCall, aRunRecord } from '../../run-record-builder'
-import { ProviderCall } from '../../../../session/transcript/models/transcript-record'
+import { ProviderCall } from '../../../../session/transcript/models/record/provider-call'
 import { TokenUsage } from '../../../../model/providers/models/token-usage'
 
 const PRICE = { promptUsdPerMillion: 1, completionUsdPerMillion: 2 }

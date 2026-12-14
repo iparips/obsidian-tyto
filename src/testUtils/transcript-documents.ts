@@ -3,12 +3,10 @@ import { ChatMessage, ToolCall } from '../model/providers/types'
 import { DEFAULT_SETTINGS, TytoSettings } from '../settings/settings'
 import { PanelEntry, PanelItem, ProgressLine } from '../session/models/panel-state'
 import { TranscriptSource } from '../session/transcript/models/transcript-source'
-import {
-  RecordedEnding,
-  RecordedTurnStep,
-  StepRange,
-  TranscriptPart,
-} from '../session/transcript/models/transcript-record'
+import { RecordedEnding } from '../session/transcript/models/record/recorded-ending'
+import { RecordedTurnStep } from '../session/transcript/models/record/recorded-turn-step'
+import { StepRange } from '../session/transcript/models/record/step-range'
+import { TranscriptPart } from '../session/transcript/models/record/transcript-part'
 import { Transcript } from '../session/transcript/transcript'
 
 // Transcript documents built from what a case states, shared by the tests that

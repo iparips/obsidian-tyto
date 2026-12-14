@@ -6,7 +6,7 @@ import {
   twoSteps,
 } from '../../../../testUtils/transcript-documents'
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
-import { RecordedTurnStep } from '../../models/transcript-record'
+import { RecordedTurnStep } from '../../models/record/recorded-turn-step'
 
 // The format is what a failed session is filed as, so the cases assert on the
 // document rather than on the classes that build it.

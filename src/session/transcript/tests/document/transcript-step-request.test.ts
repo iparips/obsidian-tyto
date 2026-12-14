@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
-import { RecordedTurnStep, StepRange } from '../../models/transcript-record'
+import { RecordedTurnStep } from '../../models/record/recorded-turn-step'
+import { StepRange } from '../../models/record/step-range'
 import { TurnBudget } from '../../../../model'
 import { aTurnBudget } from '../../../../testUtils/builders'
 import { aPart, documentOf, twoSteps } from '../../../../testUtils/transcript-documents'

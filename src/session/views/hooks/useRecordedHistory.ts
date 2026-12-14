@@ -1,8 +1,8 @@
 import { useReducer, useRef } from 'preact/hooks'
-import { AskedEntries } from '../../models/asked-entries'
+import { AskedEntries } from '../../panel-reducer/asked-entries'
 import { PanelAction } from '../../models/panel-action'
 import { PanelItem, PanelState } from '../../models/panel-state'
-import { PanelReducer } from '../../models/panel-reducer'
+import { PanelReducer } from '../../panel-reducer/panel-reducer'
 
 // The one thing the panel cannot hold for itself: a record that outlives it.
 // Optional because the panel renders without one, and a session built before

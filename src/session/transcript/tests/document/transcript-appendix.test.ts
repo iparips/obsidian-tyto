@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { ChatMessage } from '../../../../model/providers/models/chat-message'
 import { ToolCall } from '../../../../model/providers/models/tool-call'
 import { PanelEntry } from '../../../models/panel-state'
-import { StepRange, TranscriptPart } from '../../models/transcript-record'
+import { StepRange } from '../../models/record/step-range'
+import { TranscriptPart } from '../../models/record/transcript-part'
 import { aStep, documentOf } from '../../../../testUtils/transcript-documents'
 
 // The format is what a failed session is filed as, so the cases assert on the

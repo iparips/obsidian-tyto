@@ -1,7 +1,9 @@
 import { ChatMessage } from '../../../model/providers/models/chat-message'
 import { PanelItem } from '../../models/panel-state'
 import { TytoSettings } from '../../../settings'
-import { RecordedEnding, RecordedTurnStep, TranscriptPart } from './transcript-record'
+import { RecordedEnding } from './record/recorded-ending'
+import { RecordedTurnStep } from './record/recorded-turn-step'
+import { TranscriptPart } from './record/transcript-part'
 
 // Where the transcript is copied from and when, so the document is a pure
 // function of its inputs and the clock is the caller's problem.

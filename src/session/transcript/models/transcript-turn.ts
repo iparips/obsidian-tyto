@@ -1,10 +1,5 @@
-import {
-  PanelEntry,
-  PanelItem,
-  PanelItems,
-  ProgressLine,
-  PanelTurn,
-} from '../../models/panel-state'
+import { PanelEntry, PanelItem, ProgressLine, PanelTurn } from '../../models/panel-state'
+import { PanelItems } from '../../models/panel-items'
 
 // One conversation turn as the panel recorded it: the utterance that opened it
 // and every entry that landed before the next one. A turn is what the runner

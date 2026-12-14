@@ -1,4 +1,5 @@
 import { FailureStep } from '../../shared/models/outcome'
+import { PanelItems } from './panel-items'
 
 // cancelling sits between the click and the loop stopping, so the button stops
 // offering while the turn is still on its way down. choosing and asking both
@@ -137,21 +138,6 @@ export class PanelState {
 
   private openTurnAt(): number {
     return this.entries.findLastIndex((item) => item.kind === 'turn')
-  }
-}
-
-export class PanelItems {
-  static entriesOf(item: PanelItem): PanelEntry[] {
-    return item.kind === 'turn' ? item.entries : [item]
-  }
-
-  static mapAll(items: PanelItem[], change: (entry: PanelEntry) => PanelEntry): PanelItem[] {
-    return items.map((item) => PanelItems.mapped(item, change))
-  }
-
-  private static mapped(item: PanelItem, change: (entry: PanelEntry) => PanelEntry): PanelItem {
-    if (item.kind !== 'turn') return change(item)
-    return { ...item, entries: item.entries.map(change) }
   }
 }
 
