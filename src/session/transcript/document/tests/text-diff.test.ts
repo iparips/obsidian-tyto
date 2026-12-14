@@ -59,7 +59,7 @@ describe('TextDiff', () => {
           String.fromCharCode(97 + Math.floor(random() * 5)),
         )
 
-      for (let pair = 0; pair < 500; pair++) {
+      Array.from({ length: 500 }, (_, pair) => pair).forEach((pair) => {
         const before = someLines()
         const after = someLines()
 
@@ -67,7 +67,7 @@ describe('TextDiff', () => {
 
         expect({ pair, lines: linesOf(diff, '- ') }).toEqual({ pair, lines: after })
         expect({ pair, lines: linesOf(diff, '+ ') }).toEqual({ pair, lines: before })
-      }
+      })
     })
 
     // Round-tripping alone would pass a diff that marks every line changed, so
@@ -80,7 +80,7 @@ describe('TextDiff', () => {
           String.fromCharCode(97 + Math.floor(random() * 4)),
         )
 
-      for (let pair = 0; pair < 500; pair++) {
+      Array.from({ length: 500 }, (_, pair) => pair).forEach((pair) => {
         const before = someLines()
         const after = someLines()
 
@@ -88,7 +88,7 @@ describe('TextDiff', () => {
 
         const unchanged = diff.filter((line) => line.startsWith('  ')).length
         expect({ pair, unchanged }).toEqual({ pair, unchanged: longestCommon(before, after) })
-      }
+      })
     })
   })
 })

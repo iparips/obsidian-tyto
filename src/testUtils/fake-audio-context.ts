@@ -1,0 +1,25 @@
+import { vi } from 'vitest'
+import { FakeAnalyser } from './fake-analyser'
+
+// Stubbed in as AudioContext. It covers the meter's lifecycle, not its numbers:
+// only a person with a microphone can say the bars follow a voice.
+export class FakeAudioContext {
+  static instances: FakeAudioContext[] = []
+  readonly analyser = new FakeAnalyser()
+  readonly close = vi.fn()
+  readonly resume = vi.fn()
+  sources = 0
+
+  constructor() {
+    FakeAudioContext.instances.push(this)
+  }
+
+  createAnalyser(): FakeAnalyser {
+    return this.analyser
+  }
+
+  createMediaStreamSource(): { connect(): void; disconnect(): void } {
+    this.sources += 1
+    return { connect: () => undefined, disconnect: () => undefined }
+  }
+}
