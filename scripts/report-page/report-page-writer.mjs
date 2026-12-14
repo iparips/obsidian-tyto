@@ -3,14 +3,16 @@ import { resolve } from 'node:path'
 import { ChangeCounts } from './change-counts.mjs'
 import { PageData } from './page-data.mjs'
 import { PageHtml } from './page-html.mjs'
+import { PrioritiesMarkdown } from './priorities-markdown.mjs'
 import { ReportInputs } from './report-inputs.mjs'
 
-// The report-page step's whole body: read what ran, join it, and write reports/index.html.
+// The report-page step's whole body: read what ran, join it, and write the page and priorities.
 export class ReportPageWriter {
   static async write({ outcomes, dates, windows, out, root }) {
     const inputs = ReportInputs.read(outcomes, windows, out, root)
     const changes = ChangeCounts.read(dates)
-    const html = await PageHtml.build(PageData.build(inputs, changes, root, dates))
-    writeFileSync(resolve(root, out, 'index.html'), html)
+    const data = PageData.build(inputs, changes, root, dates)
+    writeFileSync(resolve(root, out, 'index.html'), await PageHtml.build(data))
+    writeFileSync(resolve(root, out, 'priorities.md'), PrioritiesMarkdown.render(data))
   }
 }

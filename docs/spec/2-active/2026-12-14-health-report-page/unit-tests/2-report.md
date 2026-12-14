@@ -113,3 +113,26 @@ fromEslint
   groups by ruleId
   a message with a null ruleId groups as parse error
 ```
+
+## PriorityRanking
+
+```text
+rank
+  leaves out test files and files with no findings
+  ranks a heavier category above several lighter findings
+  breaks a tie by path
+  gives each file the priority its score reaches
+score
+  raises the cost by a tenth for each commit in the quarter
+  weighs a naming or loop rule below a shape rule
+  lists findings heaviest category first, then by line
+```
+
+## PrioritiesMarkdown.render
+
+```text
+names an input that did not run
+writes one line for a message repeated on several lines
+places a file in the priority its score reaches, and marks an empty one
+heads each ranked file with its score and facts
+```

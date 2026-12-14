@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest'
+import { PrioritiesMarkdown } from '../priorities-markdown.mjs'
+
+const ran = { ran: true }
+const allRan = {
+  'fallow-health': ran,
+  'fallow-dupes': ran,
+  'fallow-dead-code': ran,
+  'fallow-security': ran,
+  eslint: ran,
+}
+const aFile = (findings) => ({
+  path: 'src/a.ts',
+  isTest: false,
+  lines: 40,
+  coverage: { lines: { covered: 1, total: 2, pct: 50 } },
+  crap: null,
+  cells: { changes: { quarter: { value: 0, band: 'none' } } },
+  findings,
+})
+const render = (files, inputs = allRan) =>
+  PrioritiesMarkdown.render({ generatedOn: '2026-12-14', inputs, files })
+
+describe('PrioritiesMarkdown', () => {
+  describe('render', () => {
+    it('names an input that did not run', () => {
+      const markdown = render([], { ...allRan, eslint: { ran: false } })
+
+      expect(markdown).toContain('Did not run, so missing from the ranking: eslint (eslint).')
+    })
+
+    it('writes one line for a message repeated on several lines', () => {
+      const finding = (line) => ({
+        line,
+        title: 'max-params',
+        message: 'Too many.',
+        group: 'max-params',
+      })
+
+      const markdown = render([aFile({ eslint: [finding(3), finding(8)] })])
+
+      expect(markdown).toContain('- eslint, lines 3, 8: max-params. Too many.')
+    })
+
+    it('places a file in the priority its score reaches, and marks an empty one', () => {
+      const finding = { line: 3, title: 'low', message: 'Risky.', group: 'low' }
+
+      const markdown = render([aFile({ security: [finding] })])
+
+      expect(markdown).toContain('## Priority 1: fix first (score 100 or more)\n\n### 1. src/a.ts')
+      expect(markdown).toContain('## Priority 2: fix next (score 30 to 99)\n\nNone.')
+    })
+
+    it('heads each ranked file with its score and facts', () => {
+      const finding = { line: 3, title: 'max-lines', message: 'Long.', group: 'max-lines' }
+
+      const markdown = render([aFile({ eslint: [finding] })])
+
+      expect(markdown).toContain(
+        '### 1. src/a.ts\n\nScore 10. 40 lines, 50% of lines covered, 0 commits in the last quarter.',
+      )
+    })
+  })
+})

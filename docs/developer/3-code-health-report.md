@@ -1,6 +1,6 @@
 # Code Health Report
 
-bun run report runs coverage, fallow, a report-only lint and CodeCharta's code city over the repo, and writes everything under reports/, which git ignores. It is local only: verify, lint and CI do not run it.
+bun run report runs coverage, fallow and a report-only lint over the repo, builds a page from their results, and writes everything under reports/, which git ignores. It is local only: verify, lint and CI do not run it.
 
 ## Running It
 
@@ -16,7 +16,7 @@ bun run report
 
 ## Where To Start
 
-Open reports/index.html in a browser. It works from disk, with no server and no network.
+Open reports/index.html in a browser. It works from disk, with no server and no network. To fix things, start from reports/priorities.md instead.
 
 - The tree on the left lists src's folders and files, each with its value in the chosen category. Sort it to put the worst first at each level.
 - The map in the middle sizes each file by lines of code and colours it by the chosen category: grey, ochre from moderate, red from high. Lay a second category over it as hatching: sparse stripes at moderate, crosshatch at high. The legend states each category's levels.
@@ -26,19 +26,9 @@ Open reports/index.html in a browser. It works from disk, with no server and no 
 
 The categories are fallow's complexity, duplication, unused code, security and hotspots, ESLint's warnings, and commits per file in a churn window. The page's highest CRAP uses measured coverage; viz.html, which cannot take coverage, estimates it, so the two can disagree. Believe the page.
 
-## Setting Up The City
-
-The city needs Java 22 or newer, Node 22.19 or newer, and CodeCharta's ccsh, installed once per machine:
-
-```bash
-npm i -g codecharta-analysis@2.4.0
-```
-
-Without Java or ccsh the report skips every city step, names the reason in the summary, and runs the rest. A skipped city does not fail the run.
-
 ## Churn Windows
 
-Five windows, each dated once when the run starts. fallow's hotspots and the git log behind each city map both take the same date, so a window means the same history to both.
+Five windows, each dated once when the run starts. fallow's hotspots and the page's commit counts both take the same date, so a window means the same history to both.
 
 | Window  | Starts                       |
 | ------- | ---------------------------- |
@@ -53,29 +43,23 @@ Five windows, each dated once when the run starts. fallow's hotspots and the git
 ```text
 reports/
   index.html               the page to start from: every finding, by folder and file
+  priorities.md            the source files to fix first, ranked, with each one's findings
   summary.txt              the table printed at the end, with each window's date
   logs/<step>.log          each step's stdout and stderr; report-page's holds its error's stack, if it failed
   coverage/                coverage-final.json, lcov.info, and the HTML report at index.html
   fallow/                  health, hotspots-<window>, dupes, dead-code, architecture: .md and .json
                            security.json, viz.html
   eslint/                  every warning from eslint.report.config.mjs: report.json, and report.html to browse
-  city/<window>.cc.json.gz one map per window
-  city/work/               the per-tool maps, file list and git logs the maps are merged from
 ```
 
 - Coverage covers src less tests folders, src/testUtils and declaration files. bun run test leaves coverage off.
 - fallow health takes the measured coverage, so its change risk (CRAP) uses real figures. It runs as it comes, with no config, so it also analyses tests.
 - viz.html is fallow's self-contained map of the module graph. Open it in a browser.
 - eslint.report.config.mjs checks the code-generation skill's limits: 120 lines a file, 20 a function, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix. Every rule is a warning.
-- Each city map holds the same files as coverage, with size and complexity, line coverage, and the commits in its window.
 
-## Opening A Map
+## Working From The Priorities
 
-1. Open the CodeCharta Web Studio at https://codecharta.com/visualization/app/index.html.
-2. Load reports/city/<window>.cc.json.gz. The file is read in the browser.
-3. Set area to rloc, height to max_complexity_per_function and colour to line_coverage.
-
-A tall red building is complex code the tests do not reach. Set height or colour to number_of_commits to see where change concentrates in that window.
+reports/priorities.md ranks source files by what their findings cost, raised by how often each file changed in the last quarter. It lists every source file with a finding, highest score first, in three sections: Priority 1 to fix first, Priority 2 next, Priority 3 when passing. Each file lists its findings worst first, with the lines to start at. Work down it from the top, fix a file whole, and run bun run report again to re-rank. The weights are stated at the top of the file.
 
 ## What It Does Not Check
 

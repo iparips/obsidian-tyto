@@ -120,3 +120,34 @@ build: [n] Bun.build in memory, then render
 ```
 
 - page-html.test.mjs: four tests. Gaps: build has no Bun under vitest; every run of bun run report exercises it.
+
+## PriorityRanking (Report, new)
+
+```text
+rank(files)
+  [y] test files and clean files left out
+  [y] weight decides order
+  [y] tie broken by path
+  [y] rank and priority per file
+score(file)
+  [y] churn multiplier
+  [y] style rules weighed lighter
+  [y] findings ordered by weight, then line
+getCommits(file)
+  [n] no change count when git did not run: ranks on findings alone
+```
+
+- priority-ranking.test.mjs: seven tests.
+
+## PrioritiesMarkdown (Report, new)
+
+```text
+render(data)
+  [y] a not-run input named
+  [y] repeats merged onto one line
+  [y] priority sections, an empty one says None
+  [y] file heading with score and facts
+  [n] coverage not measured: worded, untested
+```
+
+- priorities-markdown.test.mjs: four tests. The real file was read after a full bun run report on 2026-12-14.
