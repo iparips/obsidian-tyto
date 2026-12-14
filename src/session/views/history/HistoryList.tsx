@@ -1,49 +1,23 @@
-import { HistoryEntry } from './HistoryEntry'
+import { EntryPorts, HistoryEntry } from './HistoryEntry'
 import { HistoryTurn } from './HistoryTurn'
 import { PendingEntry } from './PendingEntry'
 import { PanelItem, Phase } from '../../models/panel-state'
-import { MarkdownRenderFn } from '../markdown-render'
 import { ModelCallsSeen } from '../hooks/useModelCalls'
 
 interface HistoryListProps {
   entries: PanelItem[]
   phase: Phase
   modelCalls: ModelCallsSeen
-  onChooseNote?: (chosen: string | null) => void
-  onPickSuggestion?: (suggestion: string) => void
-  onRetry?: () => void
-  renderMarkdownFn?: MarkdownRenderFn
+  ports?: EntryPorts
 }
 
-export const HistoryList = ({
-  entries,
-  phase,
-  modelCalls,
-  onChooseNote,
-  onPickSuggestion,
-  onRetry,
-  renderMarkdownFn,
-}: HistoryListProps) => (
+export const HistoryList = ({ entries, phase, modelCalls, ports }: HistoryListProps) => (
   <div className="tyto-history">
     {entries.map((item, index) =>
       item.kind === 'turn' ? (
-        <HistoryTurn
-          key={index}
-          turn={item}
-          onChooseNote={onChooseNote}
-          onPickSuggestion={onPickSuggestion}
-          onRetry={onRetry}
-          renderMarkdownFn={renderMarkdownFn}
-        />
+        <HistoryTurn key={index} turn={item} ports={ports} />
       ) : (
-        <HistoryEntry
-          key={index}
-          entry={item}
-          onChooseNote={onChooseNote}
-          onPickSuggestion={onPickSuggestion}
-          onRetry={onRetry}
-          renderMarkdownFn={renderMarkdownFn}
-        />
+        <HistoryEntry key={index} entry={item} ports={ports} />
       ),
     )}
     <PendingEntry phase={phase} modelCalls={modelCalls} />

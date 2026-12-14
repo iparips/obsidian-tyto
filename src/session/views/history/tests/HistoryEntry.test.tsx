@@ -25,7 +25,7 @@ describe('HistoryEntry', () => {
       render(
         <HistoryEntry
           entry={{ kind: 'assistant', text: 'Added to the **Top Ups** section' }}
-          renderMarkdownFn={renderMarkdownFn}
+          ports={{ renderMarkdownFn }}
         />,
       )
 
@@ -139,20 +139,20 @@ describe('HistoryEntry', () => {
     })
 
     it('renders the rows when the choice entry is still pending', () => {
-      render(<HistoryEntry entry={aPendingChoice()} onChooseNote={vi.fn()} />)
+      render(<HistoryEntry entry={aPendingChoice()} ports={{ onChooseNote: vi.fn() }} />)
 
       expect(screen.getByLabelText('Choose the note')).toBeDefined()
     })
 
     it('renders one row per candidate when the choice entry is still pending', () => {
-      render(<HistoryEntry entry={aPendingChoice()} onChooseNote={vi.fn()} />)
+      render(<HistoryEntry entry={aPendingChoice()} ports={{ onChooseNote: vi.fn() }} />)
 
       expect(screen.getByRole('button', { name: 'Choose Lists/shopping.md' })).toBeDefined()
     })
 
     it('answers the picked path when a candidate is clicked', async () => {
       const onChooseNote = vi.fn()
-      render(<HistoryEntry entry={aPendingChoice()} onChooseNote={onChooseNote} />)
+      render(<HistoryEntry entry={aPendingChoice()} ports={{ onChooseNote }} />)
 
       await userEvent.click(screen.getByRole('button', { name: 'Choose Lists/todo.md' }))
 
@@ -161,7 +161,7 @@ describe('HistoryEntry', () => {
 
     it('answers null when the decline is clicked', async () => {
       const onChooseNote = vi.fn()
-      render(<HistoryEntry entry={aPendingChoice()} onChooseNote={onChooseNote} />)
+      render(<HistoryEntry entry={aPendingChoice()} ports={{ onChooseNote }} />)
 
       await userEvent.click(screen.getByRole('button', { name: 'Decline every note' }))
 
@@ -172,7 +172,7 @@ describe('HistoryEntry', () => {
       render(
         <HistoryEntry
           entry={{ ...aPendingChoice(), pending: false, text: 'Chose Lists/todo.md' }}
-          onChooseNote={vi.fn()}
+          ports={{ onChooseNote: vi.fn() }}
         />,
       )
 
@@ -191,7 +191,7 @@ describe('HistoryEntry', () => {
       render(
         <HistoryEntry
           entry={{ kind: 'error', step: 'transcription', text: 'it broke', retryable: true }}
-          onRetry={vi.fn()}
+          ports={{ onRetry: vi.fn() }}
         />,
       )
 
@@ -203,7 +203,7 @@ describe('HistoryEntry', () => {
       render(
         <HistoryEntry
           entry={{ kind: 'error', step: 'transcription', text: 'it broke', retryable: true }}
-          onRetry={onRetry}
+          ports={{ onRetry }}
         />,
       )
 
@@ -216,7 +216,7 @@ describe('HistoryEntry', () => {
       render(
         <HistoryEntry
           entry={{ kind: 'error', step: 'chat', text: 'it broke' }}
-          onRetry={vi.fn()}
+          ports={{ onRetry: vi.fn() }}
         />,
       )
 

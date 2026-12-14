@@ -1,29 +1,19 @@
 import { Fragment } from 'preact'
-import { HistoryEntry } from './HistoryEntry'
+import { EntryPorts, HistoryEntry } from './HistoryEntry'
 import { EntryProgress } from './EntryProgress'
 import { PanelTurn, ProgressLine, TurnSpendReport, TurnWaitReport } from '../../models/panel-state'
 import { NoteName } from '../../models/note-name'
-import { MarkdownRenderFn } from '../markdown-render'
 
 interface HistoryTurnProps {
   turn: PanelTurn
-  onChooseNote?: (chosen: string | null) => void
-  onPickSuggestion?: (suggestion: string) => void
-  onRetry?: () => void
-  renderMarkdownFn?: MarkdownRenderFn
+  ports?: EntryPorts
 }
 
 // The target under the utterance rather than above it, since a turn resolves
 // its target from what the user said: showing it first claims the note was
 // settled before they spoke. The utterance opens the turn, so it is the first
 // entry and the target follows it (D4).
-export const HistoryTurn = ({
-  turn,
-  onChooseNote,
-  onPickSuggestion,
-  onRetry,
-  renderMarkdownFn,
-}: HistoryTurnProps) => (
+export const HistoryTurn = ({ turn, ports }: HistoryTurnProps) => (
   <div className="tyto-turn">
     {turn.entries.map((entry, index) => (
       <Fragment key={index}>
@@ -36,13 +26,7 @@ export const HistoryTurn = ({
             transcriptionMs={transcriptionMsOf(turn)}
           />
         ) : (
-          <HistoryEntry
-            entry={entry}
-            onChooseNote={onChooseNote}
-            onPickSuggestion={onPickSuggestion}
-            onRetry={onRetry}
-            renderMarkdownFn={renderMarkdownFn}
-          />
+          <HistoryEntry entry={entry} ports={ports} />
         )}
         {entry.kind === 'user' && <TurnTarget target={turn.target} />}
       </Fragment>

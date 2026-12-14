@@ -27,23 +27,22 @@ const entryText = (entry: PanelEntry) => {
   return entry.kind === 'progress' ? '' : entry.text
 }
 
-interface HistoryEntryProps {
-  entry: PanelEntry
-  // Absent once the turn has ended, which is what leaves an unanswered question
-  // on screen as a record rather than a live prompt (FR32).
+// What an entry's controls call, passed down the history list together. Absent
+// once the turn has ended, which is what leaves an unanswered question on screen
+// as a record rather than a live prompt (FR32).
+export interface EntryPorts {
   onChooseNote?: (chosen: string | null) => void
   onPickSuggestion?: (suggestion: string) => void
   onRetry?: () => void
   renderMarkdownFn?: MarkdownRenderFn
 }
 
-export const HistoryEntry = ({
-  entry,
-  onChooseNote,
-  onPickSuggestion,
-  onRetry,
-  renderMarkdownFn,
-}: HistoryEntryProps) => {
+interface HistoryEntryProps {
+  entry: PanelEntry
+  ports?: EntryPorts
+}
+
+export const HistoryEntry = ({ entry, ports = {} }: HistoryEntryProps) => {
   const [copied, setCopied] = useState(false)
   const text = entryText(entry)
   const weight = EntryWeights.of(entry.kind)
@@ -63,15 +62,19 @@ export const HistoryEntry = ({
   return (
     <div className={`tyto-entry tyto-entry-${weight} ${ENTRY_CLASSES[entry.kind]}`}>
       <div className="tyto-entry-body">
-        <EntryText text={text} renderMarkdownFn={renderMarkdownFn} />
-        {entry.kind === 'choice' && entry.pending && onChooseNote && (
-          <EntryChoice candidates={entry.candidates} onChoose={onChooseNote} />
+        <EntryText text={text} renderMarkdownFn={ports.renderMarkdownFn} />
+        {entry.kind === 'choice' && entry.pending && ports.onChooseNote && (
+          <EntryChoice candidates={entry.candidates} onChoose={ports.onChooseNote} />
         )}
-        {entry.kind === 'question' && entry.pending && onPickSuggestion && (
-          <EntrySuggestions suggestions={entry.suggestions} onPick={onPickSuggestion} />
+        {entry.kind === 'question' && entry.pending && ports.onPickSuggestion && (
+          <EntrySuggestions suggestions={entry.suggestions} onPick={ports.onPickSuggestion} />
         )}
-        {entry.kind === 'error' && entry.retryable && onRetry && (
-          <button className="tyto-entry-retry" aria-label="Retry transcription" onClick={onRetry}>
+        {entry.kind === 'error' && entry.retryable && ports.onRetry && (
+          <button
+            className="tyto-entry-retry"
+            aria-label="Retry transcription"
+            onClick={ports.onRetry}
+          >
             Retry
           </button>
         )}

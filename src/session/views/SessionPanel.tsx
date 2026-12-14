@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import { HistoryList } from './history/HistoryList'
+import { EntryPorts } from './history/HistoryEntry'
 import { PanelItem } from '../models/panel-state'
 import { PanelHeader } from './PanelHeader'
 import {
@@ -21,6 +22,7 @@ import { TytoSettings } from '../../settings'
 import { TranscriptSource } from '../transcript/models/transcript-source'
 import { Transcript } from '../transcript/transcript'
 import { MarkdownRenderFn } from './markdown-render'
+import { fireAndForget } from './fire-and-forget'
 
 export type { ChoiceRequest, QuestionRequest, RecorderPort }
 
@@ -50,20 +52,10 @@ export interface SessionPanelProps
   renderMarkdownFn?: MarkdownRenderFn
 }
 
-// A handler the panel starts and does not wait on. The work reports through
-// dispatch and the notices, so there is no promise left for a caller to read;
-// this says so once rather than at each attribute.
-const fireAndForget =
-  <T extends unknown[]>(handlerFn: (...args: T) => Promise<unknown>) =>
-  (...args: T) => {
-    void handlerFn(...args)
-  }
-
 export const SessionPanel = (props: SessionPanelProps) => {
   const [state, dispatch] = useRecordedHistory(props, props.entries ?? [])
   const asking = state.phase === 'asking'
   const [draft, setDraft] = useState('')
-  const settings = props.settings
   const targetNote = useTargetNote(props)
   // The engine asks through these and awaits the answer, so a parked turn is a
   // promise the panel settles rather than a channel the publisher lacks.
@@ -98,7 +90,7 @@ export const SessionPanel = (props: SessionPanelProps) => {
   // document rebuilt per render would be thrown away every step.
   const transcriptOf = props.transcriptOf
   const copyTranscript =
-    settings?.transcriptCopyEnabled && transcriptOf
+    props.settings?.transcriptCopyEnabled && transcriptOf
       ? () => Transcript.build(transcriptOf(state.entries))
       : undefined
 
@@ -121,6 +113,13 @@ export const SessionPanel = (props: SessionPanelProps) => {
     await runTurn(text)
   }
 
+  const entryPorts: EntryPorts = {
+    onChooseNote: settleChoice,
+    onPickSuggestion: fireAndForget(pickSuggestion),
+    onRetry: fireAndForget(recorded.retry),
+    renderMarkdownFn: props.renderMarkdownFn,
+  }
+
   return (
     <div className="tyto-panel">
       <PanelHeader
@@ -133,10 +132,7 @@ export const SessionPanel = (props: SessionPanelProps) => {
         entries={state.entries}
         phase={state.phase}
         modelCalls={modelCalls}
-        onChooseNote={settleChoice}
-        onPickSuggestion={fireAndForget(pickSuggestion)}
-        onRetry={fireAndForget(recorded.retry)}
-        renderMarkdownFn={props.renderMarkdownFn}
+        ports={entryPorts}
       />
       <InputRow
         phase={state.phase}
