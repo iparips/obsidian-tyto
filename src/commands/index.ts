@@ -1,4 +1,5 @@
 export { AllowList } from './allow-list'
+export { MarkdownViews } from './markdown-views'
 export { ObsidianCommandCatalogue } from './obsidian-command-catalogue'
 export { ObsidianCommandRegistry } from './obsidian-command-registry'
 export { ObsidianCommandRunner } from './obsidian-command-runner'

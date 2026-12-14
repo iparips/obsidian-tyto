@@ -1,4 +1,5 @@
-import { App, EventRef, MarkdownView, TFile } from 'obsidian'
+import { App, EventRef, TFile } from 'obsidian'
+import { MarkdownViews } from './markdown-views'
 
 const OPEN_TIMEOUT_MS = 1500
 const EDITOR_POLL_MS = 50
@@ -58,10 +59,6 @@ export class OpenedNoteWait {
   // than throwing on the missing file. Deliberately not a load: this is polling
   // a leaf Obsidian is mounting, and loading one would race that mount.
   private hasEditor(path: string): boolean {
-    return this.app.workspace
-      .getLeavesOfType('markdown')
-      .map((leaf) => leaf.view)
-      .filter((view): view is MarkdownView => view instanceof MarkdownView)
-      .some((view) => view.file?.path === path && Boolean(view.editor))
+    return MarkdownViews.findShowing(this.app.workspace, path).some((view) => Boolean(view.editor))
   }
 }

@@ -1,5 +1,5 @@
-import { App, MarkdownView, TAbstractFile, TFile } from 'obsidian'
-import { OpenedNoteWait } from '../../commands'
+import { App, TAbstractFile, TFile } from 'obsidian'
+import { MarkdownViews, OpenedNoteWait } from '../../commands'
 
 // Opens a note the model chose, the way a command opens its own. open_note
 // retargets the session, and retargeting only resolves against an editor that
@@ -38,10 +38,6 @@ export class NoteOpener {
   // costs one redundant open and never a stranded turn: reveal opens into the
   // active leaf, which loads the view anyway.
   private hasEditor(path: string): boolean {
-    return this.app.workspace
-      .getLeavesOfType('markdown')
-      .map((leaf) => leaf.view)
-      .filter((view): view is MarkdownView => view instanceof MarkdownView)
-      .some((view) => view.file?.path === path)
+    return MarkdownViews.findShowing(this.app.workspace, path).length > 0
   }
 }
