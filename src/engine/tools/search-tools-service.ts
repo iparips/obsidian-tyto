@@ -26,10 +26,10 @@ export class SearchToolsService {
     private noteGlob: NoteGlob,
     private noteGrep: NoteGrep,
     private tagReader: TagReader,
-    // Read per call, since the user edits the setting live. Defaults to skills off.
-    private skillsPathFn: () => string = () => '',
+    // Read per call, since the user edits the setting live.
+    private skillsPathFn: () => string,
     // The turn's today, which a span without to runs up to and the year rules read.
-    private nowFn: () => Date = () => new Date(),
+    private nowFn: () => Date,
   ) {}
 
   glob(call: ToolCall, turn: TurnState): HarnessToolOutcome {

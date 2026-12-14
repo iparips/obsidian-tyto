@@ -27,6 +27,8 @@ describe('SearchToolsService listing tags', () => {
       new NoteGlob(vault.asVault()),
       new NoteGrep(vault.asVault()),
       new TagReader(vault.asVault(), vault.asMetadataCache()),
+      () => '',
+      () => new Date(),
     ).listTags(aToolCall('list_tags', args))
 
   describe('when the model calls the tool', () => {
