@@ -113,13 +113,19 @@ export class NoteEditTool {
         result.wroteThrough,
         'applied',
       )
+    return NoteEditTool.refusalOf(result.reason, op, note.path)
+  }
+
+  private static refusalOf(
+    reason: 'noMatch' | 'multipleMatches',
+    op: EditOperation,
+    path: string,
+  ): ToolCallOutcome {
     const anchor = NoteEditTool.anchorOf(op)
-    if (result.reason === 'noMatch')
-      return ToolCallOutcome.of(
-        `anchor ${anchor} not found in ${note.path}, the note this edit reached`,
-      )
+    if (reason === 'noMatch')
+      return ToolCallOutcome.of(`anchor ${anchor} not found in ${path}, the note this edit reached`)
     return ToolCallOutcome.of(
-      `anchor ${anchor} matches multiple places in ${note.path}; use a longer anchor`,
+      `anchor ${anchor} matches multiple places in ${path}; use a longer anchor`,
     )
   }
 

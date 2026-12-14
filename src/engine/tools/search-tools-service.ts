@@ -35,10 +35,7 @@ export class SearchToolsService {
   glob(call: ToolCall, turn: TurnState): HarnessToolOutcome {
     const pattern = call.argument('pattern')
     const result = this.noteGlob.find(pattern, SearchToolsService.orderOf(call))
-    turn.pathsReturnedByVault.recordPaths(result.paths)
-    turn.pathsFoundBySearch.recordPaths(
-      SearchToolsService.getPathsOutside(SkillsFolder.at(this.skillsPathFn()), result.paths),
-    )
+    this.recordFoundPaths(turn, result.paths)
     return new TextReturned(
       SearchReport.ofGlob(pattern, result),
       ProgressLine.globbed(pattern, result.total),
@@ -53,9 +50,20 @@ export class SearchToolsService {
     const request = SearchToolsService.requestOf(call, span.value, dating)
     const outcome = await this.noteGrep.find(request, SearchToolsService.grepOrderOf(call))
     if (outcome.hasFailed()) return Refusal.of(outcome.message)
+    this.recordFoundPaths(
+      turn,
+      outcome.value.hits.map((hit) => hit.path),
+    )
     const tags = this.tagReader.findTagsMatching(request.pattern)
+    return SearchToolsService.reported(request, outcome.value, tags)
+  }
+
+  // Every path is openable, but a skill reading its own references is following
+  // instructions rather than finding an answer, so those are not search results.
+  private recordFoundPaths(turn: TurnState, paths: readonly string[]): void {
+    turn.pathsReturnedByVault.recordPaths(paths)
     const skillsFolder = SkillsFolder.at(this.skillsPathFn())
-    return SearchToolsService.reported(request, outcome.value, tags, turn, skillsFolder)
+    turn.pathsFoundBySearch.recordPaths(paths.filter((path) => !skillsFolder.contains(path)))
   }
 
   private static spanOf(
@@ -83,12 +91,7 @@ export class SearchToolsService {
     request: GrepRequest,
     result: GrepResult,
     tags: TagListResult,
-    turn: TurnState,
-    skillsFolder: SkillsFolder,
   ): HarnessToolOutcome {
-    const paths = result.hits.map((hit) => hit.path)
-    turn.pathsReturnedByVault.recordPaths(paths)
-    turn.pathsFoundBySearch.recordPaths(SearchToolsService.getPathsOutside(skillsFolder, paths))
     const scope = request.scopeDescription()
     return new TextReturned(
       `${SearchToolsService.reportOf(request, result, scope)}\n${TagReport.buildMatchingBlock(tags)}`,
@@ -99,12 +102,6 @@ export class SearchToolsService {
   private static reportOf(request: GrepRequest, result: GrepResult, scope: string): string {
     if (request.searchesASpan()) return SearchReport.ofSpanGrep(request.pattern, result, scope)
     return SearchReport.ofGrep(request.pattern, result, request.narrows() ? scope : undefined)
-  }
-
-  // A skill reading its own references is following instructions, not finding
-  // an answer, so those hits stay openable but are not the turn's search results.
-  private static getPathsOutside(skillsFolder: SkillsFolder, paths: readonly string[]): string[] {
-    return paths.filter((path) => !skillsFolder.contains(path))
   }
 
   private static requestOf(
