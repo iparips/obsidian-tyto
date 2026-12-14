@@ -1,7 +1,7 @@
 import { TurnEndingKind } from '../model/history/turn-ending-kind'
 import { ChatMessage, ToolCall } from '../model/providers/types'
 import { DEFAULT_SETTINGS, TytoSettings } from '../settings/settings'
-import { PanelEntry, PanelItem } from '../session/models/panel-state'
+import { PanelEntry, PanelItem, ProgressLine } from '../session/models/panel-state'
 import { TranscriptSource } from '../session/transcript/models/transcript-source'
 import {
   RecordedEnding,
@@ -31,7 +31,8 @@ export const aGlob = (pattern: string) => new ToolCall('c1', 'glob_notes', { pat
 export const turnOf = (entries: PanelEntry[] = []): PanelItem[] =>
   entries.length === 0 ? [] : [{ kind: 'turn', target: 'Journal/09-09-Wed.md', entries }]
 
-export const documentOf = (options: {
+// What a case can state about its transcript, every field optional.
+export interface TranscriptCase {
   entries?: PanelEntry[]
   items?: PanelItem[]
   history?: ChatMessage[]
@@ -40,20 +41,23 @@ export const documentOf = (options: {
   parts?: TranscriptPart[]
   settings?: Partial<TytoSettings>
   notePath?: string | null
-}) =>
+}
+
+export const documentOf = (transcriptCase: TranscriptCase) =>
   Transcript.build(
     new TranscriptSource(
       {
         copiedAt,
         pluginVersion: '0.1.0',
-        notePath: options.notePath === undefined ? 'Journal/09-09-Wed.md' : options.notePath,
+        notePath:
+          transcriptCase.notePath === undefined ? 'Journal/09-09-Wed.md' : transcriptCase.notePath,
       },
-      { ...DEFAULT_SETTINGS, ...options.settings },
-      options.items ?? turnOf(options.entries),
-      options.history ?? [],
-      options.steps ?? [],
-      options.endings ?? [],
-      options.parts ?? [],
+      { ...DEFAULT_SETTINGS, ...transcriptCase.settings },
+      transcriptCase.items ?? turnOf(transcriptCase.entries),
+      transcriptCase.history ?? [],
+      transcriptCase.steps ?? [],
+      transcriptCase.endings ?? [],
+      transcriptCase.parts ?? [],
     ),
   )
 
@@ -63,22 +67,7 @@ export const twoSteps = () => ({
     { kind: 'user', text: 'find it' },
     {
       kind: 'progress',
-      lines: [
-        {
-          label: 'Globbed',
-          detail: '**/a.md - 1 note',
-          refused: false,
-          note: null,
-          wroteDirect: false,
-        },
-        {
-          label: 'Globbed',
-          detail: '**/b.md - nothing matched',
-          refused: false,
-          note: null,
-          wroteDirect: false,
-        },
-      ],
+      lines: [aGlobLine('**/a.md - 1 note'), aGlobLine('**/b.md - nothing matched')],
     },
   ] as PanelEntry[],
   history: [
@@ -93,6 +82,14 @@ export const twoSteps = () => ({
     aStep(1, new StepRange(1, 2), new StepRange(1, 1)),
   ],
   endings: [new RecordedEnding(0, TurnEndingKind.Exhausted, 1)],
+})
+
+const aGlobLine = (detail: string): ProgressLine => ({
+  label: 'Globbed',
+  detail,
+  refused: false,
+  note: null,
+  wroteDirect: false,
 })
 
 // One turn's section alone, so a case about what a turn holds cannot pass on
