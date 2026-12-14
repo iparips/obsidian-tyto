@@ -1,0 +1,21 @@
+---
+created: 2026-12-14
+updated: 2026-12-14
+---
+
+# Build Order: Report Setup And Shared Test Helpers
+
+One commit each, every one leaving bun run verify green. Run bun run report only in the last, since a run rewrites reports/.
+
+1. The ESLint report config: the `current` filter and the test block's 240-line max-lines, per [design/2-report-config.md](design/2-report-config.md), and the docs paragraph on it.
+2. The fallow config: .fallowrc.jsonc with supportEntry, ignorePatterns, ignoreFindings and the three manifest rules off, but no typeAware key yet. Check with bun x fallow dead-code that only src findings remain and the two eval entries are gone. Update docs/developer/3-code-health-report.md line 56.
+3. Type-aware mode: add fallow-type-aware at 3.57.0 to devDependencies, add the typeAware key, and run dead-code. Keep both only if a union-variant finding cleared; otherwise drop this commit and record the outcome in [3-decisions.md](3-decisions.md). Either way, write which candidates in design/2-report-config.md's table remain.
+4. Move the seven Obsidian stand-ins and their two tests into src/testUtils/obsidian, rewriting imports and nothing else. git mv, so history follows.
+5. builders.ts: harnessOver for the clone, and EnginePartsOptions unexported.
+6. fake-vault: ancestorsOf with its new test, then modifyFn. fake-workspace: the four Fn renames.
+7. The D14 comments, one per fake: fake-adapter, fake-editor, fake-markdown-leaf, fake-session-workspace, fake-vault, fake-workspace. Re-grep each member's production caller first.
+8. FakeMarkdownLeaf's LeafListener, if D1.3 stands.
+9. transcript-documents.ts: aGlobLine, and TranscriptCase if D1.4 stands.
+10. Run bun run report. Confirm the nine files hold only what D1.1 to D1.4 leave and anEngine's three findings, and that no file outside this sub-spec gained a finding. Record the totals in [9-reviews.md](9-reviews.md)'s build section.
+
+D1.1 and D1.2's suppressions are not built here. They land in sub-spec 6, as D13's do.

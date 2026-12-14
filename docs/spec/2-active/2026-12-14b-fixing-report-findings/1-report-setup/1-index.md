@@ -5,14 +5,20 @@ updated: 2026-12-14
 
 # Sub-spec 1: Report Setup And Shared Test Helpers
 
-| Stage  | Reviewed | Findings |
-| ------ | -------- | -------- |
-| Design | no       |          |
-| Build  | no       |          |
+| Stage  | Reviewed   | Findings                                     |
+| ------ | ---------- | -------------------------------------------- |
+| Design | 2026-12-14 | 8: 8 fixed, the type-aware run left to build |
+| Build  | no         |                                              |
 
 Requirements, decisions and acceptance criteria are the parent's: [../1-index.md](../1-index.md).
 
-- [0-prompt-design.md](0-prompt-design.md) - the prompt handing this sub-spec's design to a fresh session
+- [0-prompt-design.md](0-prompt-design.md) - the prompt handing this sub-spec's design to a fresh session; spent
+- [0-prompt-build.md](0-prompt-build.md) - the prompt handing the build to a fresh session
+- [3-decisions.md](3-decisions.md) - the design's decisions, D1.1 to D1.4, and its assumptions
+- [design/1-index.md](design/1-index.md) - the design: the fallow config, the ESLint report changes and the test helpers
+- [6-unit-tests.md](6-unit-tests.md) - the tests that move, and the one that is new
+- [7-tasks.md](7-tasks.md) - the build order
+- [9-reviews.md](9-reviews.md) - what the design review found
 
 Sets the report up for the rest of the work, and fixes the shared fakes and builders every other sub-spec's tests import. Runs first, alone.
 
