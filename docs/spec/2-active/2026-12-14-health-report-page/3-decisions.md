@@ -7,8 +7,6 @@ updated: 2026-12-14
 
 ## Requirements
 
-### Decisions
-
 ### D5: Where do moderate and high start? [resolved 2026-12-14]
 
 Fixed per category, from the tools' own limits where they have one, with three colour bands. Ilya accepted the recommendation.
@@ -25,7 +23,7 @@ Scenario: the second category is changes in the week, and only twelve files chan
 | Fixed per category | A pair of numbers to pick and tune for each of seven categories     |
 | From the data      | Always marks something, so a calm period looks as busy as a hot one |
 
-Recommend fixed per category, reusing a tool's own limit where it has one: fallow's three-commit hotspot floor for moderate changes, and CRAP 10 and 30, the viz's low and no coverage labels. ESLint has no such limit; the design picks its pair from the spread of warnings per file. The legend states each pair. The colour has three bands, grey, ochre and red, rather than a gradient, so a box reads the same way whichever role its category plays.
+Recommended fixed per category, which Ilya took, reusing a tool's own limit where it has one: fallow's three-commit hotspot floor for moderate changes, and CRAP 10 and 30, the viz's low and no coverage labels. ESLint has no such limit; the design picks its pair from the spread of warnings per file. The legend states each pair. The colour has three bands, grey, ochre and red, rather than a gradient, so a box reads the same way whichever role its category plays.
 
 ### D2: Show only the chosen ESLint rules, or all of them? [resolved 2026-12-14]
 
@@ -43,7 +41,7 @@ Scenario: a file breaks max-lines at 140 lines.
 | Chosen only | Four rules visible only in the JSON                     |
 | All         | Nine ESLint columns, four of them ones Ilya passed over |
 
-Recommend the chosen five, with the category list kept in one place so adding a rule is a one-line change.
+Recommended the chosen five, not taken, with the category list kept in one place so adding a rule is a one-line change.
 
 ### D3: Which files are in scope? [resolved 2026-12-14]
 
@@ -61,7 +59,7 @@ Scenario: a clone group spans two test files.
 | Coverage scope | Duplication and unused code in tests go unseen       |
 | All of src     | Tests fill the tree; every test file has no coverage |
 
-Recommend the coverage scope, which matches the code city, so the two views count the same files.
+Recommended the coverage scope, not taken: it matches the code city, so the two views count the same files.
 
 ### D1: Is the tree a treemap or a folder list? [resolved 2026-12-14]
 
@@ -79,9 +77,9 @@ Scenario: Ilya wants the package with the most nesting warnings.
 | Treemap     | A layout algorithm and colour scale to build and maintain; counts hidden |
 | Folder list | No spatial picture; the CodeCharta city already gives one                |
 
-Blocks the design: the two share the data but little of the page.
+Blocked the design while open: the two share the data but little of the page.
 
-Recommend the folder list: sorting and exact counts are what this page adds, and the city already draws the size picture.
+Recommended the folder list, not taken: sorting and exact counts are what this page adds, and the city already draws the size picture.
 
 ### D4: How does the map show a second category over the first? [resolved 2026-12-14]
 
@@ -101,10 +99,18 @@ Scenario: colour shows ESLint findings and the second category is changes in the
 | Hatching        | One threshold, so it says changed a lot or not, nothing between |
 | Two-colour grid | Hard to read without the legend open                            |
 
-Recommended fade, with colour for the finding category and opacity for the changes one.
+Recommended fade, not taken, with colour for the finding category and opacity for the changes one.
 
 ### Assumptions
 
-- The viz labels a file from its highest CRAP score, with low test coverage at 10 and no test coverage at 30, and the page uses the same rule. The report passes coverage to fallow health but not to viz, so the viz likely scores from estimated coverage. That would explain spoken-tool-call.ts carrying the low-coverage label in the viz while health.json gives it a highest CRAP of 6.1. If the two disagree after the build, the page, which uses measured coverage, is the one to believe, and the viz step may want the coverage file too.
-- fallow's JSON field names hold at 3.57.0, which is pinned. A fallow upgrade that changes them breaks the page's step, which then fails like any other step.
-- A finding with no line, such as an unused file, attaches to the file and lists without a line number.
+- fallow keeps the JSON field names the page reads, listed in design/3-data.md, across upgrades past the pinned 3.57.0. One that renames them makes report-page throw, and it fails like any other step.
+
+## Design
+
+No open design decisions. The page's build, embedded data and the levels for ESLint, Hotspots and the other categories are chosen in the design, with the spread behind each in design/3-data.md.
+
+### Assumptions
+
+- Bun.build bundles page/main.mjs in memory into one iife, checked under bun 1.3.13. A bun upgrade that drops in-memory output breaks report-page, which then fails like any other step; writing to a temporary outdir would restore it.
+- fallow hotspot scores in scope top out between 34 and 76 across the windows, as on 2026-12-14, so one pair of levels, 25 and 40, serves all five. If an upgrade rescales them, the levels in categories.mjs want retuning, and nothing else changes.
+- A commit touching a file under an old path counts for no current file, since git log runs without --follow. A file renamed inside a window undercounts its changes. Following renames per file would mean a git call per file.

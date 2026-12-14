@@ -19,12 +19,12 @@ Reading one file's health today means four files: fallow's health, dupes, dead-c
 - Three panes, per D1: a folder and file tree on the left, a map of the codebase in the middle, and a details panel on the right.
 - The panes are resizable: dragging the divider between two panes widens one and narrows the other.
 - The scope is src, less declaration files, per D3. The tree and map come from that file list, not from coverage-final.json, so both build when coverage failed.
-- A toggle at the top of the page excludes test files: anything in a tests folder, and src/testUtils. It starts on, so the page opens on the coverage scope. Turning it off adds the test files to the tree, the map, every count and the details.
+- A toggle at the top of the page excludes test files: anything in a tests folder, and src/testUtils. It starts on, so the page opens on the coverage scope. Turning it off adds the test files to the tree, the map, every count and the details. ESLint and coverage exclude tests in their own config, so a test file's ESLint and coverage say not in scope rather than 0.
 - A test file has no coverage of its own, and its details say so rather than showing 0%.
 
 ### The tree, left
 
-- Every folder and file in scope, each showing its count in the chosen category. A folder's count sums the files beneath it.
+- Every folder and file in scope, each showing its value in the chosen category. A folder's value sums the files beneath it, except Hotspots: a score does not add up, so a folder shows the highest beneath it.
 - Folders expand and collapse, so the user drills down one level at a time. The tree opens with src's top-level folders showing.
 - Sortable by that count, so the worst folder or file comes first at each level.
 - Selecting a folder or file in the tree selects it on the map and updates the details panel, and selecting on the map does the same in the tree.
@@ -45,8 +45,8 @@ Reading one file's health today means four files: fallow's health, dupes, dead-c
 
 From fallow:
 
-- Complexity and coverage: every fallow health finding, each naming the limit it reached: cyclomatic 20, cognitive 15, change risk (CRAP) 30 or function size 60, at or above. CRAP combines cyclomatic complexity with measured coverage.
-- Each file also shows its highest CRAP score and the label the viz gives it: no test coverage at 30 or above, low test coverage at 10 or above. The label is shown, not counted.
+- Complexity and coverage: every fallow health finding, each naming the limit it reached: cyclomatic 20, cognitive 15 or change risk (CRAP) 30, at or above. Also every function over fallow's 60-line size limit, which health.json lists under large_functions rather than findings. CRAP combines cyclomatic complexity with measured coverage.
+- Each file also shows its highest CRAP score, from measured coverage, labelled by the viz's rule: high complexity, no test coverage at 30 or above, high complexity, low test coverage at 10 or above. The label is shown, not counted. fallow viz takes no coverage and estimates it, so its labels can differ from the page's, and the page's are the ones to believe.
 - Duplication: each clone group a file takes part in, with the other files and lines in the group.
 - Unused code: unused files, exports, types and class members, from dead-code.
 - Security: the security command's findings.

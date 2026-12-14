@@ -24,7 +24,7 @@ And   the browser's network panel lists no request leaving the machine
 ```gherkin
 Given the tree
 When  the user selects src/engine/turn
-Then  each category's count equals the sum of that category across the files beneath it
+Then  each category's value equals the sum of that category across the files beneath it, or for Hotspots the highest
 And   the ESLint counts match a jq count of reports/eslint/report.json for files under that path
 ```
 
@@ -78,8 +78,8 @@ And   a file's change count matches git log --since for that file
 Given the page as it opens, with test files excluded
 When  the user turns the toggle off
 Then  tests folders and src/testUtils appear in the tree and on the map
-And   each folder's counts grow by its test files' findings
-And   a test file's details say it has no coverage of its own, not 0%
+And   each folder's fallow and Changes counts grow by its test files' findings
+And   a test file's details say its coverage and ESLint are not in scope, not 0
 ```
 
 ### A failed tool shows as not run
@@ -101,4 +101,4 @@ And   the details panel and Complexity and coverage both say coverage did not ru
 And   the ESLint category shows as normal
 ```
 
-If the page is missing altogether, the step was skipped for its failed input rather than writing a partial page.
+If the page is missing altogether, the report-page step failed: its summary note and reports/logs/report-page.log carry the error.
