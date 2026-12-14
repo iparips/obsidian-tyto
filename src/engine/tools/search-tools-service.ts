@@ -8,6 +8,7 @@ import {
   TagReport,
   DailyNoteSpan,
   DailyNoteDating,
+  GrepNarrowing,
   GrepRequest,
   GrepHits,
 } from '../../search'
@@ -109,14 +110,17 @@ export class SearchToolsService {
     span: DailyNoteSpan | null,
     dating: DailyNoteDating | null,
   ): GrepRequest {
-    return new GrepRequest(
-      call.argument('pattern'),
+    const narrowing = new GrepNarrowing(
       call.optionalArgument('path_pattern') ?? null,
       call.stringsArgument('paths'),
-      call.booleanArgument('paths_only'),
-      span,
-      dating,
       call.optionalArgument('exclude_path_pattern') ?? null,
+      span,
+    )
+    return new GrepRequest(
+      call.argument('pattern'),
+      narrowing,
+      call.booleanArgument('paths_only'),
+      dating,
     )
   }
 

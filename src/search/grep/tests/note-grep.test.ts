@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { NoteGrep } from '../note-grep'
 import { GrepRequest } from '../grep-request'
+import { GrepNarrowing } from '../grep-narrowing'
 import { GrepHits } from '../grep-hits'
 import { ResultOrder } from '../../models/result-order'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
@@ -36,7 +37,7 @@ describe('NoteGrep', () => {
     pathPattern: string | null = null,
     paths: readonly string[] = [],
     pathsOnly = false,
-  ) => new GrepRequest(pattern, pathPattern, paths, pathsOnly)
+  ) => new GrepRequest(pattern, new GrepNarrowing(pathPattern, paths, null), pathsOnly)
 
   describe('when notes match the expression', () => {
     it('returns the notes whose contents match the expression', async () => {
@@ -272,7 +273,7 @@ describe('NoteGrep', () => {
     })
 
     it('reads only the notes dated in the span, from the journal and the archive', async () => {
-      await find(new GrepRequest('hard', null, [], false, span))
+      await find(new GrepRequest('hard', new GrepNarrowing(null, [], null, span), false))
 
       expect(vault.reads.sort()).toEqual([CURRENT, ARCHIVED].sort())
     })
@@ -280,7 +281,9 @@ describe('NoteGrep', () => {
     it('says it read nothing when no note is dated in the span', async () => {
       const empty = aDailyNoteSpan('2026-01-01', '2026-01-31')
 
-      const result = valueOf(await find(new GrepRequest('hard', null, [], false, empty)))
+      const result = valueOf(
+        await find(new GrepRequest('hard', new GrepNarrowing(null, [], null, empty), false)),
+      )
 
       expect(result.readNothing).toBe(true)
     })
@@ -294,7 +297,11 @@ describe('NoteGrep', () => {
     })
 
     const spanRequest = (pathsOnly = false) =>
-      new GrepRequest('roofing', null, [], pathsOnly, aDailyNoteSpan('2026-09-01', '2026-11-19'))
+      new GrepRequest(
+        'roofing',
+        new GrepNarrowing(null, [], null, aDailyNoteSpan('2026-09-01', '2026-11-19')),
+        pathsOnly,
+      )
 
     it('caps the results at thirty', async () => {
       const result = valueOf(await find(spanRequest()))
@@ -320,7 +327,9 @@ describe('NoteGrep', () => {
       vault.withNote('Daily/11-02.md', 'roofing')
       const span = aDailyNoteSpan('2026-11-01', undefined, 'MM-DD')
 
-      const result = valueOf(await find(new GrepRequest('roofing', null, [], false, span)))
+      const result = valueOf(
+        await find(new GrepRequest('roofing', new GrepNarrowing(null, [], null, span), false)),
+      )
 
       expect(result.yearAssumed).toBe(true)
     })
@@ -331,7 +340,9 @@ describe('NoteGrep', () => {
       vault.withNote('1 - Journal/Weekly/Week-47/11-18-Wed.md', 'roofing')
       const span = aDailyNoteSpan('2026-11-01', undefined)
 
-      const result = valueOf(await find(new GrepRequest('roofing', null, [], false, span)))
+      const result = valueOf(
+        await find(new GrepRequest('roofing', new GrepNarrowing(null, [], null, span), false)),
+      )
 
       expect(result.yearAssumed).toBe(false)
     })
@@ -340,7 +351,7 @@ describe('NoteGrep', () => {
   describe('when the request carries a dating', () => {
     const WEDNESDAY = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
     const datedRequest = (format?: string) =>
-      new GrepRequest('roofing', null, [], false, null, aDailyNoteDating(format))
+      new GrepRequest('roofing', new GrepNarrowing(null, [], null), false, aDailyNoteDating(format))
 
     it('gives each dated hit its date', async () => {
       vault.withNote(WEDNESDAY, 'roofing')
@@ -419,7 +430,7 @@ describe('NoteGrep', () => {
 
   describe('when an exclusion is given', () => {
     const excluding = (glob: string) =>
-      new GrepRequest('roofing', null, [], false, null, null, glob)
+      new GrepRequest('roofing', new GrepNarrowing(null, [], glob), false)
 
     it('leaves excluded notes out of the total', async () => {
       const result = valueOf(await find(excluding('Quotes/**')))
