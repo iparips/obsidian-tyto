@@ -425,8 +425,8 @@ describe('ConversationTurnRunner endings', () => {
     it('records the ending as cancelled', async () => {
       complete.mockImplementation(
         (_messages, _tools, signal) =>
-          new Promise<Outcome<ChatTurn>>((resolve) =>
-            signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat'))),
+          new Promise<Outcome<ChatTurn>>((resolveFn) =>
+            signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat'))),
           ),
       )
       const run = engine.processUtterance('rename it')

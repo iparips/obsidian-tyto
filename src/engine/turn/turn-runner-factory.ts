@@ -42,12 +42,12 @@ export class TurnRunnerFactory {
     // choice settles on a cancel rather than parking the loop forever (NFR2).
     // The set it records into comes from the turn, so what the user chose dies
     // with the write they consented to (FR5).
-    private buildNoteChoice: (
+    private buildNoteChoiceFn: (
       cancellationController: TurnCancellationController,
       notesChosenByUser: NotesChosenByUserRepository,
     ) => NoteChoiceService = (_cancellationController, notesChosenByUser) =>
       NoteChoiceService.unasked(notesChosenByUser),
-    private buildUserQuestion: (
+    private buildUserQuestionFn: (
       cancellationController: TurnCancellationController,
     ) => UserQuestionService = () => UserQuestionService.unanswered(),
     // Session-scoped like the history it indexes into, so a turn records into
@@ -145,8 +145,8 @@ export class TurnRunnerFactory {
     notesChosenByUser: NotesChosenByUserRepository,
   ): TurnAskersService {
     return {
-      noteChoiceService: this.buildNoteChoice(turnCancellation, notesChosenByUser),
-      userQuestionService: this.buildUserQuestion(turnCancellation),
+      noteChoiceService: this.buildNoteChoiceFn(turnCancellation, notesChosenByUser),
+      userQuestionService: this.buildUserQuestionFn(turnCancellation),
     }
   }
 

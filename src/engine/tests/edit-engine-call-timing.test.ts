@@ -63,8 +63,8 @@ describe('EditEngine call timing', () => {
       engine = anEngineReading(aClock(0, 5000))
       complete.mockImplementation(
         (_messages, _tools, signal) =>
-          new Promise<Outcome<ChatTurn>>((resolve) =>
-            signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat'))),
+          new Promise<Outcome<ChatTurn>>((resolveFn) =>
+            signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat'))),
           ),
       )
     })
@@ -213,10 +213,10 @@ describe('EditEngine call timing', () => {
       const engine = anEngineReading(aClock(0, 0, 2000, 5000))
       complete.mockImplementation(
         (_messages, _tools, signal, listener) =>
-          new Promise<Outcome<ChatTurn>>((resolve) => {
+          new Promise<Outcome<ChatTurn>>((resolveFn) => {
             listener?.markRequestSent()
             listener?.markChunkArrived('answer')
-            signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat')))
+            signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat')))
           }),
       )
       const run = engine.processUtterance('rename it')

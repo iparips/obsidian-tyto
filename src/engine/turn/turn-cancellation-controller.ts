@@ -23,8 +23,8 @@ export class TurnCancellationController {
   // cancel rather than knowing about one.
   whenCancelled(): Promise<void> {
     if (this.isCancelled()) return Promise.resolve()
-    return new Promise((resolve) =>
-      this.controller.signal.addEventListener('abort', () => resolve(), { once: true }),
+    return new Promise((resolveFn) =>
+      this.controller.signal.addEventListener('abort', () => resolveFn(), { once: true }),
     )
   }
 }

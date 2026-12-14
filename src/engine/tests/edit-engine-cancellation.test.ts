@@ -43,8 +43,8 @@ describe('EditEngine cancellation', () => {
   const abortsOnCancel = () =>
     complete.mockImplementation(
       (_messages, _tools, signal) =>
-        new Promise<Outcome<ChatTurn>>((resolve) =>
-          signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat'))),
+        new Promise<Outcome<ChatTurn>>((resolveFn) =>
+          signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat'))),
         ),
     )
 
@@ -115,8 +115,8 @@ describe('EditEngine cancellation', () => {
         .mockResolvedValueOnce(Outcomes.success(aToolTurn(anEdit())))
         .mockImplementationOnce(
           (_messages, _tools, signal) =>
-            new Promise<Outcome<ChatTurn>>((resolve) =>
-              signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat'))),
+            new Promise<Outcome<ChatTurn>>((resolveFn) =>
+              signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat'))),
             ),
         )
     })

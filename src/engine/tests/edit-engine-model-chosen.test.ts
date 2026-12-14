@@ -65,7 +65,7 @@ describe('EditEngine', () => {
     })
 
   const engineOf = (
-    buildChoice: (
+    buildChoiceFn: (
       cancellation: TurnCancellationController,
       chosen: NotesChosenByUserRepository,
     ) => NoteChoiceService = (_cancellation, chosen) => NoteChoiceService.unasked(chosen),
@@ -80,7 +80,7 @@ describe('EditEngine', () => {
         vault,
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
         harnessToolsService: harnessOf(),
-        noteChoiceService: buildChoice,
+        noteChoiceService: buildChoiceFn,
         noteOpener,
         userQuestionService: () =>
           UserQuestionService.of((request) => {
