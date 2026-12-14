@@ -22,14 +22,14 @@ SessionPanel.test, SessionPanelRecording.test, SessionPanelRestore.test and Sess
 // src/testUtils/session-panel-harness.tsx (new)
 export class SessionPanelHarness {
   readonly recorder: RecorderPort
-  readonly transcribe: Mock<(blob: Blob, mimeType: string) => Promise<Attempt<string>>>
-  readonly processUtterance: Mock<(text: string) => Promise<TurnResult>>
+  readonly transcribeFn: Mock<(blob: Blob, mimeType: string) => Promise<Attempt<string>>>
+  readonly processUtteranceFn: Mock<(text: string) => Promise<TurnResult>>
   render(overrides?: Partial<SessionPanelProps>): RenderResult
   goToBackground(): void
 }
 ```
 
-Gain, Change: a prop SessionPanel comes to require is added in one place, not four.
+Gain, Change: a prop SessionPanel comes to require is added in one place, not four. The two mocks carry the Fn suffix the naming rule asks of a function-valued field; render passes them as the transcribe and processUtterance props.
 
 ## aProgressLine
 
@@ -55,14 +55,14 @@ Gain, Change: a field ProgressLine gains is defaulted once. The cases name only 
 
 ## Splits
 
-| File, counted lines                | Split into                                                                                                                                                                                                                                |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SessionPanel.test.tsx, 767         | SessionPanelInput.test (mic, new session, hidden, unmount, typing); SessionPanel.test (cancelling, idle, rendered, target note); SessionPanelAsking.test (choice, question); SessionPanelEndings.test (the eight describes from line 759) |
-| panel-reducer.test.ts, 618         | one file per action family of D3.1, each driving PanelReducer.reduce: panel-controls, turn-endings, reported-entries, progress-entries, asked-entries                                                                                     |
-| transcript-repository.test.ts, 289 | transcript-repository.test (to line 277); transcript-repository-calls.test (the call describes from line 278)                                                                                                                             |
-| session-snapshot.test.ts, 263      | session-snapshot.test (round trips, the factory, panel entries); session-snapshot-messages.test (message, refusal, history written, read and rebuilt)                                                                                     |
+| File, counted lines                | Split into                                                                                                                                                                                                                                                      |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SessionPanel.test.tsx, 767         | SessionPanelInput.test (mic, new session, hidden, unmount, typing); SessionPanel.test (cancelling, idle, rendered, target note); SessionPanelAsking.test (choice, question); SessionPanelEndings.test (the eight describes from line 759)                       |
+| panel-reducer.test.ts, 618         | one file per action family of D3.1, each driving PanelReducer.reduce: panel-controls, turn-endings, reported-entries, progress-entries, asked-entries; progress-entries-spend takes the charged and provider-call describes, since progress-entries came to 277 |
+| transcript-repository.test.ts, 289 | transcript-repository.test (to line 277); transcript-repository-calls.test (the call describes from line 278)                                                                                                                                                   |
+| session-snapshot.test.ts, 263      | session-snapshot.test (round trips, the factory, panel entries); session-snapshot-messages.test (message, refusal, history written, read and rebuilt)                                                                                                           |
 
-Each split follows describe blocks, so no case changes. The build counts each file after the harness lands, and splits SessionPanelEndings.test by the panel-closed and failure describes if it is still over 240.
+Each split follows describe blocks, so no case changes. The build counts each file after the harness lands. SessionPanelEndings.test came to 252, so SessionPanelFailures.test takes the panel-closed, transcription-failure and chat-failure describes.
 
 D3.2 was taken, so SessionPanel.test's describe for instruction files, line 412, is deleted with the channel it drives.
 
@@ -99,7 +99,8 @@ export const aUserEntry = (text: string, transcriptionMs?: number): PanelEntry
 export const aChoiceEntry = (candidates: string[], text: string, pending = false): PanelEntry
 export const aPanelTurn = (entries: PanelEntry[], target: string | null = null): PanelTurn
 export const oneOfEachPanelEntry = (): PanelEntry[]
-// src/testUtils/transcript-documents.ts, beside aStep and twoSteps.
+// src/testUtils/transcript-documents.ts, beside aStep and twoSteps. aStep's version and
+// turn go in an options object, { version = 1, turn = 0 }, which keeps it to four parameters.
 export const twoRepliedTurns = (): Pick<TranscriptCase, 'items' | 'steps' | 'endings'>
 export const aRepeatedGrep = (pattern: string): ChatMessage[]
 export const aGrepExchange = (pattern: string, result: string): ChatMessage[]
