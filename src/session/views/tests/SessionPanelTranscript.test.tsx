@@ -1,61 +1,43 @@
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/preact'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
-import { SessionPanel, RecorderPort, SessionPanelProps } from '../SessionPanel'
-import { Attempt, Outcomes } from '../../../shared/models/outcome'
+import { SessionPanelProps } from '../SessionPanel'
+import { Outcomes } from '../../../shared/models/outcome'
 import { DEFAULT_SETTINGS } from '../../../settings'
-import { TurnResult } from '../../../engine'
-import { aClock, aTurnResult } from '../../../testUtils/builders'
-import { Utterance } from '../../../recorder'
+import { aClock } from '../../../testUtils/builders'
+import { SessionPanelHarness } from '../../../testUtils/session-panel-harness'
+import { PanelItem } from '../../models/panel-state'
 import { TranscriptSource } from '../../transcript/models/transcript-source'
 import { TranscriptRecord } from '../../transcript/models/record/transcript-record'
 
 // The panel supplies what the user saw and the builder supplies what the model
 // was sent, so this is the one case that holds the two halves together.
 describe('SessionPanel transcript copy', () => {
-  let recorder: RecorderPort
-  let transcribe: Mock<(blob: Blob, mimeType: string) => Promise<Attempt<string>>>
-  let processUtterance: Mock<(text: string) => Promise<TurnResult>>
+  let harness: SessionPanelHarness
   let writeText: ReturnType<typeof vi.fn>
 
   beforeEach(() => {
     vi.clearAllMocks()
-    recorder = {
-      start: vi.fn().mockResolvedValue(Outcomes.success(undefined)),
-      stop: vi.fn().mockResolvedValue(new Utterance(new Blob(['a']), 'audio/webm')),
-      cancel: vi.fn(),
-      stream: vi.fn().mockReturnValue(null),
-    }
-    transcribe = vi.fn()
-    processUtterance = vi.fn().mockResolvedValue(aTurnResult(Outcomes.success('made the edit')))
+    harness = new SessionPanelHarness()
     writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
   })
 
-  const renderPanel = (overrides: Partial<SessionPanelProps> = {}) =>
-    render(
-      <SessionPanel
-        noteName="note"
-        recorder={recorder}
-        transcribe={transcribe}
-        processUtterance={processUtterance}
-        onObsidianBackgrounded={() => () => undefined}
-        transcriptOf={(entries) =>
-          new TranscriptSource(
-            {
-              copiedAt: new Date(2026, 8, 10, 15, 25),
-              pluginVersion: '0.1.0',
-              notePath: 'a.md',
-              settings: DEFAULT_SETTINGS,
-            },
-            entries,
-            [],
-            new TranscriptRecord([], [], []),
-          )
-        }
-        {...overrides}
-      />,
+  const transcriptOf = (entries: readonly PanelItem[]) =>
+    new TranscriptSource(
+      {
+        copiedAt: new Date(2026, 8, 10, 15, 25),
+        pluginVersion: '0.1.0',
+        notePath: 'a.md',
+        settings: DEFAULT_SETTINGS,
+      },
+      entries,
+      [],
+      new TranscriptRecord([], [], []),
     )
+
+  const renderPanel = (overrides: Partial<SessionPanelProps> = {}) =>
+    harness.render({ transcriptOf, ...overrides })
 
   const sayIt = async () => {
     await userEvent.type(screen.getByRole('textbox'), 'rename it')
@@ -109,7 +91,7 @@ describe('SessionPanel transcript copy', () => {
       Outcomes.failure<string>('transcription', 'API responded 503: upstream timeout')
 
     it('names the transcription time under the utterance', async () => {
-      transcribe.mockResolvedValue(Outcomes.success('add bananas'))
+      harness.transcribeFn.mockResolvedValue(Outcomes.success('add bananas'))
       renderPanel({ settings: copyEnabled, nowMsFn: aClock(0, 1800) })
       await speakIt()
       await waitFor(() => expect(screen.getByText('made the edit')).toBeTruthy())
@@ -120,7 +102,7 @@ describe('SessionPanel transcript copy', () => {
     })
 
     it('names the transcription time under the error when the call failed', async () => {
-      transcribe.mockResolvedValue(aFailedTranscription())
+      harness.transcribeFn.mockResolvedValue(aFailedTranscription())
       renderPanel({ settings: copyEnabled, nowMsFn: aClock(0, 12000) })
       await speakIt()
       await waitFor(() => expect(screen.getByLabelText('Retry transcription')).toBeTruthy())
@@ -133,7 +115,7 @@ describe('SessionPanel transcript copy', () => {
     })
 
     it('times the retried call alone, not the sum of both', async () => {
-      transcribe
+      harness.transcribeFn
         .mockResolvedValueOnce(aFailedTranscription())
         .mockResolvedValueOnce(Outcomes.success('add bananas'))
       renderPanel({ settings: copyEnabled, nowMsFn: aClock(0, 12000, 20000, 21800) })
@@ -147,12 +129,12 @@ describe('SessionPanel transcript copy', () => {
     })
 
     it('transcribes and runs the turn as before when no clock is given', async () => {
-      transcribe.mockResolvedValue(Outcomes.success('add bananas'))
+      harness.transcribeFn.mockResolvedValue(Outcomes.success('add bananas'))
       renderPanel()
 
       await speakIt()
 
-      await waitFor(() => expect(processUtterance).toHaveBeenCalledWith('add bananas'))
+      await waitFor(() => expect(harness.processUtteranceFn).toHaveBeenCalledWith('add bananas'))
     })
   })
 
