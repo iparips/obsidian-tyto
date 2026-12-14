@@ -7,17 +7,7 @@ import { RepeatedCalls } from './repeated-calls'
 import { TranscriptEntryLines } from '../transcript-entry-lines'
 import { TranscriptStepRequest } from './transcript-step-request'
 import { TranscriptStepResponse } from './transcript-step-response'
-
-// What one turn step sends and gets back, read off the two history slices it
-// sits between. ToolCallExecutor appends the model's answer after the step is
-// recorded, so a step's own answer opens the next step's slice.
-export interface TurnStepHistory {
-  sent: readonly ChatMessage[]
-  answered: readonly ChatMessage[]
-  // Only the session's last step has any: every earlier step is followed by one
-  // whose Request block renders what came after it.
-  harnessNotes: readonly ChatMessage[]
-}
+import { TurnStepHistory } from './turn-step-history-reader'
 
 // One pass of the turn loop, in the three blocks the loop runs them in: what
 // the model was sent, what it returned, and what the harness did with that.
