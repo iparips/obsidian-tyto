@@ -14,8 +14,9 @@ One commit each, every one leaving bun run verify green. Run bun run report only
 5. builders.ts: harnessOver for the clone, and EnginePartsOptions unexported.
 6. fake-vault: ancestorsOf with its new test, then modifyFn. fake-workspace: the four Fn renames.
 7. The D14 comments, one per fake: fake-adapter, fake-editor, fake-markdown-leaf, fake-session-workspace, fake-vault, fake-workspace. Re-grep each member's production caller first.
-8. FakeMarkdownLeaf's LeafListener, if D1.3 stands.
-9. transcript-documents.ts: aGlobLine, and TranscriptCase if D1.4 stands.
-10. Run bun run report. Confirm the nine files hold only what D1.1 to D1.4 leave and anEngine's three findings, and that no file outside this sub-spec gained a finding. Record the totals in [9-reviews.md](9-reviews.md)'s build section.
+8. FakeMarkdownLeaf's LeafListener, per D1.3.
+9. transcript-documents.ts: aGlobLine, and TranscriptCase per D1.4.
+10. The obsidian mock split, per [design/4-obsidian-mock.md](design/4-obsidian-mock.md), with eslint.config.mjs's override glob widened in the same commit.
+11. Run bun run report. Confirm the nine files hold only twoSteps's length finding (D1.2) and anEngine's three, and that no file outside this sub-spec gained a finding. Record the totals in [9-reviews.md](9-reviews.md)'s build section.
 
 No eslint-disable comment is built here. [design/7-suppressions.md](design/7-suppressions.md) lists them for sub-spec 6, as D13's are.

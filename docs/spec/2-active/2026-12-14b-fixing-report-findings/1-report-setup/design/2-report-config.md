@@ -22,10 +22,10 @@ One file, .fallowrc.jsonc at the repo root (new). fallow discovers it from the p
   "rules": {
     "unused-dev-dependencies": "off",
     "unlisted-dependencies": "off",
-    "unlisted-binaries": "off"
+    "unlisted-binaries": "off",
   },
   // Sees a call through a union's type (D5). Complete, or the run fails rather than quietly degrading.
-  "typeAware": { "enabled": true, "projects": ["tsconfig.json"], "require": "complete" }
+  "typeAware": { "enabled": true, "projects": ["tsconfig.json"], "require": "complete" },
 }
 ```
 
@@ -33,11 +33,11 @@ One file, .fallowrc.jsonc at the repo root (new). fallow discovers it from the p
 
 Measured on a scratch copy of HEAD, 2026-12-14, fallow 3.57.0. Each key removes what the one above it cannot.
 
-| Key                   | Removes                                                                 | Why not another key                                                            |
-| --------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| ignorePatterns        | scripts' unused files, CRAP findings and LINE_COVERAGE_FLOOR; version-bump.mjs's two security candidates | security has no path setting, so only exclusion reaches version-bump.mjs |
-| ignoreFindings !src   | eslint.report.config.mjs and vite.evals.config.mts as unused files       | ignorePatterns on root configs drops vite.config.mts's alias: 33 false findings in the obsidian mock |
-| rules off             | fallow and tslib unused, vite and claude unlisted                        | manifest findings stay visible whatever ignoreFindings says                     |
+| Key                 | Removes                                                                                                  | Why not another key                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| ignorePatterns      | scripts' unused files, CRAP findings and LINE_COVERAGE_FLOOR; version-bump.mjs's two security candidates | security has no path setting, so only exclusion reaches version-bump.mjs                             |
+| ignoreFindings !src | eslint.report.config.mjs and vite.evals.config.mts as unused files                                       | ignorePatterns on root configs drops vite.config.mts's alias: 33 false findings in the obsidian mock |
+| rules off           | fallow and tslib unused, vite and claude unlisted                                                        | manifest findings stay visible whatever ignoreFindings says                                          |
 
 With all three, dead-code reports src alone: 9 unused exports, 28 unused types, 51 unused class members and the TurnSpendReport duplicate export sub-spec 3 owns. health, dupes and security list src files only. unused-dependencies stays on, since it has no finding today.
 
@@ -51,28 +51,28 @@ So the build adds fallow-type-aware 3.57.0 as a devDependency, pinned like fallo
 
 The 28 unused class members in src outside testUtils, from the scratch run. Members marked union are called through their union's type, per D5; the rest need checking one by one.
 
-| File                                                  | Members                                              | Shape  | Owner |
-| ----------------------------------------------------- | ---------------------------------------------------- | ------ | ----- |
-| src/engine/note-binding/target-resolution.ts          | hasFailed, noteOrNull, instructions on three variants | union  | 2     |
-| src/engine/turn/ending/turn-step-outcome.ts           | EndedTurn.turnEnded                                  | union  | 2     |
-| src/model/calendar-span.ts                            | kind, hasFailed                                      | union  | 4     |
-| src/model/providers/models/stream-timing.ts           | kind on three variants                               | union  | 4     |
-| src/model/relative-date-resolver.ts                   | UnresolvedDate.kind, hasFailed                       | union  | 4     |
-| src/shared/models/outcome.ts                          | Failure.wasCancelled, Cancelled.wasCancelled         | union  | 4     |
-| src/model/providers/models/tool-call.ts               | numberArgument                                       | check  | 4     |
-| src/search/models/glob-result.ts, search-hit.ts       | wasTrimmed, describePath                             | check  | 4     |
-| src/session/transcript/models/transcript-record.ts    | StepRange.isEmpty, extendedTo, RecordedTurnStep.partNamed | check | 3 |
-| src/session/views/hooks/recording-audio-graph.ts      | listenTo, readLevel, close                           | check  | 3     |
-| src/testUtils/evals: checked-assertion, panel-recorder | getKey, getAnswers                                  | check  | 5     |
+| File                                                   | Members                                                   | Shape | Owner |
+| ------------------------------------------------------ | --------------------------------------------------------- | ----- | ----- |
+| src/engine/note-binding/target-resolution.ts           | hasFailed, noteOrNull, instructions on three variants     | union | 2     |
+| src/engine/turn/ending/turn-step-outcome.ts            | EndedTurn.turnEnded                                       | union | 2     |
+| src/model/calendar-span.ts                             | kind, hasFailed                                           | union | 4     |
+| src/model/providers/models/stream-timing.ts            | kind on three variants                                    | union | 4     |
+| src/model/relative-date-resolver.ts                    | UnresolvedDate.kind, hasFailed                            | union | 4     |
+| src/shared/models/outcome.ts                           | Failure.wasCancelled, Cancelled.wasCancelled              | union | 4     |
+| src/model/providers/models/tool-call.ts                | numberArgument                                            | check | 4     |
+| src/search/models/glob-result.ts, search-hit.ts        | wasTrimmed, describePath                                  | check | 4     |
+| src/session/transcript/models/transcript-record.ts     | StepRange.isEmpty, extendedTo, RecordedTurnStep.partNamed | check | 3     |
+| src/session/views/hooks/recording-audio-graph.ts       | listenTo, readLevel, close                                | check | 3     |
+| src/testUtils/evals: checked-assertion, panel-recorder | getKey, getAnswers                                        | check | 5     |
 
 ## ESLint Report Config
 
 Two edits to eslint.report.config.mjs, nothing else.
 
-| Concern               | Today                                            | New                                                     |
-| --------------------- | ------------------------------------------------ | ------------------------------------------------------- |
-| Fn filter, line 37    | ^on[A-Z]                                         | ^(on[A-Z] or current$), written as one regex: a Preact ref's field, D7 |
-| Test block, line 59   | RULES unchanged, so max-lines 120                | max-lines overridden to 240, same options, D11          |
+| Concern             | Today                             | New                                                                    |
+| ------------------- | --------------------------------- | ---------------------------------------------------------------------- |
+| Fn filter, line 37  | ^on[A-Z]                          | ^(on[A-Z] or current$), written as one regex: a Preact ref's field, D7 |
+| Test block, line 59 | RULES unchanged, so max-lines 120 | max-lines overridden to 240, same options, D11                         |
 
 The filter's regex is `^(on[A-Z]|current$)`. The test block's files are TESTS, which holds src/testUtils as well as tests folders, so the 240 limit reaches the helpers too.
 

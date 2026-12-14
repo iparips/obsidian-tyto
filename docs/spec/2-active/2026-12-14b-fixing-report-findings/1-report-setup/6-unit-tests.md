@@ -9,10 +9,10 @@ Every change here is to a test helper or a config, so most tests move with their
 
 ## Tests That Move
 
-| Today                                       | New                                                  |
-| ------------------------------------------- | ---------------------------------------------------- |
-| src/testUtils/tests/fake-vault.test.ts      | src/testUtils/obsidian/tests/fake-vault.test.ts      |
-| src/testUtils/tests/fake-workspace.test.ts  | src/testUtils/obsidian/tests/fake-workspace.test.ts  |
+| Today                                      | New                                                 |
+| ------------------------------------------ | --------------------------------------------------- |
+| src/testUtils/tests/fake-vault.test.ts     | src/testUtils/obsidian/tests/fake-vault.test.ts     |
+| src/testUtils/tests/fake-workspace.test.ts | src/testUtils/obsidian/tests/fake-workspace.test.ts |
 
 builders.test.ts and fake-command-registry.test.ts stay in src/testUtils/tests. Every other test changes only its import paths.
 
@@ -68,6 +68,12 @@ No new test. leafOf now passes itself as the listener; recordLoad and recordSave
 
 ## transcript-documents.ts
 
-### aGlobLine, twoSteps, and documentOf per D1.4
+### aGlobLine, twoSteps, and documentOf
 
 No new test. The 11 transcript document tests build through twoSteps and documentOf, and assert the rendered text, which a wrong field in aGlobLine changes.
+
+## The Obsidian Mock
+
+### Every moved class and function
+
+No new test. The split moves code verbatim behind the same entry, and every test importing obsidian runs through it. design/4-obsidian-mock.md says what checks it.
