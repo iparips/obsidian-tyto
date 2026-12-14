@@ -22,11 +22,11 @@ describe('SessionProgress', () => {
     listeners.steps.subscribe((step) => steps.push(step))
   })
 
-  const publisherOf = () => new SessionProgress(listeners).publisher()
+  const publisherOf = () => new SessionProgress(listeners)
 
   describe('when a skill is loaded', () => {
     it('reports the skill as a step, so it is numbered with the rest', () => {
-      publisherOf().skillLoadedFn('shopping-list')
+      publisherOf().publishSkillLoaded('shopping-list')
 
       expect(steps).toEqual([
         {
@@ -42,8 +42,8 @@ describe('SessionProgress', () => {
     it('keeps a skill in the order it was loaded, before a later edit', () => {
       const publisher = publisherOf()
 
-      publisher.skillLoadedFn('shopping-list')
-      publisher.publishProgressLineFn(ProgressLine.edited('applied', 'Lists/todo.md'))
+      publisher.publishSkillLoaded('shopping-list')
+      publisher.publishProgressLine(ProgressLine.edited('applied', 'Lists/todo.md'))
 
       expect(steps.map((step) => step.label)).toEqual(['Loaded skill', 'Edit'])
     })
@@ -54,7 +54,7 @@ describe('SessionProgress', () => {
       const retargets: RetargetReport[] = []
       listeners.retargets.subscribe((report) => retargets.push(report))
 
-      publisherOf().sessionRetargetedFn('Lists/todo.md')
+      publisherOf().publishSessionRetargeted('Lists/todo.md')
 
       expect(retargets).toEqual([{ path: 'Lists/todo.md', movesTurn: false }])
     })
@@ -62,7 +62,7 @@ describe('SessionProgress', () => {
     // Not a step: a retarget belongs to the moment it happened, and the note it
     // moved to is what the next turn names as its target.
     it('publishes no step, since a session move belongs to no turn', () => {
-      publisherOf().sessionRetargetedFn('Lists/todo.md')
+      publisherOf().publishSessionRetargeted('Lists/todo.md')
 
       expect(steps).toEqual([])
     })
@@ -73,14 +73,14 @@ describe('SessionProgress', () => {
       const retargets: RetargetReport[] = []
       listeners.retargets.subscribe((report) => retargets.push(report))
 
-      publisherOf().turnRetargetedFn('Lists/todo.md')
+      publisherOf().publishTurnRetargeted('Lists/todo.md')
 
       expect(retargets).toEqual([{ path: 'Lists/todo.md', movesTurn: true }])
     })
 
     // The tool already said so in its own step.
     it('publishes no step for the move', () => {
-      publisherOf().turnRetargetedFn('Lists/todo.md')
+      publisherOf().publishTurnRetargeted('Lists/todo.md')
 
       expect(steps).toEqual([])
     })
@@ -90,13 +90,13 @@ describe('SessionProgress', () => {
     const chainOf = () => new AgentsMdChain([new AgentsMdFile('AGENTS.md', '', 'be brief')])
 
     it('reports the instructions as a step, so they are numbered with the rest', () => {
-      publisherOf().instructionsResolvedFn(chainOf())
+      publisherOf().publishInstructionsResolved(chainOf())
 
       expect(steps.map((step) => step.label)).toEqual(['Loaded agent instructions'])
     })
 
     it('names what applied without repeating the label', () => {
-      publisherOf().instructionsResolvedFn(chainOf())
+      publisherOf().publishInstructionsResolved(chainOf())
 
       expect(steps[0].detail).not.toContain('Instructions applied')
     })
@@ -104,14 +104,14 @@ describe('SessionProgress', () => {
     it('reports an unchanged chain once, since a retarget resolves it again', () => {
       const publisher = publisherOf()
 
-      publisher.instructionsResolvedFn(chainOf())
-      publisher.instructionsResolvedFn(chainOf())
+      publisher.publishInstructionsResolved(chainOf())
+      publisher.publishInstructionsResolved(chainOf())
 
       expect(steps).toHaveLength(1)
     })
 
     it('reports nothing when the chain is empty', () => {
-      publisherOf().instructionsResolvedFn(new AgentsMdChain())
+      publisherOf().publishInstructionsResolved(new AgentsMdChain())
 
       expect(steps).toEqual([])
     })
@@ -126,13 +126,13 @@ describe('SessionProgress', () => {
     })
 
     it('publishes a call in flight with no duration when it starts', () => {
-      publisherOf().modelCallStartedFn()
+      publisherOf().publishModelCallStarted()
 
       expect(modelCalls).toEqual([{ inFlight: true, durationMs: null }])
     })
 
     it('publishes no call in flight, with the call duration, when it ends', () => {
-      publisherOf().modelCallEndedFn(4200)
+      publisherOf().publishModelCallEnded(4200)
 
       expect(modelCalls).toEqual([{ inFlight: false, durationMs: 4200 }])
     })

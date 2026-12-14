@@ -1,10 +1,10 @@
 import { ToolCall } from '../../model/providers/models/tool-call'
 import { EditOperation } from '../note-editing/note-editor'
-import { ApplyResult, TargetNoteWriter } from '../note-editing/target-note-writer'
+import { WriteOutcome, TargetNoteWriter } from '../note-editing/target-note-writer'
 import { NoteChoiceService } from '../waiting/note-choice-service'
 import { NoteOperationParser } from '../note-editing/note-operation-parser'
 import { OpenNote } from '../note-editing/open-note'
-import { CurrentTurnRepository } from '../turn/current-turn-repository'
+import { CurrentTurnRepository } from '../turn/repositories/current-turn-repository'
 import { ToolCallOutcome } from '../tool-call-outcome'
 
 export class NoteEditTool {
@@ -113,13 +113,19 @@ export class NoteEditTool {
         result.wroteThrough,
         'applied',
       )
+    return NoteEditTool.refusalOf(result.reason, op, note.path)
+  }
+
+  private static refusalOf(
+    reason: 'noMatch' | 'multipleMatches',
+    op: EditOperation,
+    path: string,
+  ): ToolCallOutcome {
     const anchor = NoteEditTool.anchorOf(op)
-    if (result.reason === 'noMatch')
-      return ToolCallOutcome.of(
-        `anchor ${anchor} not found in ${note.path}, the note this edit reached`,
-      )
+    if (reason === 'noMatch')
+      return ToolCallOutcome.of(`anchor ${anchor} not found in ${path}, the note this edit reached`)
     return ToolCallOutcome.of(
-      `anchor ${anchor} matches multiple places in ${note.path}; use a longer anchor`,
+      `anchor ${anchor} matches multiple places in ${path}; use a longer anchor`,
     )
   }
 
@@ -135,7 +141,7 @@ export class NoteEditTool {
 
   // The record is what lets the next trust test flush this view before it
   // compares, so it is written here rather than left to the caller to remember.
-  private async writeRecordingThePath(note: OpenNote, op: EditOperation): Promise<ApplyResult> {
+  private async writeRecordingThePath(note: OpenNote, op: EditOperation): Promise<WriteOutcome> {
     const wroteThroughEditor = this.currentTurnRepository.wasWrittenThroughEditor(note.path)
     const result = await this.targetNoteWriter.write(note, op, wroteThroughEditor)
     if (result.applied && result.wroteThrough === 'editor')

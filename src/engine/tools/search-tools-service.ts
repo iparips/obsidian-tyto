@@ -13,8 +13,8 @@ import { GrepRequest } from '../../search/models/grep-request'
 import { GrepResult } from '../../search/models/grep-result'
 import { ResultOrder } from '../../search/models/result-order'
 import { TagListResult } from '../../search/models/tag-list-result'
-import { HarnessResult, Refusal, TurnState } from './harness-result'
-import { TextResult } from './harness-results'
+import { HarnessToolOutcome, Refusal, TurnState } from './outcomes/harness-tool-outcome'
+import { TextReturned } from './outcomes/harness-tool-outcomes'
 import { ProgressLine } from '../progress-line'
 import { SkillsFolder } from '../../skills'
 
@@ -26,26 +26,23 @@ export class SearchToolsService {
     private noteGlob: NoteGlob,
     private noteGrep: NoteGrep,
     private tagReader: TagReader,
-    // Read per call, since the user edits the setting live. Defaults to skills off.
-    private skillsPathFn: () => string = () => '',
+    // Read per call, since the user edits the setting live.
+    private skillsPathFn: () => string,
     // The turn's today, which a span without to runs up to and the year rules read.
-    private nowFn: () => Date = () => new Date(),
+    private nowFn: () => Date,
   ) {}
 
-  glob(call: ToolCall, turn: TurnState): HarnessResult {
+  glob(call: ToolCall, turn: TurnState): HarnessToolOutcome {
     const pattern = call.argument('pattern')
     const result = this.noteGlob.find(pattern, SearchToolsService.orderOf(call))
-    turn.pathsReturnedByVault.recordPaths(result.paths)
-    turn.pathsFoundBySearch.recordPaths(
-      SearchToolsService.getPathsOutside(SkillsFolder.at(this.skillsPathFn()), result.paths),
-    )
-    return new TextResult(
+    this.recordFoundPaths(turn, result.paths)
+    return new TextReturned(
       SearchReport.ofGlob(pattern, result),
       ProgressLine.globbed(pattern, result.total),
     )
   }
 
-  async grep(call: ToolCall, turn: TurnState): Promise<HarnessResult> {
+  async grep(call: ToolCall, turn: TurnState): Promise<HarnessToolOutcome> {
     const today = this.nowFn()
     const span = SearchToolsService.spanOf(call, turn, today)
     if (span.hasFailed()) return Refusal.of(span.message)
@@ -53,9 +50,20 @@ export class SearchToolsService {
     const request = SearchToolsService.requestOf(call, span.value, dating)
     const outcome = await this.noteGrep.find(request, SearchToolsService.grepOrderOf(call))
     if (outcome.hasFailed()) return Refusal.of(outcome.message)
+    this.recordFoundPaths(
+      turn,
+      outcome.value.hits.map((hit) => hit.path),
+    )
     const tags = this.tagReader.findTagsMatching(request.pattern)
+    return SearchToolsService.reported(request, outcome.value, tags)
+  }
+
+  // Every path is openable, but a skill reading its own references is following
+  // instructions rather than finding an answer, so those are not search results.
+  private recordFoundPaths(turn: TurnState, paths: readonly string[]): void {
+    turn.pathsReturnedByVault.recordPaths(paths)
     const skillsFolder = SkillsFolder.at(this.skillsPathFn())
-    return SearchToolsService.reported(request, outcome.value, tags, turn, skillsFolder)
+    turn.pathsFoundBySearch.recordPaths(paths.filter((path) => !skillsFolder.contains(path)))
   }
 
   private static spanOf(
@@ -70,10 +78,10 @@ export class SearchToolsService {
 
   // No TurnState, unlike glob and grep: nothing it returns is a path, so
   // nothing it returned becomes a note the model may open.
-  listTags(call: ToolCall): HarnessResult {
+  listTags(call: ToolCall): HarnessToolOutcome {
     const filter = call.optionalArgument('filter') ?? null
     const result = this.tagReader.findTags(filter)
-    return new TextResult(
+    return new TextReturned(
       TagReport.buildReport(filter, result),
       ProgressLine.listedTags(filter, result.total),
     )
@@ -83,14 +91,9 @@ export class SearchToolsService {
     request: GrepRequest,
     result: GrepResult,
     tags: TagListResult,
-    turn: TurnState,
-    skillsFolder: SkillsFolder,
-  ): HarnessResult {
-    const paths = result.hits.map((hit) => hit.path)
-    turn.pathsReturnedByVault.recordPaths(paths)
-    turn.pathsFoundBySearch.recordPaths(SearchToolsService.getPathsOutside(skillsFolder, paths))
+  ): HarnessToolOutcome {
     const scope = request.scopeDescription()
-    return new TextResult(
+    return new TextReturned(
       `${SearchToolsService.reportOf(request, result, scope)}\n${TagReport.buildMatchingBlock(tags)}`,
       ProgressLine.grepped(request.pattern, scope, result.total),
     )
@@ -99,12 +102,6 @@ export class SearchToolsService {
   private static reportOf(request: GrepRequest, result: GrepResult, scope: string): string {
     if (request.searchesASpan()) return SearchReport.ofSpanGrep(request.pattern, result, scope)
     return SearchReport.ofGrep(request.pattern, result, request.narrows() ? scope : undefined)
-  }
-
-  // A skill reading its own references is following instructions, not finding
-  // an answer, so those hits stay openable but are not the turn's search results.
-  private static getPathsOutside(skillsFolder: SkillsFolder, paths: readonly string[]): string[] {
-    return paths.filter((path) => !skillsFolder.contains(path))
   }
 
   private static requestOf(

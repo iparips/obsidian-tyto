@@ -1,4 +1,7 @@
-export { NotesChosenByUserRepository } from './notes-chosen-by-user-repository'
+export { ModelCaller } from './model-caller'
+export { NotesChosenByUserRepository } from './repositories'
 export { TurnCancellationController } from './turn-cancellation-controller'
 export { TurnRunnerFactory } from './turn-runner-factory'
 export { TurnResult } from './ending'
+export { TurnOpener } from './turn-opener'
+export { ToolDispatcherFactory } from './tool-dispatcher-factory'

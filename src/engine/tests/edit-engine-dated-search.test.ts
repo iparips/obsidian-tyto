@@ -1,23 +1,17 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider } from '../../model'
 import { DailyNoteFormatReader } from '../../search'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import {
-  aSearchingHarness,
-  aSession,
-  aTextTurn,
-  aToolCall,
-  aToolTurn,
-  anEngine,
-  noHarness,
-} from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
+import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aSearchingHarness, noHarness } from '../../testUtils/engine/harness-builder'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 const SETTINGS = ['.obsidian/core-plugins.json', '.obsidian/daily-notes.json']
 const DAY = 'Daily/2026-11-18.md'
@@ -53,7 +47,7 @@ describe('EditEngine dated search', () => {
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
         harnessToolsService: harness,
         vault,
-        progress: TurnProgressPublisher.silent(),
+        progress: new SilentTurnProgressPublisher(),
         dailyNoteFormatReader: reader,
       },
     )

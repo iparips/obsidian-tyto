@@ -186,7 +186,7 @@ The recommendation was source now and tests later.
 
 Split them, each in the sub-spec that owns its package, with each tests folder following its package's layout. The user took the recommendation.
 
-The code-generation skill caps a folder at 10 files. Counted as docs/developer/architecture/1-overview.md counts, files only with index.ts and tests exempt, three folders are past it today: src/engine/turn holds 12, src/session/transcript 12 and src/session/views 14. src/engine/tools holds 10, at the limit, so any file a split adds there pushes it over. The report does not measure folder size, so no finding names them.
+The code-generation skill caps a folder at 10 files. Counted as docs/developer/architecture/1-overview.md counts, files only with index.ts and tests exempt, three folders are past it today: src/engine/turn holds 12, src/session/transcript 12 and src/session/views 14. src/engine/tools holds 10, at the limit, so any file a split adds there pushes it over. Two test-code folders are past it too: src/testUtils/evals/case holds 12 and src/testUtils/evals/results 11, and sub-spec 5 splits them. The report does not measure folder size, so no finding names them.
 
 Scenario: sub-spec 2 splits a class in src/engine/turn, adding a file.
 

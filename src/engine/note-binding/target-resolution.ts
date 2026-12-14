@@ -6,6 +6,9 @@ import { ResolvedNote } from './resolved-note'
 // facts about a session and only one of them names a note.
 export type TargetResolution = TargetResolved | NoNoteBound | ResolutionFailed
 
+// A resolution a turn can open on: a note, or none bound.
+export type OpenableResolution = TargetResolved | NoNoteBound
+
 // The session names a markdown note. An editor is showing it, or none is and
 // the write goes through the vault.
 export class TargetResolved {
@@ -68,11 +71,5 @@ export class ResolutionFailed {
 
   noteOrNull(): ResolvedNote | null {
     return null
-  }
-
-  // Never read: the turn is refused before anything asks. Present so the three
-  // states answer the same questions and the caller needs no narrowing.
-  instructions(): AgentsMdChain {
-    return new AgentsMdChain()
   }
 }

@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { SearchToolsService } from '../search-tools-service'
 import { NoteGlob, NoteGrep, TagReader } from '../../../search'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
-import { aToolCall, aTurnState } from '../../../testUtils/builders'
-import { TurnState } from '../harness-result'
+import { aToolCall } from '../../../testUtils/builders'
+import { TurnState } from '../outcomes/harness-tool-outcome'
+import { aTurnState } from '../../../testUtils/engine/engine-builders'
 
 const JOURNAL = '1 - Journal/Weekly/Week-35/04-09-Fri.md'
 const QUOTE = 'Quotes/roofing.md'
@@ -26,6 +27,8 @@ describe('SearchToolsService listing tags', () => {
       new NoteGlob(vault.asVault()),
       new NoteGrep(vault.asVault()),
       new TagReader(vault.asVault(), vault.asMetadataCache()),
+      () => '',
+      () => new Date(),
     ).listTags(aToolCall('list_tags', args))
 
   describe('when the model calls the tool', () => {

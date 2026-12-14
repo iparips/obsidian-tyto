@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { EngineFactory } from '../engine-factory'
 import { PluginScope } from '../plugin-scope'
-import { TurnProgressPublisher } from '../../engine'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider, Today, DateMessage } from '../../model'
 import { Outcomes } from '../../shared/models/outcome'
@@ -10,6 +9,7 @@ import { DailyNotesSettings } from '../../testUtils/evals/vault/daily-notes-sett
 import { EvalSettings } from '../../testUtils/evals/run/eval-settings'
 import { anEvalCase } from '../../testUtils/evals/eval-case-builder'
 import { aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
+import { SilentTurnProgressPublisher } from '../../engine'
 
 const NOTE = 'note.md'
 const PINNED = new Date(2026, 10, 19, 9)
@@ -43,7 +43,7 @@ const runTurn = async (
     .mockResolvedValue(Outcomes.success(aTextTurn('done')))
   const engine = factoryOf(
     new PluginScope(app.asApp(), () => EvalSettings.build(evalCase, 'some-model')),
-  ).build({ complete }, app.vault.getFileByPath(NOTE), TurnProgressPublisher.silent())
+  ).build({ complete }, app.vault.getFileByPath(NOTE), new SilentTurnProgressPublisher())
   await engine.processUtterance('what was yesterday')
   return complete.mock.calls[1][0]
 }

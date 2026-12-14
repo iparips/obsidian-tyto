@@ -4,14 +4,14 @@ import { TurnEndingService } from '../turn-ending-service'
 import { ModelService } from './model-service'
 import { ToolCallExecutor } from './tool-call-executor'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { CurrentTurnRepository } from './current-turn-repository'
+import { CurrentTurnRepository } from './repositories/current-turn-repository'
 import { TurnSpend } from './spending/turn-spend'
 import { TurnOutcomes } from './ending/turn-outcomes'
 import { EndedTurn, TurnStepOutcome, TurnStepOutcomes } from './ending/turn-step-outcome'
 import { TranscriptWriter } from '../transcript-writing/transcript-writer'
 import { StepCharge } from '../transcript-writing/step-charge'
 import { TurnResult } from './ending/turn-result'
-import { SearchAnswerVerdict } from './ending/search-answer-verdict'
+import { ReplyCorrection } from './ending/reply-correction'
 
 // One turn, from the utterance that opened it to the outcome it returns. Holds
 // its collaborators and drives them; what it spends lives in TurnSpend.
@@ -103,9 +103,12 @@ export class ConversationTurnRunner {
   private spendOn(spend: TurnSpend, calls: number): void {
     spend.iterationCounter.spend(calls)
     this.recordCharge(spend)
-    this.turnProgressPublisher.spentFn(spend.iterationCounter.spent(), spend.iterationCounter.max())
+    this.turnProgressPublisher.publishSpend(
+      spend.iterationCounter.spent(),
+      spend.iterationCounter.max(),
+    )
     if (spend.iterationCounter.justRanLow())
-      this.turnProgressPublisher.runningLowFn(spend.iterationCounter.warning())
+      this.turnProgressPublisher.publishRunningLow(spend.iterationCounter.warning())
   }
 
   // Recorded where the charge is drawn rather than read at export, which would
@@ -124,15 +127,15 @@ export class ConversationTurnRunner {
   // names, so a plain reply is sent back once rather than ending the turn. The
   // correction costs an iteration, since it is a step the turn spent.
   private endTextReply(summary: string, spend: TurnSpend): TurnStepOutcome {
-    const verdict = SearchAnswerVerdict.onReply(
+    const replyCorrection = ReplyCorrection.onReply(
       summary,
       this.repository.pathsFoundBySearch,
       this.repository.notesWritten(),
     )
-    if (!verdict.needsCorrecting() || !spend.answerCorrectionsCounter.canCorrect())
+    if (!replyCorrection.needsCorrecting() || !spend.answerCorrectionsCounter.canCorrect())
       return this.endTurnWithModelUtterance(summary)
     spend.answerCorrectionsCounter.spend()
-    this.modelService.correctAnswer(summary, verdict.message())
+    this.modelService.correctAnswer(summary, replyCorrection.message())
     this.spendOn(spend, 1)
     return TurnStepOutcomes.keepGoing()
   }

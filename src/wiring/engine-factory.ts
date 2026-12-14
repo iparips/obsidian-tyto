@@ -5,9 +5,12 @@ import {
   NoteEditor,
   TargetNoteWriter,
   HarnessToolsService,
+  ModelCaller,
   TargetNoteResolver,
   TurnProgressPublisher,
   TurnRunnerFactory,
+  TurnOpener,
+  ToolDispatcherFactory,
   WorkspaceNoteLocator,
   SessionRepository,
   SearchToolsService,
@@ -116,24 +119,35 @@ export class EngineFactory {
     transcript: TranscriptRepository,
   ): TurnRunnerFactory {
     const targetNoteWriter = this.buildTargetNoteWriter()
+    const skills = this.scope.skillRepository()
     return new TurnRunnerFactory(
       sessions,
-      targetNote,
-      this.scope.skillRepository(),
+      new TurnOpener(
+        targetNote,
+        skills,
+        new DailyNoteFormatReader(this.scope.app.vault),
+        harnessToolsService.hasSearchEnabled(),
+      ),
+      new ToolDispatcherFactory(
+        sessions,
+        targetNote,
+        skills,
+        targetNoteWriter,
+        harnessToolsService,
+        progress,
+        new NoteOpener(this.scope.app, new OpenedNoteWait(this.scope.app)),
+      ),
       targetNoteWriter,
       harnessToolsService,
       progress,
-      modelProvider,
+      new ModelCaller(modelProvider, progress, transcript),
       new TurnEndingService(sessions, targetNoteWriter),
-      new NoteOpener(this.scope.app, new OpenedNoteWait(this.scope.app)),
       askers.noteChoiceService ??
         ((_cancellationController, notesChosenByUser) =>
           NoteChoiceService.unasked(notesChosenByUser)),
       askers.userQuestionService ?? (() => UserQuestionService.unanswered()),
       transcript,
       () => this.scope.settings.maxTurnSteps,
-      undefined,
-      new DailyNoteFormatReader(this.scope.app.vault),
     )
   }
 

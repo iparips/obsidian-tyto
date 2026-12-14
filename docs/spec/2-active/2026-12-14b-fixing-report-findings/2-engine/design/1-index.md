@@ -29,7 +29,7 @@ A row with none of the three is a suppression, and names its decision in 3-decis
 - [5-layout.md](5-layout.md) - the folder splits, the docs table, and the edits outside src/engine
 - [6-interfaces-publisher-and-model.md](6-interfaces-publisher-and-model.md) - signatures: the publisher interface, ModelCaller, ModelRequestFactory, ModelService
 - [7-interfaces-turn-opening.md](7-interfaces-turn-opening.md) - signatures: OpenableResolution, CurrentTurnRepository, TurnOpener, TurnRunnerFactory
-- [8-interfaces-dispatcher-parts.md](8-interfaces-dispatcher-parts.md) - signatures: ToolDispatcher's four parts, and the renames
+- [8-interfaces-dispatcher-parts.md](8-interfaces-dispatcher-parts.md) - signatures: ToolDispatcher's five parts, and the renames
 - [9-suppressions.md](9-suppressions.md) - the ESLint suppressions the decisions propose, which land in sub-spec 6
 - [../unit-tests/1-index.md](../unit-tests/1-index.md) - new tests, moved tests and the test-file splits
 - [../7-tasks.md](../7-tasks.md) - the build order, one commit per row
@@ -38,7 +38,6 @@ A row with none of the three is a suppression, and names its decision in 3-decis
 
 - The TurnResult rename, which E2 sends to sub-spec 6.
 - wiring's own findings, including engine-factory.ts's, which stay with sub-spec 6. This sub-spec edits engine-factory.ts only where a constructor it reshapes is called.
-- Moving engine/tests beside each class it tests (see the assumptions in 3-decisions.md).
 - Splitting HarnessToolsService into a tool offer and a router. Its offering methods and its execute share searchEnabled, and the split adds a parameter to every reader of the offer while clearing nothing E3 does not.
 
 ## References

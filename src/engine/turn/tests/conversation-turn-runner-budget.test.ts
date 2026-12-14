@@ -1,0 +1,114 @@
+import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
+import { EditEngine } from '../../edit-engine'
+import { Outcomes } from '../../../shared/models/outcome'
+import { AgentsMdRepository } from '../../../agents'
+import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
+import { ChatMessage } from '../../../model/providers/models/chat-message'
+import { ChatProvider } from '../../../model'
+import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../../testUtils/builders'
+import { FakeEditor } from '../../../testUtils/obsidian/fake-editor'
+import { FakeNoteLocator } from '../../../testUtils/fake-note-locator'
+import { anEngine } from '../../../testUtils/engine/engine-builders'
+import { aSearchingHarness } from '../../../testUtils/engine/harness-builder'
+import { aProgressPublisher } from '../../../testUtils/engine/progress-publisher-builder'
+
+const FOUND = 'Quotes/roofing.md'
+
+// The budget is read off the turn's counter before each ask, so what a request
+// states is what the steps before it were charged. Driven from the engine
+// because the count lives in the runner and the message in the prompt.
+describe('ConversationTurnRunner budget', () => {
+  let complete: Mock<ChatProvider['complete']>
+  let runningLow: Mock<(text: string) => void>
+  let engine: EditEngine
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    complete = vi.fn()
+    runningLow = vi.fn()
+    const vault = new FakeVault().withNote(FOUND, 'the roofing quote came to 12k')
+    engine = anEngine(
+      { complete },
+      {
+        sessions: aSession(),
+        noteLocator: new FakeNoteLocator().withOpenNote('note.md', new FakeEditor('# Budget')),
+        agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
+        harnessToolsService: aSearchingHarness(vault),
+        vault,
+        progress: aProgressPublisher({ publishRunningLow: runningLow }),
+      },
+    )
+  })
+
+  const budgetSent = (step: number): string[] =>
+    complete.mock.calls[step][0]
+      .filter((message: ChatMessage) => message.content.startsWith('This turn has'))
+      .map((message: ChatMessage) => message.content)
+
+  const firstLineOfBudgetSent = (step: number): string[] =>
+    budgetSent(step).map((content) => content.split('\n')[0])
+
+  // A distinct phrase each time, since a repeated call ends the turn.
+  const aDateCall = (daysAgo: number) =>
+    Outcomes.success(aToolTurn(aToolCall('resolve_date', { phrase: `${daysAgo} days ago` })))
+
+  const resolvesDateTimes = (times: number): void =>
+    Array.from({ length: times }).forEach((_, daysAgo) =>
+      complete.mockResolvedValueOnce(aDateCall(daysAgo + 1)),
+    )
+
+  describe('runTurnStep', () => {
+    it('states the whole allowance in the first request of a turn', async () => {
+      complete.mockResolvedValueOnce(Outcomes.success(aTextTurn('ok')))
+
+      await engine.processUtterance('what day is it')
+
+      expect(firstLineOfBudgetSent(0)).toEqual([
+        'This turn has 20 of its 20 calls left. The first tool call in a reply costs 1, and each further call in the same reply costs 0.5, so batch the calls you already know you need.',
+      ])
+    })
+
+    it('states fourteen of twenty in the seventh request, after six single calls', async () => {
+      resolvesDateTimes(6)
+      complete.mockResolvedValueOnce(Outcomes.success(aTextTurn('ok')))
+
+      await engine.processUtterance('what day is it')
+
+      expect(firstLineOfBudgetSent(6)[0]).toContain('This turn has 14 of its 20 calls left.')
+    })
+
+    describe('when the spend crosses the running-low threshold', () => {
+      beforeEach(() => {
+        resolvesDateTimes(17)
+        complete.mockResolvedValueOnce(aDateCall(18))
+        complete.mockResolvedValueOnce(Outcomes.success(aTextTurn('ok')))
+      })
+
+      it('tells the model it is about to run out in the request after the crossing', async () => {
+        await engine.processUtterance('what day is it')
+
+        expect(budgetSent(17)[0].split('\n')[1]).toBe('That is about to run out.')
+      })
+
+      it('publishes the running-low progress line once, as before', async () => {
+        await engine.processUtterance('what day is it')
+
+        expect(runningLow).toHaveBeenCalledExactlyOnceWith(
+          'Tyto is taking longer than usual: 3 steps left this turn.',
+        )
+      })
+    })
+
+    it('counts a reply sent back for correction in the next request', async () => {
+      complete.mockResolvedValueOnce(
+        Outcomes.success(aToolTurn(aToolCall('grep_notes', { pattern: 'roofing' }))),
+      )
+      complete.mockResolvedValueOnce(Outcomes.success(aTextTurn(`The quote is in ${FOUND}`)))
+      complete.mockResolvedValueOnce(Outcomes.success(aTextTurn('ok')))
+
+      await engine.processUtterance('what did roofing cost')
+
+      expect(firstLineOfBudgetSent(2)[0]).toContain('This turn has 18 of its 20 calls left.')
+    })
+  })
+})

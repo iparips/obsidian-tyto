@@ -84,7 +84,7 @@ ask keeps: abridge the history, build the request and parts, record the call, ca
 | ------- | ------------------- | --------------------------------------------------------------------------------------------------------- | ---- |
 | Name    | SearchAnswerVerdict | ReplyCorrection, in reply-correction.ts: `ReplyCorrection.onReply(...)`, `needsCorrecting()`, `message()` | find |
 
-The runner's local `verdict` becomes `correction`, so `correction.needsCorrecting()` reads as the rule.
+The runner's local `verdict` becomes `replyCorrection`, so `replyCorrection.needsCorrecting()` reads as the rule.
 
 ## turn/ending/spoken-tool-call.ts
 

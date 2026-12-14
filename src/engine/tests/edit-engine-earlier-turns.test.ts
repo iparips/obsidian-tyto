@@ -1,22 +1,17 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatProvider } from '../../model'
-import {
-  aSearchingHarness,
-  aSession,
-  aTextTurn,
-  aToolCall,
-  aToolTurn,
-  anEngine,
-} from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
+import { anEngine } from '../../testUtils/engine/engine-builders'
+import { aSearchingHarness } from '../../testUtils/engine/harness-builder'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 // The history a request sends is HistoryAbridger's projection of the stored
 // one, which keeps every message; the transcript indexes the stored one.
@@ -40,7 +35,7 @@ describe('ModelService earlier turns', () => {
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
         harnessToolsService: aSearchingHarness(vault),
         vault,
-        progress: TurnProgressPublisher.silent(),
+        progress: new SilentTurnProgressPublisher(),
         transcript,
       },
     )

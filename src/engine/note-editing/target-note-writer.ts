@@ -11,7 +11,7 @@ export type WritePath = 'editor' | 'vault'
 
 // endedAt is where the edit finished, so the caller can focus it later without
 // the editor remembering anything.
-export type ApplyResult =
+export type WriteOutcome =
   | { applied: true; endedAt: EditorPosition; wroteThrough: WritePath }
   | { applied: false; reason: 'noMatch' | 'multipleMatches' }
 
@@ -28,7 +28,11 @@ export class TargetNoteWriter {
 
   // wroteThroughEditor is the turn's own record for this path, which says
   // whether the view may be flushed before the comparison.
-  async write(note: OpenNote, op: EditOperation, wroteThroughEditor = false): Promise<ApplyResult> {
+  async write(
+    note: OpenNote,
+    op: EditOperation,
+    wroteThroughEditor = false,
+  ): Promise<WriteOutcome> {
     const held = await this.editorHoldingTheNote(note, wroteThroughEditor)
     if (held) return this.writeThroughEditor(held, note, op)
     return this.writeThroughVault(note, op)
@@ -99,14 +103,14 @@ export class TargetNoteWriter {
     return this.vault.cachedRead(file)
   }
 
-  private writeThroughEditor(editor: Editor, note: OpenNote, op: EditOperation): ApplyResult {
+  private writeThroughEditor(editor: Editor, note: OpenNote, op: EditOperation): WriteOutcome {
     const planned = this.noteEditor.plan(editor.getValue(), note.cursorAtStart, op)
     if (!planned.applied) return planned
     editor.replaceRange(planned.write.replacement, planned.write.from, planned.write.to)
     return { applied: true, endedAt: planned.write.endedAt, wroteThrough: 'editor' }
   }
 
-  private async writeThroughVault(note: OpenNote, op: EditOperation): Promise<ApplyResult> {
+  private async writeThroughVault(note: OpenNote, op: EditOperation): Promise<WriteOutcome> {
     const file = this.vault.getAbstractFileByPath(note.path)
     if (!TargetNoteWriter.isNote(file)) return { applied: false, reason: 'noMatch' }
     return TargetNoteWriter.resultOf(await this.processFile(file, note, op))
@@ -128,7 +132,7 @@ export class TargetNoteWriter {
     return planned.applied ? planned.write.content : before
   }
 
-  private static resultOf(planned: PlannedWrite): ApplyResult {
+  private static resultOf(planned: PlannedWrite): WriteOutcome {
     if (!planned.applied) return planned
     return { applied: true, endedAt: planned.write.endedAt, wroteThrough: 'vault' }
   }

@@ -1,16 +1,17 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { EditEngine } from '../edit-engine'
 import { Outcome, Outcomes } from '../../shared/models/outcome'
-import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider } from '../../model'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
-import { aSession, aTextTurn, aToolCall, aToolTurn, anEngine } from '../../testUtils/builders'
+import { aSession, aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
 import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { SessionRepository } from '../session-repository'
+import { anEngine } from '../../testUtils/engine/engine-builders'
+import { SilentTurnProgressPublisher } from '../silent-turn-progress-publisher'
 
 describe('EditEngine cancellation', () => {
   let editor: FakeEditor
@@ -29,7 +30,7 @@ describe('EditEngine cancellation', () => {
         sessions,
         noteLocator: new FakeNoteLocator().withOpenNote('note.md', editor),
         agentsMdRepository: new AgentsMdRepository(new FakeVault().asVault()),
-        progress: TurnProgressPublisher.silent(),
+        progress: new SilentTurnProgressPublisher(),
       },
     )
   })
@@ -42,8 +43,8 @@ describe('EditEngine cancellation', () => {
   const abortsOnCancel = () =>
     complete.mockImplementation(
       (_messages, _tools, signal) =>
-        new Promise<Outcome<ChatTurn>>((resolve) =>
-          signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat'))),
+        new Promise<Outcome<ChatTurn>>((resolveFn) =>
+          signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat'))),
         ),
     )
 
@@ -114,8 +115,8 @@ describe('EditEngine cancellation', () => {
         .mockResolvedValueOnce(Outcomes.success(aToolTurn(anEdit())))
         .mockImplementationOnce(
           (_messages, _tools, signal) =>
-            new Promise<Outcome<ChatTurn>>((resolve) =>
-              signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat'))),
+            new Promise<Outcome<ChatTurn>>((resolveFn) =>
+              signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat'))),
             ),
         )
     })

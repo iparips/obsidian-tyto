@@ -1,5 +1,5 @@
 import { ToolCall } from '../../model/providers/models/tool-call'
-import { TOOL_SCHEMAS } from '../tools/tool-schemas'
+import { TOOL_SCHEMAS } from '../tools/schemas/tool-schemas'
 
 // Lists and objects are checked for presence only, so the malformed sources
 // refusal still catches a list sent as one string, with its own wording.
