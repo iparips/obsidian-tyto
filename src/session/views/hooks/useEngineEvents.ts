@@ -8,9 +8,6 @@ import { ModelCallPorts } from './useModelCalls'
 // own unsubscribe, so the panel holds none of them.
 export interface EngineEventPorts extends ModelCallPorts {
   onObsidianBackgrounded?(listener: () => void): () => void
-  // The plugin owns the subscription, so the engine reports a resolved chain
-  // without knowing the panel.
-  onInstructions?(listener: (text: string) => void): () => void
   // Said once as a turn nears its cap, so a user watching can stop it rather
   // than waiting for it to fail.
   onWarning?(listener: (text: string) => void): () => void
@@ -35,8 +32,6 @@ export const useEngineEvents = (
   endRecordingFn: () => void,
 ): void => {
   useEffect(() => ports.onObsidianBackgrounded?.(endRecordingFn), [])
-
-  useEffect(() => ports.onInstructions?.((text) => dispatchFn({ type: 'instructions', text })), [])
 
   useEffect(() => ports.onWarning?.((text) => dispatchFn({ type: 'warned', text })), [])
 

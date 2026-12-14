@@ -33,7 +33,6 @@ export type EndingAction =
 
 // What a running turn reports beside its progress lines.
 export type ReportAction =
-  | { type: 'instructions'; text: string }
   | { type: 'warned'; text: string }
   // A tool opened a note, so the running turn is writing somewhere new. Its own
   // action rather than the retargets channel, which carries session moves too

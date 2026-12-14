@@ -2,7 +2,6 @@ import { PanelAction, ReportAction } from '../models/panel-action'
 import { PanelState } from '../models/panel-state'
 
 const REPORTS = {
-  instructions: true,
   warned: true,
   targetMoved: true,
   answer: true,
@@ -17,8 +16,6 @@ export class ReportedEntries {
 
   static reduce(state: PanelState, action: ReportAction): PanelState {
     switch (action.type) {
-      case 'instructions':
-        return state.withEntry(state.phase, { kind: 'instructions', text: action.text })
       case 'warned':
         return state.withEntry(state.phase, { kind: 'warning', text: action.text })
       // The change worth seeing: a turn starts on the session's note and only a

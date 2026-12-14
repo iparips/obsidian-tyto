@@ -409,32 +409,6 @@ describe('SessionPanel', () => {
     })
   })
 
-  describe('when a turn resolves instruction files', () => {
-    const instructionListeners: ((text: string) => void)[] = []
-    const onInstructions = (listenerFn: (text: string) => void) => {
-      instructionListeners.push(listenerFn)
-      return () => instructionListeners.splice(instructionListeners.indexOf(listenerFn), 1)
-    }
-    const report = (text: string) =>
-      act(() => instructionListeners.forEach((listenerFn) => listenerFn(text)))
-
-    it('lists the folders that applied when a chain is reported', () => {
-      renderPanel({ onInstructions })
-
-      report('Instructions applied: vault root, Journal')
-
-      expect(screen.getByText('Instructions applied: vault root, Journal')).toBeTruthy()
-    })
-
-    it('shows the drop count when the cap dropped a file', () => {
-      renderPanel({ onInstructions })
-
-      report('Instructions applied: Journal (1 dropped over the size limit)')
-
-      expect(screen.getByText(/1 dropped over the size limit/)).toBeTruthy()
-    })
-  })
-
   // D4: the note left the header, since a target belongs to the turn that chose
   // it and a header naming one cannot say which utterance it belongs to.
   describe('when the panel is rendered', () => {

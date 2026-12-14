@@ -1,4 +1,3 @@
-export { InstructionListeners } from './instruction-listeners'
 export { SessionFileStore } from './session-file-store'
 export { SessionListeners } from './session-listeners'
 export { SessionProgress } from './session-progress'
