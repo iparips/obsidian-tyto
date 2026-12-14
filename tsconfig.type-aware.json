@@ -1,0 +1,5 @@
+// fallow-type-aware's TypeScript 7 removed node resolution and stopped loading @types by default.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "moduleResolution": "bundler", "types": ["node"] }
+}

@@ -32,6 +32,7 @@
     "eslint": "^9",
     "eslint-plugin-obsidianmd": "^0.6.0",
     "fallow": "3.57.0",
+    "fallow-type-aware": "3.57.0",
     "happy-dom": "^21.0.4",
     "moment": "2.31.0",
     "obsidian": ">=1.14.4",

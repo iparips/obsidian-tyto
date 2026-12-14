@@ -85,10 +85,27 @@ Scenario: a reader writing a new transcript test wants to know what a case can s
 
 Non-blocking, as D1.3: step 9 takes the recommendation unless the user says otherwise. Recommend TranscriptCase: the file's own comment already names the concept, a document built from what a case states, and the interface gives it the name a reader searches for.
 
+### D1.5: Which tsconfig and completeness does type-aware mode take? [resolved 2026-12-14, build]
+
+tsconfig.type-aware.json at best effort. Settled in the build by step 3's rule: a union-variant finding cleared, so the mode stays.
+
+With tsconfig.json as the design wrote it, the companion resolved nothing: TypeScript 7 removes `moduleResolution: node` and loads no @types by default, so every query stopped on a blocking diagnostic. tsconfig.type-aware.json extends tsconfig.json with bundler resolution and the node types. tsc 5.9.3 and 7.0.2 both pass it, and tsc and the editor keep reading tsconfig.json unchanged.
+
+`"require": "complete"` fails its gate on every run, with the companion working. health's coupling query is partial for want of a package API entry point, and dead-code abstains on 19 members reached by dynamic access. Sub-spec 6's gate would never pass, so the key takes fallow's default, best effort. A missing companion then shows in the report as the 32 members it clears returning, not as a failed step.
+
+| Option                   | Cost                                                                   |
+| ------------------------ | ---------------------------------------------------------------------- |
+| tsconfig.type-aware.json | One root file that only fallow reads                                   |
+| Change tsconfig.json     | The repo's compiler and editor change resolution for an analysis tool  |
+| Drop the mode            | 32 member findings stay and take D5's suppressions in sub-specs 2 to 4 |
+
 ### Assumptions
 
-- fallow-type-aware 3.57.0 installs through bun on macOS and on the ubuntu-latest runner, as fallow does. If the CI install fails, the report job fails on its first fallow step, and the build drops the mode as below.
-- Type-aware mode clears at least one union-variant finding in 2-report-config.md's table. Unverified: the design session could not download the companion. If it clears none, the build removes the package and the typeAware key, records that here, and every union variant takes D5's suppression in its owning sub-spec.
-- The typeAware key reaches fallow health as well as dead-code: health turns on type-aware coupling, and with require complete and no companion both exit 2. Health's findings are assumed unchanged by it, since coupling is a section the report does not rank. If the build's report run shows health findings moving, the mode goes, as above.
-- A type-aware run of dead-code and of health each fits the report's two-minute step timeout, scripts/report.mjs line 158. If not, the build raises the timeout for those two steps, the one script change this sub-spec allows.
-- fallow-type-aware 3.57.0 depends on typescript 7.0.2, so a second TypeScript lands in node_modules under it. tsc and the editor keep resolving the repo's own 5.x, since the companion's copy nests. If bun hoists 7.0.2 to the top level instead, typecheck changes compiler, and the mode goes.
+Checked in the build, 2026-12-14, with fallow-type-aware 3.57.0 installed:
+
+- It installs through bun on macOS. The ubuntu-latest runner is unchecked until the next report job; if it fails there, the mode goes.
+- Type-aware mode clears 32 of the 51 unused class members, every union variant in 2-report-config.md's table among them.
+- It also clears all 28 unused types: an exported type named in an exported signature counts as public API. Unexporting one would raise a private-type-leak finding instead, which the report does not rank.
+- health's findings are identical with and without the mode.
+- A type-aware run of dead-code or health takes about a second, well inside the two-minute step timeout.
+- bun nests typescript 7.0.2 under node_modules/fallow-type-aware; the root keeps 5.9.3, so typecheck is unchanged.

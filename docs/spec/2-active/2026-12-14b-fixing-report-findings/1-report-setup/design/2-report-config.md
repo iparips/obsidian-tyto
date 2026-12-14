@@ -24,8 +24,9 @@ One file, .fallowrc.jsonc at the repo root (new). fallow discovers it from the p
     "unlisted-dependencies": "off",
     "unlisted-binaries": "off",
   },
-  // Sees a call through a union's type (D5). Complete, or the run fails rather than quietly degrading.
-  "typeAware": { "enabled": true, "projects": ["tsconfig.json"], "require": "complete" },
+  // Sees a call through a union's type (D5). TypeScript 7 drops the node resolution tsconfig.json uses.
+  // Best effort, since coupling and the fakes' dynamic access never resolve completely (D1.5).
+  "typeAware": { "enabled": true, "projects": ["tsconfig.type-aware.json"] },
 }
 ```
 
@@ -43,27 +44,20 @@ With all three, dead-code reports src alone: 9 unused exports, 28 unused types, 
 
 ### Type-aware mode needs a second package, and reaches health too
 
-`--type-aware` runs only with the fallow-type-aware companion at fallow's own version. Without it, fallow 3.57.0 prints a warning and falls back to syntactic analysis, reporting the union variants unchanged and dropping unused types from the list altogether: 28 findings vanished in the scratch run. `"require": "complete"` turns that fallback into a failure. The key also turns on type-aware coupling in fallow health, the report's fallow-health step: with no companion, health exits 2 as well. Coupling is a section of its own, not a finding the report ranks.
+`--type-aware` runs only with the fallow-type-aware companion at fallow's own version, so the build adds it as a devDependency, pinned like fallow. Without it, fallow 3.57.0 warns and falls back to syntactic analysis. The key also turns on type-aware coupling in fallow health, a section the report does not rank.
 
-So the build adds fallow-type-aware 3.57.0 as a devDependency, pinned like fallow, and its lockfile entry. Whether it clears the union variants is unverified: downloading the package was refused in the design session. The build runs dead-code once with it and keeps the mode only if at least one union-variant finding below clears. If none clears, the build removes the package and the typeAware key, and records the result in [../3-decisions.md](../3-decisions.md)'s assumptions. Either way the report then lists what is left, and the owning sub-spec suppresses each after checking it is called through its union (D5).
+The companion's TypeScript 7 cannot read tsconfig.json, so fallow reads tsconfig.type-aware.json, which extends it. D1.5 in [../3-decisions.md](../3-decisions.md) gives why, and why the mode runs at best effort rather than complete.
 
 ### Union-variant candidates
 
-The 28 unused class members in src outside testUtils, from the scratch run. Members marked union are called through their union's type, per D5; the rest need checking one by one.
+The build's type-aware run clears 32 of the 51 unused class members: every union variant, every member the design left to check but numberArgument, and four fake members. Two src members remain, both abstained for dynamic member access, plus the 17 fake members D14 suppresses.
 
-| File                                                   | Members                                                   | Shape | Owner |
-| ------------------------------------------------------ | --------------------------------------------------------- | ----- | ----- |
-| src/engine/note-binding/target-resolution.ts           | hasFailed, noteOrNull, instructions on three variants     | union | 2     |
-| src/engine/turn/ending/turn-step-outcome.ts            | EndedTurn.turnEnded                                       | union | 2     |
-| src/model/calendar-span.ts                             | kind, hasFailed                                           | union | 4     |
-| src/model/providers/models/stream-timing.ts            | kind on three variants                                    | union | 4     |
-| src/model/relative-date-resolver.ts                    | UnresolvedDate.kind, hasFailed                            | union | 4     |
-| src/shared/models/outcome.ts                           | Failure.wasCancelled, Cancelled.wasCancelled              | union | 4     |
-| src/model/providers/models/tool-call.ts                | numberArgument                                            | check | 4     |
-| src/search/models/glob-result.ts, search-hit.ts        | wasTrimmed, describePath                                  | check | 4     |
-| src/session/transcript/models/transcript-record.ts     | StepRange.isEmpty, extendedTo, RecordedTurnStep.partNamed | check | 3     |
-| src/session/views/hooks/recording-audio-graph.ts       | listenTo, readLevel, close                                | check | 3     |
-| src/testUtils/evals: checked-assertion, panel-recorder | getKey, getAnswers                                        | check | 5     |
+| File                                         | Member                        | Owner |
+| -------------------------------------------- | ----------------------------- | ----- |
+| src/engine/note-binding/target-resolution.ts | ResolutionFailed.instructions | 2     |
+| src/model/providers/models/tool-call.ts      | numberArgument                | 4     |
+
+The mode also clears the 28 unused types, since a type named in an exported signature is public API. The owning sub-spec checks each remaining member against D5 before suppressing it.
 
 ## ESLint Report Config
 
