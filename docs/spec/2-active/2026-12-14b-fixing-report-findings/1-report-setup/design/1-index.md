@@ -13,6 +13,7 @@ Set the report up so sub-specs 2 to 5 rank against findings that are real: one f
 
 - [2-report-config.md](2-report-config.md) - the fallow config file, what each key clears, the type-aware probe, and the two ESLint report changes
 - [3-test-helpers.md](3-test-helpers.md) - the testUtils folder split and each reshaped helper's Today | New structure
+- [7-suppressions.md](7-suppressions.md) - the ESLint suppressions handed to sub-spec 6, with their decisions
 - [../6-unit-tests.md](../6-unit-tests.md) - the tests each change moves or adds
 - [../7-tasks.md](../7-tasks.md) - the build order, one commit each
 

@@ -18,4 +18,4 @@ One commit each, every one leaving bun run verify green. Run bun run report only
 9. transcript-documents.ts: aGlobLine, and TranscriptCase if D1.4 stands.
 10. Run bun run report. Confirm the nine files hold only what D1.1 to D1.4 leave and anEngine's three findings, and that no file outside this sub-spec gained a finding. Record the totals in [9-reviews.md](9-reviews.md)'s build section.
 
-D1.1 and D1.2's suppressions are not built here. They land in sub-spec 6, as D13's do.
+No eslint-disable comment is built here. [design/7-suppressions.md](design/7-suppressions.md) lists them for sub-spec 6, as D13's are.
