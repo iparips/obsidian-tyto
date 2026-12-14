@@ -1,0 +1,80 @@
+// The one list of the page's categories, with each one's levels and wording.
+// Complexity and Security band on the tools' own levels in Band, so only their legend is read.
+export const CATEGORIES = [
+  {
+    id: 'complexity',
+    label: 'Complexity and coverage',
+    input: 'fallow-health',
+    windowed: false,
+    folder: 'sum',
+    moderate: 10,
+    high: 30,
+    legend: 'Ochre: highest CRAP 10. Red: any finding, or highest CRAP 30.',
+  },
+  {
+    id: 'duplication',
+    label: 'Duplication',
+    input: 'fallow-dupes',
+    windowed: false,
+    folder: 'sum',
+    moderate: 1,
+    high: 2,
+    legend: 'Ochre: 1 clone group. Red: 2 or more.',
+  },
+  {
+    id: 'unused',
+    label: 'Unused code',
+    input: 'fallow-dead-code',
+    windowed: false,
+    folder: 'sum',
+    moderate: 1,
+    high: 3,
+    legend: 'Ochre: 1 unused item. Red: 3 or more.',
+  },
+  {
+    id: 'security',
+    label: 'Security',
+    input: 'fallow-security',
+    windowed: false,
+    folder: 'sum',
+    moderate: 1,
+    high: 1,
+    legend: 'Ochre: any low or medium finding. Red: any high or critical finding.',
+  },
+  {
+    id: 'hotspots',
+    label: 'Hotspots',
+    input: 'fallow-hotspots',
+    windowed: true,
+    folder: 'highest',
+    moderate: 25,
+    high: 40,
+    legend: "Ochre: fallow's score 25. Red: 40 or more.",
+  },
+  {
+    id: 'changes',
+    label: 'Changes',
+    input: 'changes',
+    windowed: true,
+    folder: 'sum',
+    moderate: 3,
+    high: 10,
+    legend: 'Ochre: 3 commits in the window. Red: 10 or more.',
+  },
+  {
+    id: 'eslint',
+    label: 'ESLint',
+    input: 'eslint',
+    windowed: false,
+    folder: 'sum',
+    moderate: 2,
+    high: 5,
+    legend: 'Ochre: 2 warnings. Red: 5 or more.',
+  },
+]
+
+// fallow viz's rule for a file's highest CRAP, checked in order.
+export const CRAP_LABELS = [
+  { from: 30, label: 'high complexity, no test coverage' },
+  { from: 10, label: 'high complexity, low test coverage' },
+]

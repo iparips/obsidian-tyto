@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     // A worktree under .claude is a second checkout, and the default glob walks
     // it: vitest reads no .gitignore, so another branch's failures land here.
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'scripts/**/tests/*.test.mjs'],
     environment: 'happy-dom',
     testTimeout: 10000,
     hookTimeout: 10000,
