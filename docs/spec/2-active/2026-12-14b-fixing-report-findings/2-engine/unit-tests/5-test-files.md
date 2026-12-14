@@ -36,7 +36,7 @@ Every call site that changes with a constructor (anEngine's 20 callers, the 17 H
 
 ## The Splits
 
-Each split goes along existing describe blocks. Setup the halves share moves into a fixture in src/testUtils/engine/, a function returning the fixture's fields, called from each file's beforeEach; a copied beforeEach would be a fallow clone. Line ranges are today's. A split happens where the file sits then; commit 19 moves both halves to their class's folder.
+Each split goes along existing describe blocks. Where a file's setup ran past 100 lines, it moves into a fixture class in src/testUtils/engine/, built fresh in each file's beforeEach and read as `f`: HarnessEngineFixture for edit-engine-harness's halves, ModelChosenEngineFixture for edit-engine-model-chosen's. The other three splits copy their short setup, since fallow's clone check skips test files. Line ranges are as of the design. A split happens where the file sits then; commit 19 moves both halves to their class's folder.
 
 | Today                                    | New files                                                                                                                                                                                                                             |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

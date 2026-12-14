@@ -108,13 +108,31 @@ the path is not markdown
   unbinds the session
 ```
 
-### moveIfOpened
+### followCommand
 
 ```text
-null -> true; else moveTo(path)
+publish commandRan(description)
+moved = opened path null ? true : moveTo(path)
+rebinds ? of(descriptionForModel(moved)) : refused(descriptionForModel(moved))
 ```
 
 ```text
 the command opened nothing
-  moves nothing and answers true
+  moves nothing
+```
+
+## AskUserTool
+
+### ask
+
+```text
+publish asked(question); answer = userQuestionService.answerTo(request)
+'' -> of(NO_ANSWER_RESULT); else of("the user answered: ...")
+```
+
+```text
+the user answers
+  returns the answer as the tool result
+the user gives no answer
+  tells the model to stop and say what it waited on
 ```

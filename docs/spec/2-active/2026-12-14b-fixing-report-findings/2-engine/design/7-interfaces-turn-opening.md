@@ -27,7 +27,7 @@ constructor(
 )
 ```
 
-turn/turn-opener.ts (new), session-scoped, built in TurnRunnerFactory's constructor:
+turn/turn-opener.ts (new), session-scoped, built in src/wiring and passed to TurnRunnerFactory:
 
 ```typescript
 export class TurnOpener {
@@ -51,20 +51,18 @@ turn/turn-runner-factory.ts, constructor changed (E3 suppresses max-params):
 ```typescript
 constructor(
   private sessionRepository: SessionRepository,
-  private targetNoteResolver: TargetNoteResolver,
-  private skillRepository: SkillRepository,
+  private turnOpener: TurnOpener,
+  private toolDispatcherFactory: ToolDispatcherFactory,
   private targetNoteWriter: TargetNoteWriter,
   private harnessToolsService: HarnessToolsService,
   private turnProgressPublisher: TurnProgressPublisher,
   private modelCaller: ModelCaller,
   private turnEnding: TurnEndingService,
-  private noteOpener: NoteOpener | null = null,
   private buildNoteChoiceFn: (c: TurnCancellationController, n: NotesChosenByUserRepository) => NoteChoiceService,
   private buildUserQuestionFn: (c: TurnCancellationController) => UserQuestionService,
   private transcriptRepository: TranscriptWriter,
   private readMaxIterationsFn: () => number | undefined = () => undefined,
-  private dailyNoteFormatReader: DailyNoteFormatReader | null = null,
 )
 ```
 
-Its constructor body builds the TurnOpener and the ToolDispatcherFactory from these fields, so neither adds a parameter. noteOpener is read only by the ToolDispatcherFactory.
+src/wiring builds the TurnOpener and the ToolDispatcherFactory and passes both in. Built in the constructor body instead, they kept targetNoteResolver, skillRepository, noteOpener and dailyNoteFormatReader as parameters only the body read, and the constructor ran to 37 lines.

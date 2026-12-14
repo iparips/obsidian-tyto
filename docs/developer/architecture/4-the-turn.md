@@ -156,7 +156,7 @@ for tools: a tool takes a ToolCall and returns a result, so NoteEditor, which
 takes an EditOperation, is not one.
 
 Every repository under turn/repositories dies with the turn. TurnRunnerFactory,
-TurnOpener and ModelCaller in turn are session-scoped: they build or serve each
+TurnOpener, ToolDispatcherFactory and ModelCaller in turn are session-scoped: they build or serve each
 turn. PathsReturnedByVaultRepository, the one repository that outlives a turn,
 lives in TurnOpener. It records every path the vault returned, a read included,
 so a note found in one turn can be opened in the next.

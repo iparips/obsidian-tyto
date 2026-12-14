@@ -7,7 +7,7 @@ updated: 2026-12-14
 
 Paths are under src/engine.
 
-Each of the four is turn-scoped and built in ToolDispatcherFactory.build (E9).
+Each of the five is turn-scoped and built in ToolDispatcherFactory.build (E9). AskUserTool is the fifth: with the four out, ToolDispatcher still ran to 123 lines, and ask_user was the one other tool it ran itself.
 
 tool-call-gate.ts (new):
 
@@ -68,12 +68,26 @@ export class TargetNoteMover {
 
   // False when the path will not resolve: the session moved, the turn cannot write.
   moveTo(path: string): Promise<boolean>
-  // A command that opened nothing moved nothing, which is not a failure.
-  moveIfOpened(path: string | null): Promise<boolean>
+  // Publishes the command's step, follows the note it opened, and refuses a
+  // command that opened nothing. moveIfOpened, which it calls, is private.
+  followCommand(noteOpenedByObsidianCommand: NoteOpenedByObsidianCommand): Promise<ToolCallOutcome>
 }
 ```
 
-turn/tool-dispatcher-factory.ts (new), session-scoped, built in TurnRunnerFactory's constructor:
+tools/ask-user-tool.ts (new):
+
+```typescript
+export class AskUserTool {
+  constructor(
+    private userQuestionService: UserQuestionService,
+    private turnProgressPublisher: TurnProgressPublisher,
+  )
+
+  ask(call: ToolCall): Promise<ToolCallOutcome>
+}
+```
+
+turn/tool-dispatcher-factory.ts (new), session-scoped, built in src/wiring and passed to TurnRunnerFactory:
 
 ```typescript
 export class ToolDispatcherFactory {
@@ -91,7 +105,7 @@ export class ToolDispatcherFactory {
 }
 ```
 
-tool-dispatcher.ts, constructor changed: noteEditTool, harnessToolsService, turnProgressPublisher, currentTurnRepository, cancellationController, noteChoiceService and userQuestionService keep their order; toolCallGate, answerFromSearchTool, skillLoadTool and targetNoteMover follow; noteOpener stays last.
+tool-dispatcher.ts, constructor changed: noteEditTool, harnessToolsService, turnProgressPublisher, currentTurnRepository, cancellationController and noteChoiceService keep their order; userQuestionService leaves with AskUserTool; toolCallGate, answerFromSearchTool, skillLoadTool, targetNoteMover and askUserTool follow; noteOpener stays last.
 
 Renames, each a whole-repo rename per the skill's Completing A Rename:
 
