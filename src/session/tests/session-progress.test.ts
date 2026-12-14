@@ -143,7 +143,7 @@ describe('SessionProgress', () => {
       const warnings: string[] = []
       listeners.warnings.subscribe((text) => warnings.push(text))
 
-      publisherOf().runningLowFn('Tyto is near its step limit.')
+      publisherOf().publishRunningLow('Tyto is near its step limit.')
 
       expect(warnings).toEqual(['Tyto is near its step limit.'])
     })
