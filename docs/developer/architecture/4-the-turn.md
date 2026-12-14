@@ -133,19 +133,22 @@ Three fallbacks, each owned by a different collaborator.
 Engine is large enough to split by concept, and two of its folders hold a
 folder of their own.
 
-| Folder             | Holds                                                          |
-| ------------------ | -------------------------------------------------------------- |
-| turn               | The loop and the turn-scoped repositories                      |
-| turn/spending      | TurnSpend and the two counters it holds                        |
-| turn/ending        | How a turn ends: its step outcomes and its outcomes            |
-| tools              | Tool services, their results and the tool schemas              |
-| tools/note-reading | read_note: one note or several, and what the model reads back  |
-| skill-gating       | Whether a call declared the skills it needed before it ran     |
-| argument-checking  | Whether a call carried the arguments its schema requires       |
-| waiting            | Parking a turn on a question or a choice, and the two requests |
-| transcript-writing | TranscriptWriter, the port the turn writes the transcript by   |
-| note-editing       | The note editor, its parser and positions                      |
-| note-binding       | Resolving and opening the target note                          |
+| Folder             | Holds                                                                         |
+| ------------------ | ----------------------------------------------------------------------------- |
+| turn               | The loop: opening a turn, its model call and its tool calls                   |
+| turn/repositories  | The turn-scoped repositories, and the counter of notes opened                 |
+| turn/spending      | TurnSpend and the two counters it holds                                       |
+| turn/ending        | How a turn ends: its step outcomes and its outcomes                           |
+| tools              | The tool services and what each returns                                       |
+| tools/schemas      | The tool schemas, one file per tool group, and the catalogue that offers them |
+| tools/outcomes     | HarnessResult: what a harness tool asks the dispatcher to do next             |
+| tools/note-reading | read_note: one note or several, and what the model reads back                 |
+| skill-gating       | Whether a call declared the skills it needed before it ran                    |
+| argument-checking  | Whether a call carried the arguments its schema requires                      |
+| waiting            | Parking a turn on a question or a choice, and the two requests                |
+| transcript-writing | TranscriptWriter, the port the turn writes the transcript by                  |
+| note-editing       | The note editor, its parser and positions                                     |
+| note-binding       | Resolving and opening the target note                                         |
 
 The root holds only what spans the folders. SessionRepository is one of those:
 the target note and the chat history, kept for the session. The placement test
