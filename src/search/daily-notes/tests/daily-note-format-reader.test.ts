@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DailyNoteFormat } from '../daily-note-format'
 import { DailyNoteFormatReader } from '../daily-note-format-reader'
-import { FakeVault } from '../../../testUtils/fake-vault'
+import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 
 const PLUGINS_ON = JSON.stringify({ 'daily-notes': true })
 

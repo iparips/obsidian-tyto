@@ -4,8 +4,8 @@ import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { Outcomes } from '../../shared/models/outcome'
 import { ChatProvider } from '../../model'
 import { AgentsMdRepository } from '../../agents'
-import { FakeEditor } from '../../testUtils/fake-editor'
-import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import {
   aSearchingHarness,

@@ -3,7 +3,7 @@ import { EditEngine } from '../edit-engine'
 import { Outcome, Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
-import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider, TurnEndingKind } from '../../model'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
 import { ChatMessage } from '../../model/providers/models/chat-message'
@@ -15,7 +15,7 @@ import {
   aToolTurn,
   anEngine,
 } from '../../testUtils/builders'
-import { FakeEditor } from '../../testUtils/fake-editor'
+import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 

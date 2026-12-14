@@ -12,7 +12,7 @@ import {
 import { NoteGlob, NoteGrep, TagReader, NoteReader, DailyNoteFormat } from '../../search'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
-import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall, aTurnState } from '../../testUtils/builders'
 
 const FORMAT = new DailyNoteFormat('[Week-]WW/MM-DD-ddd')

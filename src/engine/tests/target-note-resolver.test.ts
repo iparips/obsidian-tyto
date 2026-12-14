@@ -4,8 +4,8 @@ import { NoNoteBound, ResolutionFailed, TargetResolved } from '../note-binding/t
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
 import { SessionRepository } from '../session-repository'
-import { FakeVault } from '../../testUtils/fake-vault'
-import { FakeEditor } from '../../testUtils/fake-editor'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
+import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { aSession } from '../../testUtils/builders'
 

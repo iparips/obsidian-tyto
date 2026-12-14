@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest'
 import { getAllTags, TFile } from 'obsidian'
-import { FakeVault } from '../../fake-vault'
+import { FakeVault } from '../../obsidian/fake-vault'
 import { SampleVault } from '../../evals/vault/sample-vault'
 import { anEvalCase } from '../../evals/eval-case-builder'
 

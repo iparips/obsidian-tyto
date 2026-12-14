@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SearchToolsService } from '../search-tools-service'
 import { NoteGlob, NoteGrep, TagReader } from '../../../search'
-import { FakeVault } from '../../../testUtils/fake-vault'
+import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aToolCall, aTurnState } from '../../../testUtils/builders'
 import { TurnState } from '../harness-result'
 

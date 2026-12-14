@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { Outcome, Outcomes } from '../../shared/models/outcome'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { AgentsMdRepository } from '../../agents'
-import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ChatProvider, ChatStreamListener, StreamChunkKind } from '../../model'
 import { AnswerArrived, NoAnswerArrived } from '../../model/providers/models/stream-timing'
 import { ChatTurn } from '../../model/providers/models/chat-turn'
@@ -15,7 +15,7 @@ import {
   aToolTurn,
   anEngine,
 } from '../../testUtils/builders'
-import { FakeEditor } from '../../testUtils/fake-editor'
+import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import { FakeTranscriptWriter } from '../../testUtils/transcript-writing/fake-transcript-writer'
 import { WrittenCallEnd } from '../../testUtils/transcript-writing/written-call-end'

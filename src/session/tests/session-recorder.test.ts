@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeAdapter } from '../../testUtils/fake-adapter'
+import { FakeAdapter } from '../../testUtils/obsidian/fake-adapter'
 import { ChatMessage } from '../../model/providers/models/chat-message'
 import { SessionRecorder } from '../session-recorder'
 import { SessionHistory } from '../../model'

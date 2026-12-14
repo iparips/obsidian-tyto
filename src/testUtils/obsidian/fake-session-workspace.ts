@@ -1,5 +1,5 @@
 import { App } from 'obsidian'
-import { SessionView } from '../session/views/obsidian/session-view'
+import { SessionView } from '../../session/views/obsidian/session-view'
 
 // The workspace as SessionLeaf sees it: leaves of the session's own type, a
 // right leaf to build one in, and a record of what was revealed. Separate from

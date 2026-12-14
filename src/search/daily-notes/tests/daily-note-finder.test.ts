@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DailyNoteFinder } from '../daily-note-finder'
 import { DailyNoteFormat } from '../daily-note-format'
 import { NoteDate } from '../note-date'
-import { FakeVault } from '../../../testUtils/fake-vault'
+import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 
 const FORMAT = new DailyNoteFormat('[Week-]WW/MM-DD-ddd')
 const THURSDAY = new Date(2026, 10, 19)

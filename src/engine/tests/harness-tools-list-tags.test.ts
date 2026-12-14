@@ -13,7 +13,7 @@ import {
 } from '../../commands'
 import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
 import { SearchToolsService } from '../tools/search-tools-service'
-import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { ToolCall } from '../../model/providers/models/tool-call'
 
 const JOURNAL = '1 - Journal/Weekly/Week-35/04-09-Fri.md'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SessionLeaf } from '../session-leaf'
 import { SessionView } from '../../session/views'
-import { FakeSessionWorkspace } from '../../testUtils/fake-session-workspace'
+import { FakeSessionWorkspace } from '../../testUtils/obsidian/fake-session-workspace'
 
 const sessionView = (): SessionView => new SessionView({} as never)
 

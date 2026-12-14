@@ -15,7 +15,7 @@ import {
 import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
-import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'

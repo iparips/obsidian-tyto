@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { TFile } from 'obsidian'
 import { TagReader } from '../tag-reader'
 import { TagCount } from '../models/tag-count'
-import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 
 const NOTE = 'Projects/garden.md'
 

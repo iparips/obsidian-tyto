@@ -2,7 +2,7 @@ import { App } from 'obsidian'
 import { WorkspaceNoteLocator } from '../engine/note-binding/workspace-note-locator'
 import { OpenNote } from '../engine/note-editing/open-note'
 import { Attempt, Outcomes } from '../shared/models/outcome'
-import { FakeEditor } from './fake-editor'
+import { FakeEditor } from './obsidian/fake-editor'
 
 // An editor per path, so a test says which notes are open rather than stubbing
 // the lookup. A path with no editor fails the way a closed tab does.

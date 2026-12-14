@@ -23,10 +23,10 @@ import {
 import { NoteGlob, NoteGrep, TagReader, NoteReader } from '../../search'
 import { SearchToolsService } from '../tools/search-tools-service'
 import { DateToolService } from '../tools/date-tool-service'
-import { FakeEditor } from '../../testUtils/fake-editor'
-import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
-import { FakeWorkspace } from '../../testUtils/fake-workspace'
+import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
 import {
   aSession,

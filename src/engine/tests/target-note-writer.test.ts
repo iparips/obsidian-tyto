@@ -3,10 +3,10 @@ import { NoteDetails } from '../../model'
 import { NoteEditor } from '../note-editing/note-editor'
 import { OpenNote } from '../note-editing/open-note'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
-import { FakeEditor } from '../../testUtils/fake-editor'
+import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 import { FakeNoteLocator } from '../../testUtils/fake-note-locator'
-import { FakeVault } from '../../testUtils/fake-vault'
-import { FakeWorkspace } from '../../testUtils/fake-workspace'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
+import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 
 const TARGET = 'shopping-list.md'
 

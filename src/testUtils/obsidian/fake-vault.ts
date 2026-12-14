@@ -8,9 +8,9 @@ import {
   Vault,
 } from 'obsidian'
 import { FakeAdapter } from './fake-adapter'
-import { FakeNoteLocator } from './fake-note-locator'
+import { FakeNoteLocator } from '../fake-note-locator'
 import { FakeWorkspace } from './fake-workspace'
-import { NoteMetadataParser } from './metadata/note-metadata-parser'
+import { NoteMetadataParser } from '../metadata/note-metadata-parser'
 
 interface FakeNote {
   content: string

@@ -3,7 +3,7 @@ import { CurrentTurnRepository } from '../turn/current-turn-repository'
 import { AgentsMdChain, AgentsMdFile } from '../../agents'
 import { OpenNote } from '../note-editing/open-note'
 import { ResolvedNote } from '../note-binding/resolved-note'
-import { FakeEditor } from '../../testUtils/fake-editor'
+import { FakeEditor } from '../../testUtils/obsidian/fake-editor'
 
 const aResolvedNote = (path: string, chain = new AgentsMdChain()): ResolvedNote => {
   const editor = new FakeEditor('# Note\n\nbody')

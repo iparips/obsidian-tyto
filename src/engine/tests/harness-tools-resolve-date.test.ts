@@ -20,7 +20,7 @@ import {
   DailyNoteFormat,
 } from '../../search'
 import { SearchToolsService } from '../tools/search-tools-service'
-import { FakeVault } from '../../testUtils/fake-vault'
+import { FakeVault } from '../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../testUtils/builders'
 import { ToolCall } from '../../model/providers/models/tool-call'
 

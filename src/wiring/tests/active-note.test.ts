@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { App } from 'obsidian'
 import { ActiveNote } from '../active-note'
-import { FakeWorkspace } from '../../testUtils/fake-workspace'
+import { FakeWorkspace } from '../../testUtils/obsidian/fake-workspace'
 
 const activeNoteWith = (path: string | null): ActiveNote =>
   new ActiveNote({ workspace: new FakeWorkspace(path).asWorkspace() } as App)
