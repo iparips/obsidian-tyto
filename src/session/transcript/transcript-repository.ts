@@ -54,19 +54,17 @@ export class TranscriptRepository implements TranscriptWriter {
     earlierTurnsSent: readonly ChatMessage[] | null = null,
   ): void {
     this.closeOpenStep()
-    const step = new RecordedTurnStep(
-      new StepPosition(this.turn, this.stepsThisTurn()),
-      new StepRanges(
-        new StepRange(this.historyStart(), historyLength - 1),
-        new StepRange(this.publishedProgressLines, this.publishedProgressLines - 1),
-      ),
-      new RecordedRequest(
-        [...parts].map(([name, text]) => this.versionOf(name, text)),
-        budget,
-        earlierTurnsSent,
+    this.steps.push(
+      new RecordedTurnStep(
+        new StepPosition(this.turn, this.stepsThisTurn()),
+        this.openRanges(historyLength),
+        new RecordedRequest(
+          [...parts].map(([name, text]) => this.versionOf(name, text)),
+          budget,
+          earlierTurnsSent,
+        ),
       ),
     )
-    this.steps.push(step)
   }
 
   // Called from ConversationTurnRunner once the calls have run and the counter
@@ -131,6 +129,15 @@ export class TranscriptRepository implements TranscriptWriter {
     if (index < this.steps.length - 1) return step
     return step.withProgressLines(
       step.ranges.progressLines.extendedTo(this.publishedProgressLines - 1),
+    )
+  }
+
+  // A step opens on the history since the last one, and on no progress lines
+  // yet: closedAt extends them once the step's lines have landed.
+  private openRanges(historyLength: number): StepRanges {
+    return new StepRanges(
+      new StepRange(this.historyStart(), historyLength - 1),
+      new StepRange(this.publishedProgressLines, this.publishedProgressLines - 1),
     )
   }
 
