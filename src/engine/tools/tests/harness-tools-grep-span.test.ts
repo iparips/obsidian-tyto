@@ -19,11 +19,13 @@ describe('HarnessToolsService span grep', () => {
   let turn: TurnState
 
   beforeEach(() => {
+    // Modified times fixed and falling, so the default modified sort keeps this
+    // order however many milliseconds the four writes span.
     vault = new FakeVault()
-      .withNote(CURRENT, 'a hard week at work')
-      .withNote(ARCHIVED, 'hard going on the roof')
-      .withNote(SEPTEMBER, 'hard to say')
-      .withNote(NOVEMBER_20, 'hard tomorrow')
+      .withNote(CURRENT, 'a hard week at work', 4)
+      .withNote(ARCHIVED, 'hard going on the roof', 3)
+      .withNote(SEPTEMBER, 'hard to say', 2)
+      .withNote(NOVEMBER_20, 'hard tomorrow', 1)
     turn = aTurnState(null, false, FORMAT)
   })
 
