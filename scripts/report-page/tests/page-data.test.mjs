@@ -84,12 +84,12 @@ describe('PageData', () => {
         ])
       })
 
-      it("makes the test file's coverage and ESLint cells not in scope, with no href", () => {
+      it("makes the test file's coverage not in scope, with no href, and counts its ESLint warnings", () => {
         const file = fileOf(build(), TEST)
 
         expect([file.coverage, file.cells.eslint, file.coverageHref]).toEqual([
           { state: 'notInScope' },
-          { state: 'notInScope' },
+          { value: 0, band: 'none' },
           null,
         ])
       })

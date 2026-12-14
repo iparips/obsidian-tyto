@@ -123,6 +123,8 @@ Recommend fallow only in this round, so the evaluation judges the core toolchain
 
 src only, with tests folders and src/testUtils excluded, and no exemption list. Taken by default: the design went ahead on the recommendation with no answer from the user.
 
+Revisited 2026-12-14 at the user's request: the report config lints tests folders and src/testUtils too. A describe only groups tests and its callback was most of the 587 function-length warnings there, so in tests the limit is tests/max-lines-per-function: ESLint's rule wrapped to skip describe callbacks. Every it, hook and helper is held to 20 lines; on 2026-12-14 that flagged 34 its, 4 hooks and 30 helpers.
+
 The skill's limits are for production code. Tests follow the code-unit-tests skill, and declaration-only files (schemas, config, constants) are exempt from the file limit. ESLint cannot tell a declaration-only file from its contents.
 
 Scenario: a 300-line test file, and a 200-line constants file.

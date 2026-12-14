@@ -94,7 +94,6 @@ export class PageData {
 
   static buildCell(id, findings, file, crapMax) {
     if (findings === null) return NOT_RUN
-    if (id === 'eslint' && file.isTest) return NOT_IN_SCOPE
     return { value: findings.length, band: PageData.getBand(id, findings, crapMax) }
   }
 

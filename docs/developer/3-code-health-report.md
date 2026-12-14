@@ -21,7 +21,7 @@ Open reports/index.html in a browser. It works from disk, with no server and no 
 - The tree on the left lists src's folders and files, each with its value in the chosen category. Sort it to put the worst first at each level.
 - The map in the middle sizes each file by lines of code and colours it by the chosen category: grey, ochre from moderate, red from high. Lay a second category over it as hatching: sparse stripes at moderate, crosshatch at high. The legend states each category's levels.
 - The panel on the right lists the findings for the selected folder or file, and a file's coverage with a link to its vitest page.
-- Report scope picks Source files, Test files or All files, and opens on Source files. Test files are tests folders and src/testUtils. ESLint and coverage do not cover tests, and say so.
+- Report scope picks Source files, Test files or All files, and opens on Source files. Test files are tests folders and src/testUtils. Coverage does not cover tests, since tests produce it, and says so. fallow scores a test file's CRAP as if nothing covered it, so there it measures complexity alone.
 - A category whose tool did not run says so rather than showing zero.
 
 The categories are fallow's complexity, duplication, unused code, security and hotspots, ESLint's warnings, and commits per file in a churn window. The page's highest CRAP uses measured coverage; viz.html, which cannot take coverage, estimates it, so the two can disagree. Believe the page.
@@ -55,7 +55,7 @@ reports/
 - Coverage covers src less tests folders, src/testUtils and declaration files. bun run test leaves coverage off.
 - fallow health takes the measured coverage, so its change risk (CRAP) uses real figures. It runs as it comes, with no config, so it also analyses tests.
 - viz.html is fallow's self-contained map of the module graph. Open it in a browser.
-- eslint.report.config.mjs checks the code-generation skill's limits: 120 lines a file, 20 a function, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix. Every rule is a warning.
+- eslint.report.config.mjs checks the code-generation skill's limits: 120 lines a file, 20 a function, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix. Every rule is a warning. It lints test files too. There the function-length limit skips describe callbacks, which only group tests, and holds every it, hook and helper to 20 lines; scripts/eslint/function-length-outside-describe.mjs wraps ESLint's own rule to do it.
 
 ## Working From The Priorities
 

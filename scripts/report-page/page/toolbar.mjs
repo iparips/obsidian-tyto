@@ -119,10 +119,10 @@ export class Toolbar {
     return [...colour, ...hatch, ...Toolbar.describeScope(state.scope)]
   }
 
-  // In Test files every ESLint and coverage cell reads not in scope, which needs saying.
+  // In Test files every coverage cell reads not in scope, which needs saying.
   static describeScope(scope) {
     if (scope !== 'test') return []
-    return [Dom.create('span', { text: 'ESLint and coverage do not cover test files.' })]
+    return [Dom.create('span', { text: 'Coverage does not cover test files: tests produce it.' })]
   }
 
   static describeCategory(data, role, id) {

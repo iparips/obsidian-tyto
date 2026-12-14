@@ -43,7 +43,7 @@ export class PrioritiesMarkdown {
       '## How To Use It',
       '',
       '- Source code comes first, then test code, each ranked highest score first into three priority sections. Take files from Priority 1 first; each lists its findings, worst first, with the line to start at.',
-      '- Test files carry no coverage findings, and ESLint does not lint them.',
+      '- Test files carry no coverage findings: tests produce coverage rather than receive it. The ESLint function-length limit skips describe callbacks, which only group tests, and holds every it, hook and helper.',
       '- Fix a file whole, then run bun run report again: the ranking moves as files improve.',
       '- reports/index.html shows the same findings on a map, with coverage and history.',
       `- Score: the sum of finding weights (${PrioritiesMarkdown.describeWeights()}), times 1 plus a tenth of the file's commits in the last quarter.`,

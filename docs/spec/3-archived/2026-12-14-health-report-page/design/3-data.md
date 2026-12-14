@@ -42,7 +42,7 @@ Each file carries a cell per category, and the findings the details panel lists.
 - ESLint: one finding per message, grouped by ruleId, a parse error's null ruleId as parse error.
 - Coverage: the four metrics as covered and total counts with their percentage, computed as istanbul does. A folder sums its files' counts before dividing, as istanbul's folder summary does. Lines come from the statements' start lines, a line covered when any statement on it ran; 0 of 0 is 100%.
 
-A test file's ESLint and coverage cells are not in scope, since eslint.report.config.mjs and the coverage config both exclude tests. The details panel says so rather than showing 0.
+A test file's coverage cell is not in scope, since tests produce coverage and the coverage config excludes them. The details panel says so rather than showing 0. Its ESLint cell counts like any other: eslint.report.config.mjs lints tests, with a function-length limit that skips describe callbacks alone.
 
 ## Levels
 
