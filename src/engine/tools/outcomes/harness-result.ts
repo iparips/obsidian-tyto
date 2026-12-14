@@ -1,8 +1,8 @@
-import { OpenNote } from '../note-editing/open-note'
-import { PathsReturnedByVaultRepository } from '../turn/repositories/paths-returned-by-vault-repository'
-import { NotesOpenedCounter } from '../turn/repositories/notes-opened-counter'
-import { NotesReadRepository } from '../turn/repositories/notes-read-repository'
-import { DailyNoteFormat } from '../../search'
+import { OpenNote } from '../../note-editing/open-note'
+import { PathsReturnedByVaultRepository } from '../../turn/repositories/paths-returned-by-vault-repository'
+import { NotesOpenedCounter } from '../../turn/repositories/notes-opened-counter'
+import { NotesReadRepository } from '../../turn/repositories/notes-read-repository'
+import { DailyNoteFormat } from '../../../search'
 import {
   ChoiceResult,
   ObsidianCommandRanResult,

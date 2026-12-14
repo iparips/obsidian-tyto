@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TextResult } from '../harness-results'
-import { ProgressLine } from '../../progress-line'
+import { ProgressLine } from '../../../progress-line'
 
 describe('TextResult', () => {
   describe('constructor', () => {

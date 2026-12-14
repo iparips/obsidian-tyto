@@ -1,6 +1,6 @@
-import { NoteOpenedByObsidianCommand } from '../../commands/models/note-opened-by-obsidian-command'
-import { ChoiceRequest } from '../waiting/choice-request'
-import { ProgressLine } from '../progress-line'
+import { NoteOpenedByObsidianCommand } from '../../../commands/models/note-opened-by-obsidian-command'
+import { ChoiceRequest } from '../../waiting/choice-request'
+import { ProgressLine } from '../../progress-line'
 import { HarnessResultKind } from './harness-result-kind'
 
 // One class per kind, so a tool constructs its result rather than assembling an

@@ -3,7 +3,7 @@ import { SearchToolsService } from '../search-tools-service'
 import { NoteGlob, NoteGrep, TagReader } from '../../../search'
 import { FakeVault } from '../../../testUtils/obsidian/fake-vault'
 import { aToolCall } from '../../../testUtils/builders'
-import { TurnState } from '../harness-result'
+import { TurnState } from '../outcomes/harness-result'
 import { aTurnState } from '../../../testUtils/engine/engine-builders'
 
 const JOURNAL = '1 - Journal/Weekly/Week-35/04-09-Fri.md'

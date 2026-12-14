@@ -17,7 +17,7 @@ import { NotesReadRepository } from '../../engine/turn/repositories/notes-read-r
 import { PathsReturnedByVaultRepository } from '../../engine/turn/repositories/paths-returned-by-vault-repository'
 import { TurnCancellationController } from '../../engine/turn/turn-cancellation-controller'
 import { OpenNote } from '../../engine/note-editing/open-note'
-import { TurnState } from '../../engine/tools/harness-result'
+import { TurnState } from '../../engine/tools/outcomes/harness-result'
 import { AgentsMdRepository } from '../../agents/agents-md-repository'
 import { SkillRepository } from '../../skills/skill-repository'
 import { ChatProvider } from '../../model/providers/types'

@@ -1,8 +1,8 @@
 import { ToolCall } from '../../model/providers/models/tool-call'
 import { RelativeDateResolver, ResolvedDate, Today } from '../../model'
 import { DailyNoteFinder, NoteDate } from '../../search'
-import { HarnessResult, Refusal, TurnState } from './harness-result'
-import { TextResult } from './harness-results'
+import { HarnessResult, Refusal, TurnState } from './outcomes/harness-result'
+import { TextResult } from './outcomes/harness-results'
 import { ProgressLine } from '../progress-line'
 
 const YEAR_ASSUMED =

@@ -3,8 +3,8 @@ import { NoteReader } from '../../../search'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
 import { TargetNoteWriter } from '../../note-editing/target-note-writer'
 import { ProgressLine } from '../../progress-line'
-import { HarnessResult, Refusal, TurnState } from '../harness-result'
-import { TextResult } from '../harness-results'
+import { HarnessResult, Refusal, TurnState } from '../outcomes/harness-result'
+import { TextResult } from '../outcomes/harness-results'
 import { NotesReadReport } from './notes-read-report'
 import {
   NoteRead,
