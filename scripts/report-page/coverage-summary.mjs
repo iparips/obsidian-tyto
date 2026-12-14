@@ -9,7 +9,31 @@ export class CoverageSummary {
       branches: CoverageSummary.count(Object.values(fileCoverage.b).flat()),
       functions: CoverageSummary.count(Object.values(fileCoverage.f)),
       lines: CoverageSummary.count([...CoverageSummary.getLineHits(fileCoverage).values()]),
+      untestedFunctions: CoverageSummary.findUntestedFunctions(fileCoverage),
+      uncoveredLines: CoverageSummary.findUncoveredLines(fileCoverage),
     }
+  }
+
+  // istanbul names an arrow or callback anonymous_N, which tells a reader nothing.
+  static findUntestedFunctions(fileCoverage) {
+    return Object.entries(fileCoverage.f)
+      .filter(([, hits]) => hits === 0)
+      .map(([id]) => fileCoverage.fnMap[id])
+      .map(({ name, decl }) => ({
+        line: decl.start.line,
+        name: name.startsWith('(anonymous') ? null : name,
+      }))
+  }
+
+  // Runs of uncovered lines as [first, last] pairs. A run ends only at a covered line, so the
+  // blank lines and comments between two uncovered statements do not split it.
+  static findUncoveredLines(fileCoverage) {
+    const lines = [...CoverageSummary.getLineHits(fileCoverage)].sort(([a], [b]) => a - b)
+    return lines.reduce((runs, [line, hits], index) => {
+      if (hits > 0) return runs
+      const continues = index > 0 && lines[index - 1][1] === 0
+      return continues ? [...runs.slice(0, -1), [runs.at(-1)[0], line]] : [...runs, [line, line]]
+    }, [])
   }
 
   // Sums each metric's counts before dividing, as istanbul's summary of a folder does.

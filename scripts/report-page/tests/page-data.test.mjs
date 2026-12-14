@@ -77,6 +77,8 @@ describe('PageData', () => {
             branches: { covered: 0, total: 0, pct: 100 },
             functions: { covered: 0, total: 0, pct: 100 },
             lines: { covered: 1, total: 2, pct: 50 },
+            untestedFunctions: [],
+            uncoveredLines: [[2, 2]],
           },
           'coverage/src/alpha/one.ts.html',
         ])

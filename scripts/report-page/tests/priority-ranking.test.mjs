@@ -15,6 +15,17 @@ const rankPaths = (files) => PriorityRanking.rank(files).map((entry) => entry.fi
 
 describe('PriorityRanking', () => {
   describe('rank', () => {
+    it('ranks only test files when asked for them', () => {
+      const files = [
+        aFile({ path: 'src/a.ts', findings: { eslint: [aFinding(1)] } }),
+        aFile({ path: 'src/tests/a.test.ts', isTest: true, findings: { eslint: [aFinding(1)] } }),
+      ]
+
+      expect(PriorityRanking.rank(files, true).map((entry) => entry.file.path)).toEqual([
+        'src/tests/a.test.ts',
+      ])
+    })
+
     it('leaves out test files and files with no findings', () => {
       const files = [
         aFile({ path: 'src/a.ts', findings: { eslint: [aFinding(1)] } }),
@@ -66,6 +77,19 @@ describe('PriorityRanking', () => {
       const file = aFile({ path: 'src/a.ts', findings: { eslint: [aFinding(1)] }, commits: 5 })
 
       expect(PriorityRanking.score(file).score).toBe(15)
+    })
+
+    it('weighs an untested function below low line coverage', () => {
+      const file = {
+        ...aFile({ path: 'src/a.ts' }),
+        coverage: {
+          lines: { covered: 9, total: 10, pct: 90 },
+          untestedFunctions: [{ line: 4, name: null }],
+          uncoveredLines: [[4, 4]],
+        },
+      }
+
+      expect(PriorityRanking.score(file).score).toBe(5)
     })
 
     it('weighs a naming or loop rule below a shape rule', () => {

@@ -7,13 +7,14 @@ const allRan = {
   'fallow-dupes': ran,
   'fallow-dead-code': ran,
   'fallow-security': ran,
+  coverage: ran,
   eslint: ran,
 }
 const aFile = (findings) => ({
   path: 'src/a.ts',
   isTest: false,
   lines: 40,
-  coverage: { lines: { covered: 1, total: 2, pct: 50 } },
+  coverage: { lines: { covered: 9, total: 10, pct: 90 } },
   crap: null,
   cells: { changes: { quarter: { value: 0, band: 'none' } } },
   findings,
@@ -47,8 +48,25 @@ describe('PrioritiesMarkdown', () => {
 
       const markdown = render([aFile({ security: [finding] })])
 
-      expect(markdown).toContain('## Priority 1: fix first (score 100 or more)\n\n### 1. src/a.ts')
-      expect(markdown).toContain('## Priority 2: fix next (score 30 to 99)\n\nNone.')
+      expect(markdown).toContain(
+        '## Source Code, Priority 1: fix first (score 100 or more)\n\n### 1. src/a.ts',
+      )
+      expect(markdown).toContain('## Source Code, Priority 2: fix next (score 30 to 99)\n\nNone.')
+    })
+
+    it('ranks test files in a part of their own, numbered with a T', () => {
+      const finding = { line: 3, title: 'max-lines', message: 'Long.', group: 'max-lines' }
+      const test = {
+        ...aFile({ complexity: [finding] }),
+        path: 'src/tests/a.test.ts',
+        isTest: true,
+      }
+
+      const markdown = render([test])
+
+      expect(markdown).toContain(
+        '## Test Code, Priority 2: fix next (score 30 to 99)\n\n### T1. src/tests/a.test.ts',
+      )
     })
 
     it('heads each ranked file with its score and facts', () => {
@@ -57,7 +75,7 @@ describe('PrioritiesMarkdown', () => {
       const markdown = render([aFile({ eslint: [finding] })])
 
       expect(markdown).toContain(
-        '### 1. src/a.ts\n\nScore 10. 40 lines, 50% of lines covered, 0 commits in the last quarter.',
+        '### 1. src/a.ts\n\nScore 10. 40 lines, 90% of lines covered, 0 commits in the last quarter.',
       )
     })
   })
