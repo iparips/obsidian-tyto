@@ -45,11 +45,10 @@ export class TurnRunnerFactory {
     private buildNoteChoiceFn: (
       cancellationController: TurnCancellationController,
       notesChosenByUser: NotesChosenByUserRepository,
-    ) => NoteChoiceService = (_cancellationController, notesChosenByUser) =>
-      NoteChoiceService.unasked(notesChosenByUser),
+    ) => NoteChoiceService,
     private buildUserQuestionFn: (
       cancellationController: TurnCancellationController,
-    ) => UserQuestionService = () => UserQuestionService.unanswered(),
+    ) => UserQuestionService,
     // Session-scoped like the history it indexes into, so a turn records into
     // the store the panel reads.
     private transcriptRepository: TranscriptWriter,

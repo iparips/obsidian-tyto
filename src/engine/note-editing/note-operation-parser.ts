@@ -2,7 +2,7 @@ import { ToolCall } from '../../model/providers/models/tool-call'
 import { EditOperation } from './note-editor'
 import { Attempt, Outcomes } from '../../shared/models/outcome'
 
-export type NoteOperation = Attempt<EditOperation>
+type NoteOperation = Attempt<EditOperation>
 
 const LOCATIONS: Record<string, 'noteStart' | 'noteEnd' | 'cursor'> = {
   note_start: 'noteStart',

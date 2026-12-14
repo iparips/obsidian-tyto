@@ -14,9 +14,9 @@ import {
 } from './note-read-outcome'
 
 // The span grep's cap, so one call reads everything a span grep can return.
-export const MAX_PATHS_PER_READ = 30
+const MAX_PATHS_PER_READ = 30
 // Over this, a note in a read of several is skipped and named (D8).
-export const MAX_BATCHED_NOTE_LENGTH = 20_000
+const MAX_BATCHED_NOTE_LENGTH = 20_000
 
 const NOT_A_LIST = 'read_note takes paths as a list of note paths, such as ["Journal/todo.md"]'
 const EMPTY = 'paths is empty; send the paths of the notes to read'

@@ -69,10 +69,4 @@ export class ResolutionFailed {
   noteOrNull(): ResolvedNote | null {
     return null
   }
-
-  // Never read: the turn is refused before anything asks. Present so the three
-  // states answer the same questions and the caller needs no narrowing.
-  instructions(): AgentsMdChain {
-    return new AgentsMdChain()
-  }
 }

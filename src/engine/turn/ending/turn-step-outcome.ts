@@ -23,7 +23,7 @@ export class EndedTurn {
 }
 
 // The step did its work and settled nothing, so the loop runs another.
-export class TurnContinues {
+class TurnContinues {
   turnEnded(): this is EndedTurn {
     return false
   }
