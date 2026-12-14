@@ -1,6 +1,6 @@
 ---
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Decisions: Fixing The Report Findings
@@ -127,7 +127,7 @@ Recommend trying type-aware mode first and suppressing whatever it leaves, after
 
 ### D6: Are declaration-only and prompt-text files split or exempted? [resolved 2026-12-14]
 
-Split, like any other file, with a new package where one is needed. The user, against the recommendation. tool-schemas.ts splits into one file per tool group, in a sub-folder or package of its own, since engine/tools is already at 10 files. search-section.ts splits into several sections, and the release-3 fixture proves the prompt's bytes did not move.
+Split, like any other file, with a new package where one is needed. The user, against the recommendation. tool-schemas.ts splits into one file per tool group, in a sub-folder or package of its own, since engine/tools is already at 10 files. search-section.ts splits into several sections, and the every-section fixture proves the prompt's bytes did not move. The release-3 fixture holds no search text, so it cannot.
 
 The code-generation skill exempts declaration-only files, such as schemas and constants, from the 120-line limit. The report config has no such exemption.
 
