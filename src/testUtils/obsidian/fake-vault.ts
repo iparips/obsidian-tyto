@@ -191,12 +191,15 @@ export class FakeVault {
   }
 
   private folderPaths(): Set<string> {
-    const folders = new Set<string>()
-    this.notes.forEach((_note, path) => {
-      for (let folder = FakeVault.parentOf(path); folder; folder = FakeVault.parentOf(folder))
-        folders.add(folder)
-    })
-    return folders
+    return new Set([...this.notes.keys()].flatMap((path) => FakeVault.ancestorsOf(path)))
+  }
+
+  // Every folder above the path, outermost first; a leading slash names no folder.
+  private static ancestorsOf(path: string): string[] {
+    const segments = path.split('/').slice(0, -1)
+    return segments
+      .map((_segment, index) => segments.slice(0, index + 1).join('/'))
+      .filter((folder) => folder !== '')
   }
 
   private static parentOf(path: string): string {
@@ -206,10 +209,10 @@ export class FakeVault {
 
   // The real one reads, modifies and saves atomically, which a test observes
   // only as the callback seeing what the note holds now.
-  async process(file: TFile, fn: (data: string) => string): Promise<string> {
+  async process(file: TFile, modifyFn: (data: string) => string): Promise<string> {
     const note = this.notes.get(file.path)
     if (!note) return ''
-    const content = fn(note.content)
+    const content = modifyFn(note.content)
     this.notes.set(file.path, { ...note, content, mtime: this.nowFn() })
     this.backingWorkspace?.reloadIfClean(file.path, content)
     return content

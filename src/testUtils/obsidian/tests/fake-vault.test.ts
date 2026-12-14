@@ -40,6 +40,32 @@ describe('FakeVault', () => {
     })
   })
 
+  describe('getFolderByPath', () => {
+    describe('when a note sits two folders deep', () => {
+      const vault = new FakeVault().withNote('Projects/garden/beds.md', 'body')
+
+      it('answers the top folder with the middle folder as its only child', () => {
+        expect(vault.getFolderByPath('Projects')).toEqual({
+          path: 'Projects',
+          children: [{ path: 'Projects/garden', children: [] }],
+        })
+      })
+
+      it('answers the middle folder with no children', () => {
+        expect(vault.getFolderByPath('Projects/garden')).toEqual({
+          path: 'Projects/garden',
+          children: [],
+        })
+      })
+    })
+
+    it('answers null for a path no note sits under', () => {
+      const vault = new FakeVault().withNote(NOTE, 'body')
+
+      expect(vault.getFolderByPath('Archive')).toBeNull()
+    })
+  })
+
   describe('process', () => {
     it('moves the note mtime to the vault clock', async () => {
       const vault = new FakeVault(() => 5000).withNote(NOTE, 'body', 1000)

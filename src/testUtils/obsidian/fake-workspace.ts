@@ -27,13 +27,13 @@ export class FakeWorkspace {
 
   // Obsidian fires file-open once a note is actually showing, which is what a
   // command's after-read has to wait for.
-  on(name: string, callback: (file: TFile | null) => void): unknown {
-    if (name === 'file-open') this.openListeners.push(callback)
-    return callback
+  on(name: string, callbackFn: (file: TFile | null) => void): unknown {
+    if (name === 'file-open') this.openListeners.push(callbackFn)
+    return callbackFn
   }
 
   offref(reference: unknown): void {
-    this.openListeners = this.openListeners.filter((listener) => listener !== reference)
+    this.openListeners = this.openListeners.filter((listenerFn) => listenerFn !== reference)
   }
 
   asWorkspace(): Workspace {
@@ -51,14 +51,14 @@ export class FakeWorkspace {
   finishesOpening(path: string): void {
     this.activePath = path
     this.leaves.open(path)
-    this.openListeners.forEach((listener) => listener({ path } as TFile))
+    this.openListeners.forEach((listenerFn) => listenerFn({ path } as TFile))
   }
 
   // The mobile case the wait exists for: file-open fires, and the editor is
   // mounted some time later.
   announcesOpenWithoutEditor(path: string): void {
     this.activePath = path
-    this.openListeners.forEach((listener) => listener({ path } as TFile))
+    this.openListeners.forEach((listenerFn) => listenerFn({ path } as TFile))
   }
 
   // Called by FakeVault.backing, which owns the files these read and write.
