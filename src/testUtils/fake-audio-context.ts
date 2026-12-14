@@ -1,3 +1,5 @@
+// fallow-ignore-file unused-class-member
+// The hook calls these members through the Web Audio type this fake is cast to.
 import { vi } from 'vitest'
 import { FakeAnalyser } from './fake-analyser'
 
