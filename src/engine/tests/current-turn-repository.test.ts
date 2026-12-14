@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { CurrentTurnRepository } from '../turn/current-turn-repository'
+import { CurrentTurnRepository } from '../turn/repositories/current-turn-repository'
 import { AgentsMdChain, AgentsMdFile } from '../../agents'
 import { OpenNote } from '../note-editing/open-note'
 import { ResolvedNote } from '../note-binding/resolved-note'

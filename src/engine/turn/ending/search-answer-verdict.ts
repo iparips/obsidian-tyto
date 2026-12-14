@@ -1,4 +1,4 @@
-import { PathsReturnedByVaultRepository } from '../paths-returned-by-vault-repository'
+import { PathsReturnedByVaultRepository } from '../repositories/paths-returned-by-vault-repository'
 import { SpokenToolCall } from './spoken-tool-call'
 import { UncitedReply } from './uncited-reply'
 

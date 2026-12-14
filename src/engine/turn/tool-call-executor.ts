@@ -4,7 +4,7 @@ import { RepeatedRefusalCounter } from './spending/repeated-refusal-counter'
 import { SessionRepository } from '../session-repository'
 import { ToolDispatcher } from '../tool-dispatcher'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
-import { CurrentTurnRepository } from './current-turn-repository'
+import { CurrentTurnRepository } from './repositories/current-turn-repository'
 import { ProgressLine } from '../progress-line'
 import { ToolCallOutcome } from '../tool-call-outcome'
 

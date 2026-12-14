@@ -4,7 +4,7 @@ import { ApplyResult, TargetNoteWriter } from '../note-editing/target-note-write
 import { NoteChoiceService } from '../waiting/note-choice-service'
 import { NoteOperationParser } from '../note-editing/note-operation-parser'
 import { OpenNote } from '../note-editing/open-note'
-import { CurrentTurnRepository } from '../turn/current-turn-repository'
+import { CurrentTurnRepository } from '../turn/repositories/current-turn-repository'
 import { ToolCallOutcome } from '../tool-call-outcome'
 
 export class NoteEditTool {

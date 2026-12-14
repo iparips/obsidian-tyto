@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { NotesOpenedCounter } from '../turn/notes-opened-counter'
+import { NotesOpenedCounter } from '../turn/repositories/notes-opened-counter'
 
 const TODO = 'Journal/todo.md'
 const OTHER = 'Journal/other.md'

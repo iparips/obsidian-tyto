@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PathsReturnedByVaultRepository } from '../../paths-returned-by-vault-repository'
+import { PathsReturnedByVaultRepository } from '../../repositories/paths-returned-by-vault-repository'
 import { SearchAnswerVerdict } from '../search-answer-verdict'
 
 const FOUND = '1 - Journal/Weekly/Week-35/04-09-Fri.md'

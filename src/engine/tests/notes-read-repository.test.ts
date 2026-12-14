@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { NotesReadRepository } from '../turn/notes-read-repository'
+import { NotesReadRepository } from '../turn/repositories/notes-read-repository'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
 const SHOPPING = 'Lists/shopping.md'

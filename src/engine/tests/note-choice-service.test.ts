@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NoteChoiceService } from '../waiting/note-choice-service'
 import { ChoiceRequest } from '../waiting/choice-request'
-import { NotesChosenByUserRepository } from '../turn/notes-chosen-by-user-repository'
+import { NotesChosenByUserRepository } from '../turn/repositories/notes-chosen-by-user-repository'
 import { TurnCancellationController } from '../turn/turn-cancellation-controller'
 
 const TODO = 'Journal/Weekly/Week-36/todo.md'
