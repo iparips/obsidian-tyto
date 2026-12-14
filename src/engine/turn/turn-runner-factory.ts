@@ -1,15 +1,10 @@
-import { SkillRepository } from '../../skills'
 import { TargetNoteWriter } from '../note-editing/target-note-writer'
-import { NoteEditTool } from '../tools/note-edit-tool'
 import { HarnessToolsService } from '../tools/harness-tools-service'
-import { TargetNoteResolver } from '../note-binding/target-note-resolver'
-import { ToolDispatcher } from '../tool-dispatcher'
 import { ConversationTurnRunner } from './conversation-turn-runner'
 import { CurrentTurnRepository } from './repositories/current-turn-repository'
 import { TurnProgressPublisher } from '../turn-progress-publisher'
 import { TurnCancellationController } from './turn-cancellation-controller'
 import { NoteChoiceService } from '../waiting/note-choice-service'
-import { NoteOpener } from '../note-binding/note-opener'
 import { NotesChosenByUserRepository } from './repositories/notes-chosen-by-user-repository'
 import { UserQuestionService } from '../waiting/user-question-service'
 import { SessionRepository } from '../session-repository'
@@ -18,28 +13,24 @@ import { Attempt, Outcomes } from '../../shared/models/outcome'
 import { TurnEndingService } from '../turn-ending-service'
 import { ModelService } from './model-service'
 import { TurnOpener } from './turn-opener'
+import { ToolDispatcherFactory, TurnAskersService } from './tool-dispatcher-factory'
 import { ModelCaller } from './model-caller'
 import { ModelRequestFactory } from './model-request-factory'
 import { ToolCallExecutor } from './tool-call-executor'
-import { DailyNoteFormatReader } from '../../search'
 
 // Holds what outlives a turn and builds what does not, so the turn-scoped
 // boundary is one class rather than a convention spread across the loop.
 export class TurnRunnerFactory {
-  private readonly turnOpener: TurnOpener
-
   constructor(
     private sessionRepository: SessionRepository,
-    private targetNoteResolver: TargetNoteResolver,
-    private skillRepository: SkillRepository,
+    // Session-scoped, so the repositories it holds outlive each turn it opens.
+    private turnOpener: TurnOpener,
+    private toolDispatcherFactory: ToolDispatcherFactory,
     private targetNoteWriter: TargetNoteWriter,
     private harnessToolsService: HarnessToolsService,
     private turnProgressPublisher: TurnProgressPublisher,
     private modelCaller: ModelCaller,
     private turnEnding: TurnEndingService,
-    // Null where nothing can open a note, which is every test that exercises the
-    // guards rather than the workspace.
-    private noteOpener: NoteOpener | null = null,
     // Built per turn because it takes the turn's cancellation, so a parked
     // choice settles on a cancel rather than parking the loop forever (NFR2).
     // The set it records into comes from the turn, so what the user chose dies
@@ -57,18 +48,7 @@ export class TurnRunnerFactory {
     // Read per turn rather than snapshotted, so an edit in settings reaches the
     // next turn of a session already open.
     private readMaxIterationsFn: () => number | undefined = () => undefined,
-    // Read once per turn, and only with search on. Null dates no note.
-    private dailyNoteFormatReader: DailyNoteFormatReader | null = null,
-  ) {
-    // Assigned here, not as a field initialiser: bun build emits initialisers
-    // before parameter properties are set, so one would read them undefined.
-    this.turnOpener = new TurnOpener(
-      targetNoteResolver,
-      skillRepository,
-      dailyNoteFormatReader,
-      harnessToolsService.hasSearchEnabled(),
-    )
-  }
+  ) {}
 
   // Opened on the utterance EditEngine has already recorded, so a turn that
   // cannot open still leaves the history holding what was said to it.
@@ -116,7 +96,7 @@ export class TurnRunnerFactory {
     return new ToolCallExecutor(
       this.sessionRepository,
       repository,
-      this.dispatcherFor(repository, cancellationController, askers),
+      this.toolDispatcherFactory.build(repository, cancellationController, askers),
       this.turnProgressPublisher,
     )
   }
@@ -130,31 +110,4 @@ export class TurnRunnerFactory {
       userQuestionService: this.buildUserQuestionFn(turnCancellation),
     }
   }
-
-  private dispatcherFor(
-    repository: CurrentTurnRepository,
-    cancellationController: TurnCancellationController,
-    askers: TurnAskersService,
-  ): ToolDispatcher {
-    return new ToolDispatcher(
-      this.sessionRepository,
-      this.targetNoteResolver,
-      this.skillRepository,
-      new NoteEditTool(this.targetNoteWriter, repository, askers.noteChoiceService),
-      this.harnessToolsService,
-      this.turnProgressPublisher,
-      repository,
-      cancellationController,
-      askers.noteChoiceService,
-      askers.userQuestionService,
-      this.noteOpener,
-    )
-  }
-}
-
-// The two things a turn parks on, built together so a cancellation reaches both
-// or neither.
-interface TurnAskersService {
-  noteChoiceService: NoteChoiceService
-  userQuestionService: UserQuestionService
 }

@@ -12,6 +12,8 @@ export {
   ModelCaller,
   NotesChosenByUserRepository,
   TurnCancellationController,
+  ToolDispatcherFactory,
+  TurnOpener,
   TurnResult,
   TurnRunnerFactory,
 } from './turn'

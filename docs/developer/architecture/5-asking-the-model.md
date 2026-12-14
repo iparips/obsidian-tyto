@@ -135,10 +135,10 @@ The system prompt says how earlier turns are abridged in a fixed statement, Earl
 
 ## Where Skills Enter
 
-| What                           | Built by                 | Where             |
-| ------------------------------ | ------------------------ | ----------------- |
-| How they work, and which exist | SkillSection             | The system prompt |
-| A skill's steps                | ToolDispatcher.loadSkill | A tool result     |
+| What                           | Built by           | Where             |
+| ------------------------------ | ------------------ | ----------------- |
+| How they work, and which exist | SkillSection       | The system prompt |
+| A skill's steps                | SkillLoadTool.load | A tool result     |
 
 The rules and the names are one section, because the rules mean nothing without
 the names and the names are what an utterance is matched against. A vault

@@ -6,6 +6,8 @@ import { TargetNoteResolver } from '../../engine/note-binding/target-note-resolv
 import { TurnProgressPublisher } from '../../engine/turn-progress-publisher'
 import { TurnRunnerFactory } from '../../engine/turn/turn-runner-factory'
 import { ModelCaller } from '../../engine/turn/model-caller'
+import { TurnOpener } from '../../engine/turn/turn-opener'
+import { ToolDispatcherFactory } from '../../engine/turn/tool-dispatcher-factory'
 import { SessionRepository } from '../../engine/session-repository'
 import { TranscriptWriter } from '../../engine/transcript-writing/transcript-writer'
 import { NoteChoiceService } from '../../engine/waiting/note-choice-service'
@@ -64,6 +66,7 @@ interface EnginePartsOptions {
 type EngineParts = Required<EnginePartsOptions> & {
   modelProvider: ChatProvider
   targetNoteWriter: TargetNoteWriter
+  targetNoteResolver: TargetNoteResolver
 }
 
 // The resolver and dispatcher a test needs beside an engine, wired the way
@@ -75,7 +78,12 @@ export const anEngine = (modelProvider: ChatProvider, options: EnginePartsOption
 
 const engineParts = (modelProvider: ChatProvider, options: EnginePartsOptions): EngineParts => {
   const filled = { ...engineDefaults(), ...definedOf(options) } as Required<EnginePartsOptions>
-  return { ...filled, modelProvider, targetNoteWriter: aTargetNoteWriter(filled) }
+  return {
+    ...filled,
+    modelProvider,
+    targetNoteWriter: aTargetNoteWriter(filled),
+    targetNoteResolver: aTargetNoteResolver(filled),
+  }
 }
 
 const engineDefaults = (): Omit<
@@ -112,22 +120,38 @@ const aTargetNoteWriter = (parts: Required<EnginePartsOptions>): TargetNoteWrite
 const aTurnRunnerFactory = (parts: EngineParts): TurnRunnerFactory =>
   new TurnRunnerFactory(
     parts.sessions,
-    aTargetNoteResolver(parts),
-    parts.skillRepository,
+    aTurnOpener(parts),
+    aToolDispatcherFactory(parts),
     parts.targetNoteWriter,
     parts.harnessToolsService,
     parts.progress,
     new ModelCaller(parts.modelProvider, parts.progress, parts.transcript, parts.nowMsFn),
     new TurnEndingService(parts.sessions, parts.targetNoteWriter),
-    parts.noteOpener,
     parts.noteChoiceService,
     parts.userQuestionService,
     parts.transcript,
-    undefined,
-    parts.dailyNoteFormatReader,
   )
 
-const aTargetNoteResolver = (parts: EngineParts): TargetNoteResolver =>
+const aTurnOpener = (parts: EngineParts): TurnOpener =>
+  new TurnOpener(
+    parts.targetNoteResolver,
+    parts.skillRepository,
+    parts.dailyNoteFormatReader,
+    parts.harnessToolsService.hasSearchEnabled(),
+  )
+
+const aToolDispatcherFactory = (parts: EngineParts): ToolDispatcherFactory =>
+  new ToolDispatcherFactory(
+    parts.sessions,
+    parts.targetNoteResolver,
+    parts.skillRepository,
+    parts.targetNoteWriter,
+    parts.harnessToolsService,
+    parts.progress,
+    parts.noteOpener,
+  )
+
+const aTargetNoteResolver = (parts: Required<EnginePartsOptions>): TargetNoteResolver =>
   new TargetNoteResolver(
     parts.sessions,
     parts.noteLocator,
