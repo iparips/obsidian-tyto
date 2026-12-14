@@ -421,6 +421,14 @@ body {
   word-break: break-all;
 }
 
+#details .tint.moderate {
+  color: var(--band-moderate);
+}
+
+#details .tint.high {
+  color: var(--band-high);
+}
+
 #details ul {
   margin: 0;
   padding: 0;

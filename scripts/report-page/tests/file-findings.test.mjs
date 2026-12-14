@@ -46,6 +46,19 @@ describe('FileFindings', () => {
       expect(messageOf({ exceeded: 'file_lines' })).toBe('exceeded file_lines')
     })
 
+    const ratioOf = (finding) =>
+      FileFindings.fromHealth(aHealth({ findings: [aHealthFinding(finding)] })).get(
+        'src/alpha/one.ts',
+      )[0].overLimitRatio
+
+    it('takes the larger ratio for a finding over two limits', () => {
+      expect(ratioOf({ exceeded: 'both', cyclomatic: 22, cognitive: 30 })).toBe(2)
+    })
+
+    it('gives no ratio for an exceeded it does not know', () => {
+      expect(ratioOf({ exceeded: 'file_lines' })).toBeNull()
+    })
+
     it('makes a large function a finding naming its lines and the unit size limit', () => {
       const health = aHealth({
         largeFunctions: [{ path: 'src/alpha/one.ts', line: 3, name: 'build', line_count: 89 }],
@@ -55,7 +68,15 @@ describe('FileFindings', () => {
         new Map([
           [
             'src/alpha/one.ts',
-            [{ line: 3, title: 'build', message: '89 lines (limit 60)', group: 'Large function' }],
+            [
+              {
+                line: 3,
+                title: 'build',
+                message: '89 lines (limit 60)',
+                group: 'Large function',
+                overLimitRatio: 89 / 60,
+              },
+            ],
           ],
         ]),
       )
@@ -74,6 +95,7 @@ describe('FileFindings', () => {
                 title: 'reduce',
                 message: 'cyclomatic 5 (limit 20)',
                 group: 'Over a limit',
+                overLimitRatio: 0.25,
               },
             ],
           ],
@@ -101,6 +123,7 @@ describe('FileFindings', () => {
                 title: 'lines 1-8',
                 message: 'Also at src/b.ts:10-17',
                 group: 'Clone group',
+                overLimitRatio: null,
               },
             ],
           ],
@@ -112,6 +135,7 @@ describe('FileFindings', () => {
                 title: 'lines 10-17',
                 message: 'Also at src/a.ts:1-8',
                 group: 'Clone group',
+                overLimitRatio: null,
               },
             ],
           ],
@@ -137,6 +161,7 @@ describe('FileFindings', () => {
                 title: 'lines 1-8',
                 message: 'Also at src/a.ts:20-27',
                 group: 'Clone group',
+                overLimitRatio: null,
               },
             ],
           ],
@@ -151,7 +176,18 @@ describe('FileFindings', () => {
 
       expect(FileFindings.fromDeadCode(deadCode)).toEqual(
         new Map([
-          ['src/a.ts', [{ line: null, title: '', message: 'Unused file', group: 'Unused file' }]],
+          [
+            'src/a.ts',
+            [
+              {
+                line: null,
+                title: '',
+                message: 'Unused file',
+                group: 'Unused file',
+                overLimitRatio: null,
+              },
+            ],
+          ],
         ]),
       )
     })
@@ -167,8 +203,20 @@ describe('FileFindings', () => {
           [
             'src/a.ts',
             [
-              { line: 2, title: 'LIMIT', message: 'Unused export', group: 'Unused export' },
-              { line: 5, title: 'Shape', message: 'Unused type', group: 'Unused type' },
+              {
+                line: 2,
+                title: 'LIMIT',
+                message: 'Unused export',
+                group: 'Unused export',
+                overLimitRatio: null,
+              },
+              {
+                line: 5,
+                title: 'Shape',
+                message: 'Unused type',
+                group: 'Unused type',
+                overLimitRatio: null,
+              },
             ],
           ],
         ]),
@@ -190,6 +238,7 @@ describe('FileFindings', () => {
                 title: 'Turn.cancel',
                 message: 'Unused class member',
                 group: 'Unused class member',
+                overLimitRatio: null,
               },
             ],
           ],
@@ -212,6 +261,7 @@ describe('FileFindings', () => {
                 title: 'command-injection',
                 message: 'Non-literal command',
                 group: 'high',
+                overLimitRatio: null,
               },
             ],
           ],
@@ -228,7 +278,15 @@ describe('FileFindings', () => {
         new Map([
           [
             'src/alpha/one.ts',
-            [{ line: null, title: 'score 41.5', message: '6 commits, cooling', group: 'Hotspot' }],
+            [
+              {
+                line: null,
+                title: 'score 41.5',
+                message: '6 commits, cooling',
+                group: 'Hotspot',
+                overLimitRatio: null,
+              },
+            ],
           ],
         ]),
       )
@@ -248,8 +306,28 @@ describe('FileFindings', () => {
       })
 
       expect(FileFindings.fromEslint(report, ROOT).get('src/a.ts')).toEqual([
-        { line: 2, title: 'max-params', message: 'Too many', group: 'max-params' },
+        {
+          line: 2,
+          title: 'max-params',
+          message: 'Too many',
+          group: 'max-params',
+          overLimitRatio: null,
+        },
       ])
+    })
+
+    const ratioOf = (message) =>
+      FileFindings.fromEslint(
+        anEslintReport(ROOT, { 'src/a.ts': [anEslintMessage({ message })] }),
+        ROOT,
+      ).get('src/a.ts')[0].overLimitRatio
+
+    it('reads the ratio from a message naming its value and its maximum', () => {
+      expect(ratioOf("Function 'run' has too many lines (25). Maximum allowed is 20.")).toBe(1.25)
+    })
+
+    it('gives no ratio for a message with no maximum', () => {
+      expect(ratioOf('Prefer map or forEach.')).toBeNull()
     })
 
     it('groups a message with a null ruleId as parse error', () => {
@@ -258,7 +336,13 @@ describe('FileFindings', () => {
       })
 
       expect(FileFindings.fromEslint(report, ROOT).get('src/a.ts')).toEqual([
-        { line: 1, title: 'parse error', message: 'Unexpected token', group: 'parse error' },
+        {
+          line: 1,
+          title: 'parse error',
+          message: 'Unexpected token',
+          group: 'parse error',
+          overLimitRatio: null,
+        },
       ])
     })
   })

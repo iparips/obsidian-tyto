@@ -1,7 +1,9 @@
 import { CoverageSection } from './coverage-section.mjs'
 import { Dom } from './dom.mjs'
+import { FileRanking } from './file-ranking.mjs'
 import { FolderTree } from './folder-tree.mjs'
 import { SizeSection } from './size-section.mjs'
+import { ViolationRanking } from './violation-ranking.mjs'
 
 // The selected folder or file: each chosen category's findings by file, its coverage and its size.
 export class DetailsPane {
@@ -42,14 +44,19 @@ export class DetailsPane {
     ])
   }
 
+  // The heading takes the worst band listed beneath it, a folder's cell having none (D9).
   static createCategory(category, node, files, view) {
     const cell = FolderTree.getCell(node, category, view.state.window)
-    const heading = Dom.create('h2', { text: `${category.label}: ${Dom.formatValue(cell)}` })
+    const ranked = cell.state ? [] : FileRanking.rank(files, category, view.state.window)
+    const heading = Dom.create('h2', {
+      class: `tint ${ranked[0]?.cell.band ?? 'none'}`,
+      text: `${category.label}: ${Dom.formatValue(cell)}`,
+    })
     if (cell.state === 'notRun')
       return [heading, Dom.createNotRun(DetailsPane.getInput(category, view))]
     if (cell.state === 'notInScope')
       return [heading, Dom.createNote(`${category.label} does not cover test files: not in scope.`)]
-    const sections = files.flatMap((file) => DetailsPane.createFileFindings(file, category, view))
+    const sections = ranked.flatMap((entry) => DetailsPane.createFileEntry(entry, category, view))
     return [heading, ...(sections.length ? sections : [Dom.createNote('Nothing found.')])]
   }
 
@@ -58,40 +65,36 @@ export class DetailsPane {
     return view.data.inputs[key] ?? { step: key, outcome: 'did not run', note: '' }
   }
 
-  // Changes has no findings, so each file lists its commit count instead.
-  static createFileFindings(file, category, view) {
-    const cell = FolderTree.getCell(file, category, view.state.window)
-    const findings = DetailsPane.listFindings(file, category, view.state.window)
-    const isChanges = category.id === 'changes' && cell.value > 0
-    if (findings.length === 0 && !isChanges) return []
+  // Changes has no findings, so its commit count, the heading's figure, is the whole entry.
+  static createFileEntry({ file, cell, figures }, category, view) {
     const link = Dom.create('button', {
       class: 'link',
       text: file.path,
       onclick: () => view.stateRepository.select(file.path, false),
     })
-    const items = isChanges
-      ? [Dom.create('li', { text: `${cell.value} commits in the window` })]
-      : DetailsPane.sortByGroup(findings).map(DetailsPane.createFindingItem)
-    return [Dom.create('h3', {}, [link]), Dom.create('ul', {}, items)]
+    const heading = Dom.create('h3', { class: `tint ${cell.band}` }, [
+      link,
+      ...DetailsPane.createFigures(figures),
+    ])
+    if (category.id === 'changes') return [heading]
+    const findings = FolderTree.listFindings(file, category, view.state.window)
+    const ranked = ViolationRanking.rank(findings, category, cell.band)
+    return [heading, Dom.create('ul', {}, ranked.map(DetailsPane.createFindingItem))]
   }
 
-  static listFindings(file, category, window) {
-    const findings = file.findings[category.id]
-    return (category.windowed ? findings?.[window] : findings) ?? []
-  }
-
-  // Grouped as the tool groups them, such as by ESLint rule.
-  static sortByGroup(findings) {
-    const groups = [...new Set(findings.map((finding) => finding.group))]
-    return groups.flatMap((group) => findings.filter((finding) => finding.group === group))
+  static createFigures(figures) {
+    return figures.flatMap(({ text, band }, index) => [
+      index === 0 ? ' ' : ', ',
+      Dom.create('span', { class: `figure tint ${band}`, text }),
+    ])
   }
 
   // ESLint's title is its rule, which the group already names.
-  static createFindingItem({ line, group, title, message }) {
+  static createFindingItem({ finding: { line, group, title, message }, band }) {
     const span = (kind, text) => Dom.create('span', { class: `finding-${kind}`, text })
     const parts = [
       line === null ? null : span('line', String(line)),
-      span('group', group),
+      Dom.create('span', { class: `finding-group tint ${band}`, text: group }),
       title && title !== group ? span('title', title) : null,
       message,
     ]
