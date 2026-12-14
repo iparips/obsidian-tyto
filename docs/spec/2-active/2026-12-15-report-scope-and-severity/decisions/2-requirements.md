@@ -3,17 +3,15 @@ created: 2026-12-15
 updated: 2026-12-15
 ---
 
-# Decisions
+# Requirements Decisions
 
-## Requirements
+D1 to D6, all resolved by the user.
 
-### Decisions
-
-### D1: Where does the report learn which files are test code? [resolved 2026-12-15]
+## D1: Where does the report learn which files are test code? [resolved 2026-12-15]
 
 A report setting of test globs, as recommended. The user, adding that Vitest and ESLint must not contradict it.
 
-Agreement holds by construction: Tyto's test globs live in one module, and vite.config.mts, eslint.report.config.mjs, eslint.config.mjs and the report setting import that list rather than writing globs of their own. A unit test guards against a literal glob added beside it later: it loads each config and asserts its test-file globs equal the module's list. A config may add globs that are not about tests, such as vite's **/*.d.ts exclude, and the test ignores those.
+Agreement holds by construction: Tyto's test globs live in one module, and vite.config.mts, eslint.report.config.mjs, eslint.config.mjs and the report setting import that list rather than writing globs of their own. A unit test guards against a literal glob added beside it later: it loads vite.config.mts, eslint.report.config.mjs and the report setting, and asserts their test-file globs equal the module's list. eslint.config.mjs imports the list for its test-double blocks, unguarded. A config may add globs that are not about tests, such as vite's **/*.d.ts exclude, and the test ignores those.
 
 The page splits files into source and test for its scope picker, the two rankings in priorities.md, and the "not in scope" coverage note. No tool's output says which is which, so something the project supplies must.
 
@@ -31,7 +29,7 @@ Scenario: the report is extracted into a library, and a second repo keeps its te
 
 Recommend a report setting of globs, fed in Tyto from the shared module.
 
-### D2: Does CRAP colour a file outside coverage scope? [resolved 2026-12-15]
+## D2: Does CRAP colour a file outside coverage scope? [resolved 2026-12-15]
 
 CRAP colours a file only where it is in coverage scope, as recommended. The user.
 
@@ -49,7 +47,7 @@ Scenario: a 20-line fake in a tests folder has one function with three branches,
 
 Recommend coverage scope only. Complexity findings still colour a test file red.
 
-### D3: How does the panel order files and show what set the colour? [resolved 2026-12-15]
+## D3: How does the panel order files and show what set the colour? [resolved 2026-12-15]
 
 Band, then the figure that set it, highest first, so the order follows the colour-by choice. The user.
 
@@ -69,7 +67,7 @@ Recommend band, then the figure that set it, highest first.
 
 Settled either way, by the user on 2026-12-15: every heading whose figure feeds a cell's colour takes that colour. The category heading takes the selected node's band, each file heading its own, and a figure such as highest CRAP is tinted where it set the band. A heading whose figure did not set the colour stays plain. For a single file, the user added that its violations run worst first, each heading in the colour of the band it alone would set.
 
-### D4: Which spec fixes the harness findings the source limits add? [resolved 2026-12-15]
+## D4: Which spec fixes the harness findings the source limits add? [resolved 2026-12-15]
 
 Sub-spec 5 of 2026-12-14b-fixing-report-findings redoes its design, after this spec is built. The user.
 
@@ -87,11 +85,11 @@ Scenario: this spec lands, and bun run report ranks the harness among source fil
 
 Recommend sub-spec 5 redoes its design, with this spec built first. Its design awaits the user's review, and its build has not started.
 
-### D5: Do the source limits apply to the harness in full? [resolved 2026-12-15]
+## D5: Do the source limits apply to the harness in full? [resolved 2026-12-15]
 
 Yes: coverage, CRAP and the source ESLint limits, 120 lines a file and 20 a function, describe callbacks included. The user chose full source treatment over coverage and CRAP alone.
 
-### D6: Does eslint.config.mjs treat the harness as source? [resolved 2026-12-15]
+## D6: Does eslint.config.mjs treat the harness as source? [resolved 2026-12-15]
 
 Yes: the harness loses the src/testUtils exemptions in eslint.config.mjs and is linted as source there too. The user, against the recommendation. This spec fixes the 41 errors in the same build as the config change, so verify never fails between them; they are errors verify enforces today, unlike D4's report findings.
 
@@ -110,8 +108,3 @@ Scenario: this spec lands and someone runs bun run verify.
 The import rule is about packages, and src/testUtils is not one, so the exemption is not a test-code rule.
 
 Recommend keeping the exemptions. The report's limits are what D5 chose; the package rules can follow if the harness ever becomes a package.
-
-### Assumptions
-
-- Vitest 4's v8 coverage lists every file its include matches in coverage-final.json, run or not, at 0% where nothing ran it. If it lists only files a test loaded, an untested harness file reads as out of scope, and coverage scope has to come from the include and exclude globs instead.
-- fallow health scores a file missing from coverage-final.json as wholly uncovered, as turn-driver.ts's CRAP of 10.4 suggests. If it skips such files, D2 changes nothing on the page.

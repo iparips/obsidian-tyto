@@ -22,7 +22,7 @@ The split between source and test is hard-coded in ScopeFiles.isTest (report pag
 - In eslint.config.mjs too, the harness loses the src/testUtils exemptions from the package-import rule and the two test-double type rules, per D6. This spec fixes the 41 errors that brings, 40 of them deep imports, in the same build.
 - The Complexity and coverage band uses CRAP only for a file in coverage scope, per D2.
 - For a folder, the details panel lists its files worst first, and each file shows the figures that set its colour, per D3. A cell that is coloured always has a matching entry in the panel.
-- For a file, the panel lists its violations worst first: by the tool's severity where it gives one, then by how far past its limit each one is.
+- For a file, the panel lists its violations worst first, grouped as the tool groups them: by the band each group alone sets, the tool's severity where it gives one, then how far past its limit each one is, per D8.
 - Every panel heading whose figure feeds a cell's colour is drawn in that colour, so the panel and the map match at a glance.
 - docs/developer/3-code-health-report.md describes the new scope rule and the panel.
 - The knock-on to 2026-12-14b-fixing-report-findings is settled before the user reviews sub-spec 5's design, per D4.
