@@ -73,6 +73,10 @@ describe('StepOutcomes', () => {
         note: 'switched off in report.config.mjs',
       })
     })
+
+    it('carries the note it is given', () => {
+      expect(StepOutcomes.switchedOff('runs only with --base').note).toBe('runs only with --base')
+    })
   })
 
   describe('toolNotFound', () => {

@@ -52,10 +52,10 @@ report:
 
 ## Tyto's report.config.mjs
 
-One setting joins the library's three. The list names, in the skill's words, the rules eslint.report.config.mjs checks.
+One setting joins the library's three. The list names, in the skill's words, the rules eslint.config.mjs checks.
 
 ```javascript
-  // eslint.report.config.mjs checks these, so the judge leaves them out.
+  // eslint.config.mjs checks these, so the judge leaves them out.
   judgeSkipRules: [
     'File length: 120 lines a file, 240 a test file',
     'Function length: 20 lines',

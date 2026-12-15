@@ -27,7 +27,7 @@ class ToolPaths {
 
 // runner/setup-facts.mjs
 class SetupFacts {
-  static read(root, packageDir, tools, env) {} // gains env; its facts gain claudeVersion (string | null) and rubric ({ dir, hasSkill } | null)
+  static read(root, packageDir, tools, env) {} // gains env; versions gains claude (string | null, from claude --version) and the facts gain rubric ({ dir, hasSkill } | null)
 }
 
 // runner/report-doctor.mjs
@@ -46,7 +46,7 @@ export const CATEGORIES // gains the compliance entry
 
 // report-page/scope-files.mjs
 class ScopeFiles {
-  static isInScope(path, config) {} // new
+  static isInScope(path, config) {} // the library's, gains the sourceRoot check
   static list(root, config, onlyPaths = null) {} // gains onlyPaths
 }
 

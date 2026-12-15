@@ -1,7 +1,7 @@
 import { STEP_SWITCHES } from './report-config.mjs'
 
 // Every other switch runs fallow.
-const SWITCH_TOOLS = { coverage: 'vitest', eslint: 'eslint' }
+const SWITCH_TOOLS = { coverage: 'vitest', eslint: 'eslint', judge: 'claude' }
 const TOOLS = [
   { key: 'fallow', home: 'with code-health-report', fix: 'reinstall code-health-report' },
   {
@@ -13,6 +13,11 @@ const TOOLS = [
     key: 'vitest',
     home: 'in the repo',
     fix: 'add vitest to devDependencies, or switch coverage off',
+  },
+  {
+    key: 'claude',
+    home: 'on the PATH',
+    fix: 'install Claude Code with npm install -g @anthropic-ai/claude-code, or switch judge off',
   },
 ]
 const SECTION = 'Tools'

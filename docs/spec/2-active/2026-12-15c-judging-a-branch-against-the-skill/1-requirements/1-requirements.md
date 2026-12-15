@@ -27,7 +27,7 @@ Decisions are in [decisions/1-index.md](decisions/1-index.md), and the checks a 
 - A new report step, the judge, that sends the skill's rules and each changed file to a model, and records what it finds. It runs only with the diff option.
 - The rubric is the code-generation skill's SKILL.md and its references, read from the folder an environment variable names (D4).
 - The judge sees the rubric, the file and its diff, and nothing from the repo or the developer's setup. Locally, claude -p would otherwise load the repo's and the developer's CLAUDE.md, settings, hooks and skills, which CI does not have. The run shuts them out, so a local run and a CI run judge from the same context. Claude Code's own fixed context, the same in both places but for the platform, still reaches it (D9).
-- The judge leaves out the rules eslint.report.config.mjs already checks: file and function size, branching depth, loops, one class per file, parameter reassignment, the Result and Verdict names and the Fn suffix. The rest of the skill is its rubric.
+- The judge leaves out the rules eslint.config.mjs already checks: file and function size, branching depth, loops, one class per file, parameter reassignment, the Result and Verdict names and the Fn suffix. The rest of the skill is its rubric.
 - It sees each changed file whole, with that file's diff, so it can judge the existing-files rule: the unchanged path stays unchanged (D3).
 - It reports a finding only on a changed line, or on a file the branch added. A breach in untouched lines of a changed file is not the branch's.
 - Each finding carries the file, the line, the rule's heading in the skill, a one-sentence reason and the model's confidence.
@@ -73,7 +73,7 @@ Decisions are in [decisions/1-index.md](decisions/1-index.md), and the checks a 
 - scripts/report-page/scope-files.mjs - the file scope every category reads; the change set narrows it. Moves under the package's report-page/
 - scripts/report-page/categories.mjs - where Coding Guidelines Compliance joins as a category with its levels and legend
 - scripts/report-page/priorities-markdown.mjs - where the unscored Coding Guidelines Compliance list joins priorities.md
-- eslint.report.config.mjs - the rules the judge leaves out, since ESLint already checks them
+- eslint.config.mjs - the rules the judge leaves out, since ESLint already checks them
 
 ### Project
 

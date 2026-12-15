@@ -29,7 +29,7 @@ The library's doctor makes one check per step switch, failing when the switch's 
 
 - ToolPaths.resolve (Report) gains claude, found by ToolPaths.findOnPath (Report, new): the first executable named claude in the PATH's folders, or null. claude is installed globally, not as a package, so the package.json lookup cannot find it.
 - The switch-to-tool map gains judge: claude. ReportDoctor.examine takes baseRevision and treats the judge switch as off without it, so a whole-repo run shows the judge off rather than failing for a missing claude.
-- SetupFacts.read records claude's version from `claude --version` when it resolved, since it has no package.json, and the rubric folder from CODE_HEALTH_RUBRIC_DIR.
+- SetupFacts.read records claude's version in versions.claude from `claude --version` when it resolved, since it has no package.json, and the rubric folder from CODE_HEALTH_RUBRIC_DIR.
 - One row is added after page bundle:
 
 | Check  | ok when                                             | Otherwise, and the fix offered                                                    |

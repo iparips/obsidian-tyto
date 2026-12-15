@@ -41,6 +41,12 @@ a line that is not JSON
   skips it and reads the rest
 ```
 
+### describeStop
+
+```text
+timed out: the timeout; else a signal: the signal; else null
+```
+
 ### describeCommand
 
 ```text

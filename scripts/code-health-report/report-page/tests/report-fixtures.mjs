@@ -76,6 +76,25 @@ export const aFileCoverage = (hits = [1]) => ({
   f: {},
 })
 
+// judge/findings.json, as BranchJudge writes it.
+export const aJudgeFindings = ({ judged = [], skipped = [] } = {}) => ({
+  baseRevision: 'origin/main',
+  mergeBase: '1a2b3c4d5e6f7a8b9c0d',
+  requestedModel: 'claude-opus-5-5',
+  model: 'claude-opus-5-5',
+  rubricHash: '3fa2c1d09b7e',
+  judged,
+  skipped,
+})
+
+export const aJudgeFinding = (fields) => ({
+  line: 12,
+  rule: 'Naming: Methods',
+  reason: 'fileNames is a noun, so it reads as data.',
+  confidence: 'high',
+  ...fields,
+})
+
 export const aStatus = (step, fields) => ({ ran: true, step, outcome: 'ran', note: '', ...fields })
 
 // What ReportInputs.read returns with every step ran and nothing found.
@@ -89,6 +108,16 @@ export const aReportInputs = (root, fields) => ({
   security: aSecurity(),
   eslint: anEslintReport(root),
   hotspots: { week: aHotspots(), month: aHotspots() },
+  compliance: aJudgeFindings(),
   statuses: {},
+  changeSet: null,
+  ...fields,
+})
+
+// What ChangeSet.read returns, one modified file per path.
+export const aChangeSet = (paths = [], fields) => ({
+  baseRevision: 'origin/main',
+  mergeBase: '1a2b3c4d5e6f7a8b9c0d',
+  files: paths.map((path) => ({ path, status: 'modified', diff: '', changedLines: [1] })),
   ...fields,
 })

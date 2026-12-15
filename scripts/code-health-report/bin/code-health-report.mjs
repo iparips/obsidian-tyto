@@ -3,6 +3,7 @@
 // tool could not run, never on findings. The package's README.md has more.
 import { spawn, spawnSync } from 'node:child_process'
 import {
+  appendFileSync,
   closeSync,
   existsSync,
   mkdirSync,
@@ -12,10 +13,15 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { BranchJudge } from '../judge/branch-judge.mjs'
+import { ClaudeCaller } from '../judge/claude-caller.mjs'
 import { ReportPageWriter } from '../report-page/report-page-writer.mjs'
+import { ScopeFiles } from '../report-page/scope-files.mjs'
+import { ChangeSet } from '../runner/change-set.mjs'
 import { ReportConfig } from '../runner/report-config.mjs'
 import { ReportDoctor } from '../runner/report-doctor.mjs'
 import { ReportSteps } from '../runner/report-steps.mjs'
+import { RunArguments } from '../runner/run-arguments.mjs'
 import { SetupFacts } from '../runner/setup-facts.mjs'
 import { StepOutcomes } from '../runner/step-outcomes.mjs'
 import { ToolPaths } from '../runner/tool-paths.mjs'
@@ -25,7 +31,7 @@ const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url))
 const MINUTE = 60_000
 const WINDOWS = ['week', 'month', 'quarter', 'year', 'all']
 
-const isDoctor = readArguments()
+const { doctor: isDoctor, baseRevision } = readArguments()
 const { raw, problems } = await readConfig()
 const tools = ToolPaths.resolve(ROOT, import.meta.url)
 if (isDoctor) diagnose(raw, problems)
@@ -35,6 +41,7 @@ if (raw === null)
   process.stdout.write('No report.config.mjs, so every setting takes its default.\n')
 const settings = ReportConfig.applyDefaults(raw ?? {})
 printSetup(settings)
+const changeSet = baseRevision === null ? null : readChangeSet(baseRevision)
 const OUT = settings.outDir
 const dates = getWindowDates()
 const results = new Map()
@@ -45,19 +52,38 @@ process.on('SIGINT', () => {
   process.exit(130)
 })
 rmSync(OUT, { recursive: true, force: true })
-;['logs', 'fallow', 'eslint'].forEach((dir) => mkdirSync(`${OUT}/${dir}`, { recursive: true }))
+;['logs', 'fallow', 'eslint', 'judge'].forEach((dir) =>
+  mkdirSync(`${OUT}/${dir}`, { recursive: true }),
+)
 await buildSteps().reduce((previous, step) => previous.then(() => runStep(step)), Promise.resolve())
 printSummary()
 process.exit([...results.values()].some((result) => result.fatal) ? 1 : 0)
 
 function readArguments() {
-  const args = process.argv.slice(2)
-  const unknown = args.find((arg) => arg !== '--doctor')
-  if (unknown !== undefined) {
-    process.stderr.write(`unknown argument ${unknown}; the only one is --doctor\n`)
+  const parsed = RunArguments.parse(process.argv.slice(2))
+  if (parsed.problems.length > 0) {
+    process.stderr.write(parsed.problems.map((problem) => `${problem}\n`).join(''))
     process.exit(1)
   }
-  return args.includes('--doctor')
+  return parsed
+}
+
+// Before outDir is deleted, so an unknown revision leaves the last report in place.
+function readChangeSet(revision) {
+  const mergeBase = ChangeSet.resolveMergeBase(ROOT, revision)
+  if (mergeBase === null) {
+    process.stderr.write(
+      `--base ${revision}: git finds no merge base with HEAD; fetch it or check its name\n`,
+    )
+    process.exit(1)
+  }
+  return ChangeSet.read({
+    root: ROOT,
+    sourceRoot: settings.sourceRoot,
+    baseRevision: revision,
+    mergeBase,
+    isInScopeFn: (path) => ScopeFiles.isInScope(path, settings),
+  })
 }
 
 // A load error is reported alone, since there is no object to check further.
@@ -92,8 +118,8 @@ function printSetup(settings) {
 }
 
 function examineSetup(settings) {
-  const facts = SetupFacts.read(ROOT, PACKAGE_DIR, tools)
-  return ReportDoctor.examine({ settings, tools, facts, root: ROOT })
+  const facts = SetupFacts.read(ROOT, PACKAGE_DIR, tools, process.env)
+  return ReportDoctor.examine({ settings, tools, facts, root: ROOT, baseRevision })
 }
 
 function getWindowDates() {
@@ -121,6 +147,7 @@ function dateAgo(months, days) {
 function buildSteps() {
   return [
     ...ReportSteps.build({ settings, dates, windows: WINDOWS, tools }),
+    buildJudgeStep(),
     // No needs: it runs when an input failed, and reads each one's outcome from results.
     {
       name: 'report-page',
@@ -132,13 +159,31 @@ function buildSteps() {
           out: OUT,
           root: ROOT,
           config: settings,
+          changeSet,
         }),
     },
   ]
 }
 
+// After the tool steps, so a slow judge never holds them up; before report-page, which reads it.
+function buildJudgeStep() {
+  const judge = new BranchJudge(
+    (options) =>
+      new ClaudeCaller({ ...options, model: settings.judgeModel, command: tools.claude }),
+  )
+  return {
+    name: 'judge',
+    tool: 'claude',
+    disabledCondition: baseRevision === null || !settings.steps.judge,
+    disabledReason: baseRevision === null ? 'runs only with --base' : undefined,
+    missing: tools.claude ? null : 'claude',
+    inProcess: (logFile) =>
+      judge.judge({ changeSet, settings, root: ROOT, out: OUT, env: process.env, logFile }),
+  }
+}
+
 async function runStep(step) {
-  if (step.disabledCondition) return record(step, StepOutcomes.switchedOff())
+  if (step.disabledCondition) return record(step, StepOutcomes.switchedOff(step.disabledReason))
   if (step.missing) return record(step, StepOutcomes.toolNotFound(step, ROOT))
   const blocker = (step.needs ?? []).find((need) => !results.get(need).ran)
   if (blocker)
@@ -160,14 +205,15 @@ function record(step, result) {
   process.stdout.write(`${step.name}: ${results.get(step.name).outcome}\n`)
 }
 
-// The log holds only the error's stack, so it is empty when the step ran.
+// The step writes its own log, if it keeps one, and a failure appends the error's stack to it.
 async function runInProcess(step) {
+  const logFile = `${OUT}/logs/${step.name}.log`
+  writeFileSync(logFile, '')
   try {
-    await step.inProcess()
-    writeFileSync(`${OUT}/logs/${step.name}.log`, '')
+    await step.inProcess(logFile)
     return { code: 0 }
   } catch (error) {
-    writeFileSync(`${OUT}/logs/${step.name}.log`, `${error.stack ?? error}\n`)
+    appendFileSync(logFile, `${error.stack ?? error}\n`)
     return { code: 1, note: error.message }
   }
 }
@@ -231,13 +277,27 @@ function printSummary() {
       .trimEnd(),
   )
   const windows = WINDOWS.map((w) => `${w} since ${dates[w]}`)
-  const summary = ['Churn windows: ' + windows.join(', '), '', ...table, ''].join('\n')
+  const summary = [
+    'Churn windows: ' + windows.join(', '),
+    ...describeChangeSet(),
+    '',
+    ...table,
+    '',
+  ].join('\n')
   writeFileSync(`${OUT}/summary.txt`, summary)
   process.stdout.write(`\n${summary}`)
   // A step whose tool was not found has no log, and its note already says why.
   ;[...results]
     .filter(([name, r]) => r.outcome === 'failed' && existsSync(`${OUT}/logs/${name}.log`))
     .forEach(([name]) => printLogTail(name))
+}
+
+function describeChangeSet() {
+  if (changeSet === null) return []
+  const count = changeSet.files.length
+  const files = `${count} file${count === 1 ? '' : 's'}`
+  const base = `${changeSet.baseRevision}, merge base ${changeSet.mergeBase.slice(0, 7)}`
+  return [`Change set: ${files} changed against ${base}.`]
 }
 
 function printLogTail(name) {

@@ -44,7 +44,7 @@ compliance from judge/findings.json when the judge step ran; scope narrowed to c
 ```
 
 ```text
-the judge ran
+the judge ran (judge joins the existing all-ran case's steps and files)
   returns findings.json as compliance, and the judge's status
 the judge was off
   returns compliance null
@@ -63,7 +63,7 @@ compliance joins FIXED and collectSources; judge from inputs.compliance; a skipp
 ```text
 a file with one judged finding
   makes its compliance cell 1, moderate, and lists the finding
-  leaves its ranking score unchanged
+  carries the judge's model, rubric hash and skipped files
 a judged file with no findings
   makes its cell 0
 a file judge.skipped names past the cap
@@ -71,5 +71,9 @@ a file judge.skipped names past the cap
 compliance null
   makes every compliance cell not run, and judge null
 ```
+
+The ranking score needs no case: PriorityRanking reads only WEIGHTS, which this change leaves alone, so a test would cover unchanged code.
+
+A judged file with no findings reaching a cell of 0 is the all-ran case's compliance cell, since aReportInputs now carries an empty aJudgeFindings.
 
 PrioritiesMarkdown, Toolbar and DetailsPane are in [8-priorities-and-page.md](8-priorities-and-page.md).

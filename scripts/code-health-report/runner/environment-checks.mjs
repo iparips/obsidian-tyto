@@ -1,3 +1,4 @@
+import { RUBRIC_DIR_VARIABLE } from '../judge/rubric.mjs'
 import { ToolChecks } from './tool-checks.mjs'
 
 const SECTION = 'Environment'
@@ -10,6 +11,7 @@ export class EnvironmentChecks {
       EnvironmentChecks.checkGit(facts, root),
       EnvironmentChecks.checkNode(facts),
       EnvironmentChecks.checkPageBundle(facts),
+      EnvironmentChecks.checkRubric(steps, facts),
     ]
   }
 
@@ -53,6 +55,16 @@ export class EnvironmentChecks {
     if (facts.pageBundle !== null) return EnvironmentChecks.judge(subject, 'ok', facts.pageBundle)
     const fix = "run the package's build script"
     return EnvironmentChecks.judge(subject, 'fail', 'dist/page.js is missing', fix)
+  }
+
+  static checkRubric(steps, facts) {
+    if (!steps.judge) return EnvironmentChecks.judge('rubric', 'off', 'not read, the judge is off')
+    if (facts.rubric?.hasSkill) return EnvironmentChecks.judge('rubric', 'ok', facts.rubric.dir)
+    const detail = facts.rubric
+      ? `${RUBRIC_DIR_VARIABLE} ${facts.rubric.dir} holds no SKILL.md`
+      : `${RUBRIC_DIR_VARIABLE} is not set`
+    const fix = `set ${RUBRIC_DIR_VARIABLE} to the code-generation skill's folder`
+    return EnvironmentChecks.judge('rubric', 'fail', detail, fix)
   }
 
   static judge(subject, level, detail, fix = '') {

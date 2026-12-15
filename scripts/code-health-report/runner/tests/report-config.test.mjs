@@ -47,7 +47,7 @@ describe('ReportConfig', () => {
 
     it('names an unknown key and lists the settings', () => {
       expect(ReportConfig.findProblems({ fooBar: 1 }, root)).toEqual([
-        'unknown setting fooBar; the settings are sourceRoot, sourceFiles, excludedFiles, testFiles, outDir, eslintConfig, eslintRuleWeights, steps',
+        'unknown setting fooBar; the settings are sourceRoot, sourceFiles, excludedFiles, testFiles, outDir, eslintConfig, eslintRuleWeights, judgeModel, judgeMaxFiles, judgeSkipRules, steps',
       ])
     })
 
@@ -139,7 +139,7 @@ describe('ReportConfig', () => {
     describe('steps', () => {
       it('rejects an unknown switch, listing the switches', () => {
         expect(ReportConfig.findProblems({ steps: { 'fallow-dupe': false } }, root)).toEqual([
-          'unknown step switch fallow-dupe; the switches are coverage, fallow-health, fallow-hotspots, fallow-dupes, fallow-dead-code, fallow-architecture, fallow-security, fallow-viz, eslint',
+          'unknown step switch fallow-dupe; the switches are coverage, fallow-health, fallow-hotspots, fallow-dupes, fallow-dead-code, fallow-architecture, fallow-security, fallow-viz, eslint, judge',
         ])
       })
 
@@ -149,11 +149,37 @@ describe('ReportConfig', () => {
         ])
       })
 
+      it('accepts judge switched off', () => {
+        expect(ReportConfig.findProblems({ steps: { judge: false } }, root)).toEqual([])
+      })
+
       it('rejects a non-boolean value', () => {
         expect(ReportConfig.findProblems({ steps: { coverage: 'no' } }, root)).toEqual([
           'steps coverage must be true or false',
         ])
       })
+    })
+
+    it('rejects a judgeModel that is an empty string', () => {
+      expect(ReportConfig.findProblems({ judgeModel: ' ' }, root)).toEqual([
+        'judgeModel must be a non-empty string',
+      ])
+    })
+
+    it('rejects a judgeMaxFiles of 0 or 2.5', () => {
+      expect([
+        ...ReportConfig.findProblems({ judgeMaxFiles: 0 }, root),
+        ...ReportConfig.findProblems({ judgeMaxFiles: 2.5 }, root),
+      ]).toEqual([
+        'judgeMaxFiles must be a whole number, 1 or more',
+        'judgeMaxFiles must be a whole number, 1 or more',
+      ])
+    })
+
+    it('rejects judgeSkipRules holding a number', () => {
+      expect(ReportConfig.findProblems({ judgeSkipRules: ['Naming', 3] }, root)).toEqual([
+        'judgeSkipRules must be an array of strings',
+      ])
     })
 
     it('returns every problem when there are several', () => {
@@ -167,6 +193,17 @@ describe('ReportConfig', () => {
   describe('applyDefaults', () => {
     it('returns DEFAULT_SETTINGS for an empty object', () => {
       expect(ReportConfig.applyDefaults({})).toEqual(DEFAULT_SETTINGS)
+    })
+
+    it('defaults the judge settings and switches the judge on', () => {
+      const { judgeModel, judgeMaxFiles, judgeSkipRules, steps } = ReportConfig.applyDefaults({})
+
+      expect({ judgeModel, judgeMaxFiles, judgeSkipRules, judge: steps.judge }).toEqual({
+        judgeModel: 'claude-opus-5-5',
+        judgeMaxFiles: 30,
+        judgeSkipRules: [],
+        judge: true,
+      })
     })
 
     it('keeps every other switch on when steps names one', () => {

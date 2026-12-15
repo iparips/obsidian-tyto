@@ -8,6 +8,8 @@ import {
   aHealthFinding,
   aHotspot,
   aHotspots,
+  aJudgeFinding,
+  aJudgeFindings,
   aReportInputs,
   aSecurity,
   aSecurityFinding,
@@ -55,6 +57,16 @@ describe('PageData', () => {
       expect(build(anyInputs({ sourceRoot: 'lib' })).sourceRoot).toBe('lib')
     })
 
+    it("carries the inputs' change set into the page data", () => {
+      const changeSet = { baseRevision: 'origin/main', mergeBase: '1a2b3c4', fileCount: 4 }
+
+      expect(build(anyInputs({ changeSet })).changeSet).toEqual({
+        baseRevision: 'origin/main',
+        mergeBase: '1a2b3c4',
+        fileCount: 4,
+      })
+    })
+
     describe('when every input ran', () => {
       it('lists the two src files and not scripts/x.mjs', () => {
         expect(build().files.map((file) => file.path)).toEqual([SOURCE, TEST])
@@ -67,6 +79,7 @@ describe('PageData', () => {
           unused: { value: 1, band: 'moderate' },
           security: { value: 1, band: 'moderate' },
           eslint: { value: 2, band: 'moderate' },
+          compliance: { value: 0, band: 'none' },
           hotspots: { week: { value: 41, band: 'high' }, month: { value: 0, band: 'none' } },
           changes: { week: { value: 3, band: 'moderate' }, month: { value: 0, band: 'none' } },
         })
@@ -149,6 +162,61 @@ describe('PageData', () => {
           'changes-week': { ran: true, step: 'changes-week', outcome: 'ran', note: '' },
           'changes-month': { ran: true, step: 'changes-month', outcome: 'ran', note: '' },
         })
+      })
+    })
+
+    describe('when the judge ran', () => {
+      const skipped = [{ path: TEST, reason: 'past the 30-file cap' }]
+      const compliance = aJudgeFindings({
+        judged: [{ path: SOURCE, findings: [aJudgeFinding({ line: 12 })] }],
+        skipped,
+      })
+      const data = build(anyInputs({ compliance }))
+
+      it('makes a file with one judged finding a compliance cell of 1, moderate', () => {
+        expect(fileOf(data, SOURCE).cells.compliance).toEqual({ value: 1, band: 'moderate' })
+      })
+
+      it("lists the judged finding in the file's compliance findings", () => {
+        expect(fileOf(data, SOURCE).findings.compliance).toEqual([
+          {
+            line: 12,
+            title: 'confidence high',
+            group: 'Naming: Methods',
+            message: 'fileNames is a noun, so it reads as data.',
+            overLimitRatio: null,
+          },
+        ])
+      })
+
+      it('makes a file the judge skipped not in scope, with its reason as the note', () => {
+        expect(fileOf(data, TEST).cells.compliance).toEqual({
+          state: 'notInScope',
+          note: 'Not judged: past the 30-file cap.',
+        })
+      })
+
+      it("carries the judge's model, rubric hash and skipped files", () => {
+        expect(data.judge).toEqual({
+          model: 'claude-opus-5-5',
+          rubricHash: '3fa2c1d09b7e',
+          skipped: [{ path: TEST, reason: 'past the 30-file cap' }],
+        })
+      })
+    })
+
+    describe('when the judge did not run', () => {
+      const data = build(anyInputs({ compliance: null }))
+
+      it('makes every compliance cell not run', () => {
+        expect(data.files.map((file) => file.cells.compliance)).toEqual([
+          { state: 'notRun' },
+          { state: 'notRun' },
+        ])
+      })
+
+      it('carries judge null', () => {
+        expect(data.judge).toBeNull()
       })
     })
 

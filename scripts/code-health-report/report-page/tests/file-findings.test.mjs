@@ -7,6 +7,8 @@ import {
   aHealthFinding,
   aHotspot,
   aHotspots,
+  aJudgeFinding,
+  aJudgeFindings,
   aSecurity,
   aSecurityFinding,
   anEslintMessage,
@@ -344,6 +346,52 @@ describe('FileFindings', () => {
           overLimitRatio: null,
         },
       ])
+    })
+  })
+
+  describe('fromJudge', () => {
+    it('makes a finding per judged finding under its path, naming its rule as the group', () => {
+      const json = aJudgeFindings({
+        judged: [
+          {
+            path: 'src/a.ts',
+            findings: [
+              aJudgeFinding({ line: 3, confidence: 'low' }),
+              aJudgeFinding({ line: 9, rule: 'Comments', reason: 'r' }),
+            ],
+          },
+        ],
+      })
+
+      expect(FileFindings.fromJudge(json)).toEqual(
+        new Map([
+          [
+            'src/a.ts',
+            [
+              {
+                line: 3,
+                title: 'confidence low',
+                group: 'Naming: Methods',
+                message: 'fileNames is a noun, so it reads as data.',
+                overLimitRatio: null,
+              },
+              {
+                line: 9,
+                title: 'confidence high',
+                group: 'Comments',
+                message: 'r',
+                overLimitRatio: null,
+              },
+            ],
+          ],
+        ]),
+      )
+    })
+
+    it('leaves a judged file with no findings out of the map', () => {
+      const json = aJudgeFindings({ judged: [{ path: 'src/a.ts', findings: [] }] })
+
+      expect(FileFindings.fromJudge(json)).toEqual(new Map())
     })
   })
 })

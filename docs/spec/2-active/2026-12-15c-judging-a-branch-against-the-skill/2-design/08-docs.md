@@ -51,6 +51,7 @@ A section added after Working From priorities.md:
 With --base, the judge step sends each changed file whole, with its diff, to claude -p, against the code-generation skill. Its findings show as the Coding Guidelines Compliance category and as an unscored list at the end of priorities.md. They never move the ranking or fail the run; a judge that cannot run does fail its step.
 
 - It runs claude -p from an empty temporary folder with --safe-mode, --setting-sources '', --strict-mcp-config and --tools '', so it reads none of your CLAUDE.md, settings, skills or hooks. A run on your machine and one in CI judge from the same context.
+- It runs the claude --doctor lists, the first on the PATH. The flags need Claude Code 2.1.347 or later.
 - It reports a finding only on a line the branch changed, or in a file it added.
 - It judges at most judgeMaxFiles files, source before tests and most-changed first, and names the rest as not judged.
 - The page and priorities.md name the model that answered and a hash of the rubric. Compare two runs only when both match.
@@ -75,7 +76,7 @@ Running It, a bullet added after the first:
 Tyto's Settings, a bullet added at the end:
 
 ```markdown
-- judgeSkipRules names, in the skill's words, the rules eslint.report.config.mjs checks, so the judge leaves them out. Add a line here when a rule is added there.
+- judgeSkipRules names, in the skill's words, the rules eslint.config.mjs checks, so the judge leaves them out. Add a line here when a rule is added there.
 ```
 
 Reading It On GitHub: "Every push to main and every pull request runs the report in the Build workflow's report job." is replaced by:

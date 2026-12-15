@@ -19,6 +19,7 @@ bun run report
 ```
 
 - It builds the page's script, then runs the report under Bun, writing reports/, which git ignores.
+- Before pushing a branch, run `bun run report --base origin/main`. It needs CODE_HEALTH_RUBRIC_DIR exported once in your shell profile, naming agent-config's skills/code-generation.
 - It takes 30 to 40 seconds, half of it the unit suite under coverage.
 - verify and lint do not run it, but fail on every finding it would list: lint on the ESLint rules, verify on coverage and fallow too. The Build workflow runs it beside the build, never failing it.
 - The report's own tests run in bun run test.
@@ -26,10 +27,11 @@ bun run report
 
 ## Tyto's Settings
 
-report.config.mjs sets two things; every other setting takes the package's default, which is Tyto's layout: src, its .ts and .tsx files less declarations, and reports/. eslintConfig's default, ESLint's own lookup, finds eslint.config.mjs, so the report lints with the config bun run lint runs.
+report.config.mjs sets three things; every other setting takes the package's default, which is Tyto's layout: src, its .ts and .tsx files less declarations, and reports/. eslintConfig's default, ESLint's own lookup, finds eslint.config.mjs, so the report lints with the config bun run lint runs.
 
 - testFiles comes from test-files.mjs, Tyto's one list of test code: tests folders, src/testUtils less the eval harness, and *.eval.ts entry files. vite.config.mts, eslint.config.mjs and report.config.mjs import it, and scripts/tests/test-files.test.mjs fails if one writes a test glob of its own.
 - eslintRuleWeights weighs @typescript-eslint/naming-convention and no-restricted-syntax at 3, as a rename or a one-statement rewrite.
+- judgeSkipRules names, in the skill's words, the rules eslint.config.mjs checks, so the judge leaves them out. Add a line here when a rule is added there.
 
 ## Coverage
 
@@ -47,7 +49,7 @@ It lints test files too, at 240 lines a file, twice the source limit. There the 
 
 ## Reading It On GitHub
 
-Every push to main and every pull request runs the report in the Build workflow's report job.
+Every push to main runs the whole-repo report in the Build workflow's report job. A pull request runs it against origin/main, judge included, signed in from the CLAUDE_CODE_OAUTH_TOKEN secret. That token comes from claude setup-token and lasts about a year: a 401 in logs/judge.log means it is time to make a new one.
 
 - The run's summary page shows priorities.md, so the ranking reads without a download.
 - The code-health-report artefact holds the whole reports/ folder for 30 days. Download it, unzip it, and open index.html from disk.
@@ -55,4 +57,4 @@ Every push to main and every pull request runs the report in the Build workflow'
 
 ## What It Does Not Check
 
-The report measures size, shape, duplication, dead code, coverage and churn. It does not judge naming, building blocks, where state changes, a folder's purpose or comments. A clean report is not full compliance with the code-generation skill.
+The report measures size, shape, duplication, dead code, coverage and churn. It does not judge naming, building blocks, where state changes, a folder's purpose or comments. A clean report is not full compliance with the code-generation skill. A branch run's judge reads changed lines against the skill's naming, block, state, comment and existing-file rules, and its findings are a model's: read each against the code.

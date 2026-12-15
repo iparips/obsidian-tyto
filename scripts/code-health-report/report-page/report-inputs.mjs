@@ -9,6 +9,7 @@ const INPUT_FILES = {
   deadCode: 'fallow/dead-code.json',
   security: 'fallow/security.json',
   eslint: 'eslint/report.json',
+  compliance: 'judge/findings.json',
 }
 const INPUT_STEPS = {
   coverage: 'coverage',
@@ -17,12 +18,14 @@ const INPUT_STEPS = {
   deadCode: 'fallow-dead-code',
   security: 'fallow-security',
   eslint: 'eslint',
+  compliance: 'judge',
 }
 
 // Each tool's JSON, read only when the report's results say its step ran, so the page and the
 // summary table never disagree. A JSON is null when its step did not run.
 export class ReportInputs {
-  static read({ outcomes, windows, out, root, config }) {
+  // changeSet is ChangeSet.read's value, or null without --base.
+  static read({ outcomes, windows, out, root, config, changeSet = null }) {
     const readJson = (step, file) =>
       outcomes.get(step)?.ran ? JSON.parse(readFileSync(resolve(root, out, file), 'utf8')) : null
     const single = Object.fromEntries(
@@ -33,14 +36,21 @@ export class ReportInputs {
     )
     const steps = [...Object.values(INPUT_STEPS), ...windows.map((w) => `fallow-hotspots-${w}`)]
     return {
-      scope: ScopeFiles.list(root, config),
+      scope: ScopeFiles.list(root, config, changeSet?.files.map((file) => file.path) ?? null),
       sourceRoot: config.sourceRoot,
       ...single,
       hotspots,
       statuses: Object.fromEntries(
         steps.map((step) => [step, ReportInputs.getStatus(outcomes, step)]),
       ),
+      changeSet: ReportInputs.summariseChangeSet(changeSet),
     }
+  }
+
+  static summariseChangeSet(changeSet) {
+    if (changeSet === null) return null
+    const { baseRevision, mergeBase, files } = changeSet
+    return { baseRevision, mergeBase, fileCount: files.length }
   }
 
   static getStatus(outcomes, step) {

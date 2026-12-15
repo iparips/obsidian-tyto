@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '../../runner/report-config.mjs'
 import { ReportInputs } from '../report-inputs.mjs'
+import { aChangeSet } from './report-fixtures.mjs'
 
 const INPUT_FILES = [
   'coverage/coverage-final.json',
@@ -13,6 +14,7 @@ const INPUT_FILES = [
   'fallow/security.json',
   'fallow/hotspots-week.json',
   'eslint/report.json',
+  'judge/findings.json',
 ]
 const STEPS = [
   'coverage',
@@ -22,6 +24,7 @@ const STEPS = [
   'fallow-security',
   'fallow-hotspots-week',
   'eslint',
+  'judge',
 ]
 const ran = { ran: true, outcome: 'ran', note: '' }
 const config = { ...DEFAULT_SETTINGS, testFiles: [] }
@@ -63,8 +66,10 @@ describe('ReportInputs', () => {
         deadCode: { file: 'fallow/dead-code.json' },
         security: { file: 'fallow/security.json' },
         eslint: { file: 'eslint/report.json' },
+        compliance: { file: 'judge/findings.json' },
         hotspots: { week: { file: 'fallow/hotspots-week.json' } },
         statuses: Object.fromEntries(STEPS.map((step) => [step, { ...ran, step }])),
+        changeSet: null,
       })
     })
 
@@ -84,6 +89,24 @@ describe('ReportInputs', () => {
       })
 
       expect([inputs.eslint, inputs.health]).toEqual([null, null])
+    })
+
+    it('returns compliance null and the off status when the judge was off', () => {
+      const off = { ran: false, outcome: 'off', note: 'runs only with --base' }
+      const outcomes = new Map([...STEPS.map((step) => [step, ran]), ['judge', off]])
+
+      const inputs = ReportInputs.read({
+        outcomes,
+        windows: ['week'],
+        out: 'reports',
+        root,
+        config,
+      })
+
+      expect([inputs.compliance, inputs.statuses.judge]).toEqual([
+        null,
+        { ran: false, step: 'judge', outcome: 'off', note: 'runs only with --base' },
+      ])
     })
 
     it('marks the scope file a config test glob matches as a test', () => {
@@ -114,6 +137,41 @@ describe('ReportInputs', () => {
       })
 
       expect(inputs.sourceRoot).toBe('lib')
+    })
+
+    describe('with a change set of one file, and two files under src', () => {
+      beforeEach(() => {
+        writeFileSync(join(root, 'src/one.ts'), 'a')
+        writeFileSync(join(root, 'src/two.ts'), 'a')
+      })
+
+      const read = (changeSet) =>
+        ReportInputs.read({
+          outcomes: new Map(),
+          windows: [],
+          out: 'reports',
+          root,
+          config,
+          changeSet,
+        })
+
+      it('scopes the one file', () => {
+        expect(read(aChangeSet(['src/two.ts'])).scope).toEqual([
+          { path: 'src/two.ts', lines: 1, isTest: false },
+        ])
+      })
+
+      it('returns the base revision, merge base and a file count of 1', () => {
+        expect(read(aChangeSet(['src/two.ts'])).changeSet).toEqual({
+          baseRevision: 'origin/main',
+          mergeBase: '1a2b3c4d5e6f7a8b9c0d',
+          fileCount: 1,
+        })
+      })
+
+      it('scopes every file without a change set', () => {
+        expect(read(null).scope.map((file) => file.path)).toEqual(['src/one.ts', 'src/two.ts'])
+      })
     })
   })
 })

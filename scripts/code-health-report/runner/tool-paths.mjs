@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { accessSync, constants, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { delimiter, dirname, join } from 'node:path'
 
 const COVERAGE_PROVIDERS = ['@vitest/coverage-v8', '@vitest/coverage-istanbul']
 
@@ -16,6 +16,25 @@ export class ToolPaths {
       eslint: ToolPaths.findBin('eslint', rootFile),
       vitest: ToolPaths.findBin('vitest', rootFile),
       coverageProvider: ToolPaths.findCoverageProvider(rootFile),
+      claude: ToolPaths.findOnPath('claude', process.env.PATH ?? ''),
+    }
+  }
+
+  // claude is installed globally, not as a package, so only the PATH finds it.
+  static findOnPath(name, pathVariable) {
+    const candidates = pathVariable
+      .split(delimiter)
+      .filter(Boolean)
+      .map((folder) => join(folder, name))
+    return candidates.find((path) => ToolPaths.isExecutableFile(path)) ?? null
+  }
+
+  static isExecutableFile(path) {
+    try {
+      accessSync(path, constants.X_OK)
+      return statSync(path).isFile()
+    } catch {
+      return false
     }
   }
 

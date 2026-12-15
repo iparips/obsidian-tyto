@@ -9,7 +9,7 @@ An in-process step, judge, run by the bin after the tool steps and before report
 
 ## The Invocation
 
-ClaudeCaller (Report, new) spawns, per file, with no shell:
+ClaudeCaller (Report, new) spawns, per file, with no shell, the claude ToolPaths resolved, so the call runs the one the setup check judged. A node launched through Volta puts Volta's own bin first on the PATH, which can hold an older, globally installed claude; found in the build on 2026-12-15, where it was 2.1.114, which has no --safe-mode. bun run report sees the shell's PATH.
 
 ```bash
 claude -p --model claude-opus-5-5 --output-format stream-json --verbose \

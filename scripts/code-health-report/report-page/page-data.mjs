@@ -7,7 +7,7 @@ import { PageDataTables } from './page-data-tables.mjs'
 
 const NOT_RUN = { state: 'notRun' }
 const NOT_IN_SCOPE = { state: 'notInScope' }
-const FIXED = ['complexity', 'duplication', 'unused', 'security', 'eslint']
+const FIXED = ['complexity', 'duplication', 'unused', 'security', 'eslint', 'compliance']
 const CATEGORY = Object.fromEntries(CATEGORIES.map((category) => [category.id, category]))
 
 // Joins every input per file in scope: a cell per category, the findings, coverage and CRAP.
@@ -21,7 +21,13 @@ export class PageData {
       inputs: { ...inputs.statuses, ...PageDataTables.getChangeStatuses(changes) },
       categories: CATEGORIES,
       files: inputs.scope.map((file) => PageData.buildFile(file, sources, root)),
+      changeSet: inputs.changeSet,
+      judge: PageData.readIfRan(inputs.compliance, PageData.buildJudge),
     }
+  }
+
+  static buildJudge({ model, rubricHash, skipped }) {
+    return { model, rubricHash, skipped }
   }
 
   // Each source is null when its input did not run.
@@ -40,6 +46,8 @@ export class PageData {
       unused: read(inputs.deadCode, FileFindings.fromDeadCode),
       security: read(inputs.security, FileFindings.fromSecurity),
       eslint: read(inputs.eslint, (report) => FileFindings.fromEslint(report, root)),
+      compliance: read(inputs.compliance, FileFindings.fromJudge),
+      unjudged: read(inputs.compliance, (json) => PageDataTables.mapByPath(json.skipped, 'reason')),
       hotspots: perWindow(FileFindings.fromHotspots),
       scores: perWindow((json) => PageDataTables.mapByPath(json.hotspots, 'score')),
       changes,
@@ -76,9 +84,17 @@ export class PageData {
           PageData.buildCell(id, PageData.findFindings(sources[id], file), file, crapMax),
         ]),
       ),
+      ...PageData.buildUnjudgedCell(file, sources.unjudged),
       hotspots: countCell('hotspots', sources.scores),
       changes: countCell('changes', sources.changes),
     }
+  }
+
+  // A file the judge passed over reads as not judged, never as clean.
+  static buildUnjudgedCell(file, unjudged) {
+    const reason = unjudged?.get(file.path)
+    if (reason === undefined) return {}
+    return { compliance: { ...NOT_IN_SCOPE, note: `Not judged: ${reason}.` } }
   }
 
   // The findings the details panel lists: empty where the input did not run, which its cell says.

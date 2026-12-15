@@ -12,7 +12,8 @@ branch-judge.test.mjs in judge/tests, new. Each case writes a skill folder and t
 ```text
 rubric = Rubric.read(env)                       throws before any call
 write judge/system-prompt.md; hash it; schema from listRules
-{ judged, skipped } = selectFiles(changeSet.files, settings.judgeMaxFiles, isTest)
+files = changeSet.files read by readChangedFile, null changedLines becoming every line
+{ judged, skipped } = selectFiles(files, settings.judgeMaxFiles, isTest)
 caller = callerFactoryFn({ systemPromptFile, schema, workDir })
 ask the first file alone, then the rest JUDGE_CONCURRENCY at a time
   a failure: ask once more
@@ -36,6 +37,8 @@ CODE_HEALTH_RUBRIC_DIR unset
   throws naming it, and the factory is never called
 a finding on an untouched line
   is left out of findings.json, and the log records the drop
+an untracked file
+  counts every line as changed, so a finding on any line is kept
 the log
   holds each file's context tokens and its prompt
   holds the first answer's init fields
@@ -53,8 +56,6 @@ first maxFiles judged; the rest skipped with the cap reason; an emptied file ski
   judges 30 and skips 10, naming the cap
 a test file with more changed lines than a source file
   ranks after the source file
-an untracked file
-  counts every line as changed
 a modified file whose hunks only delete
   is skipped as having no changed lines, and does not count toward the cap
 ```
