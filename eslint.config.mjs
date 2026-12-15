@@ -30,6 +30,7 @@ const HOOK_IN_TSX = 'Define a hook in a .ts file under hooks/, where it is held 
 // The code-generation skill's limits, plus complexity and max-params, which are
 // chosen. Every one fails the build, for source and test code alike (D8).
 const RULES = {
+  'max-lines': ['error', { max: 120, skipBlankLines: true, skipComments: true }],
   'max-lines-per-function': ['error', { max: 20, skipBlankLines: true, skipComments: true }],
   'max-depth': ['error', 1],
   complexity: ['error', 10],
@@ -147,6 +148,7 @@ export default [
     },
     rules: {
       ...RULES,
+      'max-lines': ['error', { max: 240, skipBlankLines: true, skipComments: true }],
       'max-lines-per-function': 'off',
       'tests/max-lines-per-function': RULES['max-lines-per-function'],
       'no-restricted-syntax': ['error', ...LOOPS, ON_CHANGE],
