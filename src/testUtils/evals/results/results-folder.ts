@@ -22,6 +22,7 @@ export class ResultsFolder implements CaseReporter {
   private constructor(
     private readonly path: string,
     private readonly suiteRun: SuiteRun,
+    private readonly runLog: RunLog,
   ) {}
 
   // evals/results/<timestamp>-<commit>[-dirty]-<model>, named once in beforeAll.
@@ -36,7 +37,7 @@ export class ResultsFolder implements CaseReporter {
       `${stamp}-${suiteRun.commit}${dirty}-${ModelLabel.describeForPath(suiteRun)}`,
     )
     mkdirSync(path, { recursive: true })
-    return new ResultsFolder(path, suiteRun)
+    return new ResultsFolder(path, suiteRun, new RunLog(suiteRun, true))
   }
 
   getResultsPath(): string {
@@ -52,7 +53,7 @@ export class ResultsFolder implements CaseReporter {
   ): void {
     this.write(
       RunLogPaths.getLogPath(evalCase, runNumber),
-      RunLog.build(this.suiteRun, evalCase, runNumber, record, outcome, true),
+      this.runLog.build(evalCase, runNumber, record, outcome),
     )
     this.write(RunLogPaths.getTranscriptPath(evalCase, runNumber), record.transcript)
   }

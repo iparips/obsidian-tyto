@@ -7,10 +7,14 @@ import { SuiteRun } from '../suite-run/suite-run'
 
 // For a single case: each failed run's log printed, nothing written, so a trial run leaves no folder behind.
 export class ConsoleReporter implements CaseReporter {
+  private readonly runLog: RunLog
+
   constructor(
-    private readonly suiteRun: SuiteRun,
+    suiteRun: SuiteRun,
     private readonly printFn: (text: string) => void = console.log,
-  ) {}
+  ) {
+    this.runLog = new RunLog(suiteRun, false)
+  }
 
   reportRun(
     evalCase: EvalCase,
@@ -19,7 +23,7 @@ export class ConsoleReporter implements CaseReporter {
     outcome: RunPassed | RunFailed | RunErrored,
   ): void {
     if (outcome.kind === 'passed') return
-    this.printFn(RunLog.build(this.suiteRun, evalCase, runNumber, record, outcome, false))
+    this.printFn(this.runLog.build(evalCase, runNumber, record, outcome))
   }
 
   reportCase(): void {}

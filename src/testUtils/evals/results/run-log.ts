@@ -14,27 +14,25 @@ import { RunSpend } from '../spend/run-spend'
 
 // One run as Markdown: what was checked, what broke, and what it did to the vault.
 export class RunLog {
+  constructor(
+    private readonly suiteRun: SuiteRun,
+    private readonly transcriptKept: boolean,
+  ) {}
+
   // The case as written, intent to when, then every assertion with broken ones first, the vault diff and a link to the transcript.
-  static build(
-    suiteRun: SuiteRun,
-    evalCase: EvalCase,
-    runNumber: number,
-    record: RunRecord,
-    outcome: RunOutcome,
-    transcriptKept: boolean,
-  ): string {
+  build(evalCase: EvalCase, runNumber: number, record: RunRecord, outcome: RunOutcome): string {
     return [
       `# ${GroupTitles.titleOf(evalCase.group)}: ${evalCase.id}, run ${runNumber} of ${evalCase.runs}: ${outcome.kind}`,
       '',
-      RunLog.describeRun(suiteRun),
+      RunLog.describeRun(this.suiteRun),
       ...RunLog.section('Test intent', [evalCase.testIntent]),
       ...RunLog.section('Rationale', [evalCase.rationale]),
       ...RunLog.section('Given', GivenSection.build(evalCase)),
       ...RunLog.section('When', RunLog.buildWhen(evalCase.utterances)),
       ...RunLog.section('Then', RunLog.buildThen(outcome)),
-      ...RunLog.section('Spend', [RunLog.describeSpend(suiteRun, record)]),
+      ...RunLog.section('Spend', [RunLog.describeSpend(this.suiteRun, record)]),
       ...RunLog.section('Vault diff', RunLog.buildDiff(record)),
-      ...RunLog.section('Transcript', [RunLog.describeTranscript(runNumber, transcriptKept)]),
+      ...RunLog.section('Transcript', [RunLog.describeTranscript(runNumber, this.transcriptKept)]),
     ].join('\n')
   }
 

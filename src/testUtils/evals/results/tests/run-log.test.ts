@@ -33,7 +33,7 @@ const BROKEN = CheckedAssertion.broken(
 )
 
 const logOf = (outcome: RunFailed | RunErrored, record = aRunRecord()) =>
-  RunLog.build(SUITE_RUN, CASE, 3, record, outcome, true)
+  new RunLog(SUITE_RUN, true).build(CASE, 3, record, outcome)
 
 describe('RunLog', () => {
   describe('build', () => {
@@ -95,13 +95,18 @@ describe('RunLog', () => {
     it('numbers each utterance of a several-utterance case under When', () => {
       const evalCase = anEvalCase({ ...CASE, utterances: ['What was hard', 'Tell me more'] })
 
-      const log = RunLog.build(SUITE_RUN, evalCase, 3, aRunRecord(), new RunFailed([BROKEN]), true)
+      const log = new RunLog(SUITE_RUN, true).build(
+        evalCase,
+        3,
+        aRunRecord(),
+        new RunFailed([BROKEN]),
+      )
 
       expect(log).toContain('## When\n\n> 1. What was hard\n> 2. Tell me more\n')
     })
 
     it('says the transcript was not kept when the run was printed', () => {
-      const log = RunLog.build(SUITE_RUN, CASE, 3, aRunRecord(), new RunFailed([BROKEN]), false)
+      const log = new RunLog(SUITE_RUN, false).build(CASE, 3, aRunRecord(), new RunFailed([BROKEN]))
 
       expect(log).toMatch(/## Transcript\n\nNot kept: add --report to write it\.$/)
     })
