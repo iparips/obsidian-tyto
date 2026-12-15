@@ -1,6 +1,6 @@
 ---
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Sub-spec 6: Wiring, Main And The Gate
@@ -13,6 +13,10 @@ updated: 2026-12-14
 Requirements, decisions and acceptance criteria are the parent's: [../../index.md](../../index.md).
 
 Fixes src/wiring's own findings and src/main.ts, then makes every report rule fail the build. Runs last, alone.
+
+## Design
+
+- [1-design/01-prompt.md](1-design/01-prompt.md) - the prompt that starts this design, in the sub-spec-6-wiring-and-gate worktree
 
 ## Owns
 
