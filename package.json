@@ -21,7 +21,8 @@
     "test": "vitest run --reporter=verbose --no-watch",
     "test:coverage": "vitest run --coverage --no-watch && bun scripts/coverage-gate.mjs",
     "evals": "bun scripts/evals.mjs",
-    "report": "bun run --cwd scripts/code-health-report build && bun scripts/code-health-report/bin/code-health-report.mjs"
+    "report": "bun run --cwd scripts/code-health-report build && bun scripts/code-health-report/bin/code-health-report.mjs",
+    "report:branch": "bun run report --base origin/main"
   },
   "keywords": [],
   "author": "Ilya Paripsa",

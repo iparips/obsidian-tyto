@@ -19,7 +19,7 @@ bun run report
 ```
 
 - It builds the page's script, then runs the report under Bun, writing reports/, which git ignores.
-- Before pushing a branch, run `bun run report --base origin/main`. It needs CODE_HEALTH_RUBRIC_DIR exported once in your shell profile, naming agent-config's skills/code-generation.
+- Before pushing a branch, run `bun run report:branch`, which is `bun run report --base origin/main`. It needs CODE_HEALTH_RUBRIC_DIR exported once in your shell profile, naming agent-config's skills/code-generation.
 - It takes 30 to 40 seconds, half of it the unit suite under coverage.
 - verify and lint do not run it, but fail on every finding it would list: lint on the ESLint rules, verify on coverage and fallow too. The Build workflow runs it beside the build, never failing it.
 - The report's own tests run in bun run test.
