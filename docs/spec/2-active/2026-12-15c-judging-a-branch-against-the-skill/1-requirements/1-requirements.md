@@ -42,9 +42,9 @@ Decisions are in [decisions/1-index.md](decisions/1-index.md), and the checks a 
 
 ### On the page and in priorities.md
 
-- A Conformance category: a file's count of judged findings, banded like the other counting categories (D6).
+- A Coding Guidelines Compliance category: a file's count of judged findings, banded like the other counting categories (D6).
 - The details panel lists each finding with its rule and reason, marked as judged by a model.
-- priorities.md lists judged findings in a Conformance list under the ranking, unscored, so they do not move it (D6).
+- priorities.md lists judged findings in a Coding Guidelines Compliance list under the ranking, unscored, so they do not move it (D6).
 - The report names the model and a hash of the rubric, so two runs compare only when both match.
 
 ### Failure
@@ -71,8 +71,8 @@ Decisions are in [decisions/1-index.md](decisions/1-index.md), and the checks a 
 - [The library's package layout](../../2026-12-15b-code-health-report-library/2-design/03-package.md) - open first: where today's paths move. scripts/report.mjs becomes bin/code-health-report.mjs, which parses only --doctor, and the step list moves to runner/report-steps.mjs
 - [The library's config](../../2026-12-15b-code-health-report-library/2-design/04-config.md) - where the base revision and the skill path's variable join report.config.mjs
 - scripts/report-page/scope-files.mjs - the file scope every category reads; the change set narrows it. Moves under the package's report-page/
-- scripts/report-page/categories.mjs - where Conformance joins as a category with its levels and legend
-- scripts/report-page/priorities-markdown.mjs - where the unscored Conformance list joins priorities.md
+- scripts/report-page/categories.mjs - where Coding Guidelines Compliance joins as a category with its levels and legend
+- scripts/report-page/priorities-markdown.mjs - where the unscored Coding Guidelines Compliance list joins priorities.md
 - eslint.report.config.mjs - the rules the judge leaves out, since ESLint already checks them
 
 ### Project

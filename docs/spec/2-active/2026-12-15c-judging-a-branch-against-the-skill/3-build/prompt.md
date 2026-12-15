@@ -14,14 +14,14 @@ First check the prerequisite in the repo: scripts/code-health-report exists with
 
 Read up front: index.md, 2-design/02-design.md, 2-design/11-tasks.md, 2-design/09-interfaces.md, 2-design/10-changed-signatures.md, 2-design/decisions/1-index.md and the files it links. Then, before each commit:
 - 1: 2-design/03-change-set.md, and unit-tests 2, 7 and 8
-- 2: 2-design/06-conformance.md, and unit-tests 7 and 8
-- 3: 2-design/04-judge.md, 05-judge-prompt-and-log.md, 06-conformance.md, and unit-tests 3 to 6
+- 2: 2-design/06-compliance.md, and unit-tests 7 and 8
+- 3: 2-design/04-judge.md, 05-judge-prompt-and-log.md, 06-compliance.md, and unit-tests 3 to 6
 - 4: 2-design/07-ci-and-config.md and 08-docs.md
 
 Follow CLAUDE.md, the code-generation and code-unit-tests skills, and docs/developer/architecture/1-overview.md.
 
 Verify before trusting:
-- The library as built against the 2026-12-15b design files 11-tasks.md cites: the bin's argument check, runInProcess, StepOutcomes.ofSwitchedOff, ReportDoctor.examine and ScopeFiles.list. Where the build differs from its design, follow the code and fix this spec.
+- The library as built against the 2026-12-15b design files 11-tasks.md cites: the bin's argument check, runInProcess, StepOutcomes.switchedOff, ReportDoctor.examine and ScopeFiles.list. Where the build differs from its design, follow the code and fix this spec.
 - claude --help on the installed version still lists --safe-mode, --setting-sources, --strict-mcp-config, --tools and --json-schema, and claude -p still accepts --system-prompt-file. Run the invocation in 04-judge.md once from an empty folder.
 - npm's @anthropic-ai/claude-code still publishes the version 07-ci-and-config.md pins.
 

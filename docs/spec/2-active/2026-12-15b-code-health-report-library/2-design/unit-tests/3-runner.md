@@ -66,12 +66,12 @@ exit 0 with a declared output missing
   failed, noting wrote no and the path
 ```
 
-### ofSwitchedOff and ofToolNotFound
+### switchedOff and toolNotFound
 
 ```text
-ofSwitchedOff
+switchedOff
   is off, not ran, not fatal, noting report.config.mjs
-ofToolNotFound
+toolNotFound
   is failed and fatal, naming the step's missing dependency and the root
 ```
 

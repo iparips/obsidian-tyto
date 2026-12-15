@@ -33,9 +33,9 @@ ReportSteps (Report, new) builds today's list from settings, dates, windows and 
 - coverage: `--coverage.reportsDirectory=<outDir>/coverage` joins the arguments (D9), and the step declares `<outDir>/coverage/coverage-final.json` as its output.
 - fallow-health: with coverage able to run, unchanged, needing coverage. With coverage off, or missing Vitest or a coverage provider, no --coverage argument and no needs (D7, D14). Health does not need Vitest, so a repo without it still gets its complexity findings.
 - eslint and eslint-html: `--config <eslintConfig>` only when it is set, and sourceRoot as the target in place of src.
-- Every step: command is the resolved bin; off is true when its switch is false; outDir replaces reports; missing names the first thing it needs that did not resolve, else null. Coverage's missing is vitest, then the coverage provider.
+- Every step: command is the resolved bin; disabledCondition is true when its switch is false, and report-page, which has none, always runs; outDir replaces reports; missing names the first thing it needs that did not resolve, else null. Coverage's missing is vitest, then the coverage provider.
 
-The bin keeps the report-page step, since it reads the run's results map, and the run loop. runStep checks, in order: off records StepOutcomes.ofSwitchedOff(); a step with missing set records StepOutcomes.ofToolNotFound(step, root), which report-page, an in-process step with no command, never reaches; an unmet need records skipped, as today. classify gains one check: a step that exits 0 or with findings, but declared an output that does not exist, fails with `wrote no <output>`.
+The bin keeps the report-page step, since it reads the run's results map, and the run loop. runStep checks, in order: off records StepOutcomes.switchedOff(); a step with missing set records StepOutcomes.toolNotFound(step, root), which report-page, an in-process step with no command, never reaches; an unmet need records skipped, as today. classify gains one check: a step that exits 0 or with findings, but declared an output that does not exist, fails with `wrote no <output>`.
 
 An off step's outcome is off, with ran false, fatal false and the note `switched off in report.config.mjs`. The page's existing not-run text then reads "Did not run. Step coverage off: switched off in report.config.mjs.", and priorities.md lists it under "Did not run". Neither needs a change.
 
@@ -59,7 +59,7 @@ The checks are per tool, not per switch: a missing fallow is one fail, not seven
 
 ### A Normal Run
 
-It prints only the warn and fail checks, one line each with its fix, under `Setup:`, then carries on. A fail costs the steps that depend on it, not the run: a step whose tool is missing records StepOutcomes.ofToolNotFound(step, root) and the others run, and fallow health runs without coverage when coverage cannot. Exit code and summary keep today's contract, so that step's failure exits 1 at the end.
+It prints only the warn and fail checks, one line each with its fix, under `Setup:`, then carries on. A fail costs the steps that depend on it, not the run: a step whose tool is missing records StepOutcomes.toolNotFound(step, root) and the others run, and fallow health runs without coverage when coverage cannot. Exit code and summary keep today's contract, so that step's failure exits 1 at the end.
 
 ### code-health-report --doctor
 

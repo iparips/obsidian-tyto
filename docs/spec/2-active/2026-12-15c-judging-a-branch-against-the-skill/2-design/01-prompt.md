@@ -12,7 +12,7 @@ Design the spec at docs/spec/2-active/2026-12-15c-judging-a-branch-against-the-s
 
 Read in this order: index.md, 1-requirements/1-requirements.md, 1-requirements/decisions/1-index.md and the two files it links, 1-requirements/2-acceptance-criteria.md, 1-requirements/4-review.md. D1 to D7 are all resolved by the user: implement them, do not reopen them. Any new decision is yours to raise in 2-design/decisions.md, numbered from D8.
 
-The change: bun run report gains a base-ref option. With it, every category narrows to the files the branch changed against that ref, working tree and untracked files included, and a new judge step sends each changed file whole, with its diff, to claude -p against the code-generation skill. Its findings show as a Conformance category and an unscored list in priorities.md. The same command runs locally and in the Build workflow's pull-request job.
+The change: bun run report gains a base-ref option. With it, every category narrows to the files the branch changed against that ref, working tree and untracked files included, and a new judge step sends each changed file whole, with its diff, to claude -p against the code-generation skill. Its findings show as a Coding Guidelines Compliance category and an unscored list in priorities.md. The same command runs locally and in the Build workflow's pull-request job.
 
 Load the sdd skill and run its Write Design workflow; it ends with the stage review and the build handover. Follow CLAUDE.md and docs/developer/architecture/1-overview.md. The design-format Logging section does not apply: the report has no runtime logger, and each step writes logs/<step>.log, so describe what the judge's log holds instead.
 

@@ -75,15 +75,15 @@ classify moves here from the bin, with FINDINGS_TOOLS, and gains the output chec
 ```javascript
 export class StepOutcomes {
   static classify(step, exit) {} // { outcome, ran?, fatal?, code, note? }, as today
-  static ofSwitchedOff() {} // { outcome: 'off', ran: false, fatal: false, note }
-  static ofToolNotFound(step, root) {} // { outcome: 'failed', fatal: true, note naming step.missing and root }
+  static switchedOff() {} // { outcome: 'off', ran: false, fatal: false, note }
+  static toolNotFound(step, root) {} // { outcome: 'failed', fatal: true, note naming step.missing and root }
 }
 ```
 
 ## runner/report-steps.mjs (new)
 
 ```javascript
-// A step: { name, tool, command, args, env?, needs?, timeout?, output?, off?, missing }
+// A step: { name, tool, command, args, env?, needs?, timeout?, output?, disabledCondition?, missing }
 export class ReportSteps {
   static build({ settings, dates, windows, tools }) {} // steps, report-page excluded
 }

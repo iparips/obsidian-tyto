@@ -40,14 +40,14 @@ a judged file with none
 ## ReportInputs.read
 
 ```text
-conformance from judge/findings.json when the judge step ran; scope narrowed to changeSet's paths; changeSet's summary returned
+compliance from judge/findings.json when the judge step ran; scope narrowed to changeSet's paths; changeSet's summary returned
 ```
 
 ```text
 the judge ran
-  returns findings.json as conformance, and the judge's status
+  returns findings.json as compliance, and the judge's status
 the judge was off
-  returns conformance null
+  returns compliance null
 a change set of one file, with two files under src
   scopes the one file, and returns baseRevision, mergeBase and fileCount 1
 no change set
@@ -57,19 +57,19 @@ no change set
 ## PageData.build
 
 ```text
-conformance joins FIXED and collectSources; judge from inputs.conformance; a skipped file notInScope with its reason; changeSet carried
+compliance joins FIXED and collectSources; judge from inputs.compliance; a skipped file notInScope with its reason; changeSet carried
 ```
 
 ```text
 a file with one judged finding
-  makes its conformance cell 1, moderate, and lists the finding
+  makes its compliance cell 1, moderate, and lists the finding
   leaves its ranking score unchanged
 a judged file with no findings
   makes its cell 0
 a file judge.skipped names past the cap
   makes its cell notInScope, with the note Not judged: past the 30-file cap.
-conformance null
-  makes every conformance cell not run, and judge null
+compliance null
+  makes every compliance cell not run, and judge null
 ```
 
 PrioritiesMarkdown, Toolbar and DetailsPane are in [8-priorities-and-page.md](8-priorities-and-page.md).

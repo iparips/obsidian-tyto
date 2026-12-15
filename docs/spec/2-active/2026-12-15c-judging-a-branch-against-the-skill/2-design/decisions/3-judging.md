@@ -49,8 +49,8 @@ It is retried once; failing again, it fails the judge step and the run exits 1. 
 
 Scenario: 12 files, and the call for one times out twice.
 
-- Fail the step: Conformance shows as not run, the log names the file and why, and the developer runs again.
-- Report the rest: Conformance shows 11 files, and the twelfth reads as clean though nobody judged it.
+- Fail the step: Coding Guidelines Compliance shows as not run, the log names the file and why, and the developer runs again.
+- Report the rest: Coding Guidelines Compliance shows 11 files, and the twelfth reads as clean though nobody judged it.
 
 | Option          | Cost                                               |
 | --------------- | -------------------------------------------------- |

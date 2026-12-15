@@ -91,7 +91,7 @@ Gaps: none.
 ```text
 classify: [y] exit 0; [y] eslint exit 1 with findings; [y] vitest exit 1 failed
           [y] output declared and present; [y] declared and missing: wrote no
-ofSwitchedOff: [y]   ofToolNotFound: [y]
+switchedOff: [y]   toolNotFound: [y]
 ```
 
 Gaps: none.

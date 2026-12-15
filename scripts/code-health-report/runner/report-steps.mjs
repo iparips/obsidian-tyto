@@ -58,7 +58,7 @@ export class ReportSteps {
       args: ['run', '--coverage', `--coverage.reportsDirectory=${folder}`, '--no-watch'],
       timeout: 10 * MINUTE,
       output: `${folder}/coverage-final.json`,
-      off: !settings.steps.coverage,
+      disabledCondition: !settings.steps.coverage,
       missing: ReportSteps.findMissing({
         vitest: tools.vitest,
         'a coverage provider': tools.coverageProvider,
@@ -104,7 +104,7 @@ export class ReportSteps {
       command: tools.fallow,
       args,
       ...env,
-      off: !settings.steps[switchName],
+      disabledCondition: !settings.steps[switchName],
       missing: ReportSteps.findMissing({ fallow: tools.fallow }),
     }
   }
@@ -117,7 +117,7 @@ export class ReportSteps {
       tool: 'eslint',
       command: tools.eslint,
       args: [...config, ...output, settings.sourceRoot],
-      off: !settings.steps.eslint,
+      disabledCondition: !settings.steps.eslint,
       missing: ReportSteps.findMissing({ eslint: tools.eslint }),
     }
   }

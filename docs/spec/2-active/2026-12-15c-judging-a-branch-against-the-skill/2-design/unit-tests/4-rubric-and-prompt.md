@@ -46,9 +46,9 @@ instructions, then Checked elsewhere when rules are given, then Rubric with each
 ```
 
 ```text
-skipped rules given
+rules to skip given
   lists each under Checked elsewhere, before the rubric
-no skipped rules
+no rules to skip
   has no Checked elsewhere heading
 ```
 

@@ -10,7 +10,7 @@ Cases added to priorities-markdown.test.mjs in report-page/tests, and to toolbar
 ## PrioritiesMarkdown.render
 
 ```text
-describeChangeSet after the generated line; describeConformance after the parts, by the judge's outcome
+describeChangeSet after the generated line; describeCompliance after the parts, by the judge's outcome
 ```
 
 ```text
@@ -19,14 +19,14 @@ a change set
 no change set
   writes no change-set line
 the judge ran with findings
-  writes the Conformance heading, the model and hash, each file and its findings by line
+  writes the Coding Guidelines Compliance heading, the model and hash, each file and its findings by line
   lists the skipped files with their reason
 the judge ran and found nothing
   writes No findings.
 the judge failed
   writes that it did not run, with its note
 the judge was off, or its status is missing
-  writes no Conformance heading
+  writes no Coding Guidelines Compliance heading
 ```
 
 ## Toolbar.createStatus

@@ -56,7 +56,7 @@ One setting joins the library's three. The list names, in the skill's words, the
 
 ```javascript
   // eslint.report.config.mjs checks these, so the judge leaves them out.
-  judgeSkippedRules: [
+  judgeSkipRules: [
     'File length: 120 lines a file, 240 a test file',
     'Function length: 20 lines',
     'Branching: one level per function',

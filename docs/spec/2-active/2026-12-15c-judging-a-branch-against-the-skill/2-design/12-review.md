@@ -13,13 +13,13 @@ updated: 2026-12-15
 
 The library's doctor makes one check per step switch and fails when the switch's tool is null (library unit-tests/7-doctor.md:51-52). The judge had no tool, and the design added a separate claude row beside it.
 
-Fixed: ToolPaths finds claude on the PATH, the switch map gives judge the tool claude, examine treats the switch as off without a base revision, and the judge step's missing field routes a missing claude through ofToolNotFound. Only the rubric row is new.
+Fixed: ToolPaths finds claude on the PATH, the switch map gives judge the tool claude, examine treats the switch as off without a base revision, and the judge step's missing field routes a missing claude through toolNotFound. Only the rubric row is new.
 
-### Des-2: The judge's off note had no route to ofSwitchedOff [fixed]
+### Des-2: The judge's off note had no route to switchedOff [fixed]
 
-runStep calls ofSwitchedOff() with no argument, and the step shape had no field for a note. No commit named the bin passing the base revision to examine.
+runStep calls switchedOff() with no argument, and the step shape had no field for a note. No commit named the bin passing the base revision to examine.
 
-Fixed: the step shape gains offNote, which runStep passes on; 06-conformance.md gives the judge step's literal, and commit 3 names both bin changes.
+Fixed: the step shape gains disabledReason, which runStep passes on; 06-compliance.md gives the judge step's literal, and commit 3 names both bin changes.
 
 ### Des-3: A pure rename is dropped by the parse rule [fixed]
 
@@ -29,7 +29,7 @@ Fixed: the path falls back to the rename to line, and the unit-test plan gains t
 
 ### Des-4: The unit-test plan missed changed and new methods [fixed]
 
-SetupFacts.read, ReportDoctor.renderDiagnosis, ClaudeCallOutcomes, ClaudeCaller.describeCommand and PageData's conformance source had no heading; ReportPageWriter was not named as untested.
+SetupFacts.read, ReportDoctor.renderDiagnosis, ClaudeCallOutcomes, ClaudeCaller.describeCommand and PageData's compliance source had no heading; ReportPageWriter was not named as untested.
 
 Fixed: each has a heading, with ToolPaths.findOnPath and DetailsPane.createCategory, which the other fixes add; the index names ReportPageWriter as untested.
 
@@ -65,7 +65,7 @@ Fixed: PageData gives a skipped file a notInScope cell with its reason, which th
 
 Outside the checklist. After commit 2 no step writes findings.json, so the judge's status is missing.
 
-Fixed: a missing status writes no Conformance section, as off does, with a test case.
+Fixed: a missing status writes no Coding Guidelines Compliance section, as off does, with a test case.
 
 ## Acceptance Criteria
 

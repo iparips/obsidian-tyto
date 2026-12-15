@@ -62,7 +62,7 @@ describe('ReportSteps', () => {
           args: ['run', '--coverage', '--coverage.reportsDirectory=out/coverage', '--no-watch'],
           timeout: 600_000,
           output: 'out/coverage/coverage-final.json',
-          off: false,
+          disabledCondition: false,
           missing: null,
         })
       })
@@ -87,7 +87,7 @@ describe('ReportSteps', () => {
             '--quiet',
           ],
           env: { FALLOW_TYPE_AWARE_BIN: '/pkg/fallow-type-aware/fallow-type-aware.mjs' },
-          off: false,
+          disabledCondition: false,
           missing: null,
           needs: ['coverage'],
         })
@@ -131,7 +131,7 @@ describe('ReportSteps', () => {
       const steps = buildSteps({ raw: { steps: { coverage: false } } })
 
       it('marks coverage off', () => {
-        expect(findStep(steps, 'coverage').off).toBe(true)
+        expect(findStep(steps, 'coverage').disabledCondition).toBe(true)
       })
 
       it('gives fallow-health neither --coverage nor a need', () => {
@@ -190,7 +190,7 @@ describe('ReportSteps', () => {
     it('marks all five window steps off when fallow-hotspots is switched off', () => {
       const steps = buildSteps({ raw: { steps: { 'fallow-hotspots': false } } })
 
-      expect(steps.filter((step) => step.off).map((step) => step.name)).toEqual(
+      expect(steps.filter((step) => step.disabledCondition).map((step) => step.name)).toEqual(
         WINDOWS.map((w) => `fallow-hotspots-${w}`),
       )
     })

@@ -33,11 +33,11 @@ tmpdir() gives /var/folders, a link; the resolver returns /private/var/folders, 
 
 Fixed: unit-tests/3-runner.md roots the test at realpathSync of the temporary folder.
 
-### Des-5: ofToolNotFound lacked root, and report-page's exemption was unstated [fixed]
+### Des-5: toolNotFound lacked root, and report-page's exemption was unstated [fixed]
 
-The note names the root, which ofToolNotFound was not given; and report-page has no command, so a bare null check would fail it.
+The note names the root, which toolNotFound was not given; and report-page has no command, so a bare null check would fail it.
 
-Fixed: ofToolNotFound(step, root) in 06-interfaces.md; 05-runner-and-page.md says report-page never reaches the check.
+Fixed: toolNotFound(step, root) in 06-interfaces.md; 05-runner-and-page.md says report-page never reaches the check.
 
 ### Des-6: 10-review.md linked before it existed [fixed]
 

@@ -138,8 +138,8 @@ function buildSteps() {
 }
 
 async function runStep(step) {
-  if (step.off) return record(step, StepOutcomes.ofSwitchedOff())
-  if (step.missing) return record(step, StepOutcomes.ofToolNotFound(step, ROOT))
+  if (step.disabledCondition) return record(step, StepOutcomes.switchedOff())
+  if (step.missing) return record(step, StepOutcomes.toolNotFound(step, ROOT))
   const blocker = (step.needs ?? []).find((need) => !results.get(need).ran)
   if (blocker)
     return record(step, {

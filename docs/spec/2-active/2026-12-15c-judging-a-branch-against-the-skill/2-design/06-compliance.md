@@ -9,17 +9,17 @@ updated: 2026-12-15
 
 Three rows join the library's settings table in 04-config.md, and one switch joins the step switches, with claude as its tool.
 
-| Setting           | Type               | Default           | Read by                               |
-| ----------------- | ------------------ | ----------------- | ------------------------------------- |
-| judgeModel        | non-empty string   | 'claude-opus-5-5' | each claude call's --model            |
-| judgeMaxFiles     | integer, 1 or more | 30                | the cap                               |
-| judgeSkippedRules | array of strings   | []                | the system prompt's Checked elsewhere |
+| Setting        | Type               | Default           | Read by                               |
+| -------------- | ------------------ | ----------------- | ------------------------------------- |
+| judgeModel     | non-empty string   | 'claude-opus-5-5' | each claude call's --model            |
+| judgeMaxFiles  | integer, 1 or more | 30                | the cap                               |
+| judgeSkipRules | array of strings   | []                | the system prompt's Checked elsewhere |
 
 | Switch | Steps it covers |
 | ------ | --------------- |
 | judge  | judge           |
 
-ReportConfig.findProblems (Report) gains a line per wrong value, in the library's wording: `judgeModel must be a non-empty string`, `judgeMaxFiles must be a whole number, 1 or more`, `judgeSkippedRules must be an array of strings`. A missing CODE_HEALTH_RUBRIC_DIR is not a config problem: a run without --base never reads it.
+ReportConfig.findProblems (Report) gains a line per wrong value, in the library's wording: `judgeModel must be a non-empty string`, `judgeMaxFiles must be a whole number, 1 or more`, `judgeSkipRules must be an array of strings`. A missing CODE_HEALTH_RUBRIC_DIR is not a config problem: a run without --base never reads it.
 
 The rubric folder is an environment variable, not a setting, because its value is a path on one machine (D4). Its name is fixed in the package: CODE_HEALTH_RUBRIC_DIR.
 
@@ -36,26 +36,26 @@ The library's doctor makes one check per step switch, failing when the switch's 
 | ------ | --------------------------------------------------- | --------------------------------------------------------------------------------- |
 | rubric | CODE_HEALTH_RUBRIC_DIR names a folder with SKILL.md | off when the judge is off; fail: set CODE_HEALTH_RUBRIC_DIR to the skill's folder |
 
-A fail costs the judge step, not the run. The bin builds the judge step with `missing: tools.claude ? null : 'claude'`, so runStep records StepOutcomes.ofToolNotFound (Report) for it as for any tool. A missing rubric has no such route: BranchJudge throws naming the variable. --doctor's Tools section lists claude with its version and path; its Environment section, the rubric folder.
+A fail costs the judge step, not the run. The bin builds the judge step with `missing: tools.claude ? null : 'claude'`, so runStep records StepOutcomes.toolNotFound (Report) for it as for any tool. A missing rubric has no such route: BranchJudge throws naming the variable. --doctor's Tools section lists claude with its version and path; its Environment section, the rubric folder.
 
 ## The Judge Step's Off Note
 
-The step shape gains `offNote`, and runStep records `StepOutcomes.ofSwitchedOff(step.offNote)`, so a step without one keeps the config note. The bin's judge step:
+The step shape gains `disabledReason`, and runStep records `StepOutcomes.switchedOff(step.disabledReason)`, so a step without one keeps the config note. The bin's judge step:
 
 ```javascript
-{ name: 'judge', tool: 'claude', off: !baseRevision || !settings.steps.judge,
-  offNote: baseRevision ? undefined : 'runs only with --base',
+{ name: 'judge', tool: 'claude', disabledCondition: !baseRevision || !settings.steps.judge,
+  disabledReason: baseRevision ? undefined : 'runs only with --base',
   missing: tools.claude ? null : 'claude', inProcess: (logFile) => judge.judge({ ... }) }
 ```
 
-## The Conformance Category
+## The Coding Guidelines Compliance Category
 
 CATEGORIES (Report) gains an entry after ESLint:
 
 ```javascript
 {
-  id: 'conformance',
-  label: 'Conformance',
+  id: 'compliance',
+  label: 'Coding Guidelines Compliance',
   input: 'judge',
   windowed: false,
   folder: 'sum',
@@ -65,14 +65,14 @@ CATEGORIES (Report) gains an entry after ESLint:
 }
 ```
 
-- ReportInputs reads judge/findings.json when the judge ran, under the key conformance, as it reads every other input. Off, failed or missing, the input is null and the cell says the step did not run.
+- ReportInputs reads judge/findings.json when the judge ran, under the key compliance, as it reads every other input. Off, failed or missing, the input is null and the cell says the step did not run.
 - FileFindings.fromJudge (Report, new) maps each finding to the page's shape: line, group the rule, title `confidence high`, message the reason.
-- PageData adds conformance to its fixed categories and to collectSources, so a judged file's cell is its finding count, banded by Band.ofValue (Report), and the details panel lists each finding.
+- PageData adds compliance to its fixed categories and to collectSources, so a judged file's cell is its finding count, banded by Band.ofValue (Report), and the details panel lists each finding.
 - A file in scope that findings.json does not list as judged, past the cap or with no changed lines, gets `{ state: 'notInScope', note: 'Not judged: past the 30-file cap.' }` or the no-changed-lines reason. The page already shows notInScope as a dash and leaves it out of folder sums, so the file never reads as clean (D12). DetailsPane.createCategory (Report) shows the cell's note where it has one, in place of the test-files sentence at details-pane.mjs:57-58.
 - PageData.build also carries `judge: { model, rubricHash, skipped }` from findings.json, or null.
-- PriorityRanking reads only the categories in WEIGHTS, which conformance is not, so the ranking does not move (D6).
+- PriorityRanking reads only the categories in WEIGHTS, which compliance is not, so the ranking does not move (D6).
 
-Without --base, the page gains the Conformance option and nothing else. Its panel reads "Did not run. Step judge off: runs only with --base." and the status line names judge off among the steps that did not run.
+Without --base, the page gains the Coding Guidelines Compliance option and nothing else. Its panel reads "Did not run. Step judge off: runs only with --base." and the status line names judge off among the steps that did not run.
 
 ## The Page's Status Line
 
@@ -80,10 +80,10 @@ Toolbar.createStatus (Report) writes, after the generated date: the change set's
 
 ## priorities.md
 
-PrioritiesMarkdown.render (Report) appends a Conformance section after the ranking's parts, built by describeConformance (Report, new).
+PrioritiesMarkdown.render (Report) appends a Coding Guidelines Compliance section after the ranking's parts, built by describeCompliance (Report, new).
 
 ```markdown
-## Conformance
+## Coding Guidelines Compliance
 
 Judged by claude-opus-5-5 against rubric 3fa2c1d09b7e, on the lines this branch changed. Unscored, so the ranking above does not count them. A model judged each one: read it against the code before acting.
 
@@ -101,4 +101,4 @@ Not judged: src/z.ts, past the 30-file cap.
 | failed or skipped | `The judge did not run: <note>.`           |
 | off, or missing   | no section                                 |
 
-describeConformance reads data.inputs.judge for the outcome, data.judge for the model, hash and skipped files, and each file's findings.conformance.
+describeCompliance reads data.inputs.judge for the outcome, data.judge for the model, hash and skipped files, and each file's findings.compliance.

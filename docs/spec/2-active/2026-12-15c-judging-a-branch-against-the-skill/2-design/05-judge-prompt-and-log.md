@@ -10,7 +10,7 @@ updated: 2026-12-15
 BranchJudge writes `<outDir>/judge/system-prompt.md` once per run, and every call passes it. JudgePrompt.buildSystemPrompt (Report, new) joins three parts:
 
 1. The instructions, below, which are the package's own.
-2. `## Checked elsewhere`, then one bullet per judgeSkippedRules entry. Omitted when the list is empty.
+2. `## Checked elsewhere`, then one bullet per judgeSkipRules entry. Omitted when the list is empty.
 3. `## Rubric`, then the rubric: SKILL.md, then each references/*.md by name, each opened by a line `=== <path in the skill folder>`.
 
 ```text
@@ -28,7 +28,7 @@ Rubric.read (Report, new) reads the folder CODE_HEALTH_RUBRIC_DIR names. Rubric.
 
 ## The Rubric Hash
 
-The first 12 hex characters of the SHA-256 of system-prompt.md. The hash covers the instructions and the skipped rules as well as the skill, since a change to any of them changes the judging. findings.json, the page and priorities.md name it.
+The first 12 hex characters of the SHA-256 of system-prompt.md. The hash covers the instructions and the rules to skip as well as the skill, since a change to any of them changes the judging. findings.json, the page and priorities.md name it.
 
 ## A File's Prompt
 

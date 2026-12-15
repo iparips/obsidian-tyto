@@ -16,7 +16,7 @@ flowchart LR
     ToolC["ToolChecks [Report, new]<br/>examine"]
     EnvC["EnvironmentChecks [Report, new]<br/>examine"]
     Steps["ReportSteps [Report, new]<br/>build"]
-    Outcomes["StepOutcomes [Report, new]<br/>classify, ofSwitchedOff, ofToolNotFound"]
+    Outcomes["StepOutcomes [Report, new]<br/>classify, switchedOff, toolNotFound"]
     Writer["ReportPageWriter [Report]<br/>write: weights and source root"]
     Scope["ScopeFiles [Report]<br/>list"]
     Changes["ChangeCounts [Report]<br/>read, readWindow"]
