@@ -17,6 +17,8 @@ export type WorkspaceLeaf = Record<string, unknown>
 export interface Command {
   id: string
   name: string
+  icon?: string
+  callback?(): unknown
   checkCallback?(checking: boolean): boolean | void
 }
 

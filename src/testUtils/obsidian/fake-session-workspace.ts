@@ -11,6 +11,7 @@ export class FakeSessionWorkspace {
   readonly revealed: unknown[] = []
   private leaves: unknown[] = []
   private rightLeaf: unknown = null
+  private readonly listeners: { name: string; callbackFn: (...data: unknown[]) => unknown }[] = []
 
   asApp(): App {
     return { workspace: this } as unknown as App
@@ -55,6 +56,20 @@ export class FakeSessionWorkspace {
 
   getRightLeaf(_newLeaf: boolean): unknown {
     return this.rightLeaf
+  }
+
+  // As Obsidian's workspace events: the reference returned is what the plugin
+  // hands registerEvent, so the listener goes when the plugin unloads.
+  on(name: string, callbackFn: (...data: unknown[]) => unknown): Record<string, unknown> {
+    this.listeners.push({ name, callbackFn })
+    return { name }
+  }
+
+  // The listeners registered for one event, for a test to count or fire.
+  listenersOf(name: string): ((...data: unknown[]) => unknown)[] {
+    return this.listeners
+      .filter((listener) => listener.name === name)
+      .map((listener) => listener.callbackFn)
   }
 
   revealLeaf(leaf: unknown): Promise<void> {

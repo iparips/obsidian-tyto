@@ -24,6 +24,13 @@ export default class TytoPlugin extends Plugin {
           this.sessionController().readPanelPropsFromSessionStore(view),
         ),
     )
+    this.addStartSessionEntryPoints()
+    this.addSettingTab(
+      new TytoSettingsTab(this.app, this, () => this.settingsPanelBuilder().build()),
+    )
+  }
+
+  private addStartSessionEntryPoints(): void {
     this.addRibbonIcon(TYTO_ICON, 'Start Tyto session', () => this.openSession())
     this.addCommand({
       id: 'start-session',
@@ -31,9 +38,6 @@ export default class TytoPlugin extends Plugin {
       icon: TYTO_ICON,
       callback: () => this.openSession(),
     })
-    this.addSettingTab(
-      new TytoSettingsTab(this.app, this, () => this.settingsPanelBuilder().build()),
-    )
   }
 
   async updateSettings(update: Partial<TytoSettings>): Promise<void> {
