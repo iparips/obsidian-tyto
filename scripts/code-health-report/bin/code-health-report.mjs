@@ -3,19 +3,17 @@
 // tool could not run, never on findings. docs/developer/3-code-health-report.md has more.
 import { spawn, spawnSync } from 'node:child_process'
 import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { ReportPageWriter } from '../report-page/report-page-writer.mjs'
+import { ReportConfig } from '../runner/report-config.mjs'
 
-const OUT = 'reports'
+const ROOT = process.cwd()
+const settings = await loadSettings()
+const OUT = settings.outDir
 const MINUTE = 60_000
 const WINDOWS = ['week', 'month', 'quarter', 'year', 'all']
 // fallow and ESLint exit 1 for findings and 2 for an error; the rest exit non-zero only on failure.
 const FINDINGS_TOOLS = new Set(['fallow', 'eslint'])
 
-// eslint-disable-next-line no-unsanitized/method -- the repo's own config, from the folder the report runs in
-const reportConfig = (await import(pathToFileURL(join(process.cwd(), 'report.config.mjs')).href))
-  .default
 const dates = getWindowDates()
 const results = new Map()
 let running = null
@@ -29,6 +27,32 @@ rmSync(OUT, { recursive: true, force: true })
 await buildSteps().reduce((previous, step) => previous.then(() => runStep(step)), Promise.resolve())
 printSummary()
 process.exit([...results.values()].some((result) => result.fatal) ? 1 : 0)
+
+// A wrong config could point outDir at source, so every problem stops the run before anything is deleted.
+async function loadSettings() {
+  const raw = await loadRawConfig()
+  const problems = ReportConfig.findProblems(raw, ROOT)
+  if (problems.length > 0) exitWithConfigProblems(problems)
+  return ReportConfig.applyDefaults(raw)
+}
+
+async function loadRawConfig() {
+  try {
+    const raw = await ReportConfig.load(ROOT)
+    if (raw === null)
+      process.stdout.write('No report.config.mjs, so every setting takes its default.\n')
+    return raw ?? {}
+  } catch (error) {
+    return exitWithConfigProblems([`could not load: ${error.message}`])
+  }
+}
+
+function exitWithConfigProblems(problems) {
+  process.stderr.write(
+    `report.config.mjs:\n${problems.map((problem) => `  ${problem}\n`).join('')}`,
+  )
+  process.exit(1)
+}
 
 function getWindowDates() {
   const firstCommit = git(['log', '--reverse', '--format=%as']).split('\n')[0]
@@ -98,8 +122,8 @@ function buildSteps() {
           dates,
           windows: WINDOWS,
           out: OUT,
-          root: process.cwd(),
-          config: reportConfig,
+          root: ROOT,
+          config: settings,
         }),
     },
   ]
