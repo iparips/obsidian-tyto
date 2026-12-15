@@ -6,8 +6,10 @@ class FakeMediaRecorder {
   static instances: FakeMediaRecorder[] = []
   static supportedTypes: string[] = ['audio/webm', 'audio/mp4', 'audio/aac']
   static isTypeSupported = (type: string) => FakeMediaRecorder.supportedTypes.includes(type)
+  /* eslint-disable @typescript-eslint/naming-convention -- MediaRecorder's own names */
   onstop: (() => void) | null = null
   ondataavailable: ((event: { data: Blob }) => void) | null = null
+  /* eslint-enable @typescript-eslint/naming-convention -- end of the faked names */
   mimeType = 'audio/webm'
 
   constructor(

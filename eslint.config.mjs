@@ -38,6 +38,21 @@ const RULES = {
   'max-classes-per-file': ['error', 1],
   'no-param-reassign': ['error', { props: true }],
   'no-restricted-syntax': ['error', ...LOOPS],
+  '@typescript-eslint/naming-convention': [
+    'error',
+    {
+      selector: 'typeLike',
+      format: null,
+      custom: { regex: '(Result|Verdict)$', match: false },
+    },
+    {
+      selector: ['parameter', 'classProperty', 'typeProperty', 'parameterProperty'],
+      types: ['function'],
+      format: null,
+      suffix: ['Fn'],
+      filter: { regex: '^(on[A-Z]|current$)', match: false },
+    },
+  ],
 }
 
 export default [

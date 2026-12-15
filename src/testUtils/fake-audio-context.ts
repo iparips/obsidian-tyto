@@ -8,8 +8,10 @@ import { FakeAnalyser } from './fake-analyser'
 export class FakeAudioContext {
   static instances: FakeAudioContext[] = []
   readonly analyser = new FakeAnalyser()
+  /* eslint-disable @typescript-eslint/naming-convention -- AudioContext's own names */
   readonly close = vi.fn()
   readonly resume = vi.fn()
+  /* eslint-enable @typescript-eslint/naming-convention -- end of the faked names */
   sources = 0
 
   constructor() {
