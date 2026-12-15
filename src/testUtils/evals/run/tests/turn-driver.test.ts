@@ -175,8 +175,8 @@ describe('TurnDriver', () => {
     it('cancels a run past its time limit and marks it timed out', async () => {
       complete.mockImplementation(
         (_messages, _tools, signal) =>
-          new Promise((resolve) =>
-            signal?.addEventListener('abort', () => resolve(Outcomes.cancelled('chat'))),
+          new Promise((resolveFn) =>
+            signal?.addEventListener('abort', () => resolveFn(Outcomes.cancelled('chat'))),
           ),
       )
 

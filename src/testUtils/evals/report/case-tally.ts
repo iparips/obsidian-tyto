@@ -4,7 +4,7 @@ import { RunErrored, RunFailed, RunOutcome } from '../check/run-outcome'
 import { RunRecord } from '../run/run-record'
 import { CaseSpend } from '../spend/case-spend'
 
-export type CaseVerdict = 'pass' | 'fail' | 'error'
+export type CaseVerdictKind = 'pass' | 'fail' | 'error'
 
 // A case's runs, judged together against its threshold.
 export class CaseTally {
@@ -22,7 +22,7 @@ export class CaseTally {
     return new CaseTally(evalCase, outcomes, records)
   }
 
-  getVerdict(): CaseVerdict {
+  getVerdict(): CaseVerdictKind {
     if (this.countCompleted() * 2 < this.outcomes.length) return 'error'
     return this.getPassRate() >= this.evalCase.passRate ? 'pass' : 'fail'
   }
