@@ -88,6 +88,7 @@ reading a path and all three are easy to break by accident.
 ```bash
 bun run test      # unit suite
 bun run verify    # typecheck, test, lint, format, then bundle for development
+bun run test:coverage # the unit suite, failing on any coverage finding the report would list
 bun run build     # the release bundle, minified
 bun run build:dev # the same bundle unminified, which is what verify runs
 bun run report    # coverage, fallow, the lint and the health page, into reports/

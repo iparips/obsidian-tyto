@@ -59,8 +59,8 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Test
-        run: bun run test
+      - name: Test, with the coverage gate
+        run: bun run test:coverage
 
       - name: Lint
         run: bun run lint

@@ -69,7 +69,7 @@ import { CoverageGate } from 'code-health-report/coverage-gate'
 const gaps = CoverageGate.listGaps(coverageFinal, root)
 ```
 
-The coverage findings the page would list, read from a parsed Vitest coverage-final.json, for a repo that fails its build on them. Each gap is { path, line, group, message }, its path relative to root. The rule is the page's: a function no test runs, and a file under 80 percent of lines.
+The coverage findings the page would list, read from a parsed Vitest coverage-final.json, for a repo that fails its build on them. Each gap is { path, line, group, title, message }, its path relative to root and its title the function's name, or null. The rule is the page's: a function no test runs, and a file under 80 percent of lines.
 ````
 
 ## F2: docs/developer/3-code-health-report.md

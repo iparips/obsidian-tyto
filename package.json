@@ -9,7 +9,7 @@
   "scripts": {
     "build": "bun build src/main.ts --outdir . --entry-naming \"[name].[ext]\" --external obsidian --format cjs --minify --define process.env.NODE_ENV='\"production\"'",
     "build:dev": "bun build src/main.ts --outdir . --entry-naming \"[name].[ext]\" --external obsidian --format cjs",
-    "verify": "bun run typecheck && bun run test && bun run lint && bun run format && bun run build:dev",
+    "verify": "bun run typecheck && bun run test:coverage && bun run lint && bun run format && bun run build:dev",
     "version:major": "bun run version-bump.mjs major",
     "version:minor": "bun run version-bump.mjs minor",
     "version:patch": "bun run version-bump.mjs patch",
@@ -18,6 +18,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write . --log-level warn",
     "test": "vitest run --reporter=verbose --no-watch",
+    "test:coverage": "vitest run --coverage --no-watch && bun scripts/coverage-gate.mjs",
     "evals": "bun scripts/evals.mjs",
     "report": "bun run --cwd scripts/code-health-report build && bun scripts/code-health-report/bin/code-health-report.mjs"
   },

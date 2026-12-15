@@ -8,6 +8,9 @@
   "bin": {
     "code-health-report": "bin/code-health-report.mjs"
   },
+  "exports": {
+    "./coverage-gate": "./report-page/coverage-gate.mjs"
+  },
   "files": [
     "bin",
     "runner",

@@ -33,7 +33,7 @@ report.config.mjs sets two things; every other setting takes the package's defau
 
 ## Coverage
 
-vite.config.mts measures src less the globs in test-files.mjs and declaration files, so the eval harness is measured as source. Its reporters are json, which the report reads, html, which the page links to, plus lcov and a text summary. The report names the folder, reports/coverage. bun run test leaves coverage off.
+vite.config.mts measures src less the globs in test-files.mjs and declaration files, so the eval harness is measured as source. Its reporters are json, which the report reads, html, which the page links to, plus lcov and a text summary. The report names the folder, reports/coverage. bun run test leaves coverage off. bun run test:coverage turns it on, writing vitest's default folder, coverage/, then fails on any coverage finding the report would list, through the package's CoverageGate.
 
 ## fallow
 

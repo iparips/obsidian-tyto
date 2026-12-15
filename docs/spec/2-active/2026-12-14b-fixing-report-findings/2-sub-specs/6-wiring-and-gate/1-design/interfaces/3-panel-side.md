@@ -105,11 +105,13 @@ openSession and readPanelPropsFromSessionStore keep their signatures.
 // The coverage findings the report would list, read from vitest's
 // coverage-final.json, so verify fails on exactly what the report shows.
 export class CoverageGate {
-  // Each gap as { path, line, group, message }, path relative to root.
+  // Each gap as { path, line, group, title, message }, path relative to root.
   static listGaps(coverageFinal, root)
 }
 ```
 
 The package exports it as code-health-report/coverage-gate, its one exports entry (D6.6). listGaps builds each file through CoverageSummary.build and CoverageGaps.toFindings, and repo paths through FileFindings.toRepoPath, all three imported by relative path inside the package.
 
-scripts/coverage-gate.mjs, in Tyto, is the entry test:coverage runs: it imports CoverageGate by the package name, reads coverage/coverage-final.json (D6.8), prints each gap as `path:line group: message`, and sets the exit code to 1 when there is any.
+scripts/coverage-gate.mjs, in Tyto, is the entry test:coverage runs: it imports CoverageGate by the package name, reads coverage/coverage-final.json (D6.8), prints each gap as `path:line group title: message`, the title the function's name where it has one, and sets the exit code to 1 when there is any.
+
+Built with title added to the gap: without it, an untested function's gap reads 'No test runs it.' and names no function, which 08-tasks.md's scratch check needs.

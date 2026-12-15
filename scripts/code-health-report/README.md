@@ -12,7 +12,8 @@ Runs coverage, fallow and ESLint over a repo, then joins their output into one p
 6. [Churn Windows](#churn-windows)
 7. [Reading The Page](#reading-the-page)
 8. [Working From priorities.md](#working-from-prioritiesmd)
-9. [Building It](#building-it)
+9. [Gating On Coverage](#gating-on-coverage)
+10. [Building It](#building-it)
 
 ## What A Repo Supplies
 
@@ -98,6 +99,16 @@ Each window is dated once at the start. fallow's hotspots and the page's commit 
 ## Working From priorities.md
 
 It ranks files by what their findings cost, raised by a tenth for each commit in the last quarter. Source files come first, then test files, each in three sections: Priority 1 from a score of 100, Priority 2 from 30, Priority 3 below. Each file lists its findings worst first, with the lines to start at, and a source file its coverage gaps. The weights are stated at the top of the file. Fix a file whole, then run the report again.
+
+## Gating On Coverage
+
+```javascript
+import { CoverageGate } from 'code-health-report/coverage-gate'
+
+const gaps = CoverageGate.listGaps(coverageFinal, root)
+```
+
+The coverage findings the page would list, read from a parsed Vitest coverage-final.json, for a repo that fails its build on them. Each gap is { path, line, group, title, message }, its path relative to root and its title the function's name, or null. The rule is the page's: a function no test runs, and a file under 80 percent of lines.
 
 ## Building It
 

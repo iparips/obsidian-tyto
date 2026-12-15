@@ -25,7 +25,7 @@ Recommend move and retire: a rule cannot then be reported without being gated, o
 
 Taken by default on 2026-12-15, unanswered when G1 to G8 needed it.
 
-## D6.2: How does coverage fail the build? [open]
+## D6.2: How does coverage fail the build? [taken by default]
 
 D2 left this to the design. The report lists two coverage findings: a function no test runs, and a file under 80 percent of lines. It measures lines its own way, as the most any statement starting on a line ran.
 
@@ -40,6 +40,8 @@ Scenario: src/wiring/session-panel-props-builder.ts on 2026-12-15, before this b
 | Gate script       | A class and its test in the report package, and an entry script in scripts, both outside fallow's gate per D17 |
 
 Recommend the gate script: the gate exists so the report stays empty, and only the report's own measure guarantees that.
+
+Taken by default on 2026-12-15, unanswered when F1 needed it.
 
 ## D6.3: Which fallow checks join verify and CI, and at what thresholds? [open]
 
@@ -61,7 +63,7 @@ Thresholds stay the report's: cyclomatic 20, cognitive 15 and CRAP 30, measured 
 
 Recommend bare fallow with coverage, then dupes and security each with --fail-on-issues, as 03-gate.md's lint:fallow script.
 
-## D6.6: Where does the coverage gate live, now the report is a package? [open]
+## D6.6: Where does the coverage gate live, now the report is a package? [taken by default]
 
 The report is a workspace package at scripts/code-health-report that imports nothing from Tyto and is meant to move to its own repo (its D1). Its package.json has a bin and no exports field. CoverageSummary, CoverageGaps and FileFindings sit in its report-page folder.
 
@@ -78,6 +80,8 @@ Scenario: the package moves to its own repo and gains an exports field, as a pub
 | A bin flag                  | A second mode in the bin, its argument parsing and its doctor checks     |
 
 Recommend the gate in the package with one export: the gap rule is the package's, and an export is the boundary a published package keeps.
+
+Taken by default on 2026-12-15, unanswered when F1 needed it.
 
 ## D6.7: How does the report reach eslint.config.mjs at G8? [taken by default]
 
@@ -97,7 +101,7 @@ Recommend dropping the setting: the report then finds its config exactly as lint
 
 Taken by default on 2026-12-15, unanswered when G8 needed it.
 
-## D6.8: Where does test:coverage write coverage-final.json? [open]
+## D6.8: Where does test:coverage write coverage-final.json? [taken by default]
 
 vite.config.mts names no coverage folder since the report became a package: the report passes --coverage.reportsDirectory=reports/coverage itself, and deletes reports/ at the start of every run. A bare vitest run --coverage writes to vitest's default, coverage/, which .gitignore already lists.
 
@@ -112,3 +116,5 @@ Scenario: a developer runs bun run verify, then bun run report.
 | The report's folder | One flag, and a dependency on where the package writes |
 
 Recommend vitest's default: no flag, and Tyto's gate never reads a folder the report owns.
+
+Taken by default on 2026-12-15, unanswered when F1 needed it.

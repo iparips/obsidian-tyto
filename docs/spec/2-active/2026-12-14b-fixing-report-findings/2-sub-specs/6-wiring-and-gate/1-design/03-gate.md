@@ -76,7 +76,7 @@ Each threshold is the one the report already applies, read from .fallowrc.jsonc 
 "test:coverage": "vitest run --coverage --no-watch && bun scripts/coverage-gate.mjs"
 ```
 
-vite.config.mts names no coverage folder, so vitest writes coverage/coverage-final.json, its default, which .gitignore lists (D6.8). The report passes reports/coverage itself, so the two never share a folder.
+vite.config.mts names no coverage folder, so vitest writes coverage/coverage-final.json, its default, which .gitignore lists (D6.8). The report passes reports/coverage itself, so the two never share a folder. eslint.config.mjs ignores coverage/ beside reports/: ESLint does not read .gitignore, and lint failed on the HTML reporter's scripts in F1's build.
 
 CoverageGate sits in the report package, at scripts/code-health-report/report-page/coverage-gate.mjs, beside CoverageSummary, CoverageGaps and FileFindings, which it imports by relative path. The package's package.json gains `"exports": { "./coverage-gate": "./report-page/coverage-gate.mjs" }`, its first export, and its README a section for it (D6.6). Nothing outside the package imports it by name today, so the field narrows nothing.
 

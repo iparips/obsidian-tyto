@@ -57,13 +57,25 @@ const RULES = {
 
 export default [
   {
-    ignores: ['node_modules/', 'main.js', 'reports/', 'scripts/code-health-report/dist/'],
+    ignores: [
+      'node_modules/',
+      'main.js',
+      'reports/',
+      'coverage/',
+      'scripts/code-health-report/dist/',
+    ],
   },
   ...obsidianmd.configs.recommended,
   {
     // Build scripts run in Node, never in the app, so the mobile-API and
     // console rules that protect plugin code do not apply to them.
-    files: ['version-bump.mjs', 'scripts/evals.mjs', 'vite.config.mts', 'vite.evals.config.mts'],
+    files: [
+      'version-bump.mjs',
+      'scripts/evals.mjs',
+      'scripts/coverage-gate.mjs',
+      'vite.config.mts',
+      'vite.evals.config.mts',
+    ],
     languageOptions: {
       globals: { process: 'readonly' },
     },
