@@ -36,10 +36,12 @@ export class ConversationTurnRunner {
 
   async run(): Promise<TurnEnding> {
     const spend = new TurnSpend(this.maxIterations)
+    /* eslint-disable no-restricted-syntax, max-depth -- Steps until the budget is spent or a step ends the turn */
     while (!spend.isExhausted()) {
       const turnStepOutcome = await this.runTurnStep(spend)
       if (turnStepOutcome.turnEnded()) return this.recordEndingAndGetResult(turnStepOutcome)
     }
+    /* eslint-enable no-restricted-syntax, max-depth -- end of the loop */
     return this.recordEndingAndGetResult(await this.endExhaustedTurn(spend))
   }
 

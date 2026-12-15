@@ -14,6 +14,7 @@ const SERVER_ERROR: Outcome<ChatTurn> = Outcomes.failure('chat', 'API responded 
 const SUCCESS = Outcomes.success(aTextTurn('done'))
 
 const callTimes = async (breaker: AccountFailureBreaker, times: number) => {
+  // eslint-disable-next-line no-restricted-syntax -- Its calls must land in order for the breaker to count them in a row
   for (let call = 0; call < times; call++) await breaker.complete([], OfferedTools.of([]))
 }
 

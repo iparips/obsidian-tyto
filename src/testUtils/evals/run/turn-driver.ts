@@ -38,12 +38,14 @@ export class TurnDriver {
     utterances: readonly string[],
   ): Promise<{ turns: TurnRecord[]; timedOut: boolean }> {
     const turns: TurnRecord[] = []
+    /* eslint-disable no-restricted-syntax, max-depth -- Utterances run in order in one session; forEach would overlap them */
     for (const [at, utterance] of utterances.entries()) {
       if (at > 0) session.recordUtterance(utterance)
       const { turn, timedOut } = await session.driveTurn(utterance, this.runTimeoutMs)
       turns.push(turn)
       if (timedOut || turn.result.kind === TurnEndingKind.Failed) return { turns, timedOut }
     }
+    /* eslint-enable no-restricted-syntax, max-depth -- end of the loop */
     return { turns, timedOut: false }
   }
 }

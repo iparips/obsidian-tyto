@@ -16,6 +16,7 @@ export class CaseRunner {
   async runCase(evalCase: EvalCase): Promise<CaseTally> {
     const records: RunRecord[] = []
     const outcomes: RunOutcome[] = []
+    // eslint-disable-next-line no-restricted-syntax -- Runs await one after another; forEach would start them together
     for (let run = 0; run < evalCase.runs; run++) {
       const record = await this.driver.drive(evalCase)
       const outcome = CaseChecker.check(evalCase, record)

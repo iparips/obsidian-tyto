@@ -100,12 +100,14 @@ const longestCommon = (before: readonly string[], after: readonly string[]): num
   const lengths = Array.from({ length: before.length + 1 }, () =>
     new Array<number>(after.length + 1).fill(0),
   )
+  /* eslint-disable no-restricted-syntax, max-depth -- The textbook recurrence the code under test must match */
   for (let row = before.length - 1; row >= 0; row--)
     for (let column = after.length - 1; column >= 0; column--)
       lengths[row][column] =
         before[row] === after[column]
           ? lengths[row + 1][column + 1] + 1
           : Math.max(lengths[row + 1][column], lengths[row][column + 1])
+  /* eslint-enable no-restricted-syntax, max-depth -- end of the loops */
   return lengths[0][0]
 }
 

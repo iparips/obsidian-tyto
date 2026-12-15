@@ -25,11 +25,13 @@ export class RetryingChatProvider implements ChatProvider {
     listener?: ChatStreamListener,
   ): Promise<Outcome<ChatTurn>> {
     let outcome = await this.provider.complete(messages, offered, signal, listener)
+    /* eslint-disable no-restricted-syntax, max-depth -- Each retry waits for the one before; forEach would send them at once */
     for (const delay of RETRY_DELAYS_MS) {
       if (!RetryingChatProvider.isRetryable(outcome)) return outcome
       await this.waitFn(delay)
       outcome = await this.provider.complete(messages, offered, signal, listener)
     }
+    /* eslint-enable no-restricted-syntax, max-depth -- end of the loop */
     return outcome
   }
 

@@ -83,6 +83,7 @@ export class MistralProvider implements TranscriptionProvider, ChatProvider {
   ): Promise<ChatTurn> {
     if (response.body === null) throw new Error('the reply had no body')
     const assembler = new MistralReplyAssembler()
+    // eslint-disable-next-line no-restricted-syntax -- An async stream has no forEach
     for await (const data of ServerSentEvents.readData(response.body)) {
       const chunk = JSON.parse(data) as ApiStreamChunk
       listener?.markChunkArrived(MistralMapper.getChunkKind(chunk))

@@ -9,11 +9,30 @@ const PACKAGES = readdirSync(`${import.meta.dirname}/src`, { withFileTypes: true
   .map((entry) => entry.name)
   .join('|')
 
+const LOOPS = [
+  'ForStatement',
+  'ForInStatement',
+  'ForOfStatement',
+  'WhileStatement',
+  'DoWhileStatement',
+].map((selector) => ({ selector, message: 'Prefer map or forEach.' }))
+
+// Preact passes DOM events through, so onChange on a text field fires on
+// blur. Component props named onChange are callbacks and stay legal.
+const ON_CHANGE = {
+  selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='onChange']",
+  message: 'Preact fires onChange on blur. Use onInput on a text field.',
+}
+
+const HOOK_IN_TSX = 'Define a hook in a .ts file under hooks/, where it is held to 20 lines.'
+
 // The code-generation skill's limits, plus complexity and max-params, which are
 // chosen. Every one fails the build, for source and test code alike (D8).
 const RULES = {
-  'max-classes-per-file': ['error', 1],
+  'max-depth': ['error', 1],
   'max-params': ['error', 4],
+  'max-classes-per-file': ['error', 1],
+  'no-restricted-syntax': ['error', ...LOOPS],
 }
 
 export default [
@@ -84,18 +103,12 @@ export default [
       ],
     },
   },
+  // A later no-restricted-syntax replaces an earlier one's options rather than
+  // adding to them, so every block that sets it lists the loops and ON_CHANGE again.
   {
-    // Preact passes DOM events through, so onChange on a text field fires on
-    // blur. Component props named onChange are callbacks and stay legal.
     files: ['src/**/*.tsx'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='onChange']",
-          message: 'Preact fires onChange on blur. Use onInput on a text field.',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...LOOPS, ON_CHANGE],
     },
   },
   {
@@ -104,9 +117,28 @@ export default [
     rules: RULES,
   },
   {
+    // Markup is long but shallow, so a component gets 60 lines; branching is
+    // still held to 10. A hook defined in a .tsx file would shelter under that
+    // limit, so none may be (D3.8).
+    files: ['src/**/*.tsx'],
+    ignores: TEST_FILES,
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...LOOPS,
+        ON_CHANGE,
+        { selector: 'FunctionDeclaration[id.name=/^use[A-Z]/]', message: HOOK_IN_TSX },
+        { selector: 'VariableDeclarator[id.name=/^use[A-Z]/]', message: HOOK_IN_TSX },
+      ],
+    },
+  },
+  {
     files: TEST_FILES,
     ignores: ['src/**/*.d.ts'],
-    rules: RULES,
+    rules: {
+      ...RULES,
+      'no-restricted-syntax': ['error', ...LOOPS, ON_CHANGE],
+    },
   },
   {
     // Test code is typed by its doubles rather than by the API. `vi.fn()` is

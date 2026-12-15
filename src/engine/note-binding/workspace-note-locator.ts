@@ -62,6 +62,7 @@ export class WorkspaceNoteLocator {
     path: string,
     deferred: WorkspaceLeaf[],
   ): Promise<MarkdownView | null> {
+    /* eslint-disable no-restricted-syntax, max-depth -- Loads one leaf at a time and stops at the first match */
     for (const leaf of deferred) {
       await leaf.loadIfDeferred()
       // Re-read after the load: a deferred leaf's view is a stand-in, and the
@@ -71,6 +72,7 @@ export class WorkspaceNoteLocator {
         return view
       }
     }
+    /* eslint-enable no-restricted-syntax, max-depth -- end of the loop */
     return null
   }
 

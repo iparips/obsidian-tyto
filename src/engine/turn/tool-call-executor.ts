@@ -46,6 +46,7 @@ export class ToolCallExecutor {
     let editApplied = false
     let answerEndingTheTurn: string | null = null
     const targetAtStepStart = this.sessionRepository.targetNote()
+    // eslint-disable-next-line no-restricted-syntax -- Each call finishes before the next is guarded
     for (const call of toolCalls) {
       const answered = await this.runOrRefuse(call, targetAtStepStart, editApplied, refusals)
       answerEndingTheTurn = answerEndingTheTurn ?? answered

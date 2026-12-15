@@ -36,6 +36,7 @@ export class DailyNotesSettings {
       const file = (source.trim() === '' ? {} : JSON.parse(source)) as DailyNotesFile
       const parts = (file.format || OBSIDIAN_DEFAULT_FORMAT).match(FORMAT_PART) ?? []
       const unknown = parts.find((part) => LETTERS.test(part) && !(part in MOMENT_TO_DATE_FNS))
+      // eslint-disable-next-line max-depth -- The token check stays inside the try, which a bad format can throw in
       if (unknown)
         return Outcomes.failure('apply', `daily notes format token ${unknown} is not mapped`)
       return Outcomes.success(

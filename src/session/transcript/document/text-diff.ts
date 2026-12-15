@@ -6,11 +6,13 @@ const commonLines = (before: readonly string[], after: readonly string[]): [numb
   const pairs: [number, number][] = []
   let row = 0
   let column = 0
+  /* eslint-disable no-restricted-syntax, max-depth -- Two indices walk two arrays in step */
   while (row < before.length && column < after.length) {
     if (before[row] === after[column]) pairs.push([row++, column++])
     else if (lengths[row + 1][column] >= lengths[row][column + 1]) row++
     else column++
   }
+  /* eslint-enable no-restricted-syntax, max-depth -- end of the loop */
   return pairs
 }
 
@@ -18,12 +20,14 @@ const lengthTable = (before: readonly string[], after: readonly string[]): numbe
   const lengths = Array.from({ length: before.length + 1 }, () =>
     Array.from<number>({ length: after.length + 1 }).fill(0),
   )
+  /* eslint-disable no-restricted-syntax, max-depth -- Two indices walk two arrays in step */
   for (let row = before.length - 1; row >= 0; row--)
     for (let column = after.length - 1; column >= 0; column--)
       lengths[row][column] =
         before[row] === after[column]
           ? lengths[row + 1][column + 1] + 1
           : Math.max(lengths[row + 1][column], lengths[row][column + 1])
+  /* eslint-enable no-restricted-syntax, max-depth -- end of the loops */
   return lengths
 }
 
@@ -40,6 +44,7 @@ export class TextDiff {
     let row = 0
     let column = 0
     commonLines(from, to).forEach(([atRow, atColumn]) => {
+      /* eslint-disable no-restricted-syntax -- Two indices walk two arrays in step */
       while (row < atRow) lines.push(`- ${from[row++]}`)
       while (column < atColumn) lines.push(`+ ${to[column++]}`)
       lines.push(`  ${from[row++]}`)
@@ -47,6 +52,7 @@ export class TextDiff {
     })
     while (row < from.length) lines.push(`- ${from[row++]}`)
     while (column < to.length) lines.push(`+ ${to[column++]}`)
+    /* eslint-enable no-restricted-syntax -- end of the loops */
     return new TextDiff(lines)
   }
 

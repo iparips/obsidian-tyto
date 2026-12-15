@@ -57,11 +57,13 @@ export class SpokenToolCall {
     const opened = reply.indexOf('{', from)
     if (opened === -1) return 0
     let depth = 0
+    /* eslint-disable no-restricted-syntax, max-depth -- Counts braces and stops at the one that closes the call */
     for (let at = opened; at < reply.length; at += 1) {
       if (reply[at] === '{') depth += 1
       if (reply[at] === '}') depth -= 1
       if (depth === 0) return at - opened + 1
     }
+    /* eslint-enable no-restricted-syntax, max-depth -- end of the loop */
     return reply.length - opened
   }
 
