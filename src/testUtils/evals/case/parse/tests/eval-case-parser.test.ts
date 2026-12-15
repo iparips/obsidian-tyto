@@ -343,5 +343,16 @@ describe('EvalCaseParser', () => {
         'a/same.yaml and b/same.yaml: both have the id same',
       )
     })
+
+    it("fails with the malformed file's message when a set holds one after a valid one", () => {
+      const attempt = EvalCaseParser.parseAll(
+        new Map([
+          ['a/valid.yaml', stringify(minimal())],
+          ['b/broken.yaml', 'given: [unclosed'],
+        ]),
+      )
+
+      expect(attempt.hasFailed() && attempt.message).toMatch(/^b\/broken.yaml: yaml:/)
+    })
   })
 })
