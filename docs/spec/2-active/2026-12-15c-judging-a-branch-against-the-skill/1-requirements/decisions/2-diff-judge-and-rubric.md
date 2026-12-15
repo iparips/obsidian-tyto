@@ -33,7 +33,7 @@ Recommend claude -p in both, with the CI secret a setup-token token so runs stay
 
 Every category narrows. The user: with the diff option, every check reports on the change set; without it, every check reports on the whole repo and the judge is left out. Tools that need the whole repo to find a breach, such as duplication and dead code, still analyse all of it, and only their findings narrow.
 
-The option names a base ref. The judge needs the change set either way; the question is whether the tools' categories narrow to it too.
+The option names a base revision. The judge needs the change set either way; the question is whether the tools' categories narrow to it too.
 
 Scenario: a branch changes four files, and one of them has a clone of code elsewhere.
 

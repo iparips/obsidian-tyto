@@ -11,7 +11,7 @@ updated: 2026-12-15
 
 Yes, to the working tree. The user: run locally, the report includes uncommitted work. In CI the working tree is the checkout, so the two agree.
 
-The change set is diffed from the merge base of HEAD and the base ref.
+The change set is diffed from the merge base of HEAD and the base revision.
 
 Scenario: the developer runs the report before committing their last edit.
 
@@ -45,11 +45,8 @@ Recommend listed only, for now. Weighting comes once the hand-labelled check has
 
 ## Assumptions
 
-- claude -p can shut out CLAUDE.md, user settings, hooks and skills while still signing in from the setup-token secret. Its --bare mode shuts them all out but accepts only an API key, so the design needs another combination, such as --setting-sources and --disable-slash-commands run from outside the repo. If none works with the token, CI falls back to the API key, which D1 already allows.
-
 - A pull request from a fork gets no repo secrets, so the judge cannot sign in. Tyto has no outside contributors today; if one arrives, the job runs the judge only when the secret is present, and reports it as off otherwise.
 - CI's agent-config checkout is main at the time of the run, so a skill edit changes the rubric under an open pull request. The rubric hash in the report shows it; if that proves confusing, the job pins a commit.
-
-- claude -p takes a prompt on stdin and can be asked for JSON output. If its output cannot be held to a schema, the judge needs a parse-and-retry step, and the design grows.
-- A change set rarely passes 30 files. Past that the run is slow and the subscription's limits may bite; the design should cap it and say which files it skipped, rather than fail.
 - The skill's rules hold for test files too, at the test limits. If the judge's findings on tests are mostly noise, it judges source files only, which is a filter rather than a redesign.
+
+The design settled three earlier assumptions: the isolation flags (D8), JSON output held to a schema, and the cap on a large change set (D11).

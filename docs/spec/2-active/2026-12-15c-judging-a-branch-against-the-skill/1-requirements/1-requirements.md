@@ -17,16 +17,16 @@ Decisions are in [decisions/1-index.md](decisions/1-index.md), and the checks a 
 
 ### Running against a diff
 
-- An option on bun run report naming a base ref, such as origin/main. The change set is every file in scope that differs between the merge base of HEAD and that ref and the working tree, so uncommitted work counts when run locally (D5). Untracked files that git does not ignore count too, as new files.
+- An option on bun run report naming a base revision, such as origin/main. The change set is every file in scope that differs between the merge base of HEAD and that revision and the working tree, so uncommitted work counts when run locally (D5). Untracked files that git does not ignore count too, as new files.
 - With the option, the page and priorities.md show only the change set's files, in every category (D2). Without it, every check runs over the whole codebase as today, and the judge is left out.
 - Deleted files leave the change set. Renamed files count under their new path.
-- summary.txt and the page name the base ref, the merge-base commit and how many files the change set holds.
+- summary.txt and the page name the base revision, the merge-base commit and how many files the change set holds.
 
 ### The judge
 
 - A new report step, the judge, that sends the skill's rules and each changed file to a model, and records what it finds. It runs only with the diff option.
 - The rubric is the code-generation skill's SKILL.md and its references, read from the folder an environment variable names (D4).
-- The judge sees the rubric, the file and its diff, and nothing else. Locally, claude -p would otherwise load the repo's and the developer's CLAUDE.md, settings, hooks and skills, which CI does not have. The run shuts them out, so a local run and a CI run judge from the same context.
+- The judge sees the rubric, the file and its diff, and nothing from the repo or the developer's setup. Locally, claude -p would otherwise load the repo's and the developer's CLAUDE.md, settings, hooks and skills, which CI does not have. The run shuts them out, so a local run and a CI run judge from the same context. Claude Code's own fixed context, the same in both places but for the platform, still reaches it (D9).
 - The judge leaves out the rules eslint.report.config.mjs already checks: file and function size, branching depth, loops, one class per file, parameter reassignment, the Result and Verdict names and the Fn suffix. The rest of the skill is its rubric.
 - It sees each changed file whole, with that file's diff, so it can judge the existing-files rule: the unchanged path stays unchanged (D3).
 - It reports a finding only on a changed line, or on a file the branch added. A breach in untouched lines of a changed file is not the branch's.
@@ -68,8 +68,8 @@ Decisions are in [decisions/1-index.md](decisions/1-index.md), and the checks a 
 
 ### Task
 
-- [The library's package layout](../../2026-12-15b-code-health-report-library/2-design/03-package.md) - open first: where today's paths move. scripts/report.mjs becomes bin/code-health-report.mjs, which parses no arguments yet, and the step list moves to runner/report-steps.mjs
-- [The library's config](../../2026-12-15b-code-health-report-library/2-design/04-config.md) - where the base ref and the skill path's variable join report.config.mjs
+- [The library's package layout](../../2026-12-15b-code-health-report-library/2-design/03-package.md) - open first: where today's paths move. scripts/report.mjs becomes bin/code-health-report.mjs, which parses only --doctor, and the step list moves to runner/report-steps.mjs
+- [The library's config](../../2026-12-15b-code-health-report-library/2-design/04-config.md) - where the base revision and the skill path's variable join report.config.mjs
 - scripts/report-page/scope-files.mjs - the file scope every category reads; the change set narrows it. Moves under the package's report-page/
 - scripts/report-page/categories.mjs - where Conformance joins as a category with its levels and legend
 - scripts/report-page/priorities-markdown.mjs - where the unscored Conformance list joins priorities.md
