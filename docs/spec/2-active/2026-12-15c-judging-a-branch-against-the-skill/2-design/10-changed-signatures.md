@@ -27,7 +27,7 @@ class ToolPaths {
 
 // runner/setup-facts.mjs
 class SetupFacts {
-  static read(root, packageDir, tools, env) {} // gains env; its facts gain claudeVersion (string | null) and rubric ({ dir, hasSkill } | null)
+  static read(root, packageDir, tools, env) {} // gains env; versions gains claude (string | null, from claude --version) and the facts gain rubric ({ dir, hasSkill } | null)
 }
 
 // runner/report-doctor.mjs

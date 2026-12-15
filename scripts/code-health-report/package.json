@@ -11,6 +11,7 @@
   "files": [
     "bin",
     "runner",
+    "judge",
     "report-page",
     "dist",
     "README.md",

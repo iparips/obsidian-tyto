@@ -7,8 +7,10 @@ import { ToolChecks } from './tool-checks.mjs'
 // ok, off, warn or fail, and fix is empty when ok.
 export class ReportDoctor {
   // Settings are null when the config has problems; the tools are then judged as if every step is on.
-  static examine({ settings, tools, facts, root }) {
-    const steps = (settings ?? DEFAULT_SETTINGS).steps
+  // The judge runs only with a base revision, so without one its switch is judged off.
+  static examine({ settings, tools, facts, root, baseRevision = null }) {
+    const configured = (settings ?? DEFAULT_SETTINGS).steps
+    const steps = { ...configured, judge: configured.judge && baseRevision !== null }
     return [
       ...ToolChecks.examine(steps, tools, facts, root),
       ...EnvironmentChecks.examine(steps, facts, root),

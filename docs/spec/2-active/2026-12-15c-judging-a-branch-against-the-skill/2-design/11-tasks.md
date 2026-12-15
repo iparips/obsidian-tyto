@@ -28,7 +28,7 @@ Four commits, after the library's seven have landed, each leaving bun run test, 
 
 ## 3. Judge The Change Set
 
-- judge/: Rubric, JudgePrompt, ClaudeCallOutcomes, ClaudeCaller, JudgeFindings, BranchJudge, each with its test in judge/tests per unit-tests [4](unit-tests/4-rubric-and-prompt.md), [5](unit-tests/5-caller-and-screen.md) and [6](unit-tests/6-branch-judge.md). package.json's files gains judge.
+- judge/: Rubric, JudgePrompt, ClaudeCallOutcomes, ClaudeCaller, JudgeFindings, BranchJudge and JudgeLog, each with its test in judge/tests per unit-tests [4](unit-tests/4-rubric-and-prompt.md), [5](unit-tests/5-caller-and-screen.md) and [6](unit-tests/6-branch-judge.md). package.json's files gains judge.
 - ReportConfig: the three settings, the judge switch and their problems, tested per [unit-tests/3-config-and-setup.md](unit-tests/3-config-and-setup.md) with StepOutcomes and ReportDoctor.
 - StepOutcomes.switchedOff takes its note.
 - ToolPaths.resolve finds claude through findOnPath; SetupFacts reads its version and the rubric folder; ReportDoctor maps the judge switch to claude and adds the rubric row; the step shape gains disabledReason, which runStep passes to switchedOff. All per [06-compliance.md](06-compliance.md).

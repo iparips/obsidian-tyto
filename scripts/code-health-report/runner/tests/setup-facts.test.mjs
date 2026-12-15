@@ -11,6 +11,7 @@ const NO_TOOLS = {
   eslint: null,
   vitest: null,
   coverageProvider: null,
+  claude: null,
 }
 
 describe('SetupFacts', () => {
@@ -57,6 +58,42 @@ describe('SetupFacts', () => {
       writeFileSync(join(root, 'dist/page.js'), '')
 
       expect(SetupFacts.read(root, root, NO_TOOLS).pageBundle).toBe(join(root, 'dist/page.js'))
+    })
+
+    describe('the rubric', () => {
+      it('reports hasSkill true for a folder with SKILL.md', () => {
+        mkdirSync(join(root, 'skill'))
+        writeFileSync(join(root, 'skill/SKILL.md'), '# Code Generation\n')
+        const dir = join(root, 'skill')
+
+        const facts = SetupFacts.read(root, root, NO_TOOLS, { CODE_HEALTH_RUBRIC_DIR: dir })
+
+        expect(facts.rubric).toEqual({ dir, hasSkill: true })
+      })
+
+      it('reports hasSkill false for a folder without it', () => {
+        const facts = SetupFacts.read(root, root, NO_TOOLS, { CODE_HEALTH_RUBRIC_DIR: root })
+
+        expect(facts.rubric).toEqual({ dir: root, hasSkill: false })
+      })
+
+      it('reports rubric null with no variable', () => {
+        expect(SetupFacts.read(root, root, NO_TOOLS, {}).rubric).toBeNull()
+      })
+    })
+
+    it('reports claude null without running anything when claude did not resolve', () => {
+      expect(SetupFacts.read(root, root, NO_TOOLS).versions.claude).toBeNull()
+    })
+
+    it("reports claude's version from claude --version", () => {
+      writeFileSync(join(root, 'claude'), '#!/bin/sh\necho "2.1.347 (Claude Code)"\n', {
+        mode: 0o755,
+      })
+
+      const facts = SetupFacts.read(root, root, { ...NO_TOOLS, claude: join(root, 'claude') })
+
+      expect(facts.versions.claude).toBe('2.1.347 (Claude Code)')
     })
 
     it('reports the version of node on the PATH, and nodeIsBun false', () => {

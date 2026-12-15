@@ -5,7 +5,7 @@ updated: 2026-12-15
 
 # Interfaces
 
-Plain .mjs, types in comments, paths under scripts/code-health-report, in build order. A ClaudeCallOutcomes value carries init, the first stream-json line's fields, for the log. The judge gets a folder of its own, judge/, beside runner/ and report-page/, and package.json's files list gains it. runner/ then holds ten files, the package limit, and judge/ six.
+Plain .mjs, types in comments, paths under scripts/code-health-report, in build order. A ClaudeCallOutcomes value carries init, the first stream-json line's fields, for the log. The judge gets a folder of its own, judge/, beside runner/ and report-page/, and package.json's files list gains it. runner/ then holds ten files, the package limit, and judge/ seven: the log's rendering took a class of its own, JudgeLog, to keep BranchJudge under the file limit.
 
 ## runner/run-arguments.mjs (new)
 
@@ -67,11 +67,12 @@ The seam the tests fake. Only ask spawns claude.
 ```javascript
 export const CALL_TIMEOUT = 5 * 60_000
 export class ClaudeCaller {
-  constructor({ model, systemPromptFile, schema, workDir }) {}
+  constructor({ model, systemPromptFile, schema, workDir, command }) {} // command: the path ToolPaths resolved
   async ask(prompt) {} // Promise of a ClaudeCallOutcomes value; never rejects
   describeCommand() {} // the argv and workDir, for the log
   static buildArgs({ model, systemPromptFile, schema }) {} // string[]
-  static readStreamJson(stdout, exitCode) {} // a ClaudeCallOutcomes value, from the stream-json lines
+  static readStreamJson({ stdout, stderr, exitCode, seconds }) {} // a ClaudeCallOutcomes value, from the stream-json lines
+  static describeStop(timedOut, signal) {} // the timeout or the signal, or null when claude exited by itself
 }
 ```
 
@@ -92,10 +93,20 @@ export class BranchJudge {
   constructor(callerFactoryFn) {} // ({ systemPromptFile, schema, workDir }) => a ClaudeCaller
   // Writes judge/system-prompt.md, judge/findings.json and the log; throws naming each file it could not judge.
   async judge({ changeSet, settings, root, out, env, logFile }) {}
-  static selectFiles(files, maxFiles, isTestFn) {} // { judged, skipped: [{ path, reason }] }
+  // An untracked file's null changedLines become every line, read from disk with its text and lineCount.
+  static readChangedFile(file, root) {}
+  static selectFiles(files, maxFiles, isTestFn) {} // files as readChangedFile returns them; { judged, skipped: [{ path, reason }] }
 }
 ```
 
-The bin passes `(options) => new ClaudeCaller({ ...options, model: settings.judgeModel })`, since the prompt file, schema and folder exist only once BranchJudge has made them.
+## judge/judge-log.mjs (new)
+
+```javascript
+export class JudgeLog {
+  static render({ run, judged, skipped, command, verdicts }) {} // logs/judge.log's sections, per 05-judge-prompt-and-log.md
+}
+```
+
+The bin passes `(options) => new ClaudeCaller({ ...options, model: settings.judgeModel, command: tools.claude })`, since the prompt file, schema and folder exist only once BranchJudge has made them.
 
 Signatures that change on the library's classes are in [10-changed-signatures.md](10-changed-signatures.md). The bin's changes are listed under commits 1 and 3 in [11-tasks.md](11-tasks.md).

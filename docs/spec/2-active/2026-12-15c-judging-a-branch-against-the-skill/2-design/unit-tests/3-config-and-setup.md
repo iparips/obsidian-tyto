@@ -58,7 +58,7 @@ Each case writes its folders under a temporary root and passes the path string.
 ## SetupFacts.read
 
 ```text
-claudeVersion: tools.claude ? first line of claude --version : null
+versions.claude: tools.claude ? first line of claude --version : null
 rubric: env.CODE_HEALTH_RUBRIC_DIR ? { dir, hasSkill: SKILL.md exists } : null
 ```
 
@@ -70,7 +70,9 @@ env naming a folder without it
 no variable
   returns rubric null
 tools.claude null
-  returns claudeVersion null, spawning nothing
+  returns versions.claude null, spawning nothing
+a claude script printing a version
+  returns that version
 ```
 
 ## ReportDoctor.examine
