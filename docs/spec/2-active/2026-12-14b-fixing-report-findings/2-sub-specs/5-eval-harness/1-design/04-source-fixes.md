@@ -1,6 +1,6 @@
 ---
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Harness Source Fixes
@@ -9,7 +9,7 @@ Every class here is in the evals harness, src/testUtils/evals, so the tables car
 
 ## One Run's Session Gets A Class
 
-TurnDriver's private methods driveTurn and buildRun, and the record drive assembles, all read the same six objects, typed today by `ReturnType<TurnDriver['buildRun']>`. That concept gets a class of its own (find). Its fields are then typed, which also gives fallow a declared PanelRecorder to resolve getAnswers against.
+TurnDriver's private methods driveTurn and buildRun, and the record drive assembles, all read the same six objects, typed today by `ReturnType<TurnDriver['buildRun']>`. That concept gets a class of its own (find). Its fields are then typed, and turn-driver.ts drops from 123 lines to under 60, clearing max-lines.
 
 TurnDriver also stops taking model, effort and transcript version apart from the suite run they come from (change). suite.eval.ts reads all three off the same values it hands SuiteRunReader, so a fourth fact about the run today means editing both call sites.
 
@@ -18,14 +18,14 @@ TurnDriver also stops taking model, effort and transcript version apart from the
 | TurnDriver constructor    | sampleVault, provider, transcriptVersion, runTimeoutMs, model, effort | sampleVault, provider, suiteRun, runTimeoutMs = RUN_TIMEOUT_MS          |
 | TurnDriver.drive          | 30 lines: builds app, run and record                                  | Builds the app and a RunSession, drives, saves editors, asks the record |
 | TurnDriver.driveTurns     | (run: Run, utterances), the loop and its stop rule                    | (session: RunSession, utterances); the loop is D5-1's                   |
-| driveTurn, buildRun       | Private on TurnDriver, taking `run`                                   | RunSession.driveTurn, and RunSession's constructor                      |
+| driveTurn, buildRun       | Private on TurnDriver, taking `run`                                   | RunSession.driveTurn, and RunSession's constructor with buildEngine     |
 | followOpens, notes shown  | Private statics on TurnDriver                                         | Private statics on RunSession                                           |
 | Transcript version string | Built in suite.eval.ts                                                | Built by RunSession from suiteRun's pluginVersion and commit            |
 | Files                     | run/turn-driver.ts                                                    | run/turn-driver.ts, run/run-session.ts (new)                            |
 
-suite.eval.ts's runnerOf passes suiteRun in place of transcriptVersion, model and effort. The two tests constructing TurnDriver pass a SuiteRun whose model and effort are EVAL_MODEL and EVAL_REASONING_EFFORT, so every engine is built as before.
+suite.eval.ts's runnerOf passes suiteRun in place of transcriptVersion, model and effort. The tests constructing TurnDriver pass a SuiteRun whose model and effort are EVAL_MODEL and EVAL_REASONING_EFFORT, so every engine is built as before.
 
-run/run-session.ts (new): one run's session, which every utterance of a case shares.
+run/run-session.ts (new): one run's session, which every utterance of a case shares. It imports EngineFactory, SessionRepository, TranscriptRepository and the rest through each package's index, as turn-driver.ts does today.
 
 ```typescript
 // The one session a run's utterances share: the shipped engine over a FakeApp,
@@ -36,6 +36,14 @@ export class RunSession {
   recordUtterance(utterance: string): void
   driveTurn(utterance: string, limitMs: number): Promise<DrivenTurn>
   buildRecord(turns: readonly TurnRecord[], timedOut: boolean): RunRecord
+
+  // EngineFactory over the app, as the plugin wires it; reads the recorders off the fields already set.
+  private buildEngine(
+    provider: ChatProvider,
+    settings: TytoSettings,
+    target: TFile | null,
+    nowFn: () => Date,
+  ): EditEngine
 }
 
 // What one turn appended, and whether it ran past its limit.
@@ -45,7 +53,7 @@ export interface DrivenTurn {
 }
 ```
 
-If the constructor passes 20 lines, the EngineFactory call moves into `private buildEngine(app: FakeApp, settings: TytoSettings, target: TFile | null): EditEngine`, reading the recorders off the fields already set, and named for the shipped wiring it reproduces. Sub-specs 2 and 6 reshape EngineFactory.build, so that call is where their merge lands.
+The constructor builds nowFn from evalCase.today, as drive does today, and hands it to buildEngine, since FakeApp keeps its own copy private. buildEngine is not optional: the constructor sets eight fields, and with the eight-line EngineFactory call inline it passes 20 lines. It names the shipped wiring it reproduces, which is where a later EngineFactory change lands (find).
 
 ## The Run Heading And Totals Live Once
 
@@ -71,18 +79,6 @@ export class SuiteRunLabel {
 
 Each page escapes the label with what it ends with, as it escapes the whole sentence today, so neither page's bytes move.
 
-### What Waits On Sub-spec 3
-
-The second clone, summary-markdown.ts 59 to 67 against transcript-metadata.ts 61 to 70, phrases a StreamMedians as "first answer 1.2 s median" and "41 tok/s median". The harness needs that phrase list, not TranscriptMetadata: it holds provider calls, not a TranscriptSource. Sub-spec 3's design adds the shape that serves both, on the model both already import by path, which keeps its path:
-
-```typescript
-// src/session/transcript/models/stream-medians.ts (Session), a method sub-spec 3's design adds.
-// Each median as the transcript and summary.md phrase it, left out where no call reached it.
-describeFigures(): string[]
-```
-
-describeStreamTimes then keeps only its "Over N calls" sentence. If sub-spec 3 ships another public shape, C13 calls that instead.
-
 ## Smaller Reshapes
 
 | File                           | Today                                                                        | New                                                                                          | Gain   |
@@ -95,16 +91,15 @@ describeStreamTimes then keeps only its "Over N calls" sentence. If sub-spec 3 s
 | case/parse/given-parser.ts     | parse checks the editor needs a target inline                                | Private parseEditorText(given, target), returning the text or null, names the rule           | find   |
 | case/parse/eval-case-parser.ts | parseAll pushes into an array inside a loop, returning from inside it        | Parses every file with map, then returns the first failure                                   | find   |
 
-GitFacts becomes SuiteRunReader's parameter type, which clears its unused finding. A run log's two facts fixed for the reporter's life, its suite run and whether transcripts are kept, are said once where the reporter is made; today `true` and `false` stand bare at each call.
+GitFacts becomes SuiteRunReader's parameter type, so read takes four parameters and the git defaults live once, in GitState.read. A run log's two facts fixed for the reporter's life, its suite run and whether transcripts are kept, are said once where the reporter is made; today `true` and `false` stand bare at each call.
 
-parseAll still returns the first failing file's message, since parse is pure and the files keep their order. No test reaches that branch today, so C9 adds one before the change. No test reaches results.json's errored entry either, so C7 adds one before buildFailedRun.
+parseAll still returns the first failing file's message, since parse is pure and the files keep their order. No test reaches that branch today, so C11 adds one before the change. No test reaches results.json's errored entry either, so C8 adds one before buildFailedRun.
 
-## Unused Exports And Names
+## Names
 
-| File                               | Finding                                 | Fix                                                                   |
-| ---------------------------------- | --------------------------------------- | --------------------------------------------------------------------- |
-| check/checked-assertion.ts         | AssertionSection exported, read in file | Drop the export                                                       |
-| case/parse/given-parser.ts         | ParsedGiven exported, read in file      | Drop the export                                                       |
-| case/parse/then-parser.ts          | ParsedThen exported, read in file       | Drop the export                                                       |
-| report/case-tally.ts               | CaseVerdict: Verdict suffix, and unused | CaseVerdictKind, not exported: the repo names a literal union ...Kind |
-| provider/retrying-chat-provider.ts | Promise executor's `resolve`            | resolveFn, as D7 settles                                              |
+| File                               | Finding                                               | Fix                                                     |
+| ---------------------------------- | ----------------------------------------------------- | ------------------------------------------------------- |
+| report/case-tally.ts               | CaseVerdict: the naming rule forbids a Verdict suffix | CaseVerdictKind: the repo names a literal union ...Kind |
+| provider/retrying-chat-provider.ts | Promise executor's `resolve`                          | resolveFn, as D7 settles                                |
+
+Nothing outside case-tally.ts names CaseVerdict, so the rename touches that file alone.

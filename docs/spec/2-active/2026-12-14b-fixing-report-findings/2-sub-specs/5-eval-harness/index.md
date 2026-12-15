@@ -5,24 +5,30 @@ updated: 2026-12-15
 
 # Sub-spec 5: Eval Harness
 
-| Stage  | Reviewed   | Findings                                   |
-| ------ | ---------- | ------------------------------------------ |
-| Design | 2026-12-14 | 9: 9 fixed; D5-1 to D5-7 open for the user |
-| Build  | no         |                                            |
+| Stage          | Reviewed   | Findings                |
+| -------------- | ---------- | ----------------------- |
+| Design         | 2026-12-14 | 9: 9 fixed              |
+| Design, redone | 2026-12-15 | 10: 9 fixed, 1 rejected |
+| Build          | no         |                         |
 
 Requirements, decisions and acceptance criteria are the parent's: [../../index.md](../../index.md).
 
-Fixes src/testUtils/evals, the eval harness and its own tests: 37 test files with findings. Runs after sub-spec 1, beside 2, 3 and 4; it shares run/ with them at import paths and construction sites, and provider/ with sub-spec 4.
+Fixes src/testUtils/evals, the eval harness and its own tests, measured since 2026-12-15-report-scope-and-severity as source: 21 source files and 12 test files with findings. Sub-specs 1 to 4 have merged, so it builds from main beside nothing.
 
 ## Design
 
 - [1-design/01-prompt.md](1-design/01-prompt.md) - the prompt that started this sub-spec's design; spent
-- [1-design/02-prompt-redesign.md](1-design/02-prompt-redesign.md) - the prompt redesigning it for a harness measured as source, once 2026-12-15-report-scope-and-severity is built
-- [1-design/03-design.md](1-design/03-design.md) - the design: how a fix is judged, what other sub-specs change here, and its five files
-- [1-design/09-unit-tests.md](1-design/09-unit-tests.md) - the unit-test plan, method by method
-- [1-design/10-tasks.md](1-design/10-tasks.md) - the build order, after sub-specs 1 and 3 merge
-- [1-design/11-decisions.md](1-design/11-decisions.md) - D5-1 to D5-7, each a finding to reshape or suppress, all non-blocking
-- [1-design/12-review.md](1-design/12-review.md) - the design review, and notes on the parent spec
+- [1-design/02-prompt-redesign.md](1-design/02-prompt-redesign.md) - the prompt that redesigned it for a harness measured as source; spent
+- [1-design/03-design.md](1-design/03-design.md) - the design: how a fix is judged, the coverage gaps, what other sub-specs changed here
+- [1-design/04-source-fixes.md](1-design/04-source-fixes.md) - each reshaped harness file, today and new, and RunSession's interface
+- [1-design/05-folders.md](1-design/05-folders.md) - case/ and results/ split per D9, and the eval doc's replacement text
+- [1-design/06-test-fixes.md](1-design/06-test-fixes.md) - the test builders, the two test splits, and call sites that follow
+- [1-design/07-findings-ledger.md](1-design/07-findings-ledger.md) - all 33 files from the 2026-12-15 report, and where each finding goes
+- [1-design/08-suppressions.md](1-design/08-suppressions.md) - ESLint suppressions for sub-spec 6, and the coverage ignores this build adds
+- [1-design/09-tasks.md](1-design/09-tasks.md) - the build order, C1 to C14
+- [1-design/10-review.md](1-design/10-review.md) - both design reviews, and notes on the parent spec and sub-spec 6
+- [1-design/unit-tests/1-index.md](1-design/unit-tests/1-index.md) - the unit-test plan: coverage tests, new classes, changed methods
+- [1-design/decisions/1-index.md](1-design/decisions/1-index.md) - D5-1 to D5-9, each a finding to reshape, test or suppress, all non-blocking
 
 ## Build
 
@@ -30,13 +36,9 @@ Fixes src/testUtils/evals, the eval harness and its own tests: 37 test files wit
 
 ## Owns
 
-- src/testUtils/evals, less its entry-file declarations, which sub-spec 1 makes (D15)
+- src/testUtils/evals, less its entry-file declarations, which sub-spec 1 made (D15)
 - The split of two harness folders past 10 files, case/ and results/, per D9
-
-## Waits On
-
-- Sub-spec 1, before the build starts: its 240-line limit and type-aware fallow clear findings this design does not touch
-- Sub-spec 3, merged first: its step 1 changes eight harness files' import lines, and C13 calls its StreamMedians.describeFigures
+- The coverage ignores D5-8 and D5-9 settle, which land in this build
 
 ## Hands On
 

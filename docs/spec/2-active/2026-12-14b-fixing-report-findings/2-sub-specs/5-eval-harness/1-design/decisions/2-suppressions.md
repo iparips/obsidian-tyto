@@ -3,9 +3,9 @@ created: 2026-12-14
 updated: 2026-12-15
 ---
 
-# Decisions: Eval Harness
+# Decisions: Findings To Suppress
 
-Requirements decisions are the parent's, D1 to D17. Each decision here asks whether a finding is reshaped or suppressed with a reason. None blocks the build: a suppression is an ESLint comment, and those land with sub-spec 6's promotion of the rules, never in this build, since the main lint fails a disable comment for a rule it does not run. Sub-spec 6 applies whatever each answer is.
+Each asks whether a finding is reshaped, or kept with an ESLint suppression that sub-spec 6 adds.
 
 ## Decisions
 
@@ -31,13 +31,13 @@ CheckedAssertion is one assertion a check made: section, assertion, expected, ac
 
 Scenario: a check records `CheckedAssertion.of(held, 'vault', 'note.equals', expected, text)`.
 
-- Keep and suppress: the 55 call sites stay as they read.
+- Keep and suppress: the 59 call sites stay as they read.
 - Bundle section and assertion into an AssertionName: the call becomes `of(held, AssertionName.of('vault', 'note.equals'), expected, text)`, and the `section.assertion` label printed in four files moves into the name.
 
 | Option | Cost                                                            |
 | ------ | --------------------------------------------------------------- |
 | Keep   | Two suppression comments                                        |
-| Bundle | 55 call sites, most in tests, each longer; a new file in check/ |
+| Bundle | 59 call sites, most in tests, each longer; a new file in check/ |
 
 Recommend keeping: the label is the only gain, and no finding names it.
 
@@ -112,7 +112,3 @@ forCase takes the notes, the case, the clock, the daily notes settings and the c
 | SampleVault | Three test setups grow, one in wiring, to save one call site |
 
 Recommend keeping.
-
-## Assumptions
-
-- Sub-spec 4 reshapes ChatProvider.complete's five parameters for MistralProvider, and both harness wrappers follow. If it suppresses instead, sub-spec 6 suppresses the wrappers alike.

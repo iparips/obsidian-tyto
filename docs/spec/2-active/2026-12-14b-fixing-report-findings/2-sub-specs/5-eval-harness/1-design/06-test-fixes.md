@@ -1,6 +1,6 @@
 ---
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Test Fixes
@@ -56,7 +56,7 @@ Each test file keeps its own temporary root, made in beforeEach and removed in a
 | eval-case-parser-malformed.test.ts (new) | parse's "when the case is malformed" describe, whole          |
 | case-documents.ts (new)                  | PATH, TARGET, minimal, parsed, failureOf, withThen, withGiven |
 
-parseAll gains one test, for a set holding a malformed file, before C9 rewrites its loop: [09-unit-tests.md](09-unit-tests.md).
+parseAll gains one test, for a set holding a malformed file, before C11 rewrites its loop: [unit-tests/4-changed-methods.md](unit-tests/4-changed-methods.md).
 
 ## Call Sites That Follow A Source Reshape
 
@@ -68,10 +68,10 @@ parseAll gains one test, for a set holding a malformed file, before C9 rewrites 
 
 ## run/tests: Room For The New Tests
 
-turn-driver.test.ts is 224 lines as the report counts. C10's SuiteRun constant, imports and new tests would take it past 240. The new tests cover branches that now live in RunSession, so they go to run/tests/run-session.test.ts (new), still driving through TurnDriver. The sampleVault helper, TARGET, OTHER, VERSION and the SuiteRun move to run/tests/run-fixtures.ts (new), which both files import.
+turn-driver.test.ts is 225 lines as the report counts. C9's SuiteRun constant, imports and new tests would take it past 240. The new tests cover branches that now live in RunSession, so they go to run/tests/run-session.test.ts (new), still driving through TurnDriver. The sampleVault helper, TARGET, DAILY_TODAY, OTHER, VERSION and the SuiteRun move to run/tests/run-fixtures.ts (new), which both files import.
 
-## Cleared Without An Edit
+## Test Files That Stay Test Code
 
-D11's 240-line limit, which sub-spec 1 sets over all of src/testUtils, clears the file-length finding in fake-app.test.ts, spend-markdown.test.ts, summary-markdown.test.ts, case-checker.test.ts, vault-check.test.ts and, with the move above, turn-driver.test.ts. The first two then have no finding left and are not opened.
+Tests folders under the harness, and suite.eval.ts, stay test code under test-files.mjs: the 240-line limit (D11) and the describe-skipping function rule. Only the four test files past a limit change shape here: results-folder.test.ts, eval-case-parser.test.ts, case-checker.test.ts and vault-check.test.ts. The rest keep their findings for D5-5 and D5-1.
 
-That rests on sub-spec 1 keeping the limit over all of src/testUtils, as the TESTS glob at eslint.report.config.mjs:46 does today. If it narrows to tests/ folders, those six files need splits this design does not plan.
+eval-case-builder.ts and run-record-builder.ts sit outside any tests folder, so they are now source: 120 lines a file and coverage. Both are run by every test that builds a case or a record, and the two builders C10 adds take eval-case-builder.ts from 23 lines to about 40.

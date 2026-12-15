@@ -1,6 +1,6 @@
 ---
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Harness Folders
@@ -28,11 +28,11 @@ suite-run/ says what a suite run tested and how long it took: suite-run, suite-r
 
 A sibling rather than a sub-folder, since page/ and suite.eval.ts read it as much as results/ does. The tests of the moved files move with them: model-label, elapsed-time and suite-run-reader, plus the new git-state and suite-run-label tests.
 
-eslint.config.mjs line 145 names src/testUtils/evals/results/git-state.ts in its Node override. It becomes src/testUtils/evals/suite-run/git-state.ts, or lint fails on its node:child_process import.
+eslint.config.mjs line 152 names src/testUtils/evals/results/git-state.ts in its Node override. It becomes src/testUtils/evals/suite-run/git-state.ts, or lint fails on its node:child_process import.
 
 ## Replacement Text For 3-how-a-run-works.md
 
-docs/developer/evals/3-how-a-run-works.md goes stale in steps 2, 3 and 6 and in its folder table. Each commit edits only the part it makes true: C3 the case, suite-run and results rows; C5 the report row; C10 the run row and the steps. Steps 2 and 3 become:
+docs/developer/evals/3-how-a-run-works.md goes stale in steps 2, 3 and 6 and in its folder table. Each commit edits only the part it makes true: C3 the case row; C4 the suite-run and results rows; C6 the report row; C9 the run row and the steps. Steps 2 and 3 become:
 
 ```markdown
 2. TurnDriver (Evals) builds a FakeApp over the sample vault, applies the case's given (target, editor text, overlay notes, commands), and opens the target.
