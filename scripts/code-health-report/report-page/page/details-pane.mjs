@@ -55,7 +55,10 @@ export class DetailsPane {
     if (cell.state === 'notRun')
       return [heading, Dom.createNotRun(DetailsPane.getInput(category, view))]
     if (cell.state === 'notInScope')
-      return [heading, Dom.createNote(`${category.label} does not cover test files: not in scope.`)]
+      return [
+        heading,
+        Dom.createNote(cell.note ?? `${category.label} does not cover test files: not in scope.`),
+      ]
     const sections = ranked.flatMap((entry) => DetailsPane.createFileEntry(entry, category, view))
     return [heading, ...(sections.length ? sections : [Dom.createNote('Nothing found.')])]
   }

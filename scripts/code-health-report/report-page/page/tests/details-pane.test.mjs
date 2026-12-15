@@ -66,6 +66,32 @@ describe('DetailsPane', () => {
         { tag: 'p', class: 'note', text: 'Nothing found.' },
       ])
     })
+
+    describe('a file whose cell is not in scope', () => {
+      const COMPLIANCE = category('compliance')
+      const drawFile = (cell) => {
+        const file = aFileEntry({ path: 'src/a.ts', cells: { compliance: cell } })
+        return DetailsPane.createCategory(COMPLIANCE, file, [file], view).map(describeElement)
+      }
+
+      it("shows the cell's note when it has one", () => {
+        const cell = { state: 'notInScope', note: 'Not judged: past the 30-file cap.' }
+
+        expect(drawFile(cell)[1]).toEqual({
+          tag: 'p',
+          class: 'note',
+          text: 'Not judged: past the 30-file cap.',
+        })
+      })
+
+      it('shows the test-files sentence when it has none', () => {
+        expect(drawFile({ state: 'notInScope' })[1]).toEqual({
+          tag: 'p',
+          class: 'note',
+          text: 'Coding Guidelines Compliance does not cover test files: not in scope.',
+        })
+      })
+    })
   })
 
   describe('createFileEntry', () => {

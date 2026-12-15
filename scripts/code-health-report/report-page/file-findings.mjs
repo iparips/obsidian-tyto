@@ -90,6 +90,21 @@ export class FileFindings {
     )
   }
 
+  // judge/findings.json, a file judged clean having no entry.
+  static fromJudge(findingsJson) {
+    return FileFindings.groupByPath(
+      findingsJson.judged.flatMap(({ path, findings }) =>
+        findings.map(({ line, rule, reason, confidence }) => ({
+          path,
+          line,
+          title: `confidence ${confidence}`,
+          group: rule,
+          message: reason,
+        })),
+      ),
+    )
+  }
+
   static getHealthLimits(summary) {
     return {
       cyclomatic: summary.max_cyclomatic_threshold,

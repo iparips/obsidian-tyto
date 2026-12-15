@@ -9,6 +9,7 @@ const INPUT_FILES = {
   deadCode: 'fallow/dead-code.json',
   security: 'fallow/security.json',
   eslint: 'eslint/report.json',
+  compliance: 'judge/findings.json',
 }
 const INPUT_STEPS = {
   coverage: 'coverage',
@@ -17,6 +18,7 @@ const INPUT_STEPS = {
   deadCode: 'fallow-dead-code',
   security: 'fallow-security',
   eslint: 'eslint',
+  compliance: 'judge',
 }
 
 // Each tool's JSON, read only when the report's results say its step ran, so the page and the

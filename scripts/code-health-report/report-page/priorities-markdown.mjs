@@ -33,6 +33,7 @@ export class PrioritiesMarkdown {
       ...PrioritiesMarkdown.describeUsage(weights),
       ...PrioritiesMarkdown.describeTotals(parts),
       ...parts.flatMap((part) => PrioritiesMarkdown.describePart(part)),
+      ...PrioritiesMarkdown.describeCompliance(data),
     ].join('\n')
   }
 
@@ -113,5 +114,38 @@ export class PrioritiesMarkdown {
           : ['None.', '']),
       ]
     })
+  }
+
+  // Unscored, so after the ranking (D6). An off or missing judge leaves no section.
+  static describeCompliance(data) {
+    const status = data.inputs.judge
+    if (!status || ['off', 'missing'].includes(status.outcome)) return []
+    const heading = ['## Coding Guidelines Compliance', '']
+    if (!status.ran) return [...heading, `The judge did not run: ${status.note}.`, '']
+    const { model, rubricHash, skipped } = data.judge
+    const judged = data.files.filter((file) => file.findings.compliance?.length)
+    return [
+      ...heading,
+      `Judged by ${model} against rubric ${rubricHash}, on the lines this branch changed. Unscored, so the ranking above does not count them. A model judged each one: read it against the code before acting.`,
+      '',
+      ...(judged.length
+        ? judged.flatMap(PrioritiesMarkdown.describeJudgedFile)
+        : ['No findings.', '']),
+      ...PrioritiesMarkdown.describeUnjudged(skipped),
+    ]
+  }
+
+  static describeJudgedFile({ path, findings }) {
+    const byLine = [...findings.compliance].sort((a, b) => a.line - b.line)
+    const items = byLine.map(
+      ({ line, group, message, title }) => `- line ${line}: ${group}. ${message} (${title})`,
+    )
+    return [`### ${path}`, '', ...items, '']
+  }
+
+  static describeUnjudged(skipped) {
+    if (skipped.length === 0) return []
+    const files = skipped.map(({ path, reason }) => `${path}, ${reason}`).join('; ')
+    return [`Not judged: ${files}.`, '']
   }
 }

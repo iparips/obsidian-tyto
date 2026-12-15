@@ -73,7 +73,11 @@ export class Toolbar {
     const notRun = Object.values(data.inputs).filter((input) => !input.ran)
     const parts = notRun.map((input) => `${input.step} ${input.outcome}`)
     return Dom.create('span', { class: 'status' }, [
-      [`Generated ${data.generatedOn}`, ...Toolbar.describeChangeSet(data)].join(' · '),
+      [
+        `Generated ${data.generatedOn}`,
+        ...Toolbar.describeChangeSet(data),
+        ...Toolbar.describeJudge(data),
+      ].join(' · '),
       ...(parts.length
         ? [Dom.create('span', { class: 'not-run', text: ` · Did not run: ${parts.join(', ')}` })]
         : []),
@@ -86,6 +90,10 @@ export class Toolbar {
     return [
       `Against ${baseRevision} at ${mergeBase.slice(0, 7)}, ${fileCount} file${fileCount === 1 ? '' : 's'}`,
     ]
+  }
+
+  static describeJudge({ judge }) {
+    return judge ? [`judged by ${judge.model}, rubric ${judge.rubricHash}`] : []
   }
 
   // A test file or folder that drops out moves the selection and zoom up to the nearest one left.

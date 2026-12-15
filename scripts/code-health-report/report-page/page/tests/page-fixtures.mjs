@@ -21,6 +21,7 @@ export const aFileEntry = ({
     unused: ZERO,
     security: ZERO,
     eslint: ZERO,
+    compliance: ZERO,
     hotspots: { week: ZERO },
     changes: { week: ZERO },
     ...cells,
