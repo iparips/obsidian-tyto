@@ -4,11 +4,8 @@ import { SessionPanelProps } from '../session/views'
 import { EditEngine, SessionRepository } from '../engine'
 import { ActiveNote } from './active-note'
 import { EngineFactory } from './engine-factory'
+import { LeafPresence, SessionChannels } from './session-channels'
 import {
-  SessionListeners,
-  SessionProgress,
-  TurnAskersService,
-  TurnNotices,
   TranscriptRepository,
   TranscriptSourceBuilder,
   SessionRecorder,
@@ -21,21 +18,6 @@ import { RestoredText } from '../session/models/restored-text'
 import { StoredMessages, SessionSnapshot } from '../session/models/session-snapshot'
 import { RestoredCounts } from '../session/transcript/models/restored-counts'
 import { TranscriptTurn } from '../session/transcript/models/transcript-turn'
-
-// Everything one session publishes on and parks on, built together so the panel
-// and the engine reach the same set.
-interface SessionChannels {
-  session: SessionListeners
-  askers: TurnAskersService
-  notices: TurnNotices
-}
-
-// Whether the session's leaf is on screen, and how to put it there. Only the
-// plugin can answer either, and only the user's own click may open it (FR27).
-export interface LeafPresence {
-  isVisible: () => boolean
-  reveal: () => void
-}
 
 // Assembles one session's panel props. Every collaborator is explicit, and this
 // is the only place that knows how a panel, an engine and a notice fit together.
@@ -114,7 +96,7 @@ export class SessionPanelPropsBuilder {
       this.settings.editModel,
       this.settings.reasoningEffort,
     )
-    const channels = this.channelsFor(leaf)
+    const channels = SessionChannels.forLeaf(leaf, this.settings.openMode)
     const engine = this.engineFor(modelProvider, channels, transcript, sessions)
     const recorder = new SessionRecorder(sessions, this.store)
     return {
@@ -128,7 +110,7 @@ export class SessionPanelPropsBuilder {
       settings: this.settings,
       transcriptOf: (entries) => this.transcriptSourceBuilder(sessions, transcript).build(entries),
       recordHistory: (entries) => recorder.record(entries),
-      ...SessionPanelPropsBuilder.enginePanelProps(engine, channels),
+      ...channels.buildEnginePanelProps(engine),
     }
   }
 
@@ -171,74 +153,19 @@ export class SessionPanelPropsBuilder {
     return new TranscriptSourceBuilder(this.settings, this.pluginVersion, sessions, transcript)
   }
 
-  // Everything the panel reads off a running turn, and everything it answers a
-  // parked one with.
-  private static enginePanelProps(
-    engine: EditEngine,
-    { session, askers, notices }: SessionChannels,
-  ): EnginePanelProps {
-    return {
-      processUtterance: (text) => engine.processUtterance(text),
-      cancelTurn: () => engine.cancelTurn(),
-      onWarning: (listener) => session.warnings.subscribe(listener),
-      onProgressLine: (listener) => session.steps.subscribe(listener),
-      onTurnSpent: (listener) => session.spends.subscribe(listener),
-      onModelCall: (listener) => session.modelCalls.subscribe(listener),
-      onAnswer: (listener) => session.answers.subscribe(listener),
-      onTargetNoteChanged: (listener) => session.retargets.subscribe(listener),
-      onChoiceRequested: (listener) => askers.choices.subscribe(listener),
-      onQuestionAsked: (listener) => askers.questions.subscribe(listener),
-      notifySucceeded: (summary) => notices.finished(summary),
-      notifyFailed: (message) => notices.failed(message),
-    }
-  }
-
-  private channelsFor(leaf: LeafPresence): SessionChannels {
-    const notices = new TurnNotices(
-      () => leaf.isVisible(),
-      () => leaf.reveal(),
-    )
-    return {
-      session: new SessionListeners(),
-      notices,
-      askers: new TurnAskersService(notices, this.settings.openMode),
-    }
-  }
-
   private engineFor(
     modelProvider: MistralProvider,
-    { session, askers }: SessionChannels,
+    channels: SessionChannels,
     transcript: TranscriptRepository,
     sessions: SessionRepository,
   ): EditEngine {
     const engine = this.engineFactory.build(
       modelProvider,
-      new SessionProgress(session, transcript),
-      {
-        noteChoiceService: (cancellation, chosen) => askers.noteChoiceService(cancellation, chosen),
-        userQuestionService: (cancellation) => askers.userQuestionService(cancellation),
-      },
+      channels.buildSessionProgress(transcript),
+      channels.buildEngineAskers(),
       { sessions, transcript },
     )
     this.followEngineFn(engine)
     return engine
   }
 }
-
-// The props that come off the engine rather than off the plugin. Named so the
-// spread that assembles them stays type-checked.
-type EnginePanelProps = Pick<
-  SessionPanelProps,
-  | 'processUtterance'
-  | 'cancelTurn'
-  | 'onWarning'
-  | 'onProgressLine'
-  | 'onTurnSpent'
-  | 'onModelCall'
-  | 'onAnswer'
-  | 'onTargetNoteChanged'
-  | 'onChoiceRequested'
-  | 'onQuestionAsked'
-  | 'notifySucceeded'
-  | 'notifyFailed'
->
