@@ -108,6 +108,15 @@ installed build still names its functions.
   commit separate from the change you were making.
 - It writes main.js at the repo root. That file is generated, not source.
 
+## No Suppression Without The User's Decision
+
+lint and verify fail on every ESLint, fallow and coverage finding in src. Never get a finding past them with a suppression Ilya has not approved.
+
+- A suppression is any of: an eslint-disable comment, a fallow-ignore comment, a v8 ignore comment, or a config change that raises a limit, turns a rule off or excludes a file.
+- Fix the finding instead. Where no genuine fix exists, stop and ask, or record a decision in the spec's decisions file and leave it open.
+- A suppression lands only where a decision Ilya answered explicitly names its site. A decision taken by default does not count.
+- The comment states the reason that decision gives, and the self-review lists every suppression the branch adds against its decision.
+
 ## Evals
 
 Never run the eval suite locally. Run it only through the Evals workflow in GitHub Actions, so every run leaves a record there.
