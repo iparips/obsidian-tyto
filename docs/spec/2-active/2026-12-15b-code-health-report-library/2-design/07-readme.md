@@ -49,16 +49,16 @@ It cannot see Vitest's reporters. If coverage fails with "wrote no coverage-fina
 
 A default-exported object. Every setting is optional; unknown ones are an error.
 
-| Setting           | Default                       | What it sets                                                        |
-| ----------------- | ----------------------------- | ------------------------------------------------------------------- |
+| Setting           | Default                       | What it sets                                                             |
+| ----------------- | ----------------------------- | ------------------------------------------------------------------------ |
 | sourceRoot        | 'src'                         | the folder the report walks, ESLint lints, git counts and the tree shows |
-| sourceFiles       | ['**/*.{ts,tsx}']             | repo-relative globs for files in scope                              |
-| excludedFiles     | ['**/*.d.ts']                 | repo-relative globs taken out of scope                              |
-| testFiles         | ['**/*.{test,spec}.{ts,tsx}'] | repo-relative globs the page and ranking treat as tests              |
-| outDir            | 'reports'                     | the output folder, deleted at the start of every run                |
-| eslintConfig      | null, ESLint's own lookup     | the config both ESLint steps pass with --config                     |
-| eslintRuleWeights | {}                            | a weight per ESLint rule id; any other rule weighs 10               |
-| steps             | every step on                 | false switches a step off                                           |
+| sourceFiles       | ['**/*.{ts,tsx}']             | repo-relative globs for files in scope                                   |
+| excludedFiles     | ['**/*.d.ts']                 | repo-relative globs taken out of scope                                   |
+| testFiles         | ['**/*.{test,spec}.{ts,tsx}'] | repo-relative globs the page and ranking treat as tests                  |
+| outDir            | 'reports'                     | the output folder, deleted at the start of every run                     |
+| eslintConfig      | null, ESLint's own lookup     | the config both ESLint steps pass with --config                          |
+| eslintRuleWeights | {}                            | a weight per ESLint rule id; any other rule weighs 10                    |
+| steps             | every step on                 | false switches a step off                                                |
 
 The step switches are coverage, fallow-health, fallow-hotspots, fallow-dupes, fallow-dead-code, fallow-architecture, fallow-security, fallow-viz and eslint. A step switched off shows as off, never fails the run, and the page says its category did not run. With coverage off, fallow health runs without it.
 

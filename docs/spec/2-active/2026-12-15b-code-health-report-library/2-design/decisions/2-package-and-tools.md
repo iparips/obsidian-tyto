@@ -19,11 +19,11 @@ Scenario: a developer edits the page's toolbar and runs bun run report.
 - Workspace, default linker: the edit runs at once, but Tyto's whole node_modules is relaid as an isolated store, under ESLint plugins and Vitest that have never run that way.
 - file: dependency: Bun copies the folder at install, a real directory rather than a link in a scratch test, so the edit runs only after bun install.
 
-| Option                     | Cost                                                                    |
-| -------------------------- | ----------------------------------------------------------------------- |
-| Workspace, hoisted         | One more root file, bunfig.toml                                         |
-| Workspace, default linker  | Every dependency moves; an untested layout under the whole toolchain    |
-| file: dependency           | A reinstall after every edit to the package                             |
+| Option                    | Cost                                                                 |
+| ------------------------- | -------------------------------------------------------------------- |
+| Workspace, hoisted        | One more root file, bunfig.toml                                      |
+| Workspace, default linker | Every dependency moves; an untested layout under the whole toolchain |
+| file: dependency          | A reinstall after every edit to the package                          |
 
 ### D10: Is the page bundle committed, or generated? [resolved 2026-12-15]
 
@@ -34,10 +34,10 @@ Scenario: a developer changes the details pane and runs the report.
 - Generated: the report script rebuilds dist/page.js first, so the page shows the change.
 - Committed: the page shows the old bundle until the developer rebuilds, and verify fails until the rebuilt bundle is committed beside the change.
 
-| Option     | Cost                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------- |
-| Generated  | A Bun build before each Tyto run; a git consumer later needs a prepare script            |
-| Committed  | A 40 KB generated file in every page diff, a verify check, and prettier and ESLint ignores |
+| Option    | Cost                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------ |
+| Generated | A Bun build before each Tyto run; a git consumer later needs a prepare script              |
+| Committed | A 40 KB generated file in every page diff, a verify check, and prettier and ESLint ignores |
 
 A file's modification time cannot carry the check either way: git sets it to the checkout time.
 
@@ -52,7 +52,7 @@ Scenario: the scratch repo runs the packed package with npm, with no fallow of i
 - Resolved bins: fallow comes from the package, ESLint from the repo, and type-aware analysis runs.
 - Names on PATH: fallow resolves only if npm linked the package's dependency into the root .bin, and ESLint only when run through a package script.
 
-| Option          | Cost                                                                           |
-| --------------- | ------------------------------------------------------------------------------ |
-| Resolved bins   | A resolver class; a tool's bin must be a Node script with a shebang             |
-| Names on PATH   | Works only through a package script, and fallow's source depends on the installer |
+| Option        | Cost                                                                              |
+| ------------- | --------------------------------------------------------------------------------- |
+| Resolved bins | A resolver class; a tool's bin must be a Node script with a shebang               |
+| Names on PATH | Works only through a package script, and fallow's source depends on the installer |

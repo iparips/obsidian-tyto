@@ -18,10 +18,10 @@ Scenario: a new method named fileNames. Two runs judge it.
 - Free text: one run says `Naming: Start every method name with a verb`, a bullet rather than a heading; another may word it differently. The match by rule fails though both found the same breach.
 - An enum of headings: both say `Code Generation: Naming` or `Naming: Methods`, and the match holds.
 
-| Option              | Cost                                                         |
-| ------------------- | ------------------------------------------------------------ |
-| Free text           | Matches by rule that fail on wording; unverifiable rule names |
-| Enum of headings    | A schema rebuilt from the rubric on every run                |
+| Option           | Cost                                                          |
+| ---------------- | ------------------------------------------------------------- |
+| Free text        | Matches by rule that fail on wording; unverifiable rule names |
+| Enum of headings | A schema rebuilt from the rubric on every run                 |
 
 Recommend the enum.
 
@@ -35,11 +35,11 @@ Scenario: a refactor touches 45 files, 20 of them tests.
 - Fail the run: the branch gets no judgement at all.
 - Cap and skip: 25 source files and the 5 test files with most changes are judged; 15 test files are listed as not judged.
 
-| Option        | Cost                                                         |
-| ------------- | ------------------------------------------------------------ |
-| Judge all     | A run of 15 minutes or more, and rate limits                 |
-| Fail          | Nothing judged on exactly the branches that most need it      |
-| Cap and skip  | Some files unjudged, each named                              |
+| Option       | Cost                                                     |
+| ------------ | -------------------------------------------------------- |
+| Judge all    | A run of 15 minutes or more, and rate limits             |
+| Fail         | Nothing judged on exactly the branches that most need it |
+| Cap and skip | Some files unjudged, each named                          |
 
 Recommend cap and skip, with source first since the skill's rules bite hardest there.
 
@@ -52,10 +52,10 @@ Scenario: 12 files, and the call for one times out twice.
 - Fail the step: Conformance shows as not run, the log names the file and why, and the developer runs again.
 - Report the rest: Conformance shows 11 files, and the twelfth reads as clean though nobody judged it.
 
-| Option           | Cost                                                   |
-| ---------------- | ------------------------------------------------------ |
-| Fail the step    | One bad call costs the category until the next run      |
-| Report the rest  | An unjudged file that looks clean                       |
+| Option          | Cost                                               |
+| --------------- | -------------------------------------------------- |
+| Fail the step   | One bad call costs the category until the next run |
+| Report the rest | An unjudged file that looks clean                  |
 
 Recommend failing the step, since a file shown clean must have been judged.
 
@@ -68,9 +68,9 @@ Scenario: a new Opus ships between two runs of the same branch.
 - An alias: the second run judges with the new model, and the reports look comparable.
 - The full id: both runs use the same model until the setting changes, and the report names the model that answered either way.
 
-| Option          | Cost                                            |
-| --------------- | ----------------------------------------------- |
-| Alias, opus     | Comparisons across a silent model change         |
-| Full id         | A setting to raise by hand when a model ships    |
+| Option      | Cost                                          |
+| ----------- | --------------------------------------------- |
+| Alias, opus | Comparisons across a silent model change      |
+| Full id     | A setting to raise by hand when a model ships |
 
 Recommend the full id.

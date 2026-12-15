@@ -9,12 +9,12 @@ updated: 2026-12-15
 
 ToolPaths (Report, new) resolves each tool's bin once per run, before the steps are built (D11). Each lookup asks Node's resolver for the tool's package.json, from a starting file, then joins its bin entry to its folder.
 
-| Tool              | Resolved from                       | Why there                                                                                |
-| ----------------- | ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| fallow            | the package's own runner folder     | the package pins it and parses its JSON (D2)                                             |
-| fallow-type-aware | the package's own runner folder     | must match fallow's version exactly, which fallow's launcher checks                      |
-| eslint            | the repo root's package.json        | it loads the repo's config and plugins (D2)                                              |
-| vitest            | the repo root's package.json        | it loads the repo's config and coverage provider (D2)                                    |
+| Tool              | Resolved from                   | Why there                                                           |
+| ----------------- | ------------------------------- | ------------------------------------------------------------------- |
+| fallow            | the package's own runner folder | the package pins it and parses its JSON (D2)                        |
+| fallow-type-aware | the package's own runner folder | must match fallow's version exactly, which fallow's launcher checks |
+| eslint            | the repo root's package.json    | it loads the repo's config and plugins (D2)                         |
+| vitest            | the repo root's package.json    | it loads the repo's config and coverage provider (D2)               |
 
 - A symlinked package resolves from its real path, under Bun and Node alike, so the package's lookups start inside scripts/code-health-report and never in the consuming repo. Checked with a scratch workspace on 2026-12-15: import.meta.url named the real path under both.
 - fallow, fallow-type-aware, eslint and vitest each export or expose ./package.json; createRequire resolved all four from Tyto under Bun 1.3.13 and Node 22.20.0.
@@ -43,15 +43,15 @@ An off step's outcome is off, with ran false, fatal false and the note `switched
 
 SetupFacts (Report, new) reads what a run depends on; ReportDoctor (Report, new) judges it into checks, each ok, off, warn or fail, with a fix for anything not ok (D14). Every run checks, after the config check and before anything is deleted.
 
-| Check             | ok when                                              | Otherwise, and the fix offered                                     |
-| ----------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| fallow, eslint, vitest | the tool resolved                               | off when every step running it is off; fail: add it to devDependencies, or switch its step off |
-| coverage provider | @vitest/coverage-v8 or -istanbul resolves from root  | fail when coverage is on: add a provider                           |
-| type-aware        | fallow-type-aware resolved                           | warn: fallow runs without type-aware analysis; reinstall the package |
-| fallow config     | .fallowrc.json or .fallowrc.jsonc in root            | warn when a fallow step is on: fallow uses its defaults             |
-| git               | root is inside a git work tree                       | fail: churn and change counts need history; run from a checkout     |
-| node              | node on the PATH, and not Bun                        | fail: the tools need Node; a Bun node means bun --bun, so drop it  |
-| page bundle       | dist/page.js exists                                  | fail: run the package's build script                               |
+| Check                  | ok when                                             | Otherwise, and the fix offered                                                                 |
+| ---------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| fallow, eslint, vitest | the tool resolved                                   | off when every step running it is off; fail: add it to devDependencies, or switch its step off |
+| coverage provider      | @vitest/coverage-v8 or -istanbul resolves from root | fail when coverage is on: add a provider                                                       |
+| type-aware             | fallow-type-aware resolved                          | warn: fallow runs without type-aware analysis; reinstall the package                           |
+| fallow config          | .fallowrc.json or .fallowrc.jsonc in root           | warn when a fallow step is on: fallow uses its defaults                                        |
+| git                    | root is inside a git work tree                      | fail: churn and change counts need history; run from a checkout                                |
+| node                   | node on the PATH, and not Bun                       | fail: the tools need Node; a Bun node means bun --bun, so drop it                              |
+| page bundle            | dist/page.js exists                                 | fail: run the package's build script                                                           |
 
 The node check spawns `node -p "process.versions.bun ?? ''"`: real Node prints an empty line, and Bun's shim under bun --bun prints its version, which is how Des-1 would have shown.
 
@@ -86,23 +86,23 @@ The bundle's file comments name report-page/ paths rather than scripts/report-pa
 
 PageData.build writes `sourceRoot` into the page data, from ReportInputs. The page reads it where it reads 'src' today:
 
-| Site                        | Today                     | New                                   |
-| --------------------------- | ------------------------- | ------------------------------------- |
-| main.mjs:15-18              | 'src' in the opening state | data.sourceRoot                       |
-| folder-tree.mjs:15          | buildFolder('src', ...)   | buildFolder(sourceRoot, ...)          |
-| toolbar.mjs:97-98           | stops at 'src'            | stops at root.path, the tree's root   |
-| url-state.mjs:36            | path defaults to 'src'    | path defaults to data.sourceRoot      |
+| Site               | Today                      | New                                 |
+| ------------------ | -------------------------- | ----------------------------------- |
+| main.mjs:15-18     | 'src' in the opening state | data.sourceRoot                     |
+| folder-tree.mjs:15 | buildFolder('src', ...)    | buildFolder(sourceRoot, ...)        |
+| toolbar.mjs:97-98  | stops at 'src'             | stops at root.path, the tree's root |
+| url-state.mjs:36   | path defaults to 'src'     | path defaults to data.sourceRoot    |
 
 ScopeFiles walks sourceRoot and ChangeCounts passes it as the git pathspec, both from settings.
 
 ## Priorities Wording
 
-| Line in priorities.md                         | Today                                                      | New                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Generated                                     | Generated 2026-12-15 by bun run report.                    | Generated 2026-12-15 by code-health-report.                              |
-| Test files                                    | ...rather than receive it. The ESLint function-length...   | Ends after "rather than receive it."                                     |
-| Re-ranking                                    | Fix a file whole, then run bun run report again: ...       | Fix a file whole, then run the report again: ...                         |
-| The page                                      | reports/index.html shows the same findings...              | index.html, beside this file, shows the same findings...                 |
-| Score weights                                 | ..., unused 5, ESLint naming and loop rules 3, untested function 5 | ..., unused 5, untested function 5, ESLint rule no-restricted-syntax 3, ... |
+| Line in priorities.md | Today                                                              | New                                                                         |
+| --------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Generated             | Generated 2026-12-15 by bun run report.                            | Generated 2026-12-15 by code-health-report.                                 |
+| Test files            | ...rather than receive it. The ESLint function-length...           | Ends after "rather than receive it."                                        |
+| Re-ranking            | Fix a file whole, then run bun run report again: ...               | Fix a file whole, then run the report again: ...                            |
+| The page              | reports/index.html shows the same findings...                      | index.html, beside this file, shows the same findings...                    |
+| Score weights         | ..., unused 5, ESLint naming and loop rules 3, untested function 5 | ..., unused 5, untested function 5, ESLint rule no-restricted-syntax 3, ... |
 
 The score line lists each configured rule as `ESLint rule <id> <weight>`, in the order the config gives them. With none configured, it ends at untested function 5.

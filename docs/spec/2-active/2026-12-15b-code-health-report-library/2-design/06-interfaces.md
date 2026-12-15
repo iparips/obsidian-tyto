@@ -10,15 +10,15 @@ Plain .mjs, so types sit in comments. Paths are under scripts/code-health-report
 ## runner/report-config.mjs (new)
 
 ```javascript
-export const STEP_SWITCHES = [ /* the nine switches in 04-config.md, in its order */ ]
+export const STEP_SWITCHES = [/* the nine switches in 04-config.md, in its order */]
 // Today's Tyto values, so a repo that sets nothing gets what Tyto got.
-export const DEFAULT_SETTINGS = Object.freeze({ /* 04-config.md's defaults; steps all true */ })
+export const DEFAULT_SETTINGS = Object.freeze({/* 04-config.md's defaults; steps all true */})
 
 export class ReportConfig {
   // The default export, or null when there is no file, so the bin can say so. Throws what the import throws.
-  static async load(root) {}                // Promise<object | null>
-  static findProblems(raw, root) {}         // string[], empty when valid
-  static applyDefaults(raw) {}              // settings: every key of DEFAULT_SETTINGS
+  static async load(root) {} // Promise<object | null>
+  static findProblems(raw, root) {} // string[], empty when valid
+  static applyDefaults(raw) {} // settings: every key of DEFAULT_SETTINGS
 }
 ```
 
@@ -29,7 +29,7 @@ export class ToolPaths {
   // packageUrl is the package's own import.meta.url, a parameter so tests can start elsewhere.
   // { fallow, fallowTypeAware, eslint, vitest, coverageProvider }: bin paths, the provider's folder, or null
   static resolve(root, packageUrl) {}
-  static findBin(packageName, fromFile) {}  // the bin's absolute path, or null when unresolved
+  static findBin(packageName, fromFile) {} // the bin's absolute path, or null when unresolved
   static findPackage(packageName, fromFile) {} // the package's folder, or null; findBin builds on it
 }
 ```
@@ -39,7 +39,7 @@ export class ToolPaths {
 ```javascript
 export class SetupFacts {
   // { versions, fallowConfig, gitRoot, nodeVersion, nodeIsBun, pageBundle }; a found config shows as raw, not a fact
-  static read(root, packageDir, tools) {}   // versions read from each resolved tool's package.json
+  static read(root, packageDir, tools) {} // versions read from each resolved tool's package.json
 }
 ```
 
@@ -50,7 +50,7 @@ export class SetupFacts {
 export class ReportDoctor {
   static examine({ settings, tools, facts, root }) {} // checks; settings null judges as if every step is on
   static hasFailures(checks) {}
-  static renderSetupLines(checks) {}        // a normal run's warn and fail lines, empty when all ok
+  static renderSetupLines(checks) {} // a normal run's warn and fail lines, empty when all ok
   static renderDiagnosis({ checks, raw, settings, problems }) {} // --doctor's sections
 }
 ```
@@ -60,11 +60,11 @@ export class ReportDoctor {
 ```javascript
 export class ToolChecks {
   static examine(steps, tools, facts, root) {} // fallow, eslint, vitest, fallow-type-aware, coverage provider
-  static getSwitchTool(name) {}             // 'vitest', 'eslint' or 'fallow'
+  static getSwitchTool(name) {} // 'vitest', 'eslint' or 'fallow'
   static isRunByAnyStep(toolKey, steps) {}
 }
 export class EnvironmentChecks {
-  static examine(steps, facts, root) {}     // fallow config, git, node, page bundle
+  static examine(steps, facts, root) {} // fallow config, git, node, page bundle
 }
 ```
 
@@ -74,9 +74,9 @@ classify moves here from the bin, with FINDINGS_TOOLS, and gains the output chec
 
 ```javascript
 export class StepOutcomes {
-  static classify(step, exit) {}            // { outcome, ran?, fatal?, code, note? }, as today
-  static ofSwitchedOff() {}                 // { outcome: 'off', ran: false, fatal: false, note }
-  static ofToolNotFound(step, root) {}      // { outcome: 'failed', fatal: true, note naming step.missing and root }
+  static classify(step, exit) {} // { outcome, ran?, fatal?, code, note? }, as today
+  static ofSwitchedOff() {} // { outcome: 'off', ran: false, fatal: false, note }
+  static ofToolNotFound(step, root) {} // { outcome: 'failed', fatal: true, note naming step.missing and root }
 }
 ```
 
@@ -98,13 +98,13 @@ No exports. It reads `--doctor` from process.argv, rejecting any other argument.
 WEIGHTS moves here from priority-ranking.mjs. LIGHT_FINDINGS moves too, holding only the untested-function entry.
 
 ```javascript
-export const WEIGHTS = { /* today's six categories */ }
-export const LIGHT_FINDINGS = [ /* the untested function entry */ ]
+export const WEIGHTS = {/* today's six categories */}
+export const LIGHT_FINDINGS = [/* the untested function entry */]
 
 export class FindingWeights {
-  constructor(eslintRuleWeights) {}         // { [ruleId]: number }, from settings
-  getWeight(finding) {}                     // config's rule weight, else LIGHT_FINDINGS, else WEIGHTS
-  describe() {}                             // the score line's list of weights
+  constructor(eslintRuleWeights) {} // { [ruleId]: number }, from settings
+  getWeight(finding) {} // config's rule weight, else LIGHT_FINDINGS, else WEIGHTS
+  describe() {} // the score line's list of weights
 }
 ```
 

@@ -19,11 +19,11 @@ Scenario: a developer judges a branch locally, then CI judges the same commit. T
 - The flag set from an empty folder: both runs carry about 630 tokens of fixed context, against 5248 from the repo with nothing shut out.
 - No isolation: the local run judges with the developer's CLAUDE.md in view, and the two disagree for reasons the report cannot show.
 
-| Option            | Cost                                                                   |
-| ----------------- | ---------------------------------------------------------------------- |
-| --bare            | An API key in CI, and locally too, since --bare refuses the login       |
-| The flag set      | Seven flags, one of them absent from --help; a residue, per D9          |
-| No isolation      | Local and CI findings that differ, and an agreement check that fails    |
+| Option       | Cost                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| --bare       | An API key in CI, and locally too, since --bare refuses the login    |
+| The flag set | Seven flags, one of them absent from --help; a residue, per D9       |
+| No isolation | Local and CI findings that differ, and an agreement check that fails |
 
 Recommend the flag set, with CI pinned to the version it was checked against.
 
@@ -38,10 +38,10 @@ Scenario: CI's judge runs on Linux from /tmp, the local one on macOS from /var/f
 - Accept the residue: the two calls differ by a platform line, a path and perhaps the email, under 150 tokens. None of it bears on the rubric.
 - Remove it: only --bare does, which takes an API key in both places.
 
-| Option             | Cost                                                      |
-| ------------------ | --------------------------------------------------------- |
-| Accept the residue | A requirement worded to match what Claude Code allows      |
-| --bare everywhere  | An API key locally and in CI, against D1                  |
+| Option             | Cost                                                  |
+| ------------------ | ----------------------------------------------------- |
+| Accept the residue | A requirement worded to match what Claude Code allows |
+| --bare everywhere  | An API key locally and in CI, against D1              |
 
 Recommend accepting it. The agreement check's token comparison tells a residue of under 150 tokens from a leak of hundreds.
 

@@ -31,9 +31,9 @@ With --base, it also checks that claude runs and that CODE_HEALTH_RUBRIC_DIR hol
 report.config.mjs: three table rows, and the switches line gains judge.
 
 ```markdown
-| judgeModel        | 'claude-opus-5-5'             | the model each judge call asks for                                  |
-| judgeMaxFiles     | 30                            | the most files one branch run judges                                |
-| judgeSkippedRules | []                            | rules the judge leaves out, since a linter checks them              |
+| judgeModel | 'claude-opus-5-5' | the model each judge call asks for |
+| judgeMaxFiles | 30 | the most files one branch run judges |
+| judgeSkippedRules | [] | rules the judge leaves out, since a linter checks them |
 ```
 
 What It Writes, two lines added to the tree:

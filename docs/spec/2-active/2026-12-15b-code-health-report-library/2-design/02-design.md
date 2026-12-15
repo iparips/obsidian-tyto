@@ -24,25 +24,25 @@ Decisions D8 to D14 are in [decisions/1-index.md](decisions/1-index.md), all res
 
 ## Behaviour Change
 
-| Concern                     | Today                                                    | New                                                                                       |
-| --------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| How Tyto starts it          | bun scripts/report.mjs                                   | bun run report builds the page bundle, then runs the code-health-report bin under Bun     |
-| How another repo starts it  | Cannot                                                   | code-health-report from its root, under Node or Bun                                       |
-| Settings                    | testFiles only, imported by path                         | Eight settings, each defaulting to Tyto's old value; file optional                        |
-| Unknown or malformed config | Not checked                                              | Every problem printed, exit 1, outDir left untouched                                      |
-| Finding fallow              | fallow on PATH, from Tyto's devDependencies              | The package's own pinned fallow, with its type-aware companion named explicitly           |
-| Finding ESLint and Vitest   | On PATH                                                  | Resolved from the repo root; a missing one fails its step with a note                     |
-| Setup check                 | None                                                     | Missing tools and environment problems printed with fixes; the run carries on             |
-| --doctor                    | None                                                     | A full diagnosis of config, tools, steps and environment; writes nothing                  |
-| Coverage folder             | reportsDirectory in vite.config.mts                      | Passed on the command line; the repo's reporters must include json                        |
-| Coverage wrote no JSON      | report-page fails reading it                             | The coverage step fails, naming the missing file                                          |
-| A switched-off step         | Not possible                                             | Outcome off in the summary and on the page, exit code unaffected                          |
-| fallow health, coverage off | Not possible                                             | Runs without --coverage                                                                   |
-| Light ESLint rules          | Two Tyto rule ids in the library at 3                    | eslintRuleWeights in config, each rule otherwise 10                                       |
-| priorities.md wording       | Names bun run report, reports/ and describe callbacks    | Names code-health-report and index.html; each configured rule weight in the score line    |
-| Page script                 | Bun.build at report time                                 | dist/page.js, built before the run and read from disk                                     |
-| Page tree root              | src, written into four page files                        | data.sourceRoot                                                                           |
-| Exit code                   | 0 when every tool ran, 1 otherwise                       | Unchanged, plus 1 for a config problem; an off step never sets it                         |
+| Concern                     | Today                                                 | New                                                                                    |
+| --------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| How Tyto starts it          | bun scripts/report.mjs                                | bun run report builds the page bundle, then runs the code-health-report bin under Bun  |
+| How another repo starts it  | Cannot                                                | code-health-report from its root, under Node or Bun                                    |
+| Settings                    | testFiles only, imported by path                      | Eight settings, each defaulting to Tyto's old value; file optional                     |
+| Unknown or malformed config | Not checked                                           | Every problem printed, exit 1, outDir left untouched                                   |
+| Finding fallow              | fallow on PATH, from Tyto's devDependencies           | The package's own pinned fallow, with its type-aware companion named explicitly        |
+| Finding ESLint and Vitest   | On PATH                                               | Resolved from the repo root; a missing one fails its step with a note                  |
+| Setup check                 | None                                                  | Missing tools and environment problems printed with fixes; the run carries on          |
+| --doctor                    | None                                                  | A full diagnosis of config, tools, steps and environment; writes nothing               |
+| Coverage folder             | reportsDirectory in vite.config.mts                   | Passed on the command line; the repo's reporters must include json                     |
+| Coverage wrote no JSON      | report-page fails reading it                          | The coverage step fails, naming the missing file                                       |
+| A switched-off step         | Not possible                                          | Outcome off in the summary and on the page, exit code unaffected                       |
+| fallow health, coverage off | Not possible                                          | Runs without --coverage                                                                |
+| Light ESLint rules          | Two Tyto rule ids in the library at 3                 | eslintRuleWeights in config, each rule otherwise 10                                    |
+| priorities.md wording       | Names bun run report, reports/ and describe callbacks | Names code-health-report and index.html; each configured rule weight in the score line |
+| Page script                 | Bun.build at report time                              | dist/page.js, built before the run and read from disk                                  |
+| Page tree root              | src, written into four page files                     | data.sourceRoot                                                                        |
+| Exit code                   | 0 when every tool ran, 1 otherwise                    | Unchanged, plus 1 for a config problem; an off step never sets it                      |
 
 Tyto's outputs keep their paths, and its page and ranking their content. Its priorities.md changes in wording only.
 

@@ -11,7 +11,7 @@ Plain .mjs, types in comments, paths under scripts/code-health-report, in build 
 
 ```javascript
 export class RunArguments {
-  static parse(argv) {}      // { doctor: boolean, baseRevision: string | null, problems: string[] }
+  static parse(argv) {} // { doctor: boolean, baseRevision: string | null, problems: string[] }
 }
 ```
 
@@ -21,10 +21,10 @@ export class RunArguments {
 // A changed file: { path, status: 'added' | 'modified', diff: string | null, changedLines: number[] | null }
 // diff and changedLines are null for an untracked file, every line of which is the branch's.
 export class ChangeSet {
-  static resolveMergeBase(root, baseRevision) {}                 // the commit, or null when git finds none
+  static resolveMergeBase(root, baseRevision) {} // the commit, or null when git finds none
   static read({ root, sourceRoot, baseRevision, mergeBase, isInScopeFn }) {} // { baseRevision, mergeBase, files }
-  static parseDiff(diffText) {}                             // changed files, deletions left out
-  static parseChangedLines(fileDiff) {}                     // new-side numbers of the + lines
+  static parseDiff(diffText) {} // changed files, deletions left out
+  static parseChangedLines(fileDiff) {} // new-side numbers of the + lines
 }
 ```
 
@@ -34,8 +34,8 @@ export class ChangeSet {
 export const RUBRIC_DIR_VARIABLE = 'CODE_HEALTH_RUBRIC_DIR'
 export class Rubric {
   // Throws naming the variable when it is unset or its folder holds no SKILL.md.
-  static read(env) {}                // { dir, files: [{ path, text }] }, SKILL.md first, then references by name
-  static listRules(files) {}         // string[], '<# title>: <## or ### heading>'
+  static read(env) {} // { dir, files: [{ path, text }] }, SKILL.md first, then references by name
+  static listRules(files) {} // string[], '<# title>: <## or ### heading>'
 }
 ```
 
@@ -45,9 +45,9 @@ export class Rubric {
 export const JUDGE_INSTRUCTIONS = `...` // the text in 05-judge-prompt-and-log.md
 export class JudgePrompt {
   static buildSystemPrompt(rubricFiles, skippedRules) {} // string
-  static buildFilePrompt(file, text, isTest) {}          // string; file is a changed file
-  static buildSchema(rules) {}                           // the JSON schema, rule as an enum
-  static hashSystemPrompt(systemPrompt) {}               // 12 hex characters of SHA-256
+  static buildFilePrompt(file, text, isTest) {} // string; file is a changed file
+  static buildSchema(rules) {} // the JSON schema, rule as an enum
+  static hashSystemPrompt(systemPrompt) {} // 12 hex characters of SHA-256
 }
 ```
 
@@ -55,8 +55,8 @@ export class JudgePrompt {
 
 ```javascript
 export class ClaudeCallOutcomes {
-  static ofAnswer({ findings, model, contextTokens, seconds, init }) {}  // { answered: true, ... }
-  static ofFailure({ reason, detail, seconds, init }) {}  // { answered: false, ... }; init null if none came
+  static ofAnswer({ findings, model, contextTokens, seconds, init }) {} // { answered: true, ... }
+  static ofFailure({ reason, detail, seconds, init }) {} // { answered: false, ... }; init null if none came
 }
 ```
 
@@ -68,8 +68,8 @@ The seam the tests fake. Only ask spawns claude.
 export const CALL_TIMEOUT = 5 * 60_000
 export class ClaudeCaller {
   constructor({ model, systemPromptFile, schema, workDir }) {}
-  async ask(prompt) {}                    // Promise of a ClaudeCallOutcomes value; never rejects
-  describeCommand() {}                    // the argv and workDir, for the log
+  async ask(prompt) {} // Promise of a ClaudeCallOutcomes value; never rejects
+  describeCommand() {} // the argv and workDir, for the log
   static buildArgs({ model, systemPromptFile, schema }) {} // string[]
   static readStreamJson(stdout, exitCode) {} // a ClaudeCallOutcomes value, from the stream-json lines
 }
@@ -80,7 +80,7 @@ export class ClaudeCaller {
 ```javascript
 export class JudgeFindings {
   // findings: the answer's; lineCount: the file's lines; rules: Rubric.listRules
-  static screen(findings, file, lineCount, rules) {}    // { kept, dropped: [{ finding, reason }] }
+  static screen(findings, file, lineCount, rules) {} // { kept, dropped: [{ finding, reason }] }
 }
 ```
 
@@ -89,10 +89,10 @@ export class JudgeFindings {
 ```javascript
 export const JUDGE_CONCURRENCY = 4
 export class BranchJudge {
-  constructor(callerFactoryFn) {}         // ({ systemPromptFile, schema, workDir }) => a ClaudeCaller
+  constructor(callerFactoryFn) {} // ({ systemPromptFile, schema, workDir }) => a ClaudeCaller
   // Writes judge/system-prompt.md, judge/findings.json and the log; throws naming each file it could not judge.
   async judge({ changeSet, settings, root, out, env, logFile }) {}
-  static selectFiles(files, maxFiles, isTestFn) {}  // { judged, skipped: [{ path, reason }] }
+  static selectFiles(files, maxFiles, isTestFn) {} // { judged, skipped: [{ path, reason }] }
 }
 ```
 

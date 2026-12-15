@@ -9,11 +9,11 @@ updated: 2026-12-15
 
 Three rows join the library's settings table in 04-config.md, and one switch joins the step switches, with claude as its tool.
 
-| Setting           | Type                             | Default            | Read by                                   |
-| ----------------- | -------------------------------- | ------------------ | ----------------------------------------- |
-| judgeModel        | non-empty string                 | 'claude-opus-5-5'  | each claude call's --model                |
-| judgeMaxFiles     | integer, 1 or more               | 30                 | the cap                                   |
-| judgeSkippedRules | array of strings                 | []                 | the system prompt's Checked elsewhere     |
+| Setting           | Type               | Default           | Read by                               |
+| ----------------- | ------------------ | ----------------- | ------------------------------------- |
+| judgeModel        | non-empty string   | 'claude-opus-5-5' | each claude call's --model            |
+| judgeMaxFiles     | integer, 1 or more | 30                | the cap                               |
+| judgeSkippedRules | array of strings   | []                | the system prompt's Checked elsewhere |
 
 | Switch | Steps it covers |
 | ------ | --------------- |
@@ -32,9 +32,9 @@ The library's doctor makes one check per step switch, failing when the switch's 
 - SetupFacts.read records claude's version from `claude --version` when it resolved, since it has no package.json, and the rubric folder from CODE_HEALTH_RUBRIC_DIR.
 - One row is added after page bundle:
 
-| Check  | ok when                                              | Otherwise, and the fix offered                                                      |
-| ------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| rubric | CODE_HEALTH_RUBRIC_DIR names a folder with SKILL.md  | off when the judge is off; fail: set CODE_HEALTH_RUBRIC_DIR to the skill's folder    |
+| Check  | ok when                                             | Otherwise, and the fix offered                                                    |
+| ------ | --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| rubric | CODE_HEALTH_RUBRIC_DIR names a folder with SKILL.md | off when the judge is off; fail: set CODE_HEALTH_RUBRIC_DIR to the skill's folder |
 
 A fail costs the judge step, not the run. The bin builds the judge step with `missing: tools.claude ? null : 'claude'`, so runStep records StepOutcomes.ofToolNotFound (Report) for it as for any tool. A missing rubric has no such route: BranchJudge throws naming the variable. --doctor's Tools section lists claude with its version and path; its Environment section, the rubric folder.
 
@@ -82,7 +82,7 @@ Toolbar.createStatus (Report) writes, after the generated date: the change set's
 
 PrioritiesMarkdown.render (Report) appends a Conformance section after the ranking's parts, built by describeConformance (Report, new).
 
-````markdown
+```markdown
 ## Conformance
 
 Judged by claude-opus-5-5 against rubric 3fa2c1d09b7e, on the lines this branch changed. Unscored, so the ranking above does not count them. A model judged each one: read it against the code before acting.
@@ -92,13 +92,13 @@ Judged by claude-opus-5-5 against rubric 3fa2c1d09b7e, on the lines this branch 
 - line 12: Naming: Methods. fileNames is a noun, so it reads as data. (confidence high)
 
 Not judged: src/z.ts, past the 30-file cap.
-````
+```
 
-| Judge outcome     | Section                                                       |
-| ----------------- | ------------------------------------------------------------- |
-| ran with findings | as above, files by path, findings by line                     |
-| ran, none found   | the opening paragraph, then `No findings.`                     |
-| failed or skipped | `The judge did not run: <note>.`                              |
-| off, or missing   | no section                                                    |
+| Judge outcome     | Section                                    |
+| ----------------- | ------------------------------------------ |
+| ran with findings | as above, files by path, findings by line  |
+| ran, none found   | the opening paragraph, then `No findings.` |
+| failed or skipped | `The judge did not run: <note>.`           |
+| off, or missing   | no section                                 |
 
 describeConformance reads data.inputs.judge for the outcome, data.judge for the model, hash and skipped files, and each file's findings.conformance.

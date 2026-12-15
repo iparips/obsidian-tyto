@@ -26,21 +26,21 @@ Decisions D8 to D13 are in [decisions/1-index.md](decisions/1-index.md), all set
 
 ## Behaviour Change
 
-| Concern                       | Library as designed                         | New                                                                               |
-| ----------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |
-| Arguments                     | --doctor only                               | --doctor and --base <revision>                                                         |
-| Files on the page and ranking | every file in scope                         | with --base, only those changed since the merge base, untracked ones included     |
-| Tools                         | run over the whole repo                     | unchanged: still the whole repo, only what is shown narrows (D2)                  |
-| Unknown base revision              | not applicable                              | printed, exit 1, outDir untouched                                                 |
-| Judge step                    | none                                        | with --base, judges up to 30 changed files; without, off                          |
-| Page categories               | seven                                       | eight: Conformance, after ESLint                                                  |
-| Page status line              | generated date, steps that did not run      | plus base revision, merge base and file count; model and rubric hash when judged       |
-| priorities.md                 | ranking only                                | plus a change-set line and an unscored Conformance list after the ranking (D6)    |
-| summary.txt                   | churn windows and step table                | plus a change-set line with --base                                                |
-| Settings                      | eight                                       | eleven, with judgeModel, judgeMaxFiles and judgeSkippedRules; switch judge        |
-| Setup check                   | seven checks                                | claude through the judge switch, and a rubric row, both off without --base        |
-| Exit code                     | 1 when a step that is on failed             | unchanged; a judge that cannot run is such a step, its findings never are         |
-| Build workflow, pull request  | whole-repo report                           | report against origin/main, judge signed in from CLAUDE_CODE_OAUTH_TOKEN          |
+| Concern                       | Library as designed                    | New                                                                              |
+| ----------------------------- | -------------------------------------- | -------------------------------------------------------------------------------- |
+| Arguments                     | --doctor only                          | --doctor and --base <revision>                                                   |
+| Files on the page and ranking | every file in scope                    | with --base, only those changed since the merge base, untracked ones included    |
+| Tools                         | run over the whole repo                | unchanged: still the whole repo, only what is shown narrows (D2)                 |
+| Unknown base revision         | not applicable                         | printed, exit 1, outDir untouched                                                |
+| Judge step                    | none                                   | with --base, judges up to 30 changed files; without, off                         |
+| Page categories               | seven                                  | eight: Conformance, after ESLint                                                 |
+| Page status line              | generated date, steps that did not run | plus base revision, merge base and file count; model and rubric hash when judged |
+| priorities.md                 | ranking only                           | plus a change-set line and an unscored Conformance list after the ranking (D6)   |
+| summary.txt                   | churn windows and step table           | plus a change-set line with --base                                               |
+| Settings                      | eight                                  | eleven, with judgeModel, judgeMaxFiles and judgeSkippedRules; switch judge       |
+| Setup check                   | seven checks                           | claude through the judge switch, and a rubric row, both off without --base       |
+| Exit code                     | 1 when a step that is on failed        | unchanged; a judge that cannot run is such a step, its findings never are        |
+| Build workflow, pull request  | whole-repo report                      | report against origin/main, judge signed in from CLAUDE_CODE_OAUTH_TOKEN         |
 
 ## Behaviour Sequence
 

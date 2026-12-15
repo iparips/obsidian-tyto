@@ -27,10 +27,10 @@ After the config and setup checks, before outDir is deleted, the bin calls Chang
 
 ChangeSet.read({ root, sourceRoot, baseRevision, mergeBase, isInScopeFn }) runs two commands in root:
 
-| Command                                                                                                                    | Gives                                             |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Command                                                                                                                      | Gives                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | git -c core.quotePath=false diff --no-color --no-ext-diff -M -U3 --src-prefix=a/ --dst-prefix=b/ <mergeBase> -- <sourceRoot> | every tracked change, staged or not, against the merge base |
-| git ls-files --others --exclude-standard -- <sourceRoot>                                                                    | untracked files git does not ignore               |
+| git ls-files --others --exclude-standard -- <sourceRoot>                                                                     | untracked files git does not ignore                         |
 
 The diff has no second commit, so it compares the merge base with the working tree (D5). The prefixes and flags override any diff config a developer has, so the parse sees one format.
 
@@ -53,10 +53,10 @@ ReportPageWriter.write takes `changeSet`, null without --base, and passes it to 
 
 ## Where The Base Revision Is Named
 
-| Output        | Line                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------ |
-| summary.txt   | `Change set: 4 files changed against origin/main, merge base 1a2b3c4.` after the churn windows |
-| index.html    | status line: `Generated 2026-12-15 · Against origin/main at 1a2b3c4, 4 files`        |
+| Output        | Line                                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| summary.txt   | `Change set: 4 files changed against origin/main, merge base 1a2b3c4.` after the churn windows           |
+| index.html    | status line: `Generated 2026-12-15 · Against origin/main at 1a2b3c4, 4 files`                            |
 | priorities.md | `Against origin/main at 1a2b3c4: 4 files changed. Only those files are listed.` after the generated line |
 
 The merge base shows as its first seven characters; judge/findings.json holds it whole. A run without --base prints none of these lines.

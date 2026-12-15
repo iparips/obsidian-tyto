@@ -18,11 +18,11 @@ Scenario: Tyto runs the report after the move.
 - Folder only: reports/coverage holds coverage-final.json, lcov.info and the HTML report, as today, and the page's coverage links work.
 - Folder and json reporter: reports/coverage holds coverage-final.json alone, and every coverage link on the page is dead.
 
-| Option                    | Cost                                                                        |
-| ------------------------- | --------------------------------------------------------------------------- |
-| Folder only               | Each repo lists json, and html for the links; the README says so            |
-| Folder, json and html     | Every repo's lcov and text summary are lost, Tyto's included                |
-| Read the repo's reporters | Loading Vitest's config API from the repo's install, under both runtimes    |
+| Option                    | Cost                                                                     |
+| ------------------------- | ------------------------------------------------------------------------ |
+| Folder only               | Each repo lists json, and html for the links; the README says so         |
+| Folder, json and html     | Every repo's lcov and text summary are lost, Tyto's included             |
+| Read the repo's reporters | Loading Vitest's config API from the repo's install, under both runtimes |
 
 ### D12: What does a wrong report.config.mjs do? [resolved 2026-12-15]
 
@@ -35,10 +35,10 @@ Scenario: a repo writes `outDir: 'src'` and `steps: { fallow-dupe: false }`.
 - Checked first: both lines print, nothing is deleted, and the exit is 1.
 - Checked as read: src is deleted before the typo surfaces, if it ever does.
 
-| Option         | Cost                                                     |
-| -------------- | -------------------------------------------------------- |
-| Checked first  | A validation class, and a test per kind of problem       |
-| Checked as read | Lost source on a typo; an ignored key never noticed      |
+| Option          | Cost                                                |
+| --------------- | --------------------------------------------------- |
+| Checked first   | A validation class, and a test per kind of problem  |
+| Checked as read | Lost source on a typo; an ignored key never noticed |
 
 ### D13: How many source roots? [resolved 2026-12-15]
 
@@ -51,10 +51,10 @@ Scenario: a repo keeps code in lib and tools.
 - One root: it reports lib; tools waits for a second repo that needs it.
 - Several roots: the tree gains a synthetic top node, and every page file that names the root changes.
 
-| Option       | Cost                                                     |
-| ------------ | -------------------------------------------------------- |
-| One root     | A repo with two source folders reports one               |
-| Several      | A page feature, which the requirements leave out of scope |
+| Option   | Cost                                                      |
+| -------- | --------------------------------------------------------- |
+| One root | A repo with two source folders reports one                |
+| Several  | A page feature, which the requirements leave out of scope |
 
 ## Assumptions
 

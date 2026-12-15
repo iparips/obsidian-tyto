@@ -19,10 +19,10 @@ Scenario: a repo without ESLint installed runs the report for the first time.
 - Check and stop: the same line prints, and nothing runs until ESLint is installed or switched off.
 - No check: the eslint step fails with a not-installed note, found only in the summary.
 
-| Option              | Cost                                                                        |
-| ------------------- | --------------------------------------------------------------------------- |
-| Check and continue  | Two classes and a second output mode                                        |
-| Check and stop      | One missing tool withholds the whole page                                   |
-| No check            | A first run teaches by failing; bun --bun shows as a coverage stack trace    |
+| Option             | Cost                                                                      |
+| ------------------ | ------------------------------------------------------------------------- |
+| Check and continue | Two classes and a second output mode                                      |
+| Check and stop     | One missing tool withholds the whole page                                 |
+| No check           | A first run teaches by failing; bun --bun shows as a coverage stack trace |
 
 Only the config check stops a run, since a wrong config can delete the wrong folder. A step whose dependency is missing is not started: it records failed, naming what is missing. When coverage cannot run, fallow health runs without it, as when coverage is switched off.

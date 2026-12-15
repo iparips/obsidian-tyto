@@ -73,8 +73,17 @@ The rest go into findings.json under the file's path. The prompt asks for change
   "model": "claude-opus-5-5",
   "rubricHash": "3fa2c1d09b7e",
   "judged": [
-    { "path": "src/a.ts", "findings": [
-      { "line": 12, "rule": "Naming: Methods", "reason": "fileNames is a noun, so it reads as data.", "confidence": "high" } ] }
+    {
+      "path": "src/a.ts",
+      "findings": [
+        {
+          "line": 12,
+          "rule": "Naming: Methods",
+          "reason": "fileNames is a noun, so it reads as data.",
+          "confidence": "high"
+        }
+      ]
+    }
   ],
   "skipped": [{ "path": "src/z.ts", "reason": "past the 30-file cap" }]
 }
@@ -86,15 +95,15 @@ model is the key of the first answer's modelUsage: the model the CLI says answer
 
 The report has no runtime logger; each step's log is its record. runInProcess passes the judge its log's path and appends a stack if the step throws. BranchJudge writes, in order:
 
-| Section          | What it holds                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| Run              | base revision, merge base, change-set size, the cap, each file judged, each skipped with its reason          |
-| Rubric           | CODE_HEALTH_RUBRIC_DIR, each file read with its size, the rubric hash, system-prompt.md's path          |
-| Command          | the argv, with the schema shown as its rule count, and the working directory                           |
-| Claude           | from the first init line: claude_code_version, tools, mcp_servers, plugin names, apiKeySource          |
-| One per attempt  | path, attempt, exit, seconds, context tokens, answering model, findings kept, each drop and its reason |
-| Failed attempt   | also the result text and stderr's last 20 lines                                                        |
-| Prompts          | each file's prompt as sent, after its attempts                                                         |
+| Section         | What it holds                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| Run             | base revision, merge base, change-set size, the cap, each file judged, each skipped with its reason    |
+| Rubric          | CODE_HEALTH_RUBRIC_DIR, each file read with its size, the rubric hash, system-prompt.md's path         |
+| Command         | the argv, with the schema shown as its rule count, and the working directory                           |
+| Claude          | from the first init line: claude_code_version, tools, mcp_servers, plugin names, apiKeySource          |
+| One per attempt | path, attempt, exit, seconds, context tokens, answering model, findings kept, each drop and its reason |
+| Failed attempt  | also the result text and stderr's last 20 lines                                                        |
+| Prompts         | each file's prompt as sent, after its attempts                                                         |
 
 - Context tokens are the result's input, cache-write and cache-read tokens together: the figure the agreement check compares.
 - The system prompt is not repeated: system-prompt.md beside findings.json holds what was sent.

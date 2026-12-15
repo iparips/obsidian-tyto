@@ -26,7 +26,7 @@ Every flag below was run from a scratch folder with Claude Code 2.1.347 on 2026-
 
 | Flag                      | Shuts out                                                                            |
 | ------------------------- | ------------------------------------------------------------------------------------ |
-| --safe-mode               | CLAUDE.md, user skills, installed plugins, hooks, custom commands and agents          |
+| --safe-mode               | CLAUDE.md, user skills, installed plugins, hooks, custom commands and agents         |
 | --setting-sources ''      | user, project and local settings: permission rules, auto mode's rules, env and model |
 | --strict-mcp-config       | MCP servers from every config                                                        |
 | --tools ''                | every built-in tool; the schema adds only StructuredOutput                           |
@@ -40,12 +40,12 @@ Every flag below was run from a scratch folder with Claude Code 2.1.347 on 2026-
 
 The context around a 15-character system prompt, measured by the call's input tokens, Haiku, 2026-12-15:
 
-| Run                                                 | Context tokens | What the model listed                                   |
-| --------------------------------------------------- | -------------- | ------------------------------------------------------- |
-| Repo root, --system-prompt and --tools '' alone     | 5248           | the repo's and the user's CLAUDE.md, and the rest below |
-| The same plus --safe-mode                           | 1003           | auto mode's rules from user settings, and the rest      |
-| The full set, scratch folder                        | 638            | the residue only                                        |
-| The full set, repo root                             | 627            | the residue only                                        |
+| Run                                             | Context tokens | What the model listed                                   |
+| ----------------------------------------------- | -------------- | ------------------------------------------------------- |
+| Repo root, --system-prompt and --tools '' alone | 5248           | the repo's and the user's CLAUDE.md, and the rest below |
+| The same plus --safe-mode                       | 1003           | auto mode's rules from user settings, and the rest      |
+| The full set, scratch folder                    | 638            | the residue only                                        |
+| The full set, repo root                         | 627            | the residue only                                        |
 
 The residue is an Agent SDK identity line, the signed-in account's email, and an environment block: working directory, platform, shell, OS, model and date. Nothing in it bears on the rubric, and no flag removes it under an OAuth login (D9).
 
@@ -69,15 +69,27 @@ The log records each call's context tokens: input, cache write and cache read to
 --json-schema returns the answer as the result line's structured_output, checked 2026-12-15. The schema:
 
 ```json
-{ "type": "object", "additionalProperties": false, "required": ["findings"],
-  "properties": { "findings": { "type": "array", "items": {
-    "type": "object", "additionalProperties": false,
-    "required": ["line", "rule", "reason", "confidence"],
-    "properties": {
-      "line": { "type": "integer", "minimum": 1 },
-      "rule": { "enum": ["<each rule Rubric.listRules gives>"] },
-      "reason": { "type": "string" },
-      "confidence": { "enum": ["high", "medium", "low"] } } } } } }
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["line", "rule", "reason", "confidence"],
+        "properties": {
+          "line": { "type": "integer", "minimum": 1 },
+          "rule": { "enum": ["<each rule Rubric.listRules gives>"] },
+          "reason": { "type": "string" },
+          "confidence": { "enum": ["high", "medium", "low"] }
+        }
+      }
+    }
+  }
+}
 ```
 
 The rule enum holds the rubric's headings (D10). Without it, a trial named `Naming: Start every method name with a verb`, which the skill has as a bullet, not a heading.
