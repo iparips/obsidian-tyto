@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- NoteReadOutcome's three states */
 // What reading one path of several came to.
 
 export class NoteRead {
@@ -27,3 +28,4 @@ export class NoteSkippedForLength {
 }
 
 export type NoteReadOutcome = NoteRead | NoteReadFailed | NoteSkippedForLength
+/* eslint-enable max-classes-per-file -- the union ends with the file */

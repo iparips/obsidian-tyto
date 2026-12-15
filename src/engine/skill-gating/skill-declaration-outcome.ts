@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- SkillDeclarationOutcome's two states */
 export type SkillDeclarationOutcome = SkillDeclarationSatisfied | SkillDeclarationNotSatisfied
 
 export class SkillDeclarationSatisfied {
@@ -41,3 +42,4 @@ export class SkillDeclarationNotSatisfied {
     return this.reason
   }
 }
+/* eslint-enable max-classes-per-file -- the union ends with the file */

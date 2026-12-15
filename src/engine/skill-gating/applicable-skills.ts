@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- ApplicableSkills's two states and its factory */
 import { APPLICABLE_SKILLS, ToolCall } from '../../model/providers/models/tool-call'
 
 // Two states rather than a list and a flag: an omitted argument and a declared
@@ -25,3 +26,4 @@ export class ApplicableSkillsFactory {
     return new SkillsDeclared(call.stringsArgument(APPLICABLE_SKILLS))
   }
 }
+/* eslint-enable max-classes-per-file -- the union ends with the file */

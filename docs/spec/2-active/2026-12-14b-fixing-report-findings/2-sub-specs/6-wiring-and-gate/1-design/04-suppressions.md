@@ -10,8 +10,8 @@ Every ESLint suppression this sub-spec adds, by the commit that promotes its rul
 ## Comment Forms
 
 - A finding on a declaration line, such as a constructor's max-params or a function's length: `// eslint-disable-next-line <rule> -- <reason>` on the line above.
-- A finding at line 1, max-classes-per-file: `/* eslint-disable max-classes-per-file -- <reason> */` as the file's first line.
-- A loop whose nested blocks also break max-depth: `/* eslint-disable no-restricted-syntax, max-depth -- <reason> */` above the loop and `/* eslint-enable no-restricted-syntax, max-depth */` below it, since the findings sit on several lines. A loop alone takes the next-line form.
+- A finding at line 1, max-classes-per-file: `/* eslint-disable max-classes-per-file -- <reason> */` as the file's first line, and `/* eslint-enable max-classes-per-file -- the union ends with the file */` as its last. obsidianmd's recommended config sets eslint-comments/disable-enable-pair without allowWholeFile, so a block disable needs its enable, and eslint-comments/require-description, so the enable needs a reason too. Found in G1's build; the config is left alone, since the community scan runs that plugin's rules.
+- A loop whose nested blocks also break max-depth: `/* eslint-disable no-restricted-syntax, max-depth -- <reason> */` above the loop and `/* eslint-enable no-restricted-syntax, max-depth -- <short reason> */` below it, since the findings sit on several lines. A loop alone takes the next-line form.
 - Every named rule must fire inside its comment's reach, or lint fails it as an unused directive. Lines move as the build goes, so find each site by the function named.
 
 ## G1: max-classes-per-file

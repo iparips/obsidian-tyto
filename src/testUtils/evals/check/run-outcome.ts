@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- The union and its three states read as one definition */
 import { CheckedAssertion } from './checked-assertion'
 
 export type RunOutcome = RunPassed | RunFailed | RunErrored
@@ -21,3 +22,4 @@ export class RunErrored {
   readonly kind = 'errored'
   constructor(readonly reason: string) {}
 }
+/* eslint-enable max-classes-per-file -- the union ends with the file */

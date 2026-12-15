@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- A union read as one: TargetResolution and its three states */
 import { AgentsMdChain } from '../../agents'
 import { ResolvedNote } from './resolved-note'
 
@@ -73,3 +74,4 @@ export class ResolutionFailed {
     return null
   }
 }
+/* eslint-enable max-classes-per-file -- the union ends with the file */

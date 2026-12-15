@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- HarnessToolOutcome's four states */
 import { NoteOpenedByObsidianCommand } from '../../../commands/models/note-opened-by-obsidian-command'
 import { ChoiceRequest } from '../../waiting/choice-request'
 import { ProgressLine } from '../../progress-line'
@@ -65,3 +66,4 @@ export class ObsidianCommandRan {
     readonly publishStepSummary?: ProgressLine,
   ) {}
 }
+/* eslint-enable max-classes-per-file -- the union ends with the file */

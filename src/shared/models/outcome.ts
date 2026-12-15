@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- A union and its states read together */
 export type FailureStep = 'transcription' | 'chat' | 'apply'
 
 export class Success<T> {
@@ -87,3 +88,4 @@ export class Outcomes {
     return Outcomes.failure(outcome.step, outcome.message)
   }
 }
+/* eslint-enable max-classes-per-file -- the union ends with the file */

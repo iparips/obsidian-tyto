@@ -9,6 +9,12 @@ const PACKAGES = readdirSync(`${import.meta.dirname}/src`, { withFileTypes: true
   .map((entry) => entry.name)
   .join('|')
 
+// The code-generation skill's limits, plus complexity and max-params, which are
+// chosen. Every one fails the build, for source and test code alike (D8).
+const RULES = {
+  'max-classes-per-file': ['error', 1],
+}
+
 export default [
   {
     ignores: ['node_modules/', 'main.js', 'reports/', 'scripts/code-health-report/dist/'],
@@ -90,6 +96,16 @@ export default [
         },
       ],
     },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [...TEST_FILES, 'src/**/*.d.ts'],
+    rules: RULES,
+  },
+  {
+    files: TEST_FILES,
+    ignores: ['src/**/*.d.ts'],
+    rules: RULES,
   },
   {
     // Test code is typed by its doubles rather than by the API. `vi.fn()` is

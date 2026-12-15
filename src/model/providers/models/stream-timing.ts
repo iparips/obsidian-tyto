@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- A union and its states read together */
 // When a streamed reply's chunks arrived, in ms from the request being sent.
 export type StreamTiming = NoChunkArrived | NoAnswerArrived | AnswerArrived
 
@@ -22,3 +23,4 @@ export class AnswerArrived {
     readonly lastChunkMs: number,
   ) {}
 }
+/* eslint-enable max-classes-per-file -- the union ends with the file */

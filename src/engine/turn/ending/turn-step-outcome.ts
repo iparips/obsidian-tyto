@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file -- TurnStepOutcome, its two states and their factory */
 import { Outcome } from '../../../shared/models/outcome'
 import { TurnEndingKind } from '../../../model'
 
@@ -44,3 +45,4 @@ export class TurnStepOutcomes {
     return new TurnContinues()
   }
 }
+/* eslint-enable max-classes-per-file -- the union ends with the file */
