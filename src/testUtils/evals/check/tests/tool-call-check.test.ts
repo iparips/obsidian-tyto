@@ -2,22 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { ToolCallCheck } from '../tool-call-check'
 import { CheckedAssertion } from '../checked-assertion'
 import { ToolCallExpectations } from '../../case/eval-case'
+import { aToolCallExpectations } from '../../eval-case-builder'
 import { aRecordedCall, aTurnRecord } from '../../run-record-builder'
 import { RecordedToolCall } from '../../run/run-record'
 
-const expecting = (fields: Partial<ToolCallExpectations>): ToolCallExpectations => ({
-  called: [],
-  notCalled: [],
-  before: [],
-  oneOf: [],
-  calledWith: [],
-  noEdit: false,
-  maxTurnSteps: null,
-  ...fields,
-})
-
 const check = (fields: Partial<ToolCallExpectations>, calls: RecordedToolCall[], turnSteps = 1) =>
-  ToolCallCheck.check(expecting(fields), aTurnRecord({ calls, turnSteps }))
+  ToolCallCheck.check(aToolCallExpectations(fields), aTurnRecord({ calls, turnSteps }))
 
 describe('ToolCallCheck', () => {
   it('breaks called naming a listed tool that is absent', () => {

@@ -12,16 +12,9 @@ export const aTurnRecord = (fields: Partial<TurnRecord> = {}): TurnRecord => ({
   ...fields,
 })
 
-// A run that replied and changed nothing, so a test states only what its check
-// reads. Its one turn is built from its own calls, steps, result and answers.
+// A run that replied and changed nothing, so a test states only what its check reads.
 export const aRunRecord = (fields: Partial<RunRecord> = {}): RunRecord => {
-  const { calls, turnSteps, result, answers } = fields
-  const turn = aTurnRecord({
-    ...(calls && { calls }),
-    ...(turnSteps !== undefined && { turnSteps }),
-    ...(result && { result }),
-    ...(answers && { answers }),
-  })
+  const turn = aTurnFrom(fields)
   return {
     ...turn,
     turns: [turn],
@@ -35,6 +28,15 @@ export const aRunRecord = (fields: Partial<RunRecord> = {}): RunRecord => {
     ...fields,
   }
 }
+
+// A run's one turn, built from the run's own calls, steps, result and answers.
+const aTurnFrom = ({ calls, turnSteps, result, answers }: Partial<RunRecord>): TurnRecord =>
+  aTurnRecord({
+    ...(calls && { calls }),
+    ...(turnSteps !== undefined && { turnSteps }),
+    ...(result && { result }),
+    ...(answers && { answers }),
+  })
 
 export const aRecordedCall = (
   name: string,

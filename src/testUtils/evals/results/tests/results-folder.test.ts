@@ -7,7 +7,7 @@ import { SuiteRun } from '../../suite-run/suite-run'
 import { CaseTally } from '../../report/case-tally'
 import { CheckedAssertion } from '../../check/checked-assertion'
 import { RunFailed, RunPassed } from '../../check/run-outcome'
-import { anEvalCase } from '../../eval-case-builder'
+import { aCaseExpectations, anEvalCase } from '../../eval-case-builder'
 import { aRunRecord } from '../../run-record-builder'
 import { TurnDriver } from '../../run/turn-driver'
 import { SampleVault } from '../../vault/sample-vault'
@@ -254,12 +254,7 @@ describe('ResultsFolder', () => {
         .mockResolvedValue(Outcomes.success(aTextTurn('done')))
       const evalCase = anEvalCase({
         target: 'Inbox.md',
-        expectations: {
-          vault: { note: null, changedOnly: [] },
-          toolCalls: null,
-          conversation: null,
-          turns: new Map(),
-        },
+        expectations: aCaseExpectations({ vault: { note: null, changedOnly: [] } }),
         runs: 1,
       })
       const record = await new TurnDriver(

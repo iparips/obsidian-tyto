@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CaseChecker } from '../case-checker'
 import { CheckedAssertion } from '../checked-assertion'
 import { RunErrored, RunFailed, RunPassed } from '../run-outcome'
-import { anEvalCase } from '../../eval-case-builder'
+import { aCaseExpectations, anEvalCase, aToolCallExpectations } from '../../eval-case-builder'
 import { aRecordedCall, aRunRecord, aTurnRecord } from '../../run-record-builder'
 import { TurnResult } from '../../../../engine/turn/ending/turn-result'
 import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
@@ -64,20 +64,10 @@ describe('CaseChecker', () => {
 
     it('passes keeping every held assertion from every section', () => {
       const evalCase = anEvalCase({
-        expectations: {
-          vault: null,
-          toolCalls: {
-            called: ['resolve_date'],
-            notCalled: [],
-            before: [],
-            oneOf: [],
-            calledWith: [],
-            noEdit: false,
-            maxTurnSteps: null,
-          },
+        expectations: aCaseExpectations({
+          toolCalls: aToolCallExpectations({ called: ['resolve_date'] }),
           conversation: { ending: TurnEndingKind.Replied, answer: null, reply: null },
-          turns: new Map(),
-        },
+        }),
       })
 
       expect(
