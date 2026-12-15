@@ -32,11 +32,11 @@ Never push, force-push, or merge without being asked.
 Values a skill resolves rather than hardcodes. A row here beats the same row in
 the user-level AGENTS.md, since this repo is the thing being described.
 
-| Skill       | Variable                  | Value                                                  |
-| ----------- | ------------------------- | ------------------------------------------------------ |
-| sdd         | work_dir                  | docs/spec                                              |
-| sdd         | sdd.work_lifecycle_stages | 1-upcoming, 2-active, 3-archived                       |
-| code-review | code-review.review_rules  | AGENTS.md § No Suppression Without The User's Decision |
+| Skill       | Variable                  | Value                            |
+| ----------- | ------------------------- | -------------------------------- |
+| sdd         | work_dir                  | docs/spec                        |
+| sdd         | sdd.work_lifecycle_stages | 1-upcoming, 2-active, 3-archived |
+| code-review | repo_review_rules         | AGENTS.md § Code Review          |
 
 No categories row, so a spec folder sits directly under a stage. Read a spec
 before changing behaviour it describes, and update it when the behaviour moves.
@@ -115,7 +115,15 @@ installed build still names its functions.
 - Health report: `bun run report`, into reports/
 - Branch report: `bun run report:branch`, the same narrowed to the branch's changes against origin/main, with the judge
 
-## No Suppression Without The User's Decision
+## Code Review
+
+The rules a review of a change here applies, on top of the user's code and test guidelines. A build clears them before it hands over to its review.
+
+- `bun run report:branch` on the final tree leaves reports/priorities.md listing no file. Its judge findings are a model's: one rejected against the code, with evidence, counts as cleared.
+- No suppression lands without the user's decision, per No Suppression Without The User's Decision below.
+- A fix meets the rule's intent, not only its count. A function split into parts always called together, or a body moved to a helper with one caller, works around a limit rather than fixing it.
+
+### No Suppression Without The User's Decision
 
 lint and verify fail on every ESLint, fallow and coverage finding in src. Never get a finding past them with a suppression Ilya has not approved.
 
