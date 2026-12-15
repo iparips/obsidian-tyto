@@ -52,7 +52,7 @@ A run past five minutes is cancelled through EditEngine.cancelTurn (Engine) and 
 | run                           | FakeApp, TurnDriver, the scripted user, the panel recorder, CaseRunner     |
 | provider                      | The retry and account-failure wrappers                                     |
 | check                         | One check per then section, and the vault diff                             |
-| report                        | The tally, the issue line, the console summary                             |
+| report                        | The tally, the totals line, the issue line, the console summary            |
 | spend                         | Each run's and case's tokens, calls, model time, refusals and cost         |
 | suite-run                     | Which commit, model and plugin a suite run tested, and how long it took    |
 | results                       | The results folder, the run log, results.json and the console reporter     |

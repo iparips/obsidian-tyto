@@ -1,9 +1,10 @@
 import { CaseTally } from '../report/case-tally'
+import { CaseTotals } from '../report/case-totals'
 import { GroupTitles } from '../report/group-titles'
 import { TextCut } from '../report/text-cut'
 import { ElapsedTime } from '../suite-run/elapsed-time'
-import { ModelLabel } from '../suite-run/model-label'
 import { SuiteRun } from '../suite-run/suite-run'
+import { SuiteRunLabel } from '../suite-run/suite-run-label'
 import { Seconds } from '../../../session/transcript/models/seconds'
 import { StreamMedians } from '../../../session/transcript/models/stream-medians'
 import { TokenRate } from '../../../session/transcript/models/token-rate'
@@ -24,7 +25,7 @@ export class SummaryMarkdown {
       [
         '# Eval results',
         SummaryMarkdown.describeRun(suiteRun, finishedAt),
-        SummaryMarkdown.describeTotals(tallies),
+        CaseTotals.describe(tallies),
         ...SummaryMarkdown.describeStreamTimes(tallies),
         ...SpendMarkdown.describeTotal(tallies, price),
         ...groups.map((group) => SummaryMarkdown.buildGroup(group, tallies, price)),
@@ -34,20 +35,11 @@ export class SummaryMarkdown {
   }
 
   private static describeRun(suiteRun: SuiteRun, finishedAt: Date | null): string {
-    const changes = suiteRun.uncommittedChanges ? ', with uncommitted changes' : ''
     const finished =
       finishedAt === null
         ? 'Still running'
         : `Finished after ${ElapsedTime.describe(suiteRun.startedAt, finishedAt)}`
-    return MarkdownText.escape(
-      `Commit ${suiteRun.commit}${changes}. Model ${ModelLabel.describe(suiteRun)}. Plugin ${suiteRun.pluginVersion}. ${finished}.`,
-    )
-  }
-
-  private static describeTotals(tallies: readonly CaseTally[]): string {
-    const count = (verdict: string) => tallies.filter((one) => one.getVerdict() === verdict).length
-    const everyRun = tallies.filter((one) => one.hasPassedEveryRun()).length
-    return `${count('pass')} of ${tallies.length} cases passed, ${count('fail')} failed, ${count('error')} errored. ${everyRun} passed every run.`
+    return MarkdownText.escape(`${SuiteRunLabel.describe(suiteRun)} ${finished}.`)
   }
 
   // Every call of every run, errored ones included, since an errored run's calls
