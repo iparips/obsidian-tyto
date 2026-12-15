@@ -9,6 +9,8 @@ export interface GitFacts {
 
 export type RunGitFn = (args: readonly string[]) => string
 
+// Tests pass a scripted git, and Actions sets GITHUB_SHA, so only a laptop run shells out.
+/* v8 ignore next */
 const runGit: RunGitFn = (args) => execFileSync('git', args, { encoding: 'utf8' })
 
 // The commit a run tested. Actions names it in GITHUB_SHA and checks out a

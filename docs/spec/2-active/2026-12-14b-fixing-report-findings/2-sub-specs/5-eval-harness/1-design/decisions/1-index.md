@@ -5,7 +5,7 @@ updated: 2026-12-15
 
 # Decisions: Eval Harness
 
-Requirements decisions are the parent's, D1 to D17. Each decision here asks whether a finding is reshaped, tested or suppressed with a reason. All nine are open and none blocks the build: one the user leaves unanswered when the build starts takes its recommendation, recorded as taken by default.
+Requirements decisions are the parent's, D1 to D17. Each decision here asks whether a finding is reshaped, tested or suppressed with a reason. None blocks the build: one the user leaves unanswered when the build reaches it takes its recommendation, recorded as taken by default. D5-1 to D5-7 are open; D5-8 and D5-9 were taken by default in C2.
 
 All nine still apply with the harness measured as source: the 120-line file limit changed only turn-driver.ts, which RunSession fixes.
 

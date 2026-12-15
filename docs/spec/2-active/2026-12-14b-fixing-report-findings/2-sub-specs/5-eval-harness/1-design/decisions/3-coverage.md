@@ -9,7 +9,7 @@ Each asks whether a line no unit test runs gets a test, or a v8 ignore comment s
 
 ## Decisions
 
-### D5-8: Is node-window.ts left out of coverage? [open]
+### D5-8: Is node-window.ts left out of coverage? [taken by default: ignore]
 
 node-window.ts is one line that gives Node a window global, since OpenedNoteWait (Engine) times through window. vite.evals.config.mts runs it as a setup file before the eval suite. The unit suite runs in happy-dom, which has a window, and never loads it: 0% line coverage.
 
@@ -25,7 +25,9 @@ Scenario: the user reads reports/priorities.md after this build.
 
 Recommend ignoring: the Evals workflow fails at once if the line breaks, which no unit test would add to.
 
-### D5-9: Is GitState's real git call left out of coverage? [open]
+Unanswered when C2 was built, so it took the recommendation: a v8 ignore file comment, and the file leaves coverage.
+
+### D5-9: Is GitState's real git call left out of coverage? [taken by default: ignore]
 
 GitState.read (Evals) names the commit a suite run tested. In Actions it reads GITHUB_SHA; on a laptop it calls runGit, which runs git rev-parse and git status through execFileSync. Its tests pass a scripted git, so runGit itself never runs, and in CI the evals never reach it either.
 
@@ -40,3 +42,5 @@ Scenario: someone runs the evals on a laptop and the results folder is named for
 | Real-git test | A process per test run; fails in any copy of the source without .git |
 
 Recommend ignoring: the arguments are already tested, and the line holds no logic of its own.
+
+Unanswered when C2 was built, so it took the recommendation: a v8 ignore next comment above runGit.

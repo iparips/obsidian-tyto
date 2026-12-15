@@ -45,6 +45,18 @@ describe('ConsoleReporter', () => {
     })
   })
 
+  describe('reportCase and reportSuite', () => {
+    it('print nothing when a case and the suite end', () => {
+      const printFn = vi.fn()
+      const reporter = new ConsoleReporter(SUITE_RUN, printFn)
+
+      reporter.reportCase()
+      reporter.reportSuite()
+
+      expect(printFn).not.toHaveBeenCalled()
+    })
+  })
+
   describe('getResultsPath', () => {
     it('has no path, since nothing is written', () => {
       expect(new ConsoleReporter(SUITE_RUN).getResultsPath()).toBeNull()
