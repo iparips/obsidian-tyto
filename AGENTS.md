@@ -32,10 +32,11 @@ Never push, force-push, or merge without being asked.
 Values a skill resolves rather than hardcodes. A row here beats the same row in
 the user-level AGENTS.md, since this repo is the thing being described.
 
-| Skill | Variable                  | Value                            |
-| ----- | ------------------------- | -------------------------------- |
-| sdd   | work_dir                  | docs/spec                        |
-| sdd   | sdd.work_lifecycle_stages | 1-upcoming, 2-active, 3-archived |
+| Skill       | Variable                  | Value                                                  |
+| ----------- | ------------------------- | ------------------------------------------------------ |
+| sdd         | work_dir                  | docs/spec                                              |
+| sdd         | sdd.work_lifecycle_stages | 1-upcoming, 2-active, 3-archived                       |
+| code-review | code-review.review_rules  | AGENTS.md § No Suppression Without The User's Decision |
 
 No categories row, so a spec folder sits directly under a stage. Read a spec
 before changing behaviour it describes, and update it when the behaviour moves.
@@ -108,6 +109,11 @@ installed build still names its functions.
   commit separate from the change you were making.
 - It writes main.js at the repo root. That file is generated, not source.
 
+## Review Tooling
+
+- Gate: `bun run verify`, which a build passes before it is handed to its review
+- Health report: `bun run report`, into reports/
+
 ## No Suppression Without The User's Decision
 
 lint and verify fail on every ESLint, fallow and coverage finding in src. Never get a finding past them with a suppression Ilya has not approved.
@@ -115,7 +121,7 @@ lint and verify fail on every ESLint, fallow and coverage finding in src. Never 
 - A suppression is any of: an eslint-disable comment, a fallow-ignore comment, a v8 ignore comment, or a config change that raises a limit, turns a rule off or excludes a file.
 - Fix the finding instead. Where no genuine fix exists, stop and ask, or record a decision in the spec's decisions file and leave it open.
 - A suppression lands only where a decision Ilya answered explicitly names its site. A decision taken by default does not count.
-- The comment states the reason that decision gives, and the self-review lists every suppression the branch adds against its decision.
+- The comment states the reason that decision gives, and the build review lists every suppression the branch adds against its decision.
 
 ## Evals
 
