@@ -60,27 +60,36 @@ sequenceDiagram
     else "New"
         User->>Bin: run
         Note over Bin: config and setup check as designed, judge rows included
-        Bin->>Set: resolveMergeBase
+        rect rgba(46, 160, 67, 0.35)
+            Bin->>Set: resolveMergeBase
+        end
         alt "Unknown revision"
-            Set-->>Bin: null
+            rect rgba(46, 160, 67, 0.35)
+                Set-->>Bin: null
+            end
             Note over Bin: prints the problem, exits 1, deletes nothing
         else "Merge base found"
-            Set-->>Bin: merge base
-            Bin->>Set: read
-            Set-->>Bin: changed files in scope
-            Note over Bin: deletes outDir, runs the tool steps over the whole repo
-            Bin->>Judge: judge
-            loop "each file under the cap, first alone, then four at a time"
-                Judge->>Claude: ask
-                Claude-->>Judge: answer or failure
-                Note over Judge: one retry, then keeps findings on changed lines only
+            rect rgba(46, 160, 67, 0.35)
+                Set-->>Bin: merge base
+                Bin->>Set: read
+                Set-->>Bin: changed files in scope
             end
-            Judge-->>Bin: done, or throws naming the files it could not judge
+            Note over Bin: deletes outDir, runs the tool steps over the whole repo
+            rect rgba(46, 160, 67, 0.35)
+                Bin->>Judge: judge
+                loop "each file under the cap, first alone, then four at a time"
+                    Judge->>Claude: ask
+                    Claude-->>Judge: answer or failure
+                    Note over Judge: one retry, then keeps findings on changed lines only
+                end
+                Judge-->>Bin: done, or throws naming the files it could not judge
+            end
             Bin->>Writer: write with the change set
             Note over Writer: scope narrowed to the change set, Conformance read from judge/findings.json
         end
     end
 ```
+Green: calls the change adds.
 
 ## Where The Library Leaves No Seam
 
