@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { ChangeCounts } from './change-counts.mjs'
+import { FindingWeights } from './finding-weights.mjs'
 import { PageData } from './page-data.mjs'
 import { PageHtml } from './page-html.mjs'
 import { PrioritiesMarkdown } from './priorities-markdown.mjs'
@@ -13,6 +14,9 @@ export class ReportPageWriter {
     const changes = ChangeCounts.read(dates, config.sourceRoot, root)
     const data = PageData.build(inputs, changes, root, dates)
     writeFileSync(resolve(root, out, 'index.html'), PageHtml.build(data))
-    writeFileSync(resolve(root, out, 'priorities.md'), PrioritiesMarkdown.render(data))
+    writeFileSync(
+      resolve(root, out, 'priorities.md'),
+      PrioritiesMarkdown.render(data, new FindingWeights(config.eslintRuleWeights)),
+    )
   }
 }

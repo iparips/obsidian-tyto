@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FindingWeights } from '../finding-weights.mjs'
 import { PrioritiesMarkdown } from '../priorities-markdown.mjs'
 
 const ran = { ran: true }
@@ -24,6 +25,25 @@ const render = (files, inputs = allRan) =>
 
 describe('PrioritiesMarkdown', () => {
   describe('render', () => {
+    it('renders the generated line naming code-health-report', () => {
+      expect(render([])).toContain('Generated 2026-12-14 by code-health-report.')
+    })
+
+    it('renders no line about describe callbacks', () => {
+      expect(render([])).not.toContain('describe callbacks')
+    })
+
+    it('renders the score line with each configured rule weight', () => {
+      const markdown = PrioritiesMarkdown.render(
+        { generatedOn: '2026-12-14', inputs: allRan, files: [] },
+        new FindingWeights({ 'no-restricted-syntax': 3 }),
+      )
+
+      expect(markdown).toContain(
+        '- Score: the sum of finding weights (security 100, complexity 50, duplication 20, coverage 30, eslint 10, unused 5, untested function 5, ESLint rule no-restricted-syntax 3), times',
+      )
+    })
+
     it('names an input that did not run', () => {
       const markdown = render([], { ...allRan, eslint: { ran: false } })
 

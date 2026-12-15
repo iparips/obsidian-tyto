@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FindingWeights } from '../finding-weights.mjs'
 import { PriorityRanking } from '../priority-ranking.mjs'
 
 const aFinding = (line, group = 'max-lines') => ({ line, title: group, message: 'm', group })
@@ -15,6 +16,21 @@ const rankPaths = (files) => PriorityRanking.rank(files).map((entry) => entry.fi
 
 describe('PriorityRanking', () => {
   describe('rank', () => {
+    it('ranks a file whose only finding is an ESLint rule weighted 3 below a file with one unweighted ESLint finding', () => {
+      const files = [
+        aFile({ path: 'src/a.ts', findings: { eslint: [aFinding(1, 'no-restricted-syntax')] } }),
+        aFile({ path: 'src/b.ts', findings: { eslint: [aFinding(1, 'max-params')] } }),
+      ]
+      const weights = new FindingWeights({ 'no-restricted-syntax': 3 })
+
+      const ranked = PriorityRanking.rank(files, false, weights)
+
+      expect(ranked.map((entry) => [entry.file.path, entry.score])).toEqual([
+        ['src/b.ts', 10],
+        ['src/a.ts', 3],
+      ])
+    })
+
     it('ranks only test files when asked for them', () => {
       const files = [
         aFile({ path: 'src/a.ts', findings: { eslint: [aFinding(1)] } }),
@@ -90,15 +106,6 @@ describe('PriorityRanking', () => {
       }
 
       expect(PriorityRanking.score(file).score).toBe(5)
-    })
-
-    it('weighs a naming or loop rule below a shape rule', () => {
-      const file = aFile({
-        path: 'src/a.ts',
-        findings: { eslint: [aFinding(1, '@typescript-eslint/naming-convention')] },
-      })
-
-      expect(PriorityRanking.score(file).score).toBe(3)
     })
 
     it('lists findings heaviest category first, then by line', () => {

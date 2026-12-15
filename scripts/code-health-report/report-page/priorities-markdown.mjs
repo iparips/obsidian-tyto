@@ -1,5 +1,6 @@
 import { PriorityFileMarkdown } from './priority-file-markdown.mjs'
-import { LIGHT_FINDINGS, PRIORITIES, PriorityRanking, WEIGHTS } from './priority-ranking.mjs'
+import { FindingWeights, WEIGHTS } from './finding-weights.mjs'
+import { PRIORITIES, PriorityRanking } from './priority-ranking.mjs'
 
 const INPUTS = {
   complexity: 'fallow-health',
@@ -10,21 +11,25 @@ const INPUTS = {
   eslint: 'eslint',
 }
 
-// reports/priorities.md: the files to fix first, source code then test code, for a person or
+// priorities.md: the files to fix first, source code then test code, for a person or
 // an agent to work down.
 export class PrioritiesMarkdown {
-  static render(data) {
+  static render(data, weights = new FindingWeights({})) {
     const parts = [
-      { title: 'Source Code', prefix: '', ranked: PriorityRanking.rank(data.files) },
-      { title: 'Test Code', prefix: 'T', ranked: PriorityRanking.rank(data.files, true) },
+      {
+        title: 'Source Code',
+        prefix: '',
+        ranked: PriorityRanking.rank(data.files, false, weights),
+      },
+      { title: 'Test Code', prefix: 'T', ranked: PriorityRanking.rank(data.files, true, weights) },
     ]
     return [
       '# Code Health Priorities',
       '',
-      `Generated ${data.generatedOn} by bun run report.`,
+      `Generated ${data.generatedOn} by code-health-report.`,
       '',
       ...PrioritiesMarkdown.describeMissing(data),
-      ...PrioritiesMarkdown.describeUsage(),
+      ...PrioritiesMarkdown.describeUsage(weights),
       ...PrioritiesMarkdown.describeTotals(parts),
       ...parts.flatMap((part) => PrioritiesMarkdown.describePart(part)),
     ].join('\n')
@@ -38,24 +43,17 @@ export class PrioritiesMarkdown {
     return [`Did not run, so missing from the ranking: ${names}.`, '']
   }
 
-  static describeUsage() {
+  static describeUsage(weights) {
     return [
       '## How To Use It',
       '',
       '- Source code comes first, then test code, each ranked highest score first into three priority sections. Take files from Priority 1 first; each lists its findings, worst first, with the line to start at.',
-      '- Test files carry no coverage findings: tests produce coverage rather than receive it. The ESLint function-length limit skips describe callbacks, which only group tests, and holds every it, hook and helper.',
-      '- Fix a file whole, then run bun run report again: the ranking moves as files improve.',
-      '- reports/index.html shows the same findings on a map, with coverage and history.',
-      `- Score: the sum of finding weights (${PrioritiesMarkdown.describeWeights()}), times 1 plus a tenth of the file's commits in the last quarter.`,
+      '- Test files carry no coverage findings: tests produce coverage rather than receive it.',
+      '- Fix a file whole, then run the report again: the ranking moves as files improve.',
+      '- index.html, beside this file, shows the same findings on a map, with coverage and history.',
+      `- Score: the sum of finding weights (${weights.describe()}), times 1 plus a tenth of the file's commits in the last quarter.`,
       '',
     ]
-  }
-
-  static describeWeights() {
-    return Object.entries(WEIGHTS)
-      .map(([category, weight]) => `${category} ${weight}`)
-      .concat(LIGHT_FINDINGS.map(({ label, weight }) => `${label} ${weight}`))
-      .join(', ')
   }
 
   static describeTotals(parts) {
