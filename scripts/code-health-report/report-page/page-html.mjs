@@ -1,20 +1,18 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PAGE = join(dirname(fileURLToPath(import.meta.url)), 'page')
+const REPORT_PAGE = dirname(fileURLToPath(import.meta.url))
+const PAGE = join(REPORT_PAGE, 'page')
+const PAGE_BUNDLE = join(REPORT_PAGE, '..', 'dist', 'page.js')
 
 // The page as one file that opens from disk: the bundle, stylesheet and data all inlined.
 export class PageHtml {
-  // Bun.build returns the bundle in memory when given no outdir, so nothing lands beside the page.
-  static async build(data) {
-    const result = await globalThis.Bun.build({
-      entrypoints: [join(PAGE, 'main.mjs')],
-      format: 'iife',
-      target: 'browser',
-    })
-    if (!result.success) throw new AggregateError(result.logs, 'Bun.build failed for the page')
-    const script = await result.outputs[0].text()
+  // The package's build script writes the bundle, so the report runs under Node as well as Bun.
+  static build(data, bundleFile = PAGE_BUNDLE) {
+    if (!existsSync(bundleFile))
+      throw new Error("dist/page.js is missing: run the package's build script first")
+    const script = readFileSync(bundleFile, 'utf8')
     const css = readFileSync(join(PAGE, 'page.css'), 'utf8')
     return PageHtml.render(PageHtml.escapeScript(css), PageHtml.escapeScript(script), data)
   }

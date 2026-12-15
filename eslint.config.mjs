@@ -11,7 +11,7 @@ const PACKAGES = readdirSync(`${import.meta.dirname}/src`, { withFileTypes: true
 
 export default [
   {
-    ignores: ['node_modules/', 'main.js', 'reports/'],
+    ignores: ['node_modules/', 'main.js', 'reports/', 'scripts/code-health-report/dist/'],
   },
   ...obsidianmd.configs.recommended,
   {

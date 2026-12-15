@@ -12,7 +12,7 @@ export class ReportPageWriter {
     const inputs = ReportInputs.read({ outcomes, windows, out, root, config })
     const changes = ChangeCounts.read(dates)
     const data = PageData.build(inputs, changes, root, dates)
-    writeFileSync(resolve(root, out, 'index.html'), await PageHtml.build(data))
+    writeFileSync(resolve(root, out, 'index.html'), PageHtml.build(data))
     writeFileSync(resolve(root, out, 'priorities.md'), PrioritiesMarkdown.render(data))
   }
 }

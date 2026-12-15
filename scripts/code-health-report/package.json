@@ -15,6 +15,10 @@
     "dist",
     "README.md"
   ],
+  "scripts": {
+    "build": "bun build report-page/page/main.mjs --format iife --target browser --outfile dist/page.js",
+    "prepack": "bun run build"
+  },
   "engines": {
     "node": ">=22"
   },

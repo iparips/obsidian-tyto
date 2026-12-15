@@ -19,7 +19,7 @@
     "format": "prettier --write . --log-level warn",
     "test": "vitest run --reporter=verbose --no-watch",
     "evals": "bun scripts/evals.mjs",
-    "report": "bun scripts/code-health-report/bin/code-health-report.mjs"
+    "report": "bun run --cwd scripts/code-health-report build && bun scripts/code-health-report/bin/code-health-report.mjs"
   },
   "keywords": [],
   "author": "Ilya Paripsa",

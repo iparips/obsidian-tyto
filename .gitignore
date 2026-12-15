@@ -21,6 +21,7 @@ coverage
 
 # Code health report output, rewritten by every bun run report.
 reports/
+scripts/code-health-report/dist/
 .fallow/
 
 # logs
