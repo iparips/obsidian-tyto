@@ -12,10 +12,10 @@ const stateRepository = new PageStateRepository({
   hatchBy: null,
   window: 'month',
   scope: 'source',
-  selected: 'src',
-  zoom: 'src',
+  selected: data.sourceRoot,
+  zoom: data.sourceRoot,
   sortByValue: false,
-  expanded: new Set(['src']),
+  expanded: new Set([data.sourceRoot]),
 })
 UrlState.mount(data, stateRepository)
 const panes = [

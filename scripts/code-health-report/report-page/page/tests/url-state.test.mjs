@@ -4,6 +4,7 @@ import { UrlState } from '../url-state.mjs'
 const data = {
   categories: [{ id: 'complexity' }, { id: 'changes' }],
   windows: [{ name: 'month' }, { name: 'year' }],
+  sourceRoot: 'src',
 }
 
 describe('UrlState', () => {
@@ -33,6 +34,10 @@ describe('UrlState', () => {
       const search = '?colourBy=speed&hatchBy=x&window=decade&scope=maybe'
 
       expect(UrlState.read(search, data)).toEqual({ choices: {}, path: 'src' })
+    })
+
+    it('reads the path as lib for an address with no path, for page data rooted at lib', () => {
+      expect(UrlState.read('', { ...data, sourceRoot: 'lib' }).path).toBe('lib')
     })
   })
 

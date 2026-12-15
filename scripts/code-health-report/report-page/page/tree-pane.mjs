@@ -11,7 +11,7 @@ export class TreePane {
   }
 
   static createRows(data, state, stateRepository) {
-    const root = FolderTree.build(data.files, state.scope)
+    const root = FolderTree.build(data.files, state.scope, data.sourceRoot)
     const category = data.categories.find((entry) => entry.id === state.colourBy)
     const view = { state, category, stateRepository }
     const sort = Dom.create('button', {

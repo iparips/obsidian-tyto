@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { DEFAULT_SETTINGS } from '../../runner/report-config.mjs'
 import { ReportInputs } from '../report-inputs.mjs'
 
 const INPUT_FILES = [
@@ -23,7 +24,7 @@ const STEPS = [
   'eslint',
 ]
 const ran = { ran: true, outcome: 'ran', note: '' }
-const config = { testFiles: [] }
+const config = { ...DEFAULT_SETTINGS, testFiles: [] }
 
 describe('ReportInputs', () => {
   describe('read', () => {
@@ -55,6 +56,7 @@ describe('ReportInputs', () => {
 
       expect(inputs).toEqual({
         scope: [],
+        sourceRoot: 'src',
         coverage: { file: 'coverage/coverage-final.json' },
         health: { file: 'fallow/health.json' },
         dupes: { file: 'fallow/dupes.json' },
@@ -87,7 +89,7 @@ describe('ReportInputs', () => {
     it('marks the scope file a config test glob matches as a test', () => {
       mkdirSync(join(root, 'src/alpha/spec'), { recursive: true })
       writeFileSync(join(root, 'src/alpha/spec/one.spec.ts'), 'a')
-      const testConfig = { testFiles: ['src/**/spec/**'] }
+      const testConfig = { ...config, testFiles: ['src/**/spec/**'] }
 
       const inputs = ReportInputs.read({
         outcomes: new Map(),
@@ -98,6 +100,20 @@ describe('ReportInputs', () => {
       })
 
       expect(inputs.scope).toEqual([{ path: 'src/alpha/spec/one.spec.ts', lines: 1, isTest: true }])
+    })
+
+    it("returns the config's sourceRoot beside the scope", () => {
+      mkdirSync(join(root, 'lib'))
+
+      const inputs = ReportInputs.read({
+        outcomes: new Map(),
+        windows: [],
+        out: 'reports',
+        root,
+        config: { ...config, sourceRoot: 'lib' },
+      })
+
+      expect(inputs.sourceRoot).toBe('lib')
     })
   })
 })

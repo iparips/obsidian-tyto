@@ -8,11 +8,11 @@ export const SCOPES = {
   all: () => true,
 }
 
-// src's folders and files, rebuilt when the report scope changes, so every sum and the map's
+// The source root's folders and files, rebuilt when the report scope changes, so every sum and the map's
 // layout see the same files. A file's size is its lines, minimum 1, so an empty file still shows.
 export class FolderTree {
-  static build(files, scope) {
-    return FolderTree.buildFolder('src', files.filter(SCOPES[scope]))
+  static build(files, scope, sourceRoot) {
+    return FolderTree.buildFolder(sourceRoot, files.filter(SCOPES[scope]))
   }
 
   static buildFolder(path, files) {

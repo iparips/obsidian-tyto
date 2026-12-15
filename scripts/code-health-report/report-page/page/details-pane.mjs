@@ -15,7 +15,7 @@ export class DetailsPane {
   }
 
   static createContent(data, state, stateRepository) {
-    const root = FolderTree.build(data.files, state.scope)
+    const root = FolderTree.build(data.files, state.scope, data.sourceRoot)
     const node = FolderTree.find(root, state.selected) ?? root
     const ids = [...new Set([state.colourBy, state.hatchBy].filter(Boolean))]
     const files = FolderTree.listFiles(node)

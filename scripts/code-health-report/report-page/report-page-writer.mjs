@@ -10,7 +10,7 @@ import { ReportInputs } from './report-inputs.mjs'
 export class ReportPageWriter {
   static async write({ outcomes, dates, windows, out, root, config }) {
     const inputs = ReportInputs.read({ outcomes, windows, out, root, config })
-    const changes = ChangeCounts.read(dates)
+    const changes = ChangeCounts.read(dates, config.sourceRoot, root)
     const data = PageData.build(inputs, changes, root, dates)
     writeFileSync(resolve(root, out, 'index.html'), PageHtml.build(data))
     writeFileSync(resolve(root, out, 'priorities.md'), PrioritiesMarkdown.render(data))

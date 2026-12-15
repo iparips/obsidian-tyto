@@ -33,7 +33,7 @@ export class UrlState {
       scope: pick('scope', Object.keys(SCOPES)),
     }
     const defined = Object.entries(choices).filter(([, value]) => value !== undefined)
-    return { choices: Object.fromEntries(defined), path: params.get('path') ?? 'src' }
+    return { choices: Object.fromEntries(defined), path: params.get('path') ?? data.sourceRoot }
   }
 
   // Slashes stay literal so the path reads, and edits, as it does in the tree.
@@ -50,7 +50,11 @@ export class UrlState {
 
   // A path the tree lacks moves up to the nearest folder it has; a file zooms to its folder.
   static restore({ choices, path }, data, stateRepository) {
-    const root = FolderTree.build(data.files, choices.scope ?? stateRepository.get().scope)
+    const root = FolderTree.build(
+      data.files,
+      choices.scope ?? stateRepository.get().scope,
+      data.sourceRoot,
+    )
     const selected = Toolbar.findNearest(root, path)
     const zoom = Toolbar.findNearest(root, selected, true)
     stateRepository.update({ ...choices, zoom })

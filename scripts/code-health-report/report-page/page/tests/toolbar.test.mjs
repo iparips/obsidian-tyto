@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest'
+import { FolderTree } from '../folder-tree.mjs'
+import { Toolbar } from '../toolbar.mjs'
+import { aFileEntry } from './page-fixtures.mjs'
+
+describe('Toolbar', () => {
+  describe('findNearest', () => {
+    const root = FolderTree.build([aFileEntry({ path: 'lib/alpha/one.ts' })], 'all', 'lib')
+
+    it('returns a path in the tree', () => {
+      expect(Toolbar.findNearest(root, 'lib/alpha/one.ts')).toBe('lib/alpha/one.ts')
+    })
+
+    it('returns its folder for a file asked for with folderOnly', () => {
+      expect(Toolbar.findNearest(root, 'lib/alpha/one.ts', true)).toBe('lib/alpha')
+    })
+
+    it('climbs to lib for a path missing from a tree rooted at lib', () => {
+      expect(Toolbar.findNearest(root, 'lib/beta/two.ts')).toBe('lib')
+    })
+  })
+})

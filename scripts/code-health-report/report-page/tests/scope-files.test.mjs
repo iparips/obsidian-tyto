@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { DEFAULT_SETTINGS } from '../../runner/report-config.mjs'
 import { ScopeFiles } from '../scope-files.mjs'
 
 describe('ScopeFiles', () => {
@@ -12,6 +13,8 @@ describe('ScopeFiles', () => {
       mkdirSync(dirname(join(root, path)), { recursive: true })
       writeFileSync(join(root, path), text)
     }
+
+    const config = (fields) => ({ ...DEFAULT_SETTINGS, testFiles: [], ...fields })
 
     beforeEach(() => {
       root = mkdtempSync(join(tmpdir(), 'scope-files-'))
@@ -26,7 +29,7 @@ describe('ScopeFiles', () => {
       writeFile('src/alpha/two.tsx', 'a')
       writeFile('src/alpha/types.d.ts', 'a')
 
-      const paths = ScopeFiles.list(root, []).map((file) => file.path)
+      const paths = ScopeFiles.list(root, config()).map((file) => file.path)
 
       expect(paths).toEqual(['src/alpha/one.ts', 'src/alpha/two.tsx'])
     })
@@ -34,14 +37,16 @@ describe('ScopeFiles', () => {
     it('counts non-blank lines', () => {
       writeFile('src/one.ts', 'a\n\n  \nb\n')
 
-      expect(ScopeFiles.list(root, [])).toEqual([{ path: 'src/one.ts', lines: 2, isTest: false }])
+      expect(ScopeFiles.list(root, config())).toEqual([
+        { path: 'src/one.ts', lines: 2, isTest: false },
+      ])
     })
 
     it('marks a file the test globs match as a test, and one they miss as not', () => {
       writeFile('src/alpha/one.ts', 'a')
       writeFile('src/alpha/spec/one.spec.ts', 'a')
 
-      expect(ScopeFiles.list(root, ['src/**/spec/**'])).toEqual([
+      expect(ScopeFiles.list(root, config({ testFiles: ['src/**/spec/**'] }))).toEqual([
         { path: 'src/alpha/one.ts', lines: 1, isTest: false },
         { path: 'src/alpha/spec/one.spec.ts', lines: 1, isTest: true },
       ])
@@ -50,7 +55,27 @@ describe('ScopeFiles', () => {
     it('leaves out other file types, such as a .txt fixture', () => {
       writeFile('src/alpha/fixture.txt', 'a')
 
-      expect(ScopeFiles.list(root, [])).toEqual([])
+      expect(ScopeFiles.list(root, config())).toEqual([])
+    })
+
+    it('lists files under a source root other than src with repo-relative paths, and nothing under src', () => {
+      writeFile('lib/alpha/one.ts', 'a')
+      writeFile('src/two.ts', 'a')
+
+      const paths = ScopeFiles.list(root, config({ sourceRoot: 'lib' })).map((file) => file.path)
+
+      expect(paths).toEqual(['lib/alpha/one.ts'])
+    })
+
+    it('lists an .mjs file and leaves .ts out when sourceFiles names .mjs', () => {
+      writeFile('src/one.mjs', 'a')
+      writeFile('src/two.ts', 'a')
+
+      const paths = ScopeFiles.list(root, config({ sourceFiles: ['**/*.mjs'] })).map(
+        (file) => file.path,
+      )
+
+      expect(paths).toEqual(['src/one.mjs'])
     })
   })
 

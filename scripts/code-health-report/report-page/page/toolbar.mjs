@@ -82,7 +82,7 @@ export class Toolbar {
 
   // A test file or folder that drops out moves the selection and zoom up to the nearest one left.
   static setScope(data, stateRepository, scope) {
-    const root = FolderTree.build(data.files, scope)
+    const root = FolderTree.build(data.files, scope, data.sourceRoot)
     const { selected, zoom } = stateRepository.get()
     stateRepository.update({
       scope,
@@ -94,8 +94,8 @@ export class Toolbar {
   static findNearest(root, path, folderOnly = false) {
     const node = FolderTree.find(root, path)
     if (node && (!folderOnly || FolderTree.isFolder(node))) return path
-    return path === 'src'
-      ? 'src'
+    return path === root.path
+      ? root.path
       : Toolbar.findNearest(root, path.split('/').slice(0, -1).join('/'), folderOnly)
   }
 

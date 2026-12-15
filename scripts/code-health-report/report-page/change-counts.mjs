@@ -2,13 +2,16 @@ import { spawnSync } from 'node:child_process'
 
 // Commits per file in each window, run without --follow, so a file counts under its current path only.
 export class ChangeCounts {
-  static read(dates) {
+  static read(dates, sourceRoot, root) {
     return Object.fromEntries(
-      Object.entries(dates).map(([window, since]) => [window, ChangeCounts.readWindow(since)]),
+      Object.entries(dates).map(([window, since]) => [
+        window,
+        ChangeCounts.readWindow(since, sourceRoot, root),
+      ]),
     )
   }
 
-  static readWindow(since) {
+  static readWindow(since, sourceRoot, root) {
     const log = spawnSync(
       'git',
       [
@@ -20,9 +23,9 @@ export class ChangeCounts {
         '--format=',
         '--name-only',
         '--',
-        'src',
+        sourceRoot,
       ],
-      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+      { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
     )
     return log.status === 0 ? ChangeCounts.parse(log.stdout) : null
   }

@@ -18,7 +18,7 @@ const describeElement = (element) => ({
   text: element.textContent,
 })
 const drawCategory = (files, rankedCategory = COMPLEXITY) => {
-  const root = FolderTree.build(files, 'all')
+  const root = FolderTree.build(files, 'all', 'src')
   return DetailsPane.createCategory(rankedCategory, root, FolderTree.listFiles(root), view)
 }
 const drawEntry = (file, rankedCategory) =>

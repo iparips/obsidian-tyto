@@ -51,6 +51,10 @@ const fileOf = (data, path) => data.files.find((file) => file.path === path)
 
 describe('PageData', () => {
   describe('build', () => {
+    it("carries the inputs' sourceRoot into the page data", () => {
+      expect(build(anyInputs({ sourceRoot: 'lib' })).sourceRoot).toBe('lib')
+    })
+
     describe('when every input ran', () => {
       it('lists the two src files and not scripts/x.mjs', () => {
         expect(build().files.map((file) => file.path)).toEqual([SOURCE, TEST])

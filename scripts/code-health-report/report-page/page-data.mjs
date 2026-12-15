@@ -16,6 +16,7 @@ export class PageData {
     return {
       generatedOn: new Date().toLocaleDateString('sv-SE'),
       windows: Object.entries(dates).map(([name, since]) => ({ name, since })),
+      sourceRoot: inputs.sourceRoot,
       inputs: { ...inputs.statuses, ...PageData.getChangeStatuses(changes) },
       categories: CATEGORIES,
       files: inputs.scope.map((file) => PageData.buildFile(file, sources, root)),

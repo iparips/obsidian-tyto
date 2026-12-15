@@ -33,7 +33,8 @@ export class ReportInputs {
     )
     const steps = [...Object.values(INPUT_STEPS), ...windows.map((w) => `fallow-hotspots-${w}`)]
     return {
-      scope: ScopeFiles.list(root, config.testFiles),
+      scope: ScopeFiles.list(root, config),
+      sourceRoot: config.sourceRoot,
       ...single,
       hotspots,
       statuses: Object.fromEntries(

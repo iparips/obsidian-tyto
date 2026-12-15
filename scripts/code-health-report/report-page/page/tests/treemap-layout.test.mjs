@@ -11,6 +11,7 @@ const treeOf = (...lines) =>
   FolderTree.build(
     lines.map((count, index) => aFileEntry({ path: `src/f${index}.ts`, lines: count })),
     'source',
+    'src',
   )
 const filesOf = (boxes) => boxes.filter((box) => !box.isFolder)
 const isInside = (box, rect) =>
@@ -47,7 +48,7 @@ describe('TreemapLayout', () => {
         aFileEntry({ path: 'src/a/two.ts', lines: 15 }),
         aFileEntry({ path: 'src/three.ts', lines: 20 }),
       ]
-      const boxes = TreemapLayout.layOut(FolderTree.build(files, 'source'), RECT)
+      const boxes = TreemapLayout.layOut(FolderTree.build(files, 'source', 'src'), RECT)
       const folderA = boxes.find((box) => box.path === 'src/a')
       const innerA = TreemapLayout.getInnerRect(folderA)
 

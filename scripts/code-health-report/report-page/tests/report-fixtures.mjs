@@ -81,6 +81,7 @@ export const aStatus = (step, fields) => ({ ran: true, step, outcome: 'ran', not
 // What ReportInputs.read returns with every step ran and nothing found.
 export const aReportInputs = (root, fields) => ({
   scope: [],
+  sourceRoot: 'src',
   coverage: {},
   health: aHealth(),
   dupes: aDupes(),

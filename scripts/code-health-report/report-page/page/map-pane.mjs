@@ -37,7 +37,7 @@ export class MapPane {
   }
 
   static createSvg(data, state, stateRepository, size) {
-    const root = FolderTree.build(data.files, state.scope)
+    const root = FolderTree.build(data.files, state.scope, data.sourceRoot)
     const zoomed = FolderTree.find(root, state.zoom) ?? root
     const rect = { x: 0, y: 0, width: Math.floor(size.width), height: Math.floor(size.height) }
     const boxes = TreemapLayout.layOut(zoomed, rect)
