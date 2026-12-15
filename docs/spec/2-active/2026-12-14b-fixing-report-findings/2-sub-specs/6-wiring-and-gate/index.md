@@ -5,10 +5,10 @@ updated: 2026-12-15
 
 # Sub-spec 6: Wiring, Main And The Gate
 
-| Stage  | Reviewed   | Findings   |
-| ------ | ---------- | ---------- |
-| Design | 2026-12-15 | 9: 9 fixed |
-| Build  | no         |            |
+| Stage  | Reviewed   | Findings         |
+| ------ | ---------- | ---------------- |
+| Design | 2026-12-15 | 9: 9 fixed       |
+| Build  | 2026-12-15 | 0, 8 build notes |
 
 Requirements, decisions and acceptance criteria are the parent's: [../../index.md](../../index.md).
 
@@ -33,6 +33,8 @@ Fixes src/wiring's own findings and src/main.ts, then makes every report rule fa
 ## Build
 
 - [2-build/1-prompt.md](2-build/1-prompt.md) - the prompt handing the build to a fresh session
+- [2-build/2-review.md](2-build/2-review.md) - the build's self-review, and where the build departed from the design
+- [2-build/test-coverage/1-index.md](2-build/test-coverage/1-index.md) - what the tests reach, class by class
 
 ## Owns
 
