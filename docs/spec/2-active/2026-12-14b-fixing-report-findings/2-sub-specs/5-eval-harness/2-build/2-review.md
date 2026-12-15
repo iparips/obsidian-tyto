@@ -9,7 +9,7 @@ The build's self-review, then where the build departed from the design and why. 
 
 ## Build Review
 
-2026-12-15. Verdict: no findings needing a fix. Ready for a PR once the Evals workflow has run on this branch. Coverage is in [test-coverage/1-index.md](test-coverage/1-index.md).
+2026-12-15. Verdict: no findings needing a fix. Ready for a PR: the Evals workflow passed on this branch. Coverage is in [test-coverage/1-index.md](test-coverage/1-index.md).
 
 No findings: every departure from the design is a build note below, written back into the design files it touched.
 
@@ -25,7 +25,7 @@ No findings: every departure from the design is a build note below, written back
 
 ### Open questions
 
-- The parent's "The evals still run" has not run. C9 changes how every run is driven, so the Evals workflow needs a run on this branch before merging; the user starts it.
+None. The parent's "The evals still run" passed on this branch: Evals workflow run 49433274513 at commit a107922, 14 of 14 cases at 5 runs each.
 
 ### Pre-existing
 
