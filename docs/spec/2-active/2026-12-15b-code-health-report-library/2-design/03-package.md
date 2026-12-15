@@ -18,6 +18,8 @@ scripts/code-health-report/
   runner/report-steps.mjs            (new) the step list, moved out of the bin
   runner/step-outcomes.mjs           (new) a step's recorded outcome, classify moved out of the bin
   runner/tool-paths.mjs              (new) each tool's bin, resolved
+  runner/setup-facts.mjs             (new) what a run depends on, read from disk, git and node
+  runner/report-doctor.mjs           (new) those facts judged into checks, and --doctor's diagnosis
   runner/tests/                      (new) a test file per runner class, and fixtures/ with two configs
   report-page/                       today's scripts/report-page, moved whole with its tests
   report-page/finding-weights.mjs    (new) what each finding weighs, config's ESLint rules included

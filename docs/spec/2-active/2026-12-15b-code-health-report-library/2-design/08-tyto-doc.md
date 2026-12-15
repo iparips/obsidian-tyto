@@ -22,6 +22,7 @@ bun run report
 - It takes 30 to 40 seconds, half of it the unit suite under coverage.
 - verify and lint do not run it. The Build workflow does, beside the build and never failing it.
 - The report's own tests run in bun run test.
+- `bun scripts/code-health-report/bin/code-health-report.mjs --doctor` checks Tyto's setup without running anything.
 
 ## Tyto's Settings
 

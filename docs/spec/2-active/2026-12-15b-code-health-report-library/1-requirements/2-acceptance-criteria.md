@@ -68,3 +68,15 @@ When  the user runs the command
 Then  both problems are printed and the run exits 1
 And   the output folder and the source root are as they were
 ```
+
+### A missing tool is named, and the rest still runs
+
+```gherkin
+Given the scratch repo with ESLint uninstalled
+When  the user runs the command
+Then  Setup: names eslint as missing, with its fix, before any step runs
+And   coverage and every fallow step run, the page shows ESLint as not run, and the run exits 1
+When  the user runs the command with --doctor
+Then  it lists the config, each tool's version and path, every step and the environment, eslint marked missing
+And   it exits 1 and leaves the output folder as it was
+```

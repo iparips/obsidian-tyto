@@ -9,13 +9,13 @@ updated: 2026-12-15
 
 Move scripts/report.mjs and scripts/report-page into scripts/code-health-report, a Bun workspace package with one bin that reads report.config.mjs from the directory it runs in and writes one output folder. Tyto runs it through bun run report and gets the same page and ranking.
 
-Decisions D8 to D13 are in [decisions/1-index.md](decisions/1-index.md), all resolved by this design. D9, D10 and D13 changed a requirements line each, noted in [10-review.md](10-review.md).
+Decisions D8 to D14 are in [decisions/1-index.md](decisions/1-index.md), all resolved. D9, D10 and D13 changed a requirements line each, noted in [10-review.md](10-review.md).
 
 ## Topic Files
 
 - [03-package.md](03-package.md) - the package's path, files, bin, dependencies, and every Tyto file that changes around it
 - [04-config.md](04-config.md) - report.config.mjs: every setting, its default, and what an unknown or malformed one does
-- [05-runner-and-page.md](05-runner-and-page.md) - finding each tool, the step list, the page bundle, the source root and the priorities wording
+- [05-runner-and-page.md](05-runner-and-page.md) - finding each tool, the setup check and --doctor, the step list, the page bundle, the source root and the priorities wording
 - [06-interfaces.md](06-interfaces.md) - every new class and changed signature
 - [07-readme.md](07-readme.md) - the package README's text
 - [08-tyto-doc.md](08-tyto-doc.md) - docs/developer/3-code-health-report.md's replacement text
@@ -32,6 +32,8 @@ Decisions D8 to D13 are in [decisions/1-index.md](decisions/1-index.md), all res
 | Unknown or malformed config | Not checked                                              | Every problem printed, exit 1, outDir left untouched                                      |
 | Finding fallow              | fallow on PATH, from Tyto's devDependencies              | The package's own pinned fallow, with its type-aware companion named explicitly           |
 | Finding ESLint and Vitest   | On PATH                                                  | Resolved from the repo root; a missing one fails its step with a note                     |
+| Setup check                 | None                                                     | Missing tools and environment problems printed with fixes; the run carries on             |
+| --doctor                    | None                                                     | A full diagnosis of config, tools, steps and environment; writes nothing                  |
 | Coverage folder             | reportsDirectory in vite.config.mts                      | Passed on the command line; the repo's reporters must include json                        |
 | Coverage wrote no JSON      | report-page fails reading it                             | The coverage step fails, naming the missing file                                          |
 | A switched-off step         | Not possible                                             | Outcome off in the summary and on the page, exit code unaffected                          |
@@ -51,6 +53,7 @@ sequenceDiagram
     participant User as bun run report [Tyto]
     participant Bin as code-health-report.mjs [Report]
     participant Config as ReportConfig [Report, new]
+    participant Doctor as ReportDoctor [Report, new]
     participant Steps as ReportSteps [Report, new]
     participant Tool as tool process [Repo]
     participant Writer as ReportPageWriter [Report]
@@ -71,7 +74,10 @@ sequenceDiagram
         else "Config is valid"
             Bin->>Config: applyDefaults
             Config-->>Bin: settings
-            Note over Bin: deletes outDir, resolves tool bins
+            Bin->>Doctor: examine
+            Doctor-->>Bin: checks
+            Note over Bin: prints warn and fail checks and carries on, --doctor prints all and exits
+            Note over Bin: deletes outDir
             Bin->>Steps: build
             Steps-->>Bin: steps, the switched-off ones marked off
             loop "each step"

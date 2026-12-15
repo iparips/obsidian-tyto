@@ -21,30 +21,31 @@ Seven commits, each leaving bun run test, lint and typecheck green. Line numbers
 - The bin loads, prints problems and exits 1 before rmSync at scripts/report.mjs:22; OUT at :8 becomes settings.outDir.
 - Tyto's report.config.mjs gains eslintConfig and eslintRuleWeights, which later commits read.
 
-## 3. Resolve Tools, Build Steps, Switch Steps Off
-
-- ToolPaths, StepOutcomes, ReportSteps, each with its test file.
-- The bin: buildSteps, eslint and fallow at scripts/report.mjs:50-118 leave for ReportSteps; classify at :133 for StepOutcomes; runStep at :120 gains the off and not-found checks; runProcess spawns step.command with step.env at :162.
-- ESLint's hard-coded config and src at :105 come from settings; fallow-health's need at :62 depends on coverage being on.
-- vite.config.mts:26 reportsDirectory goes, and the comment above coverage changes.
-
-## 4. Read The Source Root From Config
-
-- ScopeFiles.list at scope-files.mjs:10-12, ChangeCounts at change-counts.mjs:5, :11 and :23, ReportInputs at report-inputs.mjs:36, PageData.build at page-data.mjs:14-21, and ReportPageWriter at report-page-writer.mjs:12-14.
-- The page: main.mjs:15-18, folder-tree.mjs:15 and its five callers, toolbar.mjs:97-98, url-state.mjs:36.
-- Tests per [unit-tests/5-report-page.md](unit-tests/5-report-page.md) and [unit-tests/6-page.md](unit-tests/6-page.md), toolbar.test.mjs among them.
-
-## 5. Weigh ESLint Rules From Config, And Reword priorities.md
-
-- FindingWeights and its test; WEIGHTS and LIGHT_FINDINGS leave priority-ranking.mjs:3-23, and weigh at :61-66 goes.
-- PriorityRanking.rank and score at :36 and :53 take weights; PrioritiesMarkdown at priorities-markdown.mjs:16-60 takes them and changes the wording per [05-runner-and-page.md](05-runner-and-page.md).
-- ReportPageWriter builds FindingWeights from config.
-
-## 6. Build The Page Bundle Ahead Of The Run
+## 3. Build The Page Bundle Ahead Of The Run
 
 - The package's build and prepack scripts; PageHtml.build at page-html.mjs:9-19 reads dist/page.js.
 - Tyto's report script gains the build first; .gitignore and eslint.config.mjs:14 gain dist.
 - page-html.test.mjs gains the two bundle cases.
+
+## 4. Resolve Tools, Check The Setup, Build Steps, Switch Steps Off
+
+- ToolPaths, SetupFacts, ReportDoctor, StepOutcomes and ReportSteps, each with its test file.
+- The bin reads --doctor; it prints the setup lines after the config check and before rmSync, or the full diagnosis and exits, per [05-runner-and-page.md](05-runner-and-page.md).
+- The bin: buildSteps, eslint and fallow at scripts/report.mjs:50-118 leave for ReportSteps; classify at :133 for StepOutcomes; runStep at :120 gains the off and not-found checks; runProcess spawns step.command with step.env at :162.
+- ESLint's hard-coded config and src at :105 come from settings; fallow-health's need at :62 depends on coverage being on.
+- vite.config.mts:26 reportsDirectory goes, and the comment above coverage changes.
+
+## 5. Read The Source Root From Config
+
+- ScopeFiles.list at scope-files.mjs:10-12, ChangeCounts at change-counts.mjs:5, :11 and :23, ReportInputs at report-inputs.mjs:36, PageData.build at page-data.mjs:14-21, and ReportPageWriter at report-page-writer.mjs:12-14.
+- The page: main.mjs:15-18, folder-tree.mjs:15, toolbar.mjs:97-98, url-state.mjs:36. FolderTree.build's callers each pass data.sourceRoot: map-pane.mjs:40, tree-pane.mjs:14, url-state.mjs:53, details-pane.mjs:18 and toolbar.mjs:85; test calls in the folder-tree, treemap-layout and details-pane tests pass 'src'.
+- Tests per [unit-tests/5-report-page.md](unit-tests/5-report-page.md) and [unit-tests/6-page.md](unit-tests/6-page.md), toolbar.test.mjs among them.
+
+## 6. Weigh ESLint Rules From Config, And Reword priorities.md
+
+- FindingWeights and its test; WEIGHTS and LIGHT_FINDINGS leave priority-ranking.mjs:3-23, and weigh at :61-66 goes.
+- PriorityRanking.rank and score at :36 and :53 take weights; PrioritiesMarkdown at priorities-markdown.mjs:16-60 takes them and changes the wording per [05-runner-and-page.md](05-runner-and-page.md).
+- ReportPageWriter builds FindingWeights from config.
 
 ## 7. Write The Docs
 

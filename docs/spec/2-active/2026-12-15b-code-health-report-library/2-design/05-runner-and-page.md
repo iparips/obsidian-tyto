@@ -18,7 +18,7 @@ ToolPaths (Report, new) resolves each tool's bin once per run, before the steps 
 
 - A symlinked package resolves from its real path, under Bun and Node alike, so the package's lookups start inside scripts/code-health-report and never in the consuming repo. Checked with a scratch workspace on 2026-12-15: import.meta.url named the real path under both.
 - fallow, fallow-type-aware, eslint and vitest each export or expose ./package.json; createRequire resolved all four from Tyto under Bun 1.3.13 and Node 22.20.0.
-- A tool that does not resolve is null. Its steps fail with the note `<tool> is not installed in <root>`, unless they are switched off.
+- A tool that does not resolve is null. The setup check reports it, and each step that is on and needs it fails with the note `<tool> is not installed in <root>` (D14).
 
 The runner spawns each bin by its path, with no shell, as it spawns a bare tool name today. Each bin starts with `#!/usr/bin/env node`, so the tools run under Node whichever runtime runs the report, as they do today under bun run. That holds only while Bun runs without --bun, which would put a node shim pointing at Bun on the PATH; [03-package.md](03-package.md) gives Tyto's command. Vitest's v8 coverage needs Node, so this is required rather than chosen.
 
@@ -38,6 +38,39 @@ ReportSteps (Report, new) builds today's list from settings, dates, windows and 
 The bin keeps the report-page step, since it reads the run's results map, and the run loop. runStep checks, in order: off records StepOutcomes.ofSwitchedOff(); a null command records StepOutcomes.ofToolNotFound(step, root), which report-page, an in-process step with no command, never reaches; an unmet need records skipped, as today. classify gains one check: a step that exits 0 or with findings, but declared an output that does not exist, fails with `wrote no <output>`.
 
 An off step's outcome is off, with ran false, fatal false and the note `switched off in report.config.mjs`. The page's existing not-run text then reads "Did not run. Step coverage off: switched off in report.config.mjs.", and priorities.md lists it under "Did not run". Neither needs a change.
+
+## Checking The Setup
+
+SetupFacts (Report, new) reads what a run depends on; ReportDoctor (Report, new) judges it into checks, each ok, off, warn or fail, with a fix for anything not ok (D14). Every run checks, after the config check and before anything is deleted.
+
+| Check             | ok when                                              | Otherwise, and the fix offered                                     |
+| ----------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
+| each step switch  | its tool resolved                                    | off when switched off; fail: add the tool to devDependencies        |
+| coverage provider | @vitest/coverage-v8 or -istanbul resolves from root  | fail when coverage is on: add a provider                           |
+| type-aware        | fallow-type-aware resolved                           | warn: fallow runs without type-aware analysis; reinstall the package |
+| fallow config     | .fallowrc.json or .fallowrc.jsonc in root            | warn when a fallow step is on: fallow uses its defaults             |
+| git               | root is inside a git work tree                       | fail: churn and change counts need history; run from a checkout     |
+| node              | node on the PATH, and not Bun                        | fail: the tools need Node; a Bun node means bun --bun, so drop it  |
+| page bundle       | dist/page.js exists                                  | fail: run the package's build script                               |
+
+The node check spawns `node -p "process.versions.bun ?? ''"`: real Node prints an empty line, and Bun's shim under bun --bun prints its version, which is how Des-1 would have shown.
+
+### A Normal Run
+
+It prints only the warn and fail checks, one line each with its fix, under `Setup:`, then carries on. A fail costs the steps that depend on it, not the run: a step whose tool is missing records StepOutcomes.ofToolNotFound(step, root) and the others run. Exit code and summary keep today's contract, so that step's failure exits 1 at the end.
+
+### code-health-report --doctor
+
+It runs every check and prints a full diagnosis, writing and deleting nothing:
+
+- Config: whether report.config.mjs was found, then every setting with its value, marked default or set. Config problems are listed here; the remaining sections still print, without the step switches.
+- Tools: fallow, fallow-type-aware, eslint, vitest and the coverage provider, each with its version and path, or missing with its fix.
+- Steps: every switch, on or off, with the tool it needs and whether that resolved.
+- Environment: node's version, or what is wrong with it; the git work tree's root; the fallow config used; the page bundle's path.
+
+It exits 1 when any check fails or the config has a problem, else 0. Any argument other than --doctor prints `unknown argument <arg>; the only one is --doctor` and exits 1.
+
+The doctor cannot see the Vitest config's reporters without loading it. A missing json reporter still shows as the coverage step failing with `wrote no <output>`, and the README names the cause.
 
 ## The Page Bundle
 

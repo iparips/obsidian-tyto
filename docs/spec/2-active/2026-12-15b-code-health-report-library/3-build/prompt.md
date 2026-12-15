@@ -10,7 +10,7 @@ Hands the build to a fresh session. Paste the block, or start it with new-agent-
 ```text
 Build the spec in docs/spec/2-active/2026-12-15b-code-health-report-library: scripts/report.mjs and scripts/report-page become the workspace package scripts/code-health-report, which Tyto runs through bun run report.
 
-Read up front: index.md, 1-requirements/1-requirements.md, 2-design/02-design.md, 03-package.md, 06-interfaces.md, 09-tasks.md, both decision files under 2-design/decisions, and 2-design/10-review.md. Read the rest before the commit that needs it: 04-config.md and unit-tests/2-config.md for commit 2; 05-runner-and-page.md and unit-tests/3-runner.md for commit 3; unit-tests/5-report-page.md and 6-page.md for commit 4; unit-tests/4-ranking.md for commit 5; 07-readme.md and 08-tyto-doc.md for commit 7.
+Read up front: index.md, 1-requirements/1-requirements.md, 2-design/02-design.md, 03-package.md, 06-interfaces.md, 09-tasks.md, 2-design/decisions/1-index.md and the three decision files it links, and 2-design/10-review.md. Read the rest before the commit that needs it: 04-config.md and unit-tests/2-config.md for commit 2; unit-tests/5-report-page.md's PageHtml section for commit 3; 05-runner-and-page.md, unit-tests/3-runner.md and 7-doctor.md for commit 4; unit-tests/5-report-page.md and 6-page.md for commit 5; unit-tests/4-ranking.md for commit 6; 07-readme.md and 08-tyto-doc.md for commit 7.
 
 Conventions: CLAUDE.md, and the code-generation skill with its TypeScript reference and code-unit-tests, loaded before writing code. The report is plain .mjs; scripts/report-page/tests shows its test shape.
 

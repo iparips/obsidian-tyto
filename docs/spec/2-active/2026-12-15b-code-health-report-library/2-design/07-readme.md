@@ -28,9 +28,20 @@ code-health-report
 ```
 
 - It checks report.config.mjs first, and exits 1 on any problem, printing each, before touching anything.
+- It then checks its setup and prints anything missing under Setup:, each with its fix. It carries on: only the steps that depend on a missing piece fail.
 - It deletes the output folder, then runs each step in turn and prints a summary table, also written to summary.txt.
 - It exits 0 when every step that is on ran, findings or not. It exits 1 when one failed or was skipped because its input failed, and prints the last 20 lines of each failed step's log.
 - A step that does not return within its timeout is stopped and counts as failed: 10 minutes for coverage, 2 for the rest.
+
+## Checking The Setup
+
+```bash
+code-health-report --doctor
+```
+
+It writes nothing. It prints the config with each setting marked default or set, every tool's version and path, every step on or off with the tool it needs, and the environment: Node, the git work tree, the fallow config and the page bundle. Anything wrong carries its fix. It exits 1 when a check fails or the config has a problem.
+
+It cannot see Vitest's reporters. If coverage fails with "wrote no coverage-final.json", add json to the Vitest config's coverage reporters.
 
 ## report.config.mjs
 

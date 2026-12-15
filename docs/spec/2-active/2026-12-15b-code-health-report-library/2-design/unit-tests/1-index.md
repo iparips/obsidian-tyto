@@ -12,6 +12,7 @@ The plan per production method the design adds or changes. Every test file sits 
 - [4-ranking.md](4-ranking.md) - FindingWeights, PriorityRanking and PrioritiesMarkdown, in report-page/tests
 - [5-report-page.md](5-report-page.md) - ScopeFiles, ChangeCounts, ReportInputs, PageData and PageHtml, in report-page/tests
 - [6-page.md](6-page.md) - FolderTree, Toolbar and UrlState, in report-page/page/tests
+- [7-doctor.md](7-doctor.md) - ToolPaths.findPackage, SetupFacts and ReportDoctor, in runner/tests
 
 ## Shape
 

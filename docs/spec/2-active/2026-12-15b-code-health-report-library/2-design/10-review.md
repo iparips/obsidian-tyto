@@ -7,7 +7,7 @@ updated: 2026-12-15
 
 ## Design Review
 
-2026-12-15, verdict not ready. Eight findings, all fixed; the design is ready to build.
+2026-12-15, verdict not ready. Eight findings, all fixed; the design is ready to build. D14, the setup check and --doctor, was added on the user's request after this review and has had no review of its own.
 
 ### Des-1: bun --bun runs every tool under Bun, failing coverage [fixed]
 

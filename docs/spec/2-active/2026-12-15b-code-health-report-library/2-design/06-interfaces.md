@@ -5,17 +5,14 @@ updated: 2026-12-15
 
 # Interfaces
 
-Plain .mjs, so types sit in comments. In build order. Paths are under scripts/code-health-report.
+Plain .mjs, so types sit in comments. Paths are under scripts/code-health-report.
 
 ## runner/report-config.mjs (new)
 
 ```javascript
-export const STEP_SWITCHES = ['coverage', 'fallow-health', 'fallow-hotspots', 'fallow-dupes',
-  'fallow-dead-code', 'fallow-architecture', 'fallow-security', 'fallow-viz', 'eslint']
+export const STEP_SWITCHES = [ /* the nine switches in 04-config.md, in its order */ ]
 // Today's Tyto values, so a repo that sets nothing gets what Tyto got.
-export const DEFAULT_SETTINGS = Object.freeze({ sourceRoot: 'src', sourceFiles: ['**/*.{ts,tsx}'],
-  excludedFiles: ['**/*.d.ts'], testFiles: ['**/*.{test,spec}.{ts,tsx}'], outDir: 'reports',
-  eslintConfig: null, eslintRuleWeights: {}, steps: { /* every switch: true */ } })
+export const DEFAULT_SETTINGS = Object.freeze({ /* 04-config.md's defaults; steps all true */ })
 
 export class ReportConfig {
   // The default export, or null when there is no file, so the bin can say so. Throws what the import throws.
@@ -32,6 +29,28 @@ export class ToolPaths {
   // packageUrl is the package's own import.meta.url, a parameter so tests can start elsewhere.
   static resolve(root, packageUrl) {}       // { fallow, fallowTypeAware, eslint, vitest }, each a path or null
   static findBin(packageName, fromFile) {}  // the bin's absolute path, or null when unresolved
+  static findPackage(packageName, fromFile) {} // the package's folder, or null; findBin builds on it
+}
+```
+
+## runner/setup-facts.mjs (new)
+
+```javascript
+export class SetupFacts {
+  // { configFound, versions, coverageProvider, fallowConfig, gitRoot, nodeVersion, nodeIsBun, pageBundle }
+  static read(root, packageDir, tools) {}   // versions read from each resolved tool's package.json
+}
+```
+
+## runner/report-doctor.mjs (new)
+
+```javascript
+// A check: { section, subject, level: 'ok' | 'off' | 'warn' | 'fail', detail, fix }
+export class ReportDoctor {
+  static examine({ settings, tools, facts, root }) {} // checks; settings null skips the switches
+  static hasFailures(checks) {}
+  static renderSetupLines(checks) {}        // a normal run's warn and fail lines, empty when all ok
+  static renderDiagnosis({ checks, raw, settings, problems }) {} // --doctor's sections
 }
 ```
 
@@ -58,7 +77,7 @@ export class ReportSteps {
 
 ## bin/code-health-report.mjs (moved from scripts/report.mjs)
 
-No exports. A null load prints the no-file line from [04-config.md](04-config.md) and checks {}. OUT becomes settings.outDir after loading; buildSteps, eslint, fallow and classify leave for the classes above. runStep and runProcess change as [05-runner-and-page.md](05-runner-and-page.md) says, and runProcess spawns `step.command` with `env: { ...process.env, ...step.env }`. report-page passes settings as config.
+No exports. It reads `--doctor` from process.argv, rejecting any other argument. A null load prints the no-file line from [04-config.md](04-config.md) and checks {}. The setup check runs next, per [05-runner-and-page.md](05-runner-and-page.md); --doctor exits after printing it. OUT becomes settings.outDir after loading; buildSteps, eslint, fallow and classify leave for the classes above. runStep and runProcess change as [05-runner-and-page.md](05-runner-and-page.md) says, and runProcess spawns `step.command` with `env: { ...process.env, ...step.env }`. report-page passes settings as config.
 
 ## report-page/finding-weights.mjs (new)
 
@@ -75,7 +94,7 @@ export class FindingWeights {
 }
 ```
 
-## Changed Signatures In report-page (existing files)
+## Changed Signatures In report-page And Its Page (existing files)
 
 ```javascript
 // scope-files.mjs: testFiles becomes the settings it reads four values from.
@@ -95,13 +114,7 @@ static render(data, weights = new FindingWeights({})) {}
 static describeUsage(weights) {}
 // report-page-writer.mjs: builds FindingWeights from config.eslintRuleWeights for
 // PrioritiesMarkdown.render, passes config.sourceRoot and root to ChangeCounts.read, and calls PageHtml.build without await.
-```
-
-## Changed Signatures In report-page/page (existing files)
-
-```javascript
-// folder-tree.mjs: every caller passes data.sourceRoot.
+// page/folder-tree.mjs: every caller passes data.sourceRoot; callers are listed in 09-tasks.md.
 static build(files, scope, sourceRoot) {}
+// page/toolbar.mjs and page/url-state.mjs: findNearest and read keep their signatures.
 ```
-
-FolderTree.build's callers: map-pane.mjs:40, tree-pane.mjs:14, url-state.mjs:53, details-pane.mjs:18 and toolbar.mjs:85, each passing data.sourceRoot, and every test call in folder-tree, treemap-layout and details-pane tests passing 'src'. Toolbar.findNearest and UrlState.read keep their signatures.
