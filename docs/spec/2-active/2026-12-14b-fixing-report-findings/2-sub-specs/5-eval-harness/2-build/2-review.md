@@ -31,3 +31,18 @@ With the design's shape it passed the 20-line function limit. Two moves brought 
 ### Bld-5: driveRealRun stubs its own model
 
 With the design's driveRealRun(evalCase, complete), the API key test stayed at 23 lines. The stub's reply is something the assertion ignores, so the helper now builds it and takes the case alone. readResults moved to the fixtures file with readUnder, since both test files read results.json.
+
+### Bld-6: buildFailedRun came to 22 lines
+
+C14's report flagged it. A private buildCause now names the rule the conditional spread held: an errored run gives its reason, a failed run the assertions it broke. Both branches already had a test.
+
+## The Report Against The Ledger
+
+bun run report at C14, after Bld-6, lists for the harness only the findings the ledger hands to D5-1 to D5-7:
+
+- Source: eight files, every finding under D5-1, D5-2, D5-3, D5-4, D5-6 or D5-7.
+- Tests: ten D5-5 functions and account-failure-breaker.test.ts's D5-1 loop.
+- No coverage finding: node-window.ts leaves the coverage report, and runGit's line is ignored.
+- No fallow finding: no clone, unused export or unused file under the harness.
+
+1-design/08-suppressions.md carries the lines as the build left them.

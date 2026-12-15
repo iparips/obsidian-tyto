@@ -81,15 +81,15 @@ Each page escapes the label with what it ends with, as it escapes the whole sent
 
 ## Smaller Reshapes
 
-| File                           | Today                                                                        | New                                                                                          | Gain   |
-| ------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------ |
-| suite-run/suite-run-reader.ts  | read takes env and runGitFn only to forward them to GitState                 | read(provider, model, reasoningEffort, git: GitFacts = GitState.read())                      | change |
-| results/run-log.ts             | static build(suiteRun, evalCase, runNumber, record, outcome, transcriptKept) | constructor(suiteRun, transcriptKept); build(evalCase, runNumber, record, outcome)           | find   |
-| results/console-reporter.ts    | Passes suiteRun and false on every run                                       | Holds a RunLog built in its constructor                                                      | find   |
-| results/results-folder.ts      | Passes suiteRun and true on every run                                        | create builds the RunLog; the private constructor gains it, appended last                    | find   |
-| results/results-json.ts        | buildCase holds a 22-line failedRuns callback                                | Private buildFailedRun(outcome, run, evalCase): object names results.json's failed-run entry | find   |
-| case/parse/given-parser.ts     | parse checks the editor needs a target inline                                | Private parseEditorText(given, target), returning the text or null, names the rule           | find   |
-| case/parse/eval-case-parser.ts | parseAll pushes into an array inside a loop, returning from inside it        | Parses every file with map, then returns the first failure                                   | find   |
+| File                           | Today                                                                        | New                                                                                                                              | Gain   |
+| ------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| suite-run/suite-run-reader.ts  | read takes env and runGitFn only to forward them to GitState                 | read(provider, model, reasoningEffort, git: GitFacts = GitState.read())                                                          | change |
+| results/run-log.ts             | static build(suiteRun, evalCase, runNumber, record, outcome, transcriptKept) | constructor(suiteRun, transcriptKept); build(evalCase, runNumber, record, outcome)                                               | find   |
+| results/console-reporter.ts    | Passes suiteRun and false on every run                                       | Holds a RunLog built in its constructor                                                                                          | find   |
+| results/results-folder.ts      | Passes suiteRun and true on every run                                        | create builds the RunLog; the private constructor gains it, appended last                                                        | find   |
+| results/results-json.ts        | buildCase holds a 22-line failedRuns callback                                | Private buildFailedRun(outcome, run, evalCase) names results.json's failed-run entry; buildCause its reason or broken assertions | find   |
+| case/parse/given-parser.ts     | parse checks the editor needs a target inline                                | Private parseEditorText(given, target), returning the text or null, names the rule                                               | find   |
+| case/parse/eval-case-parser.ts | parseAll pushes into an array inside a loop, returning from inside it        | Parses every file with map, then returns the first failure                                                                       | find   |
 
 GitFacts becomes SuiteRunReader's parameter type, so read takes four parameters and the git defaults live once, in GitState.read. A run log's two facts fixed for the reporter's life, its suite run and whether transcripts are kept, are said once where the reporter is made; today `true` and `false` stand bare at each call.
 

@@ -76,18 +76,22 @@ export class ResultsJson {
     return {
       run,
       outcome: outcome.kind,
-      ...(outcome.kind === 'errored'
-        ? { reason: outcome.reason }
-        : {
-            failed: outcome.getBroken().map(({ section, assertion, expected, actual }) => ({
-              section,
-              assertion,
-              expected,
-              actual,
-            })),
-          }),
+      ...ResultsJson.buildCause(outcome),
       log: RunLogPaths.getLogPath(evalCase, run),
       transcript: RunLogPaths.getTranscriptPath(evalCase, run),
+    }
+  }
+
+  // An errored run gives its reason; a failed run, the assertions it broke.
+  private static buildCause(outcome: RunFailed | RunErrored): object {
+    if (outcome.kind === 'errored') return { reason: outcome.reason }
+    return {
+      failed: outcome.getBroken().map(({ section, assertion, expected, actual }) => ({
+        section,
+        assertion,
+        expected,
+        actual,
+      })),
     }
   }
 }
