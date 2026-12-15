@@ -12,7 +12,7 @@ Text for the package README, as the library's 07-readme.md gives it, and Tyto's 
 What A Repo Supplies, a bullet added after the Node bullet:
 
 ```markdown
-- For a branch run, Claude Code installed and signed in, and CODE_HEALTH_RUBRIC_DIR naming the folder of the code-generation skill the judge reads: its SKILL.md and references/.
+- For a branch run, Claude Code installed and signed in, and CODE_HEALTH_RUBRIC_DIR naming the folder of the code-generation skill the judge reads: every file in it, SKILL.md first.
 ```
 
 Running It, bullets added at the end:

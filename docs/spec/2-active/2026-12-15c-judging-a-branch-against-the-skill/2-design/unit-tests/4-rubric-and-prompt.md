@@ -12,12 +12,13 @@ Test files in judge/tests, both new: rubric.test.mjs and judge-prompt.test.mjs. 
 ### read
 
 ```text
-dir from env.CODE_HEALTH_RUBRIC_DIR; throw when unset or SKILL.md missing; SKILL.md, then references/*.md by name
+dir from env.CODE_HEALTH_RUBRIC_DIR; throw when unset or SKILL.md missing; SKILL.md, then every other file by path; dot files left out
 ```
 
 ```text
 a folder with SKILL.md and two references
-  returns SKILL.md first, then the references in name order
+  returns SKILL.md first, then every other file under the folder by path
+  leaves out a dot file and anything in a dot folder
 the variable unset
   throws naming CODE_HEALTH_RUBRIC_DIR
 a folder with no SKILL.md

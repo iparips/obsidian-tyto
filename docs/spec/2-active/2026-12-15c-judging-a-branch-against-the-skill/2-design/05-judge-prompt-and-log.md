@@ -11,13 +11,14 @@ BranchJudge writes `<outDir>/judge/system-prompt.md` once per run, and every cal
 
 1. The instructions, below, which are the package's own.
 2. `## Checked elsewhere`, then one bullet per judgeSkipRules entry. Omitted when the list is empty.
-3. `## Rubric`, then the rubric: SKILL.md, then each references/*.md by name, each opened by a line `=== <path in the skill folder>`.
+3. `## Rubric`, then the rubric: SKILL.md, then every other file under the skill folder by path, dot files left out, each opened by a line `=== <path in the skill folder>`.
 
 ```text
 You judge one file of a code change against the rubric below, the code-generation skill.
 
 - Report a breach only on a line the change added or changed, as the prompt lists them. In an added file, every line counts.
 - Leave out the rules under Checked elsewhere: a linter checks them. Leave out rules about how many files a folder holds: you see one file.
+- Each rubric file opens with === and its path in the skill folder. A link in the rubric to that path refers to that file.
 - Name each finding's rule by one of the rubric's headings, exactly as the schema lists them.
 - Give the line, a one-sentence reason a reader can check against the code, and your confidence.
 - Judge a test file at the rubric's limits for tests.

@@ -4,6 +4,7 @@ export const JUDGE_INSTRUCTIONS = `You judge one file of a code change against t
 
 - Report a breach only on a line the change added or changed, as the prompt lists them. In an added file, every line counts.
 - Leave out the rules under Checked elsewhere: a linter checks them. Leave out rules about how many files a folder holds: you see one file.
+- Each rubric file opens with === and its path in the skill folder. A link in the rubric to that path refers to that file.
 - Name each finding's rule by one of the rubric's headings, exactly as the schema lists them.
 - Give the line, a one-sentence reason a reader can check against the code, and your confidence.
 - Judge a test file at the rubric's limits for tests.

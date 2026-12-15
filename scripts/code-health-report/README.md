@@ -23,7 +23,7 @@ Runs coverage, fallow and ESLint over a repo, then joins their output into one p
 - In its Vitest config, coverage reporters including json, which the report reads, and html, which the page links to. The report sets the folder.
 - A .fallowrc.jsonc, if fallow's defaults do not suit. fallow and fallow-type-aware come with this package.
 - Node on the PATH, even under Bun: every tool's bin is a Node script. Under Bun, run the bin by path with plain bun; bun --bun makes every tool run under Bun, and Vitest's coverage then fails.
-- For a branch run, Claude Code installed and signed in, and CODE_HEALTH_RUBRIC_DIR naming the folder of the code-generation skill the judge reads: its SKILL.md and references/.
+- For a branch run, Claude Code installed and signed in, and CODE_HEALTH_RUBRIC_DIR naming the folder of the code-generation skill the judge reads: every file in it, SKILL.md first.
 - report.config.mjs, optional, below.
 
 ## Running It

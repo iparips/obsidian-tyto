@@ -6,7 +6,7 @@ Tests in scripts/code-health-report/judge/tests. No test runs claude.
 
 ```text
 Rubric.read
-  [y] SKILL.md then references by name  [y] variable unset: throws  [y] no SKILL.md: throws
+  [y] SKILL.md then every other file by path  [y] dot files left out  [y] variable unset: throws  [y] no SKILL.md: throws
   [i] no references folder: SKILL.md alone
 Rubric.listRules: [y] ## and ### under the title  [y] heading inside a fence left out
 JudgePrompt.buildSystemPrompt: [y] Checked elsewhere when rules given  [y] none without

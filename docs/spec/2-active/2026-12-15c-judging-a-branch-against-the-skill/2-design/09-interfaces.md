@@ -34,7 +34,7 @@ export class ChangeSet {
 export const RUBRIC_DIR_VARIABLE = 'CODE_HEALTH_RUBRIC_DIR'
 export class Rubric {
   // Throws naming the variable when it is unset or its folder holds no SKILL.md.
-  static read(env) {} // { dir, files: [{ path, text }] }, SKILL.md first, then references by name
+  static read(env) {} // { dir, files: [{ path, text }] }, SKILL.md first, then every other file by path
   static listRules(files) {} // string[], '<# title>: <## or ### heading>'
 }
 ```

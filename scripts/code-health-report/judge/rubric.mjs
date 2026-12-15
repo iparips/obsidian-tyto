@@ -1,11 +1,11 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const RUBRIC_DIR_VARIABLE = 'CODE_HEALTH_RUBRIC_DIR'
 
 // The code-generation skill the judge reads, from the folder a variable names, since its path is one machine's.
 export class Rubric {
-  // { dir, files: [{ path, text }] }, SKILL.md first, then references by name. Throws naming the variable.
+  // { dir, files: [{ path, text }] }, SKILL.md first, then every other file by path. Throws naming the variable.
   static read(env) {
     const dir = env[RUBRIC_DIR_VARIABLE]
     if (!dir)
@@ -14,20 +14,23 @@ export class Rubric {
       )
     if (!existsSync(join(dir, 'SKILL.md')))
       throw new Error(`${RUBRIC_DIR_VARIABLE} ${dir} holds no SKILL.md`)
-    const paths = ['SKILL.md', ...Rubric.listReferences(dir)]
+    const paths = ['SKILL.md', ...Rubric.listOtherFiles(dir)]
     return {
       dir,
       files: paths.map((path) => ({ path, text: readFileSync(join(dir, path), 'utf8') })),
     }
   }
 
-  static listReferences(dir) {
-    const folder = join(dir, 'references')
-    if (!existsSync(folder)) return []
-    return readdirSync(folder)
-      .filter((name) => name.endsWith('.md'))
+  // Every file under the folder, so a renamed or added reference needs no change here. Dot files are the OS's, not the skill's.
+  static listOtherFiles(dir) {
+    return readdirSync(dir, { recursive: true })
+      .filter((path) => path !== 'SKILL.md' && !Rubric.isHidden(path))
+      .filter((path) => statSync(join(dir, path)).isFile())
       .sort()
-      .map((name) => `references/${name}`)
+  }
+
+  static isHidden(path) {
+    return path.split(/[\\/]/).some((segment) => segment.startsWith('.'))
   }
 
   // Every ## and ### heading, as '<# title>: <heading>', once each.

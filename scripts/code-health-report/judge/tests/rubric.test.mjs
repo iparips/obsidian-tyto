@@ -16,20 +16,33 @@ describe('Rubric', () => {
       rmSync(dir, { recursive: true, force: true })
     })
 
-    it('returns SKILL.md first, then the references in name order', () => {
-      mkdirSync(join(dir, 'references'))
+    it('returns SKILL.md first, then every other file under the folder by path', () => {
+      mkdirSync(join(dir, 'guides/java'), { recursive: true })
       writeFileSync(join(dir, 'SKILL.md'), 'skill')
-      writeFileSync(join(dir, 'references/naming.md'), 'naming')
-      writeFileSync(join(dir, 'references/blocks.md'), 'blocks')
+      writeFileSync(join(dir, 'guides/naming.md'), 'naming')
+      writeFileSync(join(dir, 'guides/java/blocks.md'), 'blocks')
+      writeFileSync(join(dir, 'about.txt'), 'about')
 
       expect(Rubric.read({ CODE_HEALTH_RUBRIC_DIR: dir })).toEqual({
         dir,
         files: [
           { path: 'SKILL.md', text: 'skill' },
-          { path: 'references/blocks.md', text: 'blocks' },
-          { path: 'references/naming.md', text: 'naming' },
+          { path: 'about.txt', text: 'about' },
+          { path: 'guides/java/blocks.md', text: 'blocks' },
+          { path: 'guides/naming.md', text: 'naming' },
         ],
       })
+    })
+
+    it('leaves out a dot file and anything in a dot folder', () => {
+      mkdirSync(join(dir, '.git'))
+      writeFileSync(join(dir, 'SKILL.md'), 'skill')
+      writeFileSync(join(dir, '.DS_Store'), 'finder')
+      writeFileSync(join(dir, '.git/HEAD'), 'ref')
+
+      expect(Rubric.read({ CODE_HEALTH_RUBRIC_DIR: dir }).files).toEqual([
+        { path: 'SKILL.md', text: 'skill' },
+      ])
     })
 
     it('throws naming CODE_HEALTH_RUBRIC_DIR when it is unset', () => {
