@@ -77,6 +77,7 @@ const settle = <T>(
 ): void => {
   const resolveFn = held.current
   if (!resolveFn) return
+  // eslint-disable-next-line no-param-reassign -- Clearing the held resolver is what settles it once
   held.current = null
   reportFn()
   resolveFn(value)

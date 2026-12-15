@@ -36,6 +36,7 @@ const RULES = {
   complexity: ['error', 10],
   'max-params': ['error', 4],
   'max-classes-per-file': ['error', 1],
+  'no-param-reassign': ['error', { props: true }],
   'no-restricted-syntax': ['error', ...LOOPS],
 }
 
