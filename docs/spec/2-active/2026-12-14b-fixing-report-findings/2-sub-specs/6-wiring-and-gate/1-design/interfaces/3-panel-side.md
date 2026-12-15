@@ -99,7 +99,7 @@ export class SessionController {
 
 openSession and readPanelPropsFromSessionStore keep their signatures.
 
-## F1: scripts/report-page/coverage-gate.mjs, new
+## F1: scripts/code-health-report/report-page/coverage-gate.mjs, new
 
 ```javascript
 // The coverage findings the report would list, read from vitest's
@@ -110,4 +110,6 @@ export class CoverageGate {
 }
 ```
 
-scripts/coverage-gate.mjs is the entry test:coverage runs: it reads reports/coverage/coverage-final.json, prints each gap as `path:line group: message`, and sets the exit code to 1 when there is any. listGaps builds each file through CoverageSummary.build and CoverageGaps.toFindings, and repo paths through FileFindings.toRepoPath.
+The package exports it as code-health-report/coverage-gate, its one exports entry (D6.6). listGaps builds each file through CoverageSummary.build and CoverageGaps.toFindings, and repo paths through FileFindings.toRepoPath, all three imported by relative path inside the package.
+
+scripts/coverage-gate.mjs, in Tyto, is the entry test:coverage runs: it imports CoverageGate by the package name, reads coverage/coverage-final.json (D6.8), prints each gap as `path:line group: message`, and sets the exit code to 1 when there is any.

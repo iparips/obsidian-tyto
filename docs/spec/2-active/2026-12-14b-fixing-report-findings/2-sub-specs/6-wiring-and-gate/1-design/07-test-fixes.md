@@ -51,12 +51,12 @@ aChoiceEntry loses its export. Line 56, in the same file, is its only caller.
 
 ## New Test Files
 
-| File                                             | Tests                                                                |
-| ------------------------------------------------ | -------------------------------------------------------------------- |
-| src/wiring/tests/harness-tools-factory.test.ts   | the skills folder left out of the paths a search found               |
-| src/wiring/tests/session-channels.test.ts        | each engine prop reaching its channel, the askers, the notices' leaf |
-| src/wiring/tests/session-starting-point.test.ts  | the six moved tests                                                  |
-| src/tests/main.test.ts                           | TytoPlugin, per 06-main.md                                           |
-| scripts/report-page/tests/coverage-gate.test.mjs | CoverageGate.listGaps                                                |
+| File                                                                | Tests                                                                |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| src/wiring/tests/harness-tools-factory.test.ts                      | the skills folder left out of the paths a search found               |
+| src/wiring/tests/session-channels.test.ts                           | each engine prop reaching its channel, the askers, the notices' leaf |
+| src/wiring/tests/session-starting-point.test.ts                     | the six moved tests                                                  |
+| src/tests/main.test.ts                                              | TytoPlugin, per 06-main.md                                           |
+| scripts/code-health-report/report-page/tests/coverage-gate.test.mjs | CoverageGate.listGaps                                                |
 
 src/tests is a new folder, the tests folder beside main.ts. Vitest's include and TEST_FILES already match it.

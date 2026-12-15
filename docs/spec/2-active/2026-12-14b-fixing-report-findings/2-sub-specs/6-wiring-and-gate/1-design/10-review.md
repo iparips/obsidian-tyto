@@ -62,3 +62,19 @@ Fixed: 02-design.md cites both ranges as they are.
 G5 needed a W8 that does not exist, G7 omitted W4, TurnResult's file count was 30 rather than 26, and 08-tasks.md promised three regression checks and listed two.
 
 Fixed: each corrected in 03-gate.md, 02-design.md and 08-tasks.md.
+
+## Rebased Onto The Report Package
+
+2026-12-15. The design was written at eb8d284; main then moved the report into the scripts/code-health-report workspace package. Checked at 594e810, and changed:
+
+- 02-design.md: the report's numbers re-read at 594e810, unchanged; references repointed from scripts/report.mjs and scripts/report-page/ to the package's report-steps.mjs and report-page/, plus report.config.mjs, the package's package.json and vite.config.mts; build.yml and package.json ranges corrected.
+- 03-gate.md: G8 deletes report.config.mjs's eslintConfig line with eslint.report.config.mjs, leaving ESLint's lookup to find eslint.config.mjs (D6.7); eslintRuleWeights stays. CoverageGate moves into the package behind an exports entry (D6.6). test:coverage and lint:fallow use vitest's default coverage/, since vite.config.mts no longer names reports/coverage (D6.8).
+- decisions/2-gate.md: D6.6 to D6.8 added, open, each with its recommendation; D6.1's and D6.2's costs reworded for the package.
+- interfaces/3-panel-side.md, unit-tests/3-main-and-gate.md and 07-test-fixes.md: CoverageGate and its test under scripts/code-health-report/report-page.
+- 08-tasks.md: G8 and F1 rows, and the doc lines each commit changes.
+- 09-docs.md: 3-code-health-report.md was rewritten when the report moved, so its replacement text is new, by line, split across G8, F1 and F2; F1 adds a section to the package README.
+- 2-build/1-prompt.md: the report check notes the coverage count, and a check that the package has no exports field before F1.
+
+Still true: 04-suppressions.md's every row, line for line, against the 2026-12-15 report at 594e810; test-files.test.mjs's findSourceBlock problem; the build.yml steps; the AGENTS.md, CONTRIBUTING.md and 1-building-and-installing.md verify lines; bare fallow failing only on aChoiceEntry.
+
+One report run at 594e810 counted 38 coverage findings and session-panel-props-builder.ts at 79.59 percent of lines; the next run, and three direct vitest runs, gave 46 and 63.26 on the same code. A test's coverage of that file varies between runs. The cause is unknown, and it matters to a gate that must agree with the report.

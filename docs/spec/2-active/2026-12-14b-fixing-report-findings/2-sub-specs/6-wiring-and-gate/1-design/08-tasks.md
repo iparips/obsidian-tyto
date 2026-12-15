@@ -27,24 +27,24 @@ After W7, bun run report should list, for src, only the sites in [04-suppression
 
 ## The Gate
 
-| Commit | What                                                                                                                                 | Design                                           |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| G1     | max-classes-per-file into eslint.config.mjs's new source and test blocks, at error; its 9 comments                                   | 03-gate.md; 04-suppressions.md                   |
-| G2     | max-params; its 19 comments                                                                                                          | the same                                         |
-| G3     | no-restricted-syntax and max-depth, the loop and hook selectors merged into the .tsx blocks; its 16 sites                            | the same                                         |
-| G4     | max-lines-per-function, the tests plugin and tests/max-lines-per-function, complexity, the .tsx 60-line block; its 21 comments       | the same                                         |
-| G5     | max-lines, 120 for source and 240 for tests                                                                                          | 03-gate.md                                       |
-| G6     | no-param-reassign; its comment                                                                                                       | the same                                         |
-| G7     | @typescript-eslint/naming-convention with D7's filter; D13's two comments                                                            | the same                                         |
-| G8     | Delete eslint.report.config.mjs; report.mjs lints with the main config; test-files.test.mjs reads eslint.config.mjs; the report docs | 03-gate.md, One ESLint Config                    |
-| F1     | CoverageGate and its test; coverage-gate.mjs; test:coverage replacing test in verify and the workflow's Test step                    | 03-gate.md, Coverage; interfaces/3-panel-side.md |
-| F2     | lint:fallow in package.json and verify; the Build workflow's step                                                                    | 03-gate.md, fallow                               |
+| Commit | What                                                                                                                                                                                       | Design                                           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| G1     | max-classes-per-file into eslint.config.mjs's new source and test blocks, at error; its 9 comments                                                                                         | 03-gate.md; 04-suppressions.md                   |
+| G2     | max-params; its 19 comments                                                                                                                                                                | the same                                         |
+| G3     | no-restricted-syntax and max-depth, the loop and hook selectors merged into the .tsx blocks; its 16 sites                                                                                  | the same                                         |
+| G4     | max-lines-per-function, the tests plugin and tests/max-lines-per-function, complexity, the .tsx 60-line block; its 21 comments                                                             | the same                                         |
+| G5     | max-lines, 120 for source and 240 for tests                                                                                                                                                | 03-gate.md                                       |
+| G6     | no-param-reassign; its comment                                                                                                                                                             | the same                                         |
+| G7     | @typescript-eslint/naming-convention with D7's filter; D13's two comments                                                                                                                  | the same                                         |
+| G8     | Delete eslint.report.config.mjs and report.config.mjs's eslintConfig; test-files.test.mjs reads eslint.config.mjs; the report docs                                                         | 03-gate.md, One ESLint Config; D6.7              |
+| F1     | CoverageGate and its test in the report package, with its exports entry and README section; scripts/coverage-gate.mjs; test:coverage replacing test in verify and the workflow's Test step | 03-gate.md, Coverage; interfaces/3-panel-side.md |
+| F2     | lint:fallow in package.json and verify; the Build workflow's step                                                                                                                          | 03-gate.md, fallow                               |
 
 G1 to G7 each follow a check: `bun run lint` fails with the rule added and no comments, naming exactly the rows 04-suppressions.md gives that commit. Then the comments go in and lint passes. A finding the table does not list is a miss in the fixes, not a new suppression.
 
-G8's docs: docs/developer/3-code-health-report.md lines 3, 52, 56, 59 and 71, and AGENTS.md line 93, per [09-docs.md](09-docs.md).
+G8's docs: docs/developer/3-code-health-report.md lines 11, 29, 31, 32, 43 and 45, and AGENTS.md line 93, per [09-docs.md](09-docs.md).
 
-F1 and F2's docs: the verify line and its gloss in AGENTS.md, CONTRIBUTING.md line 21 and docs/developer/1-building-and-installing.md line 12, per [09-docs.md](09-docs.md).
+F1's docs: 3-code-health-report.md line 37 and the package README's new section. F2's: 3-code-health-report.md lines 23, 41 and 55, and the verify line and its gloss in AGENTS.md, CONTRIBUTING.md line 21 and docs/developer/1-building-and-installing.md line 12. All per [09-docs.md](09-docs.md).
 
 ## Before Handover
 

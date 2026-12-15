@@ -16,11 +16,11 @@ Clears the last findings in src, wiring's and main.ts's, lands every suppression
 - [unit-tests/1-index.md](unit-tests/1-index.md) - the unit-test plan, method by method
 - [08-tasks.md](08-tasks.md) - the build order, W1 to F2
 - [09-docs.md](09-docs.md) - the replacement text for every doc the build makes stale
-- [decisions/1-index.md](decisions/1-index.md) - D6.1 to D6.5: the gate's shape, the coverage measure, one suppression and main.ts's tests
+- [decisions/1-index.md](decisions/1-index.md) - D6.1 to D6.8: the gate's shape, the coverage measure, one suppression, main.ts's tests, and where the gate meets the report package
 
 ## Where The Report Stands
 
-Read from bun run report in this worktree on 2026-12-15, at eb8d284, with sub-specs 1 to 5 merged into main.
+Read from bun run report in this worktree on 2026-12-15, at eb8d284, with sub-specs 1 to 5 merged into main. Read again at 594e810, after the report moved into the scripts/code-health-report package: the same files, 122 ESLint findings and 46 coverage findings.
 
 | Group                                  | Source files | Test files | Goes to                                    |
 | -------------------------------------- | ------------ | ---------- | ------------------------------------------ |
@@ -46,7 +46,7 @@ The wiring fixes share one move. Three methods take the same values every time, 
 
 ## The Gate In One Paragraph
 
-The report rules move into eslint.config.mjs as errors one rule family a commit, each with every suppression for that family, and eslint.report.config.mjs retires once the main config holds them all: the report then lints with the config lint runs (D6.1). Coverage fails verify through a script that reads coverage-final.json with the report's own CoverageGaps, so the gate and the report agree on every file (D6.2). fallow's dead-code, health, dupes and security checks join verify and CI at the report's thresholds (D6.3). [03-gate.md](03-gate.md) has the detail.
+The report rules move into eslint.config.mjs as errors one rule family a commit, each with every suppression for that family, and eslint.report.config.mjs retires once the main config holds them all: report.config.mjs then names no ESLint config, and the report lints with the one lint finds (D6.1, D6.7). Coverage fails verify through a CoverageGate the report package exports, which reads coverage-final.json with the report's own CoverageGaps, so the gate and the report agree on every file (D6.2, D6.6, D6.8). fallow's dead-code, health, dupes and security checks join verify and CI at the report's thresholds (D6.3). [03-gate.md](03-gate.md) has the detail.
 
 ## Out Of Scope
 
@@ -59,10 +59,13 @@ The report rules move into eslint.config.mjs as errors one rule family a commit,
 
 - reports/priorities.md and reports/eslint/report.json, generated 2026-12-15 in this worktree: 55 source and 20 test files, 122 ESLint findings
 - eslint.report.config.mjs:1-73 - RULES, LANGUAGE and the two blocks that move
-- eslint.config.mjs:80-94 - the .tsx onChange block the loop selectors merge into
-- scripts/report.mjs:103-106 - the report's eslint step, which names the report config
-- scripts/report-page/coverage-gaps.mjs:1-35 and coverage-summary.mjs:5-30 - the coverage findings the gate reuses
+- eslint.config.mjs:80-93 - the .tsx onChange block the loop selectors merge into
+- report.config.mjs:1-9 - testFiles, eslintConfig naming the report config, and eslintRuleWeights
+- scripts/code-health-report/runner/report-steps.mjs:112-123 - buildEslint, which passes eslintConfig with --config unless it is null
+- scripts/code-health-report/report-page/coverage-gaps.mjs:1-35 and coverage-summary.mjs:5-37 - the coverage findings the gate reuses
+- scripts/code-health-report/package.json:1-43 - a bin and a files list, no exports field
+- vite.config.mts:20-26 - coverage with no reportsDirectory, so a bare run writes coverage/
 - .fallowrc.jsonc:1-21 - entries, ignoreFindings over src, type-aware mode
-- .github/workflows/build.yml:59-67 - the Typecheck, Test and Lint steps
-- package.json:9-17 - verify, test and lint
+- .github/workflows/build.yml:59-66 - the Typecheck, Test and Lint steps
+- package.json:6-23 - the workspace, verify, lint, test and the report script
 - docs/developer/architecture/7-the-panel.md:115-143 - What Builds A Panel, which gains the new classes

@@ -76,7 +76,7 @@ The test reaches it through the props' onObsidianBackgrounded, which the panel c
 
 ## CoverageGate
 
-In scripts/report-page/tests/coverage-gate.test.mjs, over a coverage-final.json literal of one or two files.
+In scripts/code-health-report/report-page/tests/coverage-gate.test.mjs, which Tyto's vitest include already matches and the package's files list leaves out of a pack, over a coverage-final.json literal of one or two files.
 
 ### listGaps
 
@@ -92,4 +92,4 @@ one of two files has a function no test runs
   lists that file's gap under its repo path
 ```
 
-Which gaps count is CoverageGaps's rule, already tested in scripts/report-page/tests, so the gate's tests prove only that it reads every file and keeps the path.
+Which gaps count is CoverageGaps's rule, already tested in scripts/code-health-report/report-page/tests, so the gate's tests prove only that it reads every file and keeps the path.

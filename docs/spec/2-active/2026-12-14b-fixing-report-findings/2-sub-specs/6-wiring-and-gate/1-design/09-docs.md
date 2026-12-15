@@ -32,33 +32,61 @@ The SessionController bullet:
 
 ## G8: docs/developer/3-code-health-report.md
 
-Line 3:
+Line 11, the contents entry, and line 43, the heading it links to, become `5. [The ESLint Rules](#the-eslint-rules)` and `## The ESLint Rules`.
+
+Line 29:
 
 ```markdown
-bun run report runs coverage, fallow and the lint over the repo, builds a page from their results, and writes everything under reports/, which git ignores. verify, lint and the Build workflow gate on the same checks, so a finding fails them; the report ranks what there is.
+report.config.mjs sets two things; every other setting takes the package's default, which is Tyto's layout: src, its .ts and .tsx files less declarations, and reports/. eslintConfig's default, ESLint's own lookup, finds eslint.config.mjs, so the report lints with the config bun run lint runs.
 ```
 
-Line 52's tree row:
+Line 31, from "vite.config.mts, both ESLint configs" to the end, becomes "vite.config.mts, eslint.config.mjs and report.config.mjs import it, and scripts/tests/test-files.test.mjs fails if one writes a test glob of its own." Line 32, the eslintConfig bullet, goes.
 
-```text
-  eslint/                  every finding from eslint.config.mjs over src: report.json, and report.html to browse
-```
-
-Line 56:
+Line 45:
 
 ```markdown
-- test-files.mjs at the repo root is Tyto's one list of test code. vite.config.mts, eslint.config.mjs and report.config.mjs import it. scripts/tests/test-files.test.mjs fails if vite.config.mts, eslint.config.mjs's limit blocks or report.config.mjs writes a test glob of its own.
+eslint.config.mjs checks the code-generation skill's limits over src: 120 lines a file, 20 a function, 60 for a .tsx component, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix, other than on-prefixed props and a ref's current. Every rule is an error, and a site kept after review carries an eslint-disable comment saying why.
 ```
 
-Line 59, from "eslint.report.config.mjs checks" to "Every rule is a warning.":
+Line 47, from "It lints test files too", stands.
+
+## F1: The Coverage Gate's Docs
+
+docs/developer/3-code-health-report.md line 37, from "The report names the folder":
 
 ```markdown
-- eslint.config.mjs checks the code-generation skill's limits over src: 120 lines a file, 20 a function, 60 for a .tsx component, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix, other than on-prefixed props and a ref's current. Every rule is an error, and a site kept after review carries an eslint-disable comment saying why.
+The report names the folder, reports/coverage. bun run test leaves coverage off. bun run test:coverage turns it on, writing vitest's default folder, coverage/, then fails on any coverage finding the report would list, through the package's CoverageGate.
 ```
 
-The rest of line 59, from "It lints test files too", stands.
+scripts/code-health-report/README.md gains a section before Building It, and its contents list an entry for it, Building It becoming 10:
 
-Reading It On GitHub, the third bullet, line 71:
+````markdown
+## Gating On Coverage
+
+```javascript
+import { CoverageGate } from 'code-health-report/coverage-gate'
+
+const gaps = CoverageGate.listGaps(coverageFinal, root)
+```
+
+The coverage findings the page would list, read from a parsed Vitest coverage-final.json, for a repo that fails its build on them. Each gap is { path, line, group, message }, its path relative to root. The rule is the page's: a function no test runs, and a file under 80 percent of lines.
+````
+
+## F2: docs/developer/3-code-health-report.md
+
+Line 23:
+
+```markdown
+- verify and lint do not run it, but fail on every finding it would list: lint on the ESLint rules, verify on coverage and fallow too. The Build workflow runs it beside the build, never failing it.
+```
+
+Line 41, up to "Both read .fallowrc.jsonc", whose sentence and the rest stand:
+
+```markdown
+The package brings its own fallow. Tyto keeps its own too, at its own pin, for bun run lint:fallow, which verify and the Build workflow run: dead code and health with coverage, then dupes and security, each failing on any finding.
+```
+
+Reading It On GitHub, the third bullet, line 55:
 
 ```markdown
 - Findings never fail the report job: the build job beside it fails on them instead. A tool that fails does fail it, and the report and artefact are still written from the tools that ran.

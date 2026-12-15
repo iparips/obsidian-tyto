@@ -27,7 +27,7 @@ Fixes src/wiring's own findings and src/main.ts, then makes every report rule fa
 - [1-design/08-tasks.md](1-design/08-tasks.md) - the build order: W1 to W7, G1 to G8, F1 and F2
 - [1-design/09-docs.md](1-design/09-docs.md) - the replacement text for every doc passage the build makes stale
 - [1-design/unit-tests/1-index.md](1-design/unit-tests/1-index.md) - the unit-test plan
-- [1-design/decisions/1-index.md](1-design/decisions/1-index.md) - D6.1 to D6.5, all non-blocking, and the assumptions
+- [1-design/decisions/1-index.md](1-design/decisions/1-index.md) - D6.1 to D6.8, all non-blocking, and the assumptions
 - [1-design/10-review.md](1-design/10-review.md) - what the design review found and what became of each finding
 
 ## Build
