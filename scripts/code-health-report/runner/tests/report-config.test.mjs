@@ -70,6 +70,12 @@ describe('ReportConfig', () => {
         ])
       })
 
+      it('rejects a path not written in normal form, such as a trailing slash', () => {
+        expect(ReportConfig.findProblems({ sourceRoot: 'lib/' }, root)).toEqual([
+          'sourceRoot must be a folder below the repo root',
+        ])
+      })
+
       it('rejects .', () => {
         expect(ReportConfig.findProblems({ sourceRoot: '.' }, root)).toEqual([
           'sourceRoot must be a folder below the repo root',
@@ -110,6 +116,18 @@ describe('ReportConfig', () => {
       ])
     })
 
+    it('rejects an eslintConfig that is neither a path nor null', () => {
+      expect(ReportConfig.findProblems({ eslintConfig: 3 }, root)).toEqual([
+        'eslintConfig must be a file path or null',
+      ])
+    })
+
+    it('rejects eslintRuleWeights that is not an object', () => {
+      expect(ReportConfig.findProblems({ eslintRuleWeights: [3] }, root)).toEqual([
+        'eslintRuleWeights must be an object of rule id to number',
+      ])
+    })
+
     it('names the rule when eslintRuleWeights holds a negative weight', () => {
       const raw = { eslintRuleWeights: { 'max-lines': -1, 'no-console': 3 } }
 
@@ -122,6 +140,12 @@ describe('ReportConfig', () => {
       it('rejects an unknown switch, listing the switches', () => {
         expect(ReportConfig.findProblems({ steps: { 'fallow-dupe': false } }, root)).toEqual([
           'unknown step switch fallow-dupe; the switches are coverage, fallow-health, fallow-hotspots, fallow-dupes, fallow-dead-code, fallow-architecture, fallow-security, fallow-viz, eslint',
+        ])
+      })
+
+      it('rejects steps that is not an object', () => {
+        expect(ReportConfig.findProblems({ steps: false }, root)).toEqual([
+          'steps must be an object of step switch to boolean',
         ])
       })
 

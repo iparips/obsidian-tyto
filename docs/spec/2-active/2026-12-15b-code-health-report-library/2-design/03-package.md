@@ -41,7 +41,7 @@ The runner folder holds the run, report-page the reading and the page. Nothing i
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "bin": { "code-health-report": "bin/code-health-report.mjs" },
-  "files": ["bin", "runner", "report-page", "dist", "README.md"],
+  "files": ["bin", "runner", "report-page", "dist", "README.md", "!**/tests"],
   "scripts": {
     "build": "bun build report-page/page/main.mjs --format iife --target browser --outfile dist/page.js",
     "prepack": "bun run build"

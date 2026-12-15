@@ -115,6 +115,25 @@ describe('ReportDoctor', () => {
       )
     })
 
+    it('is off for a missing fallow config when every fallow step is off', () => {
+      const steps = Object.fromEntries(
+        [
+          'fallow-health',
+          'fallow-hotspots',
+          'fallow-dupes',
+          'fallow-dead-code',
+          'fallow-architecture',
+          'fallow-security',
+          'fallow-viz',
+        ].map((name) => [name, false]),
+      )
+
+      expect(
+        findCheck(examine({ raw: { steps }, facts: { fallowConfig: null } }), 'fallow config')
+          .level,
+      ).toBe('off')
+    })
+
     it('fails when the root is not a git work tree', () => {
       expect(findCheck(examine({ facts: { gitRoot: null } }), 'git')).toEqual(
         check(
@@ -123,6 +142,18 @@ describe('ReportDoctor', () => {
           'fail',
           '/repo is not inside a git work tree',
           'run from a git checkout: churn windows and change counts read its history',
+        ),
+      )
+    })
+
+    it('fails, offering to install Node, when node did not start', () => {
+      expect(findCheck(examine({ facts: { nodeVersion: null } }), 'node')).toEqual(
+        check(
+          'Environment',
+          'node',
+          'fail',
+          'node did not start',
+          'install Node 22 or later: every tool runs under it',
         ),
       )
     })
@@ -181,6 +212,19 @@ describe('ReportDoctor', () => {
   })
 
   describe('renderDiagnosis', () => {
+    it('says report.config.mjs was not found when there is no file and no problem', () => {
+      const text = ReportDoctor.renderDiagnosis({
+        checks: examine(),
+        raw: null,
+        settings: ReportConfig.applyDefaults({}),
+        problems: [],
+      })
+
+      expect(text.split('\n')[1]).toBe(
+        '  report.config.mjs: not found, so every setting takes its default',
+      )
+    })
+
     it('marks a setting from the file as set, and an absent one as default', () => {
       const raw = { outDir: 'out' }
       const settings = ReportConfig.applyDefaults(raw)

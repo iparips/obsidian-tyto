@@ -46,18 +46,18 @@ Every setting takes its default, and the run prints one line first: `No report.c
 
 findProblems returns every problem at once, one line each. The bin prints them under `report.config.mjs:` and exits 1, before it deletes outDir or starts a step. A run with problems writes nothing.
 
-| Problem                                                     | Line printed                                                                   |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| The module throws on import                                 | could not load: the error's message                                            |
-| The default export is not a plain object                    | must export default an object of settings                                      |
-| A key not in the table                                      | unknown setting fooBar; the settings are sourceRoot, sourceFiles, ...          |
-| A value of the wrong type                                   | testFiles must be an array of glob strings                                     |
-| sourceRoot or outDir empty, absolute, . or holding ..       | outDir must be a folder below the repo root                                    |
-| sourceRoot not an existing folder                           | sourceRoot lib is not a folder                                                 |
-| outDir holding a file git tracks                            | outDir src holds files git tracks, and the report deletes it on every run      |
-| eslintConfig naming no file                                 | eslintConfig eslint.report.mjs is not a file                                   |
-| A weight negative, NaN or not a number                      | eslintRuleWeights max-lines must be a number, 0 or more                        |
-| A steps key not in the switch table, or a non-boolean value | unknown step switch fallow-dupe; the switches are coverage, fallow-health, ... |
+| Problem                                                                                           | Line printed                                                                   |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| The module throws on import                                                                       | could not load: the error's message                                            |
+| The default export is not a plain object                                                          | must export default an object of settings                                      |
+| A key not in the table                                                                            | unknown setting fooBar; the settings are sourceRoot, sourceFiles, ...          |
+| A value of the wrong type                                                                         | testFiles must be an array of glob strings                                     |
+| sourceRoot or outDir empty, absolute, ., holding .., or not in normal form, such as lib/ or ./lib | outDir must be a folder below the repo root                                    |
+| sourceRoot not an existing folder                                                                 | sourceRoot lib is not a folder                                                 |
+| outDir holding a file git tracks                                                                  | outDir src holds files git tracks, and the report deletes it on every run      |
+| eslintConfig naming no file                                                                       | eslintConfig eslint.report.mjs is not a file                                   |
+| A weight negative, NaN or not a number                                                            | eslintRuleWeights max-lines must be a number, 0 or more                        |
+| A steps key not in the switch table, or a non-boolean value                                       | unknown step switch fallow-dupe; the switches are coverage, fallow-health, ... |
 
 The tracked-files check runs `git ls-files -- <outDir>` in the repo root. It is what stops `outDir: 'src'` deleting the source, which a path check alone cannot tell from `outDir: 'reports'`.
 

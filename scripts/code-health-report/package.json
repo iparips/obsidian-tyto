@@ -13,7 +13,8 @@
     "runner",
     "report-page",
     "dist",
-    "README.md"
+    "README.md",
+    "!**/tests"
   ],
   "scripts": {
     "build": "bun build report-page/page/main.mjs --format iife --target browser --outfile dist/page.js",

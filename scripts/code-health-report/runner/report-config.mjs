@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, statSync } from 'node:fs'
-import { isAbsolute, join, normalize } from 'node:path'
+import { isAbsolute, join, posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const CONFIG_FILE = 'report.config.mjs'
@@ -90,9 +90,15 @@ export class ReportConfig {
       : [`${key} must be a folder below the repo root`]
   }
 
+  // Written as git and the page's tree write it, so lib, never ./lib or lib/.
   static isFolderBelowRoot(value) {
     if (typeof value !== 'string' || value === '' || isAbsolute(value)) return false
-    return !['.', './'].includes(normalize(value)) && !value.split(/[\\/]/).includes('..')
+    return (
+      value === posix.normalize(value) &&
+      value !== '.' &&
+      !value.split('/').includes('..') &&
+      !value.endsWith('/')
+    )
   }
 
   static checkGlobs(key, value) {
