@@ -43,7 +43,7 @@ export class RunSession {
     this.sessions = new SessionRepository(target)
     this.panel = new PanelRecorder(evalCase.utterances[0], evalCase.target, this.transcript)
     this.answerer = new ScriptedAnswerer(evalCase.answers, evalCase.openMode, this.panel)
-    this.engine = this.buildEngine(provider, settings, target, () => evalCase.today)
+    this.engine = this.buildEngine(provider, settings, () => evalCase.today)
     this.sourceBuilder = new TranscriptSourceBuilder(
       settings,
       RunSession.describePluginRow(suiteRun),
@@ -98,20 +98,15 @@ export class RunSession {
   private buildEngine(
     provider: ChatProvider,
     settings: TytoSettings,
-    target: TFile | null,
     nowFn: () => Date,
   ): EditEngine {
     const engine = new EngineFactory(
       new PluginScope(this.app.asApp(), () => settings),
       nowFn,
-    ).build(
-      provider,
-      target,
-      this.panel.buildPublisher(),
-      this.answerer.buildAskers(),
-      this.transcript,
-      this.sessions,
-    )
+    ).build(provider, this.panel.buildPublisher(), this.answerer.buildAskers(), {
+      sessions: this.sessions,
+      transcript: this.transcript,
+    })
     RunSession.followOpens(this.app, engine)
     return engine
   }

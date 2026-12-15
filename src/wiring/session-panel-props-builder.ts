@@ -213,16 +213,12 @@ export class SessionPanelPropsBuilder {
   ): EditEngine {
     const engine = this.engineFactory.build(
       modelProvider,
-      // The factory reads the file only to default the repository it is handed
-      // below, and a restored session has a path rather than a file.
-      null,
       new SessionProgress(session, transcript),
       {
         noteChoiceService: (cancellation, chosen) => askers.noteChoiceService(cancellation, chosen),
         userQuestionService: (cancellation) => askers.userQuestionService(cancellation),
       },
-      transcript,
-      sessions,
+      { sessions, transcript },
     )
     this.followEngineFn(engine)
     return engine

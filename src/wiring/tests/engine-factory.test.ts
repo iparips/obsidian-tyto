@@ -9,7 +9,8 @@ import { DailyNotesSettings } from '../../testUtils/evals/vault/daily-notes-sett
 import { EvalSettings } from '../../testUtils/evals/run/eval-settings'
 import { anEvalCase } from '../../testUtils/evals/eval-case-builder'
 import { aTextTurn, aToolCall, aToolTurn } from '../../testUtils/builders'
-import { SilentTurnProgressPublisher } from '../../engine'
+import { SessionRepository, SilentTurnProgressPublisher } from '../../engine'
+import { TranscriptRepository } from '../../session'
 
 const NOTE = 'note.md'
 const PINNED = new Date(2026, 10, 19, 9)
@@ -22,28 +23,45 @@ const dailyNotes = (): DailyNotesSettings => {
 
 const YESTERDAY_NOTE = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
 
-const runTurn = async (
-  buildFactoryFn: (scope: PluginScope) => EngineFactory,
-  withDailyNotes = false,
-) => {
-  const evalCase = anEvalCase({ target: NOTE })
+const aPinnedApp = (withDailyNotes: boolean): FakeApp => {
   const app = FakeApp.forCase(
     new Map([[NOTE, { content: '# Note\n', mtime: 0 }]]),
-    evalCase,
+    anEvalCase({ target: NOTE }),
     () => PINNED,
     dailyNotes(),
   )
   if (withDailyNotes)
     app.vault.withDailyNotesFormat('[Week-]WW/MM-DD-ddd').withNote(YESTERDAY_NOTE, '')
+  return app
+}
+
+// Asks resolve_date for yesterday, then replies.
+const aYesterdayResolvingModel = () => {
   const complete = vi.fn<ChatProvider['complete']>()
   complete
     .mockResolvedValueOnce(
       Outcomes.success(aToolTurn(aToolCall('resolve_date', { phrase: 'yesterday' }))),
     )
     .mockResolvedValue(Outcomes.success(aTextTurn('done')))
-  const engine = buildFactoryFn(
-    new PluginScope(app.asApp(), () => EvalSettings.build(evalCase, 'some-model')),
-  ).build({ complete }, app.vault.getFileByPath(NOTE), new SilentTurnProgressPublisher())
+  return complete
+}
+
+const runTurn = async (
+  buildFactoryFn: (scope: PluginScope) => EngineFactory,
+  withDailyNotes = false,
+) => {
+  const app = aPinnedApp(withDailyNotes)
+  const complete = aYesterdayResolvingModel()
+  const settings = EvalSettings.build(anEvalCase({ target: NOTE }), 'some-model')
+  const engine = buildFactoryFn(new PluginScope(app.asApp(), () => settings)).build(
+    { complete },
+    new SilentTurnProgressPublisher(),
+    {},
+    {
+      sessions: new SessionRepository(app.vault.getFileByPath(NOTE)),
+      transcript: new TranscriptRepository(),
+    },
+  )
   await engine.processUtterance('what was yesterday')
   return complete.mock.calls[1][0]
 }
