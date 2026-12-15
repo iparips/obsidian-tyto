@@ -33,7 +33,7 @@ report.config.mjs: three table rows, and the switches line gains judge.
 ```markdown
 | judgeModel | 'claude-opus-5-5' | the model each judge call asks for |
 | judgeMaxFiles | 30 | the most files one branch run judges |
-| judgeSkippedRules | [] | rules the judge leaves out, since a linter checks them |
+| judgeSkipRules | [] | rules the judge leaves out, since a linter checks them |
 ```
 
 What It Writes, two lines added to the tree:
@@ -75,7 +75,7 @@ Running It, a bullet added after the first:
 Tyto's Settings, a bullet added at the end:
 
 ```markdown
-- judgeSkippedRules names, in the skill's words, the rules eslint.report.config.mjs checks, so the judge leaves them out. Add a line here when a rule is added there.
+- judgeSkipRules names, in the skill's words, the rules eslint.report.config.mjs checks, so the judge leaves them out. Add a line here when a rule is added there.
 ```
 
 Reading It On GitHub: "Every push to main and every pull request runs the report in the Build workflow's report job." is replaced by:

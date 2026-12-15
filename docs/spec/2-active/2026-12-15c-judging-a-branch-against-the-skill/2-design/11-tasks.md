@@ -31,13 +31,13 @@ Four commits, after the library's seven have landed, each leaving bun run test, 
 - judge/: Rubric, JudgePrompt, ClaudeCallOutcomes, ClaudeCaller, JudgeFindings, BranchJudge, each with its test in judge/tests per unit-tests [4](unit-tests/4-rubric-and-prompt.md), [5](unit-tests/5-caller-and-screen.md) and [6](unit-tests/6-branch-judge.md). package.json's files gains judge.
 - ReportConfig: the three settings, the judge switch and their problems, tested per [unit-tests/3-config-and-setup.md](unit-tests/3-config-and-setup.md) with StepOutcomes and ReportDoctor.
 - StepOutcomes.ofSwitchedOff takes its note.
-- ToolPaths.resolve finds claude through findOnPath; SetupFacts reads its version and the rubric folder; ReportDoctor maps the judge switch to claude and adds the rubric row; the step shape gains offNote, which runStep passes to ofSwitchedOff. All per [06-conformance.md](06-conformance.md).
+- ToolPaths.resolve finds claude through findOnPath; SetupFacts reads its version and the rubric folder; ReportDoctor maps the judge switch to claude and adds the rubric row; the step shape gains disabledReason, which runStep passes to ofSwitchedOff. All per [06-conformance.md](06-conformance.md).
 - The bin: outDir's folder list at report.mjs:23 gains judge. The bin passes baseRevision to ReportDoctor.examine and env to SetupFacts.read. The judge step, as 06-conformance.md gives it, goes before report-page in the step list at report.mjs:50-101. runInProcess at report.mjs:146-155 creates the log, passes its path to step.inProcess, and appends the stack on failure rather than overwriting.
 
 ## 4. Run It In CI, And Write It Down
 
 - .github/workflows/build.yml's report job at build.yml:101-142, per [07-ci-and-config.md](07-ci-and-config.md).
-- Tyto's report.config.mjs gains judgeSkippedRules.
+- Tyto's report.config.mjs gains judgeSkipRules.
 - The package README and docs/developer/3-code-health-report.md, per [08-docs.md](08-docs.md); CONTRIBUTING.md's line for the doc.
 - Before merging: the CLAUDE_CODE_OAUTH_TOKEN secret exists in the repo's Actions secrets, made with claude setup-token. A person makes it; the build cannot.
 

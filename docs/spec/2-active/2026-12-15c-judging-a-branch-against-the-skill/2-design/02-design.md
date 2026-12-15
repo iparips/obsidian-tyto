@@ -37,7 +37,7 @@ Decisions D8 to D13 are in [decisions/1-index.md](decisions/1-index.md), all set
 | Page status line              | generated date, steps that did not run | plus base revision, merge base and file count; model and rubric hash when judged |
 | priorities.md                 | ranking only                           | plus a change-set line and an unscored Conformance list after the ranking (D6)   |
 | summary.txt                   | churn windows and step table           | plus a change-set line with --base                                               |
-| Settings                      | eight                                  | eleven, with judgeModel, judgeMaxFiles and judgeSkippedRules; switch judge       |
+| Settings                      | eight                                  | eleven, with judgeModel, judgeMaxFiles and judgeSkipRules; switch judge          |
 | Setup check                   | seven checks                           | claude through the judge switch, and a rubric row, both off without --base       |
 | Exit code                     | 1 when a step that is on failed        | unchanged; a judge that cannot run is such a step, its findings never are        |
 | Build workflow, pull request  | whole-repo report                      | report against origin/main, judge signed in from CLAUDE_CODE_OAUTH_TOKEN         |
@@ -97,7 +97,7 @@ The library design (2026-12-15b, 2-design files as they stand in the working tre
 
 - The bin rejects every argument but --doctor. RunArguments (Report, new) takes over the parsing, and the rejection line names both arguments.
 - runInProcess writes an in-process step's log itself, empty on success. It now creates the log, passes its path to the step, and appends the stack on failure, so the judge's log survives.
-- StepOutcomes.ofSwitchedOff (Report) always notes the config, and a step has no field for another note. A step gains offNote, which runStep passes on, so the judge can say it runs only with --base.
+- StepOutcomes.ofSwitchedOff (Report) always notes the config, and a step has no field for another note. A step gains disabledReason, which runStep passes on, so the judge can say it runs only with --base.
 - ToolPaths (Report) resolves packages only, and ReportDoctor.examine (Report) knows nothing of the arguments. ToolPaths finds claude on the PATH, and examine takes the base revision, so the judge switch's check is off without one.
 - DetailsPane (Report) explains a notInScope cell only as a test file. It shows the cell's note when there is one, for a file the judge did not reach.
 

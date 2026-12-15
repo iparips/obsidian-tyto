@@ -10,13 +10,13 @@ Cases added to runner/tests' report-config, step-outcomes and report-doctor test
 ## ReportConfig.findProblems
 
 ```text
-judgeModel non-empty string; judgeMaxFiles whole number from 1; judgeSkippedRules array of strings; judge a known switch
+judgeModel non-empty string; judgeMaxFiles whole number from 1; judgeSkipRules array of strings; judge a known switch
 ```
 
 ```text
 judgeMaxFiles 0, or 2.5
   returns the whole-number problem
-judgeSkippedRules holding a number
+judgeSkipRules holding a number
   returns the array-of-strings problem
 steps: { judge: false }
   returns no problem

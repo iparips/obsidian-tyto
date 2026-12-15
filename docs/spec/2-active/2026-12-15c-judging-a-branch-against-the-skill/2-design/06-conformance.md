@@ -13,13 +13,13 @@ Three rows join the library's settings table in 04-config.md, and one switch joi
 | ----------------- | ------------------ | ----------------- | ------------------------------------- |
 | judgeModel        | non-empty string   | 'claude-opus-5-5' | each claude call's --model            |
 | judgeMaxFiles     | integer, 1 or more | 30                | the cap                               |
-| judgeSkippedRules | array of strings   | []                | the system prompt's Checked elsewhere |
+| judgeSkipRules    | array of strings   | []                | the system prompt's Checked elsewhere |
 
 | Switch | Steps it covers |
 | ------ | --------------- |
 | judge  | judge           |
 
-ReportConfig.findProblems (Report) gains a line per wrong value, in the library's wording: `judgeModel must be a non-empty string`, `judgeMaxFiles must be a whole number, 1 or more`, `judgeSkippedRules must be an array of strings`. A missing CODE_HEALTH_RUBRIC_DIR is not a config problem: a run without --base never reads it.
+ReportConfig.findProblems (Report) gains a line per wrong value, in the library's wording: `judgeModel must be a non-empty string`, `judgeMaxFiles must be a whole number, 1 or more`, `judgeSkipRules must be an array of strings`. A missing CODE_HEALTH_RUBRIC_DIR is not a config problem: a run without --base never reads it.
 
 The rubric folder is an environment variable, not a setting, because its value is a path on one machine (D4). Its name is fixed in the package: CODE_HEALTH_RUBRIC_DIR.
 
@@ -40,11 +40,11 @@ A fail costs the judge step, not the run. The bin builds the judge step with `mi
 
 ## The Judge Step's Off Note
 
-The step shape gains `offNote`, and runStep records `StepOutcomes.ofSwitchedOff(step.offNote)`, so a step without one keeps the config note. The bin's judge step:
+The step shape gains `disabledReason`, and runStep records `StepOutcomes.ofSwitchedOff(step.disabledReason)`, so a step without one keeps the config note. The bin's judge step:
 
 ```javascript
-{ name: 'judge', tool: 'claude', off: !baseRevision || !settings.steps.judge,
-  offNote: baseRevision ? undefined : 'runs only with --base',
+{ name: 'judge', tool: 'claude', disabledCondition: !baseRevision || !settings.steps.judge,
+  disabledReason: baseRevision ? undefined : 'runs only with --base',
   missing: tools.claude ? null : 'claude', inProcess: (logFile) => judge.judge({ ... }) }
 ```
 

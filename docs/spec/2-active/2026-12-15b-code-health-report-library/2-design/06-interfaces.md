@@ -83,7 +83,7 @@ export class StepOutcomes {
 ## runner/report-steps.mjs (new)
 
 ```javascript
-// A step: { name, tool, command, args, env?, needs?, timeout?, output?, off?, missing }
+// A step: { name, tool, command, args, env?, needs?, timeout?, output?, disabledCondition?, missing }
 export class ReportSteps {
   static build({ settings, dates, windows, tools }) {} // steps, report-page excluded
 }

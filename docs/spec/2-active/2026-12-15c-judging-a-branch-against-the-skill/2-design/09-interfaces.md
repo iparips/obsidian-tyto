@@ -44,7 +44,7 @@ export class Rubric {
 ```javascript
 export const JUDGE_INSTRUCTIONS = `...` // the text in 05-judge-prompt-and-log.md
 export class JudgePrompt {
-  static buildSystemPrompt(rubricFiles, skippedRules) {} // string
+  static buildSystemPrompt(rubricFiles, skipRules) {} // string
   static buildFilePrompt(file, text, isTest) {} // string; file is a changed file
   static buildSchema(rules) {} // the JSON schema, rule as an enum
   static hashSystemPrompt(systemPrompt) {} // 12 hex characters of SHA-256

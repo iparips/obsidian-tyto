@@ -19,7 +19,7 @@ Fixed: ToolPaths finds claude on the PATH, the switch map gives judge the tool c
 
 runStep calls ofSwitchedOff() with no argument, and the step shape had no field for a note. No commit named the bin passing the base revision to examine.
 
-Fixed: the step shape gains offNote, which runStep passes on; 06-conformance.md gives the judge step's literal, and commit 3 names both bin changes.
+Fixed: the step shape gains disabledReason, which runStep passes on; 06-conformance.md gives the judge step's literal, and commit 3 names both bin changes.
 
 ### Des-3: A pure rename is dropped by the parse rule [fixed]
 

@@ -9,7 +9,7 @@ Each on a class the library's build creates or moves, under scripts/code-health-
 
 ```javascript
 // runner/report-config.mjs: STEP_SWITCHES gains 'judge'; DEFAULT_SETTINGS gains
-//   judgeModel: 'claude-opus-5-5', judgeMaxFiles: 30, judgeSkippedRules: []
+//   judgeModel: 'claude-opus-5-5', judgeMaxFiles: 30, judgeSkipRules: []
 // runner/step-outcomes.mjs: the note becomes a parameter.
 static ofSwitchedOff(note = 'switched off in report.config.mjs') {}
 // runner/tool-paths.mjs: resolve's result gains claude, a path or null.
@@ -18,7 +18,7 @@ static findOnPath(name, pathVariable) {}  // (new) the first executable of that 
 static read(root, packageDir, tools, env) {}
 // runner/report-doctor.mjs: no base revision turns the judge switch's check off; the switch map gains judge: claude.
 static examine({ settings, tools, facts, root, baseRevision }) {}
-// runner/report-steps.mjs: the step shape gains offNote?, which runStep passes to ofSwitchedOff.
+// runner/report-steps.mjs: the step shape gains disabledReason?, which runStep passes to ofSwitchedOff.
 // report-page/scope-files.mjs (new method, and a parameter on list)
 static isInScope(path, config) {}
 static list(root, config, onlyPaths = null) {}
