@@ -5,7 +5,31 @@ updated: 2026-12-15
 
 # Build Review: Sub-spec 5, Eval Harness
 
-Where the build departed from the design, and why. 1-design/10-review.md is at its 120-line limit, so build notes start here.
+The build's self-review, then where the build departed from the design and why. 1-design/10-review.md is at its 120-line limit, so build notes start here.
+
+## Build Review
+
+2026-12-15. Verdict: no findings needing a fix. Ready for a PR once the Evals workflow has run on this branch. Coverage is in [test-coverage/1-index.md](test-coverage/1-index.md).
+
+No findings: every departure from the design is a build note below, written back into the design files it touched.
+
+### Checks
+
+| Check             | Result                                                                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design delta      | Pass, with six departures recorded as Bld-1 to Bld-6; D5-8 and D5-9 taken by default as ignore; D5-1 to D5-7 left open, nothing built for them |
+| Unrequested edits | Pass: the rest of the diff is import paths from the moves, prettier's rewrap of one import in then-parser.ts and its re-pad of the doc's table |
+| New branch tests  | Pass: every new branch has a test, but for two the design accepted: Bld-2's followOpens branch and Bld-3's unreachable empty provider call     |
+| Leftovers         | Pass: no TODO, debug logging, local path or story number in the diff; no eslint-disable comment                                                |
+| Report            | Pass: bun run report lists, for the harness, only the findings the ledger hands to D5-1 to D5-7                                                |
+
+### Open questions
+
+- The parent's "The evals still run" has not run. C9 changes how every run is driven, so the Evals workflow needs a run on this branch before merging; the user starts it.
+
+### Pre-existing
+
+- results/results-json.ts: buildGroup counts verdicts by a plain string where CaseVerdictKind now names them.
 
 ## Build Notes
 

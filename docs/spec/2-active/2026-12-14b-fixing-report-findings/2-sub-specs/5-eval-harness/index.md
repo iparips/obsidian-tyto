@@ -9,7 +9,7 @@ updated: 2026-12-15
 | -------------- | ---------- | ----------------------- |
 | Design         | 2026-12-14 | 9: 9 fixed              |
 | Design, redone | 2026-12-15 | 10: 9 fixed, 1 rejected |
-| Build          | no         |                         |
+| Build          | 2026-12-15 | 0                       |
 
 Requirements, decisions and acceptance criteria are the parent's: [../../index.md](../../index.md).
 
@@ -34,6 +34,7 @@ Fixes src/testUtils/evals, the eval harness and its own tests, measured since 20
 
 - [2-build/1-prompt.md](2-build/1-prompt.md) - the prompt handing the build to a fresh session
 - [2-build/2-review.md](2-build/2-review.md) - where the build left the design, and its self-review
+- [2-build/test-coverage/1-index.md](2-build/test-coverage/1-index.md) - what the tests reach, class by class
 
 ## Owns
 
