@@ -117,11 +117,11 @@ prompts and note excerpts verbatim and those stay off disk.
 Wiring holds three scopes, each living as long as the one above it and building
 the one below.
 
-| Scope   | Class                    | Lives for         | Holds                                             |
-| ------- | ------------------------ | ----------------- | ------------------------------------------------- |
-| Plugin  | PluginScope              | The loaded plugin | app, settings, the vault repositories, ActiveNote |
-| Session | EngineFactory            | One bound note    | The session repositories and the engine           |
-| Panel   | SessionPanelPropsBuilder | One visible panel | The listeners, askers, notices and panel props    |
+| Scope   | Class                                                           | Lives for         | Holds                                                                                           |
+| ------- | --------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| Plugin  | PluginScope                                                     | The loaded plugin | app, settings, the vault repositories, ActiveNote                                               |
+| Session | EngineFactory, HarnessToolsFactory                              | One bound note    | The session repositories and the engine; the vault and command tools it is built over           |
+| Panel   | SessionPanelPropsBuilder, SessionChannels, SessionStartingPoint | One visible panel | The listeners, askers, notices and panel props, and the entries and repositories it starts from |
 
 PluginScope reads settings through a function rather than holding a value,
 since the settings tab replaces the object the plugin holds. A snapshot would
@@ -130,9 +130,10 @@ freeze the settings at plugin load.
 Two classes sit beside that chain, since neither builds the scope below it.
 
 - SessionController drives one session's life once the leaf exists. It needs
-  two registrations only the plugin can make, and takes each as a constructor
-  callback rather than taking the plugin, which keeps Obsidian's lifecycle
-  class out of wiring.
+  two registrations only the plugin can make, and takes them as one
+  ObsidianEventRegistrations value rather than taking the plugin, which keeps
+  Obsidian's lifecycle class out of wiring. It builds its SessionLeaf and
+  SessionFileStore from the plugin scope and the manifest.
 - SessionLeaf is the workspace side, finding the leaf holding the session and
   putting it in front of the user. It reads app.workspace and nothing else, so
   it tests against a workspace fake.

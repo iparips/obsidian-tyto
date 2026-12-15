@@ -2,8 +2,7 @@ import { Plugin, TFile } from 'obsidian'
 import { SessionView, VIEW_TYPE_SESSION, registerTytoIcon, TYTO_ICON } from './session/views'
 import { DEFAULT_SETTINGS, TytoSettings, LegacySettingsMigration } from './settings'
 import { TytoSettingsTab } from './settings/views'
-import { PluginScope, SessionController, SessionLeaf, SettingsPanelBuilder } from './wiring'
-import { SessionFileStore } from './session'
+import { PluginScope, SessionController, SettingsPanelBuilder } from './wiring'
 
 export default class TytoPlugin extends Plugin {
   settings: TytoSettings = DEFAULT_SETTINGS
@@ -56,11 +55,11 @@ export default class TytoPlugin extends Plugin {
   private buildSessionController(): SessionController {
     return new SessionController(
       this.pluginScope,
-      new SessionLeaf(this.app),
-      new SessionFileStore(this.app.vault.adapter, this.manifest.dir),
-      (listenerFn) => this.onObsidianFileOpened(listenerFn),
-      (listenerFn) => this.onObsidianBackgrounded(listenerFn),
-      this.manifest.version,
+      {
+        onObsidianFileOpenedFn: (listenerFn) => this.onObsidianFileOpened(listenerFn),
+        onObsidianBackgroundedFn: (listenerFn) => this.onObsidianBackgrounded(listenerFn),
+      },
+      this.manifest,
     )
   }
 

@@ -1,10 +1,17 @@
-import { TFile } from 'obsidian'
+import { PluginManifest, TFile } from 'obsidian'
 import { EditEngine } from '../engine'
 import { SessionFileStore } from '../session'
 import { SessionPanelProps, SessionView } from '../session/views'
 import { PluginScope } from './plugin-scope'
-import { SessionPanelPropsBuilder } from './session-panel-props-builder'
+import { PanelHost, SessionPanelPropsBuilder } from './session-panel-props-builder'
 import { SessionLeaf } from './session-leaf'
+
+// The two registrations only the plugin can make, since each ties a listener to
+// the plugin's lifecycle.
+export interface ObsidianEventRegistrations {
+  onObsidianFileOpenedFn: (listenerFn: (file: TFile | null) => void) => void
+  onObsidianBackgroundedFn: (listenerFn: () => void) => () => void
+}
 
 // Owns a session once the leaf exists: assembling its panel props, restoring
 // the one left behind, and keeping the newest engine pointed at the note the
@@ -13,16 +20,19 @@ export class SessionController {
   private activeEngine: EditEngine | null = null
   private followsActiveNote = false
 
+  private leaf: SessionLeaf
+  private sessionFileStore: SessionFileStore
+
   constructor(
     private scope: PluginScope,
-    private leaf: SessionLeaf,
-    private sessionFileStore: SessionFileStore,
-    private onObsidianFileOpenedFn: (listenerFn: (file: TFile | null) => void) => void,
-    private onObsidianBackgroundedFn: (listenerFn: () => void) => () => void,
-    // So that a transcript read months later says which build of
-    // the plugin produced it.
-    private pluginVersion: string,
-  ) {}
+    private events: ObsidianEventRegistrations,
+    // The folder the record goes in, and the version, so that a transcript read
+    // months later says which build of the plugin produced it.
+    private manifest: Pick<PluginManifest, 'dir' | 'version'>,
+  ) {
+    this.leaf = new SessionLeaf(scope.app)
+    this.sessionFileStore = new SessionFileStore(scope.app.vault.adapter, manifest.dir)
+  }
 
   async openSession(): Promise<void> {
     const view = await this.leaf.reveal()
@@ -42,19 +52,19 @@ export class SessionController {
   async readPanelPropsFromSessionStore(view: SessionView): Promise<SessionPanelProps> {
     const sessionSnapshot = await this.sessionFileStore.read()
     if (!sessionSnapshot) return this.buildInitialSessionProps(view)
-    return this.panelPropsBuilder().buildFromSessionSnapshot(sessionSnapshot, {
-      leaf: this.leaf,
-      startNewSessionFn: () => this.startNewSession(view),
-      onObsidianBackgroundedFn: this.onObsidianBackgroundedFn,
-    })
+    return this.panelPropsBuilder().buildFromSessionSnapshot(sessionSnapshot, this.hostFor(view))
   }
 
   private buildInitialSessionProps(view: SessionView): SessionPanelProps {
-    return this.panelPropsBuilder().buildInitialSessionProps({
+    return this.panelPropsBuilder().buildInitialSessionProps(this.hostFor(view))
+  }
+
+  private hostFor(view: SessionView): PanelHost {
+    return {
       leaf: this.leaf,
       startNewSessionFn: () => this.startNewSession(view),
-      onObsidianBackgroundedFn: this.onObsidianBackgroundedFn,
-    })
+      onObsidianBackgroundedFn: this.events.onObsidianBackgroundedFn,
+    }
   }
 
   private panelPropsBuilder(): SessionPanelPropsBuilder {
@@ -62,7 +72,7 @@ export class SessionController {
       this.scope,
       (engine) => this.followActiveNoteWith(engine),
       this.sessionFileStore,
-      this.pluginVersion,
+      this.manifest.version,
     )
   }
 
@@ -83,7 +93,7 @@ export class SessionController {
     this.activeEngine = engine
     if (this.followsActiveNote) return
     this.followsActiveNote = true
-    this.onObsidianFileOpenedFn((file) => this.retargetActiveEngine(file))
+    this.events.onObsidianFileOpenedFn((file) => this.retargetActiveEngine(file))
   }
 
   // Markdown only. Obsidian opens canvases, PDFs and Bases files through the
