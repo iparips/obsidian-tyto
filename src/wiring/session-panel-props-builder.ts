@@ -1,34 +1,35 @@
 import { Recorder } from '../recorder'
 import { MistralProvider } from '../model'
 import { SessionPanelProps } from '../session/views'
-import { EditEngine, SessionRepository } from '../engine'
-import { ActiveNote } from './active-note'
-import { EngineFactory } from './engine-factory'
+import { EditEngine } from '../engine'
+import { EngineFactory, SessionRepositories } from './engine-factory'
 import { LeafPresence, SessionChannels } from './session-channels'
-import {
-  TranscriptRepository,
-  TranscriptSourceBuilder,
-  SessionRecorder,
-  SessionFileStore,
-} from '../session'
+import { SessionStartingPoint } from './session-starting-point'
+import { PluginScope } from './plugin-scope'
+import { TranscriptSourceBuilder, SessionRecorder, SessionFileStore } from '../session'
 import { TytoSettings } from '../settings'
 import { NoteName } from '../session/models/note-name'
-import { PanelItem } from '../session/models/panel-state'
-import { RestoredText } from '../session/models/restored-text'
-import { StoredMessages, SessionSnapshot } from '../session/models/session-snapshot'
-import { RestoredCounts } from '../session/transcript/models/restored-counts'
-import { TranscriptTurn } from '../session/transcript/models/transcript-turn'
+import { SessionSnapshot } from '../session/models/session-snapshot'
+
+// What the plugin side lends one panel: its leaf, a way to start over, and the
+// backgrounded registration only the plugin can make.
+export interface PanelHost {
+  leaf: LeafPresence
+  startNewSessionFn: () => void
+  onObsidianBackgroundedFn: (listenerFn: () => void) => () => void
+}
+
+// The props that write the session down: the record, and the transcript a user copies.
+type RecordPanelProps = Pick<SessionPanelProps, 'settings' | 'transcriptOf' | 'recordHistory'>
 
 // Assembles one session's panel props. Every collaborator is explicit, and this
 // is the only place that knows how a panel, an engine and a notice fit together.
 export class SessionPanelPropsBuilder {
   constructor(
-    private settings: TytoSettings,
-    private engineFactory: EngineFactory,
+    // Settings, the engine factory and the active note all come off it at build
+    // time, so a session built and a session restored reach the same answer.
+    private scope: PluginScope,
     private followEngineFn: (engine: EditEngine) => void,
-    // Asked at build time rather than handed a note, so a session built and
-    // a session restored reach the same answer.
-    private activeNote: ActiveNote,
     // Where the record goes. Built by the plugin, which is the only place that
     // knows the vault adapter and the folder the plugin was installed into.
     private store: SessionFileStore,
@@ -37,133 +38,68 @@ export class SessionPanelPropsBuilder {
     private pluginVersion = 'unknown',
   ) {}
 
-  buildInitialSessionProps(
-    leaf: LeafPresence,
-    startNewSessionFn: () => void,
-    onObsidianBackgroundedFn: (listenerFn: () => void) => () => void,
-  ): SessionPanelProps {
-    return this.build(
-      leaf,
-      startNewSessionFn,
-      onObsidianBackgroundedFn,
-      [],
-      new SessionRepository(null),
-      // Nothing preceded the first step of a session built from scratch, so the
-      // transcript starts at zero.
-      new TranscriptRepository(),
-    )
+  buildInitialSessionProps(host: PanelHost): SessionPanelProps {
+    return this.build(host, SessionStartingPoint.fresh())
   }
 
-  // From a record rather than from nothing: what the record supplies is the
-  // conversation and the entries. The note comes from the workspace, like every
-  // other session's.
-  buildFromSessionSnapshot(
-    stored: SessionSnapshot,
-    leaf: LeafPresence,
-    startNewSessionFn: () => void,
-    onObsidianBackgroundedFn: (listenerFn: () => void) => () => void,
-  ): SessionPanelProps {
-    return this.build(
-      leaf,
-      startNewSessionFn,
-      onObsidianBackgroundedFn,
-      SessionPanelPropsBuilder.entriesIn(stored),
-      // No target from the record: build reads the workspace for it. The
-      // record names the note a session was on, not the note it comes back on.
-      SessionRepository.restored(null, StoredMessages.toHistory(stored.messages)),
-      new TranscriptRepository(SessionPanelPropsBuilder.countsIn(stored, stored.messages.length)),
-    )
+  // The note comes from the workspace, like every other session's.
+  buildFromSessionSnapshot(stored: SessionSnapshot, host: PanelHost): SessionPanelProps {
+    return this.build(host, SessionStartingPoint.restoredFrom(stored))
   }
 
-  // Everything the two share, which is everything after the starting point.
-  private build(
-    leaf: LeafPresence,
-    startNewSessionFn: () => void,
-    onObsidianBackgroundedFn: (listenerFn: () => void) => () => void,
-    entries: PanelItem[],
-    sessions: SessionRepository,
-    // Built here rather than in EngineFactory, which returns only an EditEngine:
-    // the panel reads both, and a recorded step is only meaningful beside the
-    // history it indexes into.
-    transcript: TranscriptRepository,
-  ): SessionPanelProps {
+  // Everything the two share, which is everything after the starting point. The
+  // settings are read once, so a transcript copied later names the session's.
+  private build(host: PanelHost, start: SessionStartingPoint): SessionPanelProps {
+    const settings = this.scope.settings
     // The rule, in the one place both entry points reach: the target is what the
     // user has open, whatever the file a caller held or the record remembered.
-    const path = this.activeNote.path()
-    sessions.bindTo(path)
-    const modelProvider = new MistralProvider(
-      this.settings.mistralApiKey,
-      this.settings.editModel,
-      this.settings.reasoningEffort,
-    )
-    const channels = SessionChannels.forLeaf(leaf, this.settings.openMode)
-    const engine = this.engineFor(modelProvider, channels, transcript, sessions)
-    const recorder = new SessionRecorder(sessions, this.store)
+    const path = this.scope.activeNote().path()
+    start.repositories.sessions.bindTo(path)
+    const modelProvider = SessionPanelPropsBuilder.buildModelProvider(settings)
+    const channels = SessionChannels.forLeaf(host.leaf, settings.openMode)
+    const engine = this.engineFor(modelProvider, channels, start.repositories)
     return {
       noteName: path === null ? null : NoteName.of(path),
       notePath: path,
-      entries,
+      entries: start.entries,
       recorder: new Recorder(),
       transcribe: (blob, mimeType) => modelProvider.transcribe(blob, mimeType),
-      startNewSession: () => startNewSessionFn(),
-      onObsidianBackgrounded: (listenerFn) => onObsidianBackgroundedFn(listenerFn),
-      settings: this.settings,
-      transcriptOf: (entries) => this.transcriptSourceBuilder(sessions, transcript).build(entries),
-      recordHistory: (entries) => recorder.record(entries),
+      startNewSession: () => host.startNewSessionFn(),
+      onObsidianBackgrounded: (listenerFn) => host.onObsidianBackgroundedFn(listenerFn),
+      ...this.buildRecordProps(settings, start.repositories),
       ...channels.buildEnginePanelProps(engine),
     }
   }
 
-  // The line goes last, so it marks where the restored turns stop and the
-  // transcript starts explaining itself again. A record holding nothing gets
-  // none: it comes back indistinguishable from a fresh session, so saying it was
-  // restored describes a difference the user cannot see.
-  private static entriesIn(stored: SessionSnapshot): PanelItem[] {
-    if (stored.entries.length === 0) return []
-    return [
-      ...stored.entries,
-      { kind: 'restored', text: RestoredText.of(SessionPanelPropsBuilder.writtenAt(stored)) },
-    ]
+  private static buildModelProvider(settings: TytoSettings): MistralProvider {
+    return new MistralProvider(settings.mistralApiKey, settings.editModel, settings.reasoningEffort)
   }
 
-  // The restored entries carry the previous session's progress lines and turns, so
-  // a step recorded now has to index past them. The record holds no count of
-  // either, so both are read back off the entries it does hold.
-  private static countsIn(stored: SessionSnapshot, messages: number): RestoredCounts {
-    return RestoredCounts.of(
-      messages,
-      TranscriptTurn.allProgressLines(stored.entries).length,
-      TranscriptTurn.split(stored.entries).length,
-    )
-  }
-
-  // Absent on a record written before the field existed, and unusable on one
-  // whose JSON held something other than a number. Both read as no stamp, since
-  // an Invalid Date on screen is worse than a line without a time.
-  private static writtenAt(stored: SessionSnapshot): Date | null {
-    if (typeof stored.writtenAt !== 'number') return null
-    const at = new Date(stored.writtenAt)
-    return Number.isNaN(at.getTime()) ? null : at
-  }
-
-  private transcriptSourceBuilder(
-    sessions: SessionRepository,
-    transcript: TranscriptRepository,
-  ): TranscriptSourceBuilder {
-    return new TranscriptSourceBuilder(this.settings, this.pluginVersion, sessions, transcript)
+  private buildRecordProps(
+    settings: TytoSettings,
+    { sessions, transcript }: SessionRepositories,
+  ): RecordPanelProps {
+    const recorder = new SessionRecorder(sessions, this.store)
+    return {
+      settings,
+      transcriptOf: (entries) =>
+        new TranscriptSourceBuilder(settings, this.pluginVersion, sessions, transcript).build(
+          entries,
+        ),
+      recordHistory: (entries) => recorder.record(entries),
+    }
   }
 
   private engineFor(
     modelProvider: MistralProvider,
     channels: SessionChannels,
-    transcript: TranscriptRepository,
-    sessions: SessionRepository,
+    repositories: SessionRepositories,
   ): EditEngine {
-    const engine = this.engineFactory.build(
+    const engine = new EngineFactory(this.scope).build(
       modelProvider,
-      channels.buildSessionProgress(transcript),
+      channels.buildSessionProgress(repositories.transcript),
       channels.buildEngineAskers(),
-      { sessions, transcript },
+      repositories,
     )
     this.followEngineFn(engine)
     return engine

@@ -2,7 +2,6 @@ import { TFile } from 'obsidian'
 import { EditEngine } from '../engine'
 import { SessionFileStore } from '../session'
 import { SessionPanelProps, SessionView } from '../session/views'
-import { EngineFactory } from './engine-factory'
 import { PluginScope } from './plugin-scope'
 import { SessionPanelPropsBuilder } from './session-panel-props-builder'
 import { SessionLeaf } from './session-leaf'
@@ -43,28 +42,25 @@ export class SessionController {
   async readPanelPropsFromSessionStore(view: SessionView): Promise<SessionPanelProps> {
     const sessionSnapshot = await this.sessionFileStore.read()
     if (!sessionSnapshot) return this.buildInitialSessionProps(view)
-    return this.panelPropsBuilder().buildFromSessionSnapshot(
-      sessionSnapshot,
-      this.leaf,
-      () => this.startNewSession(view),
-      this.onObsidianBackgroundedFn,
-    )
+    return this.panelPropsBuilder().buildFromSessionSnapshot(sessionSnapshot, {
+      leaf: this.leaf,
+      startNewSessionFn: () => this.startNewSession(view),
+      onObsidianBackgroundedFn: this.onObsidianBackgroundedFn,
+    })
   }
 
   private buildInitialSessionProps(view: SessionView): SessionPanelProps {
-    return this.panelPropsBuilder().buildInitialSessionProps(
-      this.leaf,
-      () => this.startNewSession(view),
-      this.onObsidianBackgroundedFn,
-    )
+    return this.panelPropsBuilder().buildInitialSessionProps({
+      leaf: this.leaf,
+      startNewSessionFn: () => this.startNewSession(view),
+      onObsidianBackgroundedFn: this.onObsidianBackgroundedFn,
+    })
   }
 
   private panelPropsBuilder(): SessionPanelPropsBuilder {
     return new SessionPanelPropsBuilder(
-      this.scope.settings,
-      new EngineFactory(this.scope),
+      this.scope,
       (engine) => this.followActiveNoteWith(engine),
-      this.scope.activeNote(),
       this.sessionFileStore,
       this.pluginVersion,
     )
