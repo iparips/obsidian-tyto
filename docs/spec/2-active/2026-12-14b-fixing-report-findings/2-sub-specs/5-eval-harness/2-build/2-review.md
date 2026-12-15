@@ -27,3 +27,7 @@ With the design's shape it passed the 20-line function limit. Two moves brought 
 
 - describePluginRow names the transcript's Plugin row, which the design already had RunSession build.
 - buildEngine calls followOpens, since following opens is part of how the plugin wires an engine.
+
+### Bld-5: driveRealRun stubs its own model
+
+With the design's driveRealRun(evalCase, complete), the API key test stayed at 23 lines. The stub's reply is something the assertion ignores, so the helper now builds it and takes the case alone. readResults moved to the fixtures file with readUnder, since both test files read results.json.
