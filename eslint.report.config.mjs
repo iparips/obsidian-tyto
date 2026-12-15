@@ -1,5 +1,6 @@
 import tseslint from 'typescript-eslint'
 import { FunctionLengthOutsideDescribe } from './scripts/eslint/function-length-outside-describe.mjs'
+import { TEST_FILES } from './test-files.mjs'
 
 // Limits from the code-generation skill, plus complexity and max-params, which are chosen. See D5.
 const LOOPS = [
@@ -43,12 +44,11 @@ const LANGUAGE = {
   parser: tseslint.parser,
   parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
 }
-const TESTS = ['src/**/tests/**/*.{ts,tsx}', 'src/testUtils/**/*.{ts,tsx}']
 
 export default [
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: [...TESTS, 'src/**/*.d.ts'],
+    ignores: [...TEST_FILES, 'src/**/*.d.ts'],
     languageOptions: LANGUAGE,
     plugins: { '@typescript-eslint': tseslint.plugin },
     rules: RULES,
@@ -56,7 +56,7 @@ export default [
   // A describe only groups tests, and its callbacks were most of the function-length warnings in
   // tests, so tests swap the limit for one that skips describe and holds it, hooks and helpers.
   {
-    files: TESTS,
+    files: TEST_FILES,
     ignores: ['src/**/*.d.ts'],
     languageOptions: LANGUAGE,
     plugins: {

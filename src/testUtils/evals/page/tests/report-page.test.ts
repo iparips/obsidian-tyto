@@ -3,7 +3,7 @@ import { ReportPage } from '../report-page'
 import { CheckedAssertion } from '../../check/checked-assertion'
 import { RunFailed, RunPassed } from '../../check/run-outcome'
 import { CaseTally } from '../../report/case-tally'
-import { SuiteRun } from '../../results/suite-run'
+import { SuiteRun } from '../../suite-run/suite-run'
 import { anEvalCase } from '../../eval-case-builder'
 import { aRunRecord } from '../../run-record-builder'
 

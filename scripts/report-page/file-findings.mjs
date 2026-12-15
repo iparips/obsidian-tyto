@@ -1,4 +1,5 @@
 import { relative, sep } from 'node:path'
+import { OverLimitRatio } from './over-limit-ratio.mjs'
 
 // Which of summary's limits each value of fallow's exceeded names.
 const EXCEEDED_LIMITS = {
@@ -23,10 +24,12 @@ export class FileFindings {
     const overLimit = (health.findings ?? []).map((finding) => ({
       ...FileFindings.locate(finding, finding.name, 'Over a limit'),
       message: FileFindings.describeExceeded(finding, limits),
+      overLimitRatio: OverLimitRatio.ofHealthFinding(finding, EXCEEDED_LIMITS, limits),
     }))
     const large = (health.large_functions ?? []).map((entry) => ({
       ...FileFindings.locate(entry, entry.name, 'Large function'),
       message: `${entry.line_count} lines (limit ${limits.size})`,
+      overLimitRatio: entry.line_count / limits.size,
     }))
     return FileFindings.groupByPath([...overLimit, ...large])
   }
@@ -80,7 +83,8 @@ export class FileFindings {
         file.messages.map(({ ruleId, line, message }) => {
           const path = FileFindings.toRepoPath(file.filePath, root)
           const rule = ruleId ?? 'parse error'
-          return { path, line: line ?? null, title: rule, group: rule, message }
+          const overLimitRatio = OverLimitRatio.ofEslintMessage(message)
+          return { path, line: line ?? null, title: rule, group: rule, message, overLimitRatio }
         }),
       ),
     )
@@ -132,9 +136,9 @@ export class FileFindings {
   }
 
   static groupByPath(located) {
-    return located.reduce((byPath, { path, line, title, message, group }) => {
-      const finding = { line, title, message, group }
-      return byPath.set(path, [...(byPath.get(path) ?? []), finding])
+    return located.reduce((byPath, { path, overLimitRatio = null, ...finding }) => {
+      const withRatio = { ...finding, overLimitRatio }
+      return byPath.set(path, [...(byPath.get(path) ?? []), withRatio])
     }, new Map())
   }
 }

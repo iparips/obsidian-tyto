@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { VaultCheck } from '../vault-check'
 import { CheckedAssertion } from '../checked-assertion'
-import { anEvalCase } from '../../eval-case-builder'
+import { aCaseExpectations, anEvalCase } from '../../eval-case-builder'
 import { aRunRecord } from '../../run-record-builder'
 import { NoteExpectation, VaultExpectations } from '../../case/eval-case'
 
@@ -28,12 +28,9 @@ const checkAfter = (
   VaultCheck.check(
     anEvalCase({
       target: TARGET,
-      expectations: {
+      expectations: aCaseExpectations({
         vault: vault ? { note: null, changedOnly: null, ...vault } : null,
-        toolCalls: null,
-        conversation: null,
-        turns: new Map(),
-      },
+      }),
     }),
     aRunRecord({
       notesBefore: BEFORE,

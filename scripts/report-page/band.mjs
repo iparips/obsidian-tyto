@@ -1,6 +1,7 @@
 const CRAP_MODERATE = 10
 const CRAP_HIGH = 30
 const HIGH_SEVERITIES = new Set(['high', 'critical'])
+const BANDS = ['none', 'moderate', 'high']
 
 export class Band {
   static ofValue(category, value) {
@@ -18,5 +19,10 @@ export class Band {
   static ofSecurity(severities) {
     if (severities.some((severity) => HIGH_SEVERITIES.has(severity))) return 'high'
     return severities.length > 0 ? 'moderate' : 'none'
+  }
+
+  // A sort comparator: red, then ochre, then grey.
+  static compareWorstFirst(a, b) {
+    return BANDS.indexOf(b) - BANDS.indexOf(a)
   }
 }

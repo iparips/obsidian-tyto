@@ -22,7 +22,7 @@ const INPUT_STEPS = {
 // Each tool's JSON, read only when the report's results say its step ran, so the page and the
 // summary table never disagree. A JSON is null when its step did not run.
 export class ReportInputs {
-  static read(outcomes, windows, out, root) {
+  static read({ outcomes, windows, out, root, config }) {
     const readJson = (step, file) =>
       outcomes.get(step)?.ran ? JSON.parse(readFileSync(resolve(root, out, file), 'utf8')) : null
     const single = Object.fromEntries(
@@ -33,7 +33,7 @@ export class ReportInputs {
     )
     const steps = [...Object.values(INPUT_STEPS), ...windows.map((w) => `fallow-hotspots-${w}`)]
     return {
-      scope: ScopeFiles.list(root),
+      scope: ScopeFiles.list(root, config.testFiles),
       ...single,
       hotspots,
       statuses: Object.fromEntries(

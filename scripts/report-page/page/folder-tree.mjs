@@ -61,6 +61,11 @@ export class FolderTree {
     return category.windowed ? cell[window] : cell
   }
 
+  static listFindings(file, category, window) {
+    const findings = file.findings[category.id]
+    return (category.windowed ? findings?.[window] : findings) ?? []
+  }
+
   static listFiles(node) {
     if (!FolderTree.isFolder(node)) return [node]
     return [...node.files, ...node.folders.flatMap((folder) => FolderTree.listFiles(folder))]

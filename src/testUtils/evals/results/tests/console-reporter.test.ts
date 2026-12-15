@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ConsoleReporter } from '../console-reporter'
-import { SuiteRun } from '../suite-run'
+import { SuiteRun } from '../../suite-run/suite-run'
 import { CheckedAssertion } from '../../check/checked-assertion'
 import { RunFailed, RunPassed } from '../../check/run-outcome'
 import { anEvalCase } from '../../eval-case-builder'
@@ -40,6 +40,18 @@ describe('ConsoleReporter', () => {
       const printFn = vi.fn()
 
       new ConsoleReporter(SUITE_RUN, printFn).reportRun(CASE, 1, aRunRecord(), new RunPassed([]))
+
+      expect(printFn).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('reportCase and reportSuite', () => {
+    it('print nothing when a case and the suite end', () => {
+      const printFn = vi.fn()
+      const reporter = new ConsoleReporter(SUITE_RUN, printFn)
+
+      reporter.reportCase()
+      reporter.reportSuite()
 
       expect(printFn).not.toHaveBeenCalled()
     })

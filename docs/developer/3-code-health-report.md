@@ -20,8 +20,8 @@ Open reports/index.html in a browser. It works from disk, with no server and no 
 
 - The tree on the left lists src's folders and files, each with its value in the chosen category. Sort it to put the worst first at each level.
 - The map in the middle sizes each file by lines of code and colours it by the chosen category: grey, ochre from moderate, red from high. Lay a second category over it as hatching: sparse stripes at moderate, crosshatch at high. The legend states each category's levels.
-- The panel on the right lists the findings for the selected folder or file, and a file's coverage with a link to its vitest page.
-- Report scope picks Source files, Test files or All files, and opens on Source files. Test files are tests folders and src/testUtils. Coverage does not cover tests, since tests produce it, and says so. fallow scores a test file's CRAP as if nothing covered it, so there it measures complexity alone.
+- The panel on the right explains the selected folder or file's colour in each chosen category. A folder lists its files worst first: by band, then by the figure that set it. Each file shows those figures and its findings, worst group first. Every heading and figure that sets a colour is drawn in it. Coverage, with a link to the vitest page, and size follow.
+- Report scope picks Source files, Test files or All files, and opens on Source files. report.config.mjs names the test files, from the globs in test-files.mjs: tests folders, src/testUtils less the eval harness, and *.eval.ts entry files. A file vitest leaves out of coverage-final.json says its coverage is not in scope. Highest CRAP colours a file only where coverage measured it, since fallow scores an unmeasured file as if no test ran it.
 - A category whose tool did not run says so rather than showing zero.
 
 The categories are fallow's complexity, duplication, unused code, security and hotspots, ESLint's warnings, and commits per file in a churn window. The page's highest CRAP uses measured coverage; viz.html, which cannot take coverage, estimates it, so the two can disagree. Believe the page.
@@ -52,10 +52,11 @@ reports/
   eslint/                  every warning from eslint.report.config.mjs: report.json, and report.html to browse
 ```
 
-- Coverage covers src less tests folders, src/testUtils and declaration files. bun run test leaves coverage off.
+- Coverage covers src less the globs in test-files.mjs and declaration files, so the eval harness is measured as source. bun run test leaves coverage off.
+- test-files.mjs at the repo root is Tyto's one list of test code. vite.config.mts, both ESLint configs and report.config.mjs import it. scripts/tests/test-files.test.mjs fails if vite.config.mts, eslint.report.config.mjs or report.config.mjs writes a test glob of its own.
 - fallow health takes the measured coverage, so its change risk (CRAP) uses real figures. Every fallow command reads .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, leaves function length to ESLint, and turns on type-aware analysis. It still analyses tests.
 - viz.html is fallow's self-contained map of the module graph. Open it in a browser.
-- eslint.report.config.mjs checks the code-generation skill's limits: 120 lines a file, 20 a function, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix, other than on-prefixed props and a ref's current. Every rule is a warning. It lints test files too, at 240 lines a file, twice the source limit. There the function-length limit skips describe callbacks, which only group tests, and holds every it, hook and helper to 20 lines; scripts/eslint/function-length-outside-describe.mjs wraps ESLint's own rule to do it.
+- eslint.report.config.mjs checks the code-generation skill's limits: 120 lines a file, 20 a function, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix, other than on-prefixed props and a ref's current. Every rule is a warning. It lints test files too, the globs in test-files.mjs, at 240 lines a file, twice the source limit. There the function-length limit skips describe callbacks, which only group tests, and holds every it, hook and helper to 20 lines; scripts/eslint/function-length-outside-describe.mjs wraps ESLint's own rule to do it.
 
 ## Working From The Priorities
 

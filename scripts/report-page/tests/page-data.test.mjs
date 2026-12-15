@@ -84,13 +84,35 @@ describe('PageData', () => {
         ])
       })
 
-      it("makes the test file's coverage not in scope, with no href, and counts its ESLint warnings", () => {
+      it('makes coverage not in scope, with no href, for a file missing from coverage-final.json', () => {
         const file = fileOf(build(), TEST)
 
-        expect([file.coverage, file.cells.eslint, file.coverageHref]).toEqual([
-          { state: 'notInScope' },
-          { value: 0, band: 'none' },
-          null,
+        expect([file.coverage, file.coverageHref]).toEqual([{ state: 'notInScope' }, null])
+      })
+
+      it('gives a file missing from coverage-final.json no crap and no complexity band, whatever file_scores holds', () => {
+        const health = aHealth({ fileScores: [{ path: TEST, crap_max: 12 }] })
+
+        const file = fileOf(build(anyInputs({ health })), TEST)
+
+        expect([file.crap, file.cells.complexity]).toEqual([null, { value: 0, band: 'none' }])
+      })
+
+      it('gives a file coverage-final.json lists its coverage and href, though the scope marks it a test', () => {
+        const coverage = { [`${ROOT}/${TEST}`]: aFileCoverage([1]) }
+
+        const file = fileOf(build(anyInputs({ coverage })), TEST)
+
+        expect([file.coverage, file.coverageHref]).toEqual([
+          {
+            statements: { covered: 1, total: 1, pct: 100 },
+            branches: { covered: 0, total: 0, pct: 100 },
+            functions: { covered: 0, total: 0, pct: 100 },
+            lines: { covered: 1, total: 1, pct: 100 },
+            untestedFunctions: [],
+            uncoveredLines: [],
+          },
+          'coverage/src/alpha/tests/one.test.ts.html',
         ])
       })
 

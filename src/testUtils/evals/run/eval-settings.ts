@@ -1,4 +1,4 @@
-import { TytoSettings } from '../../../settings/settings'
+import { TytoSettings } from '../../../settings'
 import { EvalCase } from '../case/eval-case'
 import { EVAL_MAX_TURN_STEPS, EVAL_SKILLS_PATH } from '../eval-config'
 

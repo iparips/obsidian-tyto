@@ -45,12 +45,14 @@ export class PageData {
     return input ? readFn(input) : null
   }
 
+  // A CRAP outside coverage scope is fallow scoring a file no test run measured, so it goes (D2).
   static buildFile(file, sources, root) {
-    const crapMax = sources.crap?.get(file.path) ?? null
+    const inScope = PageData.isInCoverageScope(file, sources.coverage, root)
+    const crapMax = inScope ? (sources.crap?.get(file.path) ?? null) : null
     return {
       ...file,
       coverage: PageData.buildCoverage(file, sources.coverage, root),
-      coverageHref: sources.coverage && !file.isTest ? `coverage/${file.path}.html` : null,
+      coverageHref: inScope ? `coverage/${file.path}.html` : null,
       crap: crapMax === null ? null : PageData.buildCrap(crapMax),
       cells: PageData.buildCells(file, sources, crapMax),
       findings: PageData.buildFindings(file, sources),
@@ -110,10 +112,15 @@ export class PageData {
     return { value, band: Band.ofValue(CATEGORY[id], value) }
   }
 
+  // Vitest lists every file its coverage include matches, run or not, so a missing file is out of scope.
+  static isInCoverageScope(file, coverage, root) {
+    return coverage !== null && join(root, file.path) in coverage
+  }
+
   static buildCoverage(file, coverage, root) {
     if (coverage === null) return NOT_RUN
     const fileCoverage = coverage[join(root, file.path)]
-    if (file.isTest || !fileCoverage) return NOT_IN_SCOPE
+    if (!fileCoverage) return NOT_IN_SCOPE
     return CoverageSummary.build(fileCoverage)
   }
 

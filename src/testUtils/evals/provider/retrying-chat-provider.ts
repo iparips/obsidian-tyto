@@ -1,10 +1,6 @@
-import {
-  ChatMessage,
-  ChatProvider,
-  ChatStreamListener,
-  ChatTurn,
-  OfferedTools,
-} from '../../../model/providers/types'
+import { ChatMessage } from '../../../model/providers/models/chat-message'
+import { ChatProvider, ChatStreamListener, OfferedTools } from '../../../model'
+import { ChatTurn } from '../../../model/providers/models/chat-turn'
 import { Outcome } from '../../../shared/models/outcome'
 import { RETRY_DELAYS_MS } from '../eval-config'
 import { ProviderStatus } from './provider-status'
@@ -12,7 +8,7 @@ import { ProviderStatus } from './provider-status'
 const TOO_MANY_REQUESTS = 429
 const SERVER_ERROR = 500
 
-const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+const wait = (ms: number): Promise<void> => new Promise((resolveFn) => setTimeout(resolveFn, ms))
 
 // Concurrent cases meet the provider's rate limit, which is the provider's
 // failure rather than the model's, so a 429 or 5xx is retried on a back-off.

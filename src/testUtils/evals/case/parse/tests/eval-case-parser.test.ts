@@ -1,0 +1,230 @@
+import { describe, expect, it } from 'vitest'
+import { stringify } from 'yaml'
+import { EvalCaseParser } from '../eval-case-parser'
+import { TurnEndingKind } from '../../../../../model/history/turn-ending-kind'
+import { PATH, TARGET, failureOf, minimal, parsed, withGiven, withThen } from './case-documents'
+
+describe('EvalCaseParser', () => {
+  describe('parse', () => {
+    it('parses every field of a complete case', () => {
+      const evalCase = parsed({
+        test_intent: 'Adds oat milk to the list',
+        rationale: '- The list has a Dairy section.\n',
+        given: {
+          today: '2026-11-19',
+          target: TARGET,
+          open_mode: 'auto',
+          notes: { 'Inbox.md': 'new inbox' },
+          editor: 'unsaved text',
+          commands: [{ id: 'app:open-inbox', name: 'Open inbox', opens: 'Inbox.md', creates: 'x' }],
+          answers: { choose_note: ['Shopping list.md', 'decline'], ask_user: ['yes'] },
+          turn_step_budget: 5,
+        },
+        when: { utterances: ['add oat milk'] },
+        then: {
+          runs: 10,
+          pass_rate: 0.9,
+          vault: {
+            note: {
+              path: 'Shopping list.md',
+              under: { heading: '## Dairy', contains: 'oat milk' },
+            },
+            changed_only: ['Shopping list.md'],
+          },
+          tool_calls: {
+            called: ['load_skill'],
+            not_called: ['ask_user'],
+            before: [['load_skill', 'edit']],
+            one_of: [['glob_notes', 'grep_notes']],
+            called_with: [{ tool: 'load_skill', args: { name: 'lists' } }],
+            no_edit: false,
+            max_turn_steps: 8,
+          },
+          conversation: { ending: 'answered', answer: { contains: 'milk', sources: ['a.md'] } },
+        },
+      })
+
+      expect(evalCase).toEqual({
+        id: 'grandma-visit',
+        group: 'editing-a-note',
+        testIntent: 'Adds oat milk to the list',
+        rationale: '- The list has a Dairy section.',
+        utterances: ['add oat milk'],
+        today: new Date(2026, 10, 19, 9),
+        target: TARGET,
+        overlayNotes: new Map([['Inbox.md', 'new inbox']]),
+        editorText: 'unsaved text',
+        commands: [{ id: 'app:open-inbox', name: 'Open inbox', opens: 'Inbox.md', creates: 'x' }],
+        answers: { chooseNote: ['Shopping list.md', null], askUser: ['yes'] },
+        expectations: {
+          vault: {
+            note: {
+              path: 'Shopping list.md',
+              equals: null,
+              contains: [],
+              under: { heading: '## Dairy', contains: ['oat milk'] },
+            },
+            changedOnly: ['Shopping list.md'],
+          },
+          toolCalls: {
+            called: ['load_skill'],
+            notCalled: ['ask_user'],
+            before: [['load_skill', 'edit']],
+            oneOf: [['glob_notes', 'grep_notes']],
+            calledWith: [{ tool: 'load_skill', args: { name: 'lists' } }],
+            noEdit: false,
+            maxTurnSteps: 8,
+          },
+          conversation: {
+            ending: TurnEndingKind.Answered,
+            answer: { contains: ['milk'], sources: ['a.md'] },
+            reply: null,
+          },
+          turns: new Map(),
+        },
+        runs: 10,
+        passRate: 0.9,
+        openMode: 'auto',
+        turnStepBudget: 5,
+      })
+    })
+
+    it('takes every default for a case giving only the required fields', () => {
+      const evalCase = parsed(minimal())
+
+      expect([
+        evalCase.runs,
+        evalCase.passRate,
+        evalCase.openMode,
+        evalCase.target,
+        evalCase.turnStepBudget,
+      ]).toEqual([5, 0.8, 'confirm', null, null])
+      expect(evalCase.expectations).toEqual({
+        vault: null,
+        toolCalls: null,
+        conversation: { ending: TurnEndingKind.Replied, answer: null, reply: null },
+        turns: new Map(),
+      })
+    })
+
+    it('defaults a note expectation path to the target', () => {
+      const evalCase = parsed({
+        ...withGiven({ target: TARGET }),
+        then: { vault: { note: { contains: 'milk' } } },
+      })
+
+      expect(evalCase.expectations.vault?.note?.path).toBe(TARGET)
+    })
+
+    it('reads an empty changed_only as nothing may change', () => {
+      expect(parsed(withThen({ vault: { changed_only: [] } })).expectations.vault).toEqual({
+        note: null,
+        changedOnly: [],
+      })
+    })
+
+    it('accepts edit in a tool list as the four writing tools', () => {
+      const evalCase = parsed(withThen({ tool_calls: { not_called: ['edit'] } }))
+
+      expect(evalCase.expectations.toolCalls?.notCalled).toEqual(['edit'])
+    })
+
+    it('reads contains given as one string as a list of one', () => {
+      const evalCase = parsed({
+        ...withGiven({ target: TARGET }),
+        then: { vault: { note: { contains: 'milk' } } },
+      })
+
+      expect(evalCase.expectations.vault?.note?.contains).toEqual(['milk'])
+    })
+
+    it('reads reply.contains as a list', () => {
+      const evalCase = parsed(withThen({ conversation: { reply: { contains: 'evening' } } }))
+
+      expect(evalCase.expectations.conversation?.reply).toEqual({ contains: ['evening'] })
+    })
+
+    describe('when the case gives several utterances', () => {
+      const severalUtterances = (then: Record<string, unknown>) => ({
+        ...minimal(),
+        when: { utterances: ['what was hard', 'tell me more'] },
+        then,
+      })
+
+      it('reads the utterances in order', () => {
+        const evalCase = parsed(severalUtterances({ 'turn 2': { tool_calls: { no_edit: true } } }))
+
+        expect(evalCase.utterances).toEqual(['what was hard', 'tell me more'])
+      })
+
+      it('reads turn 2 checks against turn 2', () => {
+        const evalCase = parsed(
+          severalUtterances({ 'turn 2': { conversation: { reply: { contains: 'evening' } } } }),
+        )
+
+        expect(evalCase.expectations.turns).toEqual(
+          new Map([
+            [
+              2,
+              {
+                toolCalls: null,
+                conversation: { ending: null, answer: null, reply: { contains: ['evening'] } },
+              },
+            ],
+          ]),
+        )
+      })
+
+      it('fails naming turn 3 in a two-utterance case as not a known key', () => {
+        expect(failureOf(severalUtterances({ 'turn 3': { tool_calls: { no_edit: true } } }))).toBe(
+          `${PATH}: then.turn 3: is not a known key`,
+        )
+      })
+
+      it('fails naming the turn N form for a top-level conversation', () => {
+        expect(failureOf(severalUtterances({ conversation: { ending: 'replied' } }))).toBe(
+          `${PATH}: then.conversation: must sit under turn N with several utterances`,
+        )
+      })
+
+      it('fails naming a key in a turn outside tool_calls and conversation', () => {
+        expect(failureOf(severalUtterances({ 'turn 1': { runs: 3 } }))).toBe(
+          `${PATH}: then.turn 1.runs: belongs in then`,
+        )
+      })
+
+      it('fails for a turn section left empty', () => {
+        expect(failureOf(severalUtterances({ 'turn 1': {} }))).toBe(
+          `${PATH}: then.turn 1: is empty`,
+        )
+      })
+    })
+  })
+
+  describe('parseAll', () => {
+    it('fails naming both paths for two cases with one id in different groups', () => {
+      const source = stringify(minimal())
+      const attempt = EvalCaseParser.parseAll(
+        new Map([
+          ['a/same.yaml', source],
+          ['b/same.yaml', source],
+        ]),
+      )
+
+      expect(attempt.hasFailed() && attempt.message).toBe(
+        'a/same.yaml and b/same.yaml: both have the id same',
+      )
+    })
+
+    it("fails with the malformed file's message when a set holds one after a valid one", () => {
+      const attempt = EvalCaseParser.parseAll(
+        new Map([
+          ['a/valid.yaml', stringify(minimal())],
+          ['b/broken.yaml', 'given: [unclosed'],
+        ]),
+      )
+
+      expect(attempt.hasFailed() && attempt.message).toMatch(/^b\/broken.yaml: yaml:/)
+    })
+  })
+})

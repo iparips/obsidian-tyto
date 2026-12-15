@@ -1,8 +1,9 @@
 import { CaseTally } from '../report/case-tally'
+import { CaseTotals } from '../report/case-totals'
 import { GroupTitles } from '../report/group-titles'
-import { ElapsedTime } from '../results/elapsed-time'
-import { ModelLabel } from '../results/model-label'
-import { SuiteRun } from '../results/suite-run'
+import { ElapsedTime } from '../suite-run/elapsed-time'
+import { SuiteRun } from '../suite-run/suite-run'
+import { SuiteRunLabel } from '../suite-run/suite-run-label'
 import { CaseSection } from './case-section'
 import { HtmlText } from './html-text'
 import { REPORT_STYLE } from './report-style'
@@ -18,7 +19,7 @@ export class ReportPage {
       `<style>${REPORT_STYLE}</style></head><body>`,
       '<h1>Eval results</h1>',
       `<p class="meta">${ReportPage.describeRun(suiteRun, finishedAt)}</p>`,
-      `<p>${ReportPage.describeTotals(tallies)}</p>`,
+      `<p>${CaseTotals.describe(tallies)}</p>`,
       ReportPage.buildNeedsALook(tallies),
       ...ReportPage.buildGroups(tallies),
       '</body></html>',
@@ -27,21 +28,13 @@ export class ReportPage {
   }
 
   private static describeRun(suiteRun: SuiteRun, finishedAt: Date | null): string {
-    const changes = suiteRun.uncommittedChanges ? ', with uncommitted changes' : ''
     const finished =
       finishedAt === null
         ? 'still running'
         : `finished ${finishedAt.toISOString()}, after ${ElapsedTime.describe(suiteRun.startedAt, finishedAt)}`
     return HtmlText.escape(
-      `Commit ${suiteRun.commit}${changes}. Model ${ModelLabel.describe(suiteRun)}. Plugin ${suiteRun.pluginVersion}. ` +
-        `Started ${suiteRun.startedAt.toISOString()}, ${finished}.`,
+      `${SuiteRunLabel.describe(suiteRun)} Started ${suiteRun.startedAt.toISOString()}, ${finished}.`,
     )
-  }
-
-  private static describeTotals(tallies: readonly CaseTally[]): string {
-    const count = (verdict: string) => tallies.filter((one) => one.getVerdict() === verdict).length
-    const everyRun = tallies.filter((one) => one.hasPassedEveryRun()).length
-    return `${count('pass')} of ${tallies.length} cases passed, ${count('fail')} failed, ${count('error')} errored. ${everyRun} passed every run.`
   }
 
   private static buildNeedsALook(tallies: readonly CaseTally[]): string {

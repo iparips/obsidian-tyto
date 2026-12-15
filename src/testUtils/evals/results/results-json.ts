@@ -1,8 +1,10 @@
+import { EvalCase } from '../case/eval-case'
+import { RunErrored, RunFailed } from '../check/run-outcome'
 import { CaseTally } from '../report/case-tally'
 import { GroupTitles } from '../report/group-titles'
 import { RunLogPaths } from '../report/run-log-paths'
-import { ElapsedTime } from './elapsed-time'
-import { SuiteRun } from './suite-run'
+import { ElapsedTime } from '../suite-run/elapsed-time'
+import { SuiteRun } from '../suite-run/suite-run'
 import { ModelPrice } from '../eval-config'
 import { ModelPrices } from '../spend/model-prices'
 import { RunSpend } from '../spend/run-spend'
@@ -57,29 +59,39 @@ export class ResultsJson {
       passedEveryRun: tally.hasPassedEveryRun(),
       threshold: tally.evalCase.passRate,
       issue: tally.getIssue(),
-      failedRuns: tally.outcomes.flatMap((outcome, at) => {
-        if (outcome.kind === 'passed') return []
-        const run = at + 1
-        return [
-          {
-            run,
-            outcome: outcome.kind,
-            ...(outcome.kind === 'errored'
-              ? { reason: outcome.reason }
-              : {
-                  failed: outcome.getBroken().map(({ section, assertion, expected, actual }) => ({
-                    section,
-                    assertion,
-                    expected,
-                    actual,
-                  })),
-                }),
-            log: RunLogPaths.getLogPath(tally.evalCase, run),
-            transcript: RunLogPaths.getTranscriptPath(tally.evalCase, run),
-          },
-        ]
-      }),
+      failedRuns: tally.outcomes.flatMap((outcome, at) =>
+        outcome.kind === 'passed'
+          ? []
+          : [ResultsJson.buildFailedRun(outcome, at + 1, tally.evalCase)],
+      ),
       spend: SpendJson.buildCase(tally.getSpend(), price),
+    }
+  }
+
+  private static buildFailedRun(
+    outcome: RunFailed | RunErrored,
+    run: number,
+    evalCase: EvalCase,
+  ): object {
+    return {
+      run,
+      outcome: outcome.kind,
+      ...ResultsJson.buildCause(outcome),
+      log: RunLogPaths.getLogPath(evalCase, run),
+      transcript: RunLogPaths.getTranscriptPath(evalCase, run),
+    }
+  }
+
+  // An errored run gives its reason; a failed run, the assertions it broke.
+  private static buildCause(outcome: RunFailed | RunErrored): object {
+    if (outcome.kind === 'errored') return { reason: outcome.reason }
+    return {
+      failed: outcome.getBroken().map(({ section, assertion, expected, actual }) => ({
+        section,
+        assertion,
+        expected,
+        actual,
+      })),
     }
   }
 }

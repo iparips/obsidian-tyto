@@ -1,4 +1,4 @@
-import { ChatMessage } from '../../../model/providers/types'
+import { ChatMessage } from '../../../model/providers/models/chat-message'
 import { RecordedToolCall } from './run-record'
 
 // What the model did, read off the history the engine wrote: each call paired

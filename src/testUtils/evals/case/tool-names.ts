@@ -1,4 +1,4 @@
-import { TOOL_SCHEMAS } from '../../../engine/tools/schemas/tool-schemas'
+import { TOOL_SCHEMAS } from '../../../engine'
 import {
   INSERT_AT,
   INSERT_TEXT,

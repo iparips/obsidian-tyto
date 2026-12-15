@@ -1,4 +1,4 @@
-import { ChatTurn } from '../../../model/providers/types'
+import { ChatTurn } from '../../../model/providers/models/chat-turn'
 import { Outcome } from '../../../shared/models/outcome'
 
 // MistralProvider's wording for a response that was not ok.
