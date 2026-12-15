@@ -29,14 +29,14 @@ Fixed: 2-design/05-panel.md states the singular.
 
 ### Checks
 
-| Check             | Result                                                                                                                                                                              |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Check             | Result                                                                                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Design delta      | Pass after Build-2 and Build-3. D1 to D9 each traced to code; 2-design/08-references.md's lines held; bun run lint after commit 4's config change reported 41 errors in 18 files, as designed |
-| Unrequested edits | Pass. prettier ran on touched files only; the groupByPath rewrite is the ratio's default                                                                                            |
-| New branch tests  | Pass, with the gaps in test-coverage/1-index.md: DetailsPane.createCategory's notRun and notInScope paths                                                                           |
-| Leftovers         | Pass. No TODO, console call, local path or story number in the diff                                                                                                                 |
-| Size limits       | file-findings.mjs at 121 code lines, Build-1. page-data.mjs at 120. Every new function within 20 lines and one branch level                                                         |
-| Suite             | bun run test 2875 passed, 1 skipped; bun run lint clean; tsc --noEmit clean                                                                                                         |
+| Unrequested edits | Pass. prettier ran on touched files only; the groupByPath rewrite is the ratio's default                                                                                                      |
+| New branch tests  | Pass, with the gaps in test-coverage/1-index.md: DetailsPane.createCategory's notRun and notInScope paths                                                                                     |
+| Leftovers         | Pass. No TODO, console call, local path or story number in the diff                                                                                                                           |
+| Size limits       | file-findings.mjs at 121 code lines, Build-1. page-data.mjs at 120. Every new function within 20 lines and one branch level                                                                   |
+| Suite             | bun run test 2875 passed, 1 skipped; bun run lint clean; tsc --noEmit clean                                                                                                                   |
 
 ### Open questions
 

@@ -21,13 +21,13 @@ Each import moves to the package's index.ts, or to a models file by path, which 
 
 Lines per package, 40 in all:
 
-| Package  | Lines | Exports to add                                                    |
-| -------- | ----- | ----------------------------------------------------------------- |
-| model    | 11    | none                                                              |
-| settings | 4     | none                                                              |
-| engine   | 15    | TOOL_SCHEMAS, PositionConverter, AnswerRequest                    |
-| session  | 7     | PanelReducer, Transcript                                          |
-| wiring   | 3     | EngineFactory, EngineAskers                                       |
+| Package  | Lines | Exports to add                                 |
+| -------- | ----- | ---------------------------------------------- |
+| model    | 11    | none                                           |
+| settings | 4     | none                                           |
+| engine   | 15    | TOOL_SCHEMAS, PositionConverter, AnswerRequest |
+| session  | 7     | PanelReducer, Transcript                       |
+| wiring   | 3     | EngineFactory, EngineAskers                    |
 
 - model: TurnEndingKind on 6 lines; ChatProvider, ChatStreamListener and OfferedTools from the index, ChatMessage and ChatTurn from model/providers/models/ by path, on 5. The two lines importing both kinds split in two.
 - engine: TurnResult, TurnProgressPublisher, ChoiceRequest, NoteChoiceService, UserQuestionService, EditEngine and SessionRepository are exported already. TOOL_SCHEMAS goes through engine/tools/index.ts from ./schemas/tool-schemas, PositionConverter through engine/note-editing/index.ts, AnswerRequest through engine/waiting/index.ts, and each then through engine/index.ts.

@@ -9,18 +9,18 @@ The details panel only. The scope setting's effects, including CRAP leaving file
 
 ## Behaviour Change
 
-| Concern                   | Today                                               | New                                                                                      |
-| ------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Folder's file order       | Path order                                          | Band, then the cell's figure, highest first, then highest CRAP for complexity, then path |
-| Files listed              | Files with findings, or commits for Changes         | Files with a band above grey, findings, or commits                                       |
-| File entry heading        | The path alone                                      | The path, then the figures that feed its colour, such as 0 findings, highest CRAP 12.7   |
-| CRAP-only coloured file   | Missing: the panel says Nothing found               | Listed, its highest CRAP tinted                                                          |
-| File's finding order      | Groups in the order the tool emitted them           | Groups worst first per D8, findings within a group by how far past the limit, then line  |
-| Category heading colour   | Plain                                               | The worst band among the files listed beneath it, per D9                                 |
-| File heading colour       | Plain                                               | The file's own band                                                                      |
-| Figure colour             | Plain                                               | Tinted where the figure alone gives the file's band; plain otherwise                     |
-| Finding group colour      | Plain                                               | The band that group alone sets in the file, per D8                                       |
-| Coverage and Size heading | Plain                                               | Plain, unchanged                                                                         |
+| Concern                   | Today                                       | New                                                                                      |
+| ------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Folder's file order       | Path order                                  | Band, then the cell's figure, highest first, then highest CRAP for complexity, then path |
+| Files listed              | Files with findings, or commits for Changes | Files with a band above grey, findings, or commits                                       |
+| File entry heading        | The path alone                              | The path, then the figures that feed its colour, such as 0 findings, highest CRAP 12.7   |
+| CRAP-only coloured file   | Missing: the panel says Nothing found       | Listed, its highest CRAP tinted                                                          |
+| File's finding order      | Groups in the order the tool emitted them   | Groups worst first per D8, findings within a group by how far past the limit, then line  |
+| Category heading colour   | Plain                                       | The worst band among the files listed beneath it, per D9                                 |
+| File heading colour       | Plain                                       | The file's own band                                                                      |
+| Figure colour             | Plain                                       | Tinted where the figure alone gives the file's band; plain otherwise                     |
+| Finding group colour      | Plain                                       | The band that group alone sets in the file, per D8                                       |
+| Coverage and Size heading | Plain                                       | Plain, unchanged                                                                         |
 
 ## Sequence
 
