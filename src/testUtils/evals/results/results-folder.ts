@@ -11,8 +11,8 @@ import { ResultsJson } from './results-json'
 import { ReportPage } from '../page/report-page'
 import { SummaryMarkdown } from '../page/summary-markdown'
 import { RunLog } from './run-log'
-import { ModelLabel } from './model-label'
-import { SuiteRun } from './suite-run'
+import { ModelLabel } from '../suite-run/model-label'
+import { SuiteRun } from '../suite-run/suite-run'
 
 // One suite run's folder under the gitignored evals/results: a log and a
 // transcript per run as it ends, and results.json, report.html and summary.md after every case.

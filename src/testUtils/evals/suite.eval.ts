@@ -25,9 +25,9 @@ import { SuiteSummary } from './report/suite-summary'
 import { CaseReporter } from './results/case-reporter'
 import { ConsoleReporter } from './results/console-reporter'
 import { ResultsFolder } from './results/results-folder'
-import { SuiteRun } from './results/suite-run'
-import { SuiteRunReader } from './results/suite-run-reader'
-import { ModelLabel } from './results/model-label'
+import { SuiteRun } from './suite-run/suite-run'
+import { SuiteRunReader } from './suite-run/suite-run-reader'
+import { ModelLabel } from './suite-run/model-label'
 
 const PROVIDER = 'mistral'
 

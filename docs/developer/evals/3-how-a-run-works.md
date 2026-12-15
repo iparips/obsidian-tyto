@@ -54,7 +54,8 @@ A run past five minutes is cancelled through EditEngine.cancelTurn (Engine) and 
 | check                         | One check per then section, and the vault diff                             |
 | report                        | The tally, the issue line, the console summary                             |
 | spend                         | Each run's and case's tokens, calls, model time, refusals and cost         |
-| results                       | The results folder, the run log and results.json                           |
+| suite-run                     | Which commit, model and plugin a suite run tested, and how long it took    |
+| results                       | The results folder, the run log, results.json and the console reporter     |
 | page                          | report.html, the page to browse a suite run by                             |
 
 suite.eval.ts declares one Vitest test per case. bun run test never picks it up, since it matches only .test.ts files.

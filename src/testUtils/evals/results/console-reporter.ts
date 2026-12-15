@@ -3,7 +3,7 @@ import { RunErrored, RunFailed, RunPassed } from '../check/run-outcome'
 import { RunRecord } from '../run/run-record'
 import { CaseReporter } from './case-reporter'
 import { RunLog } from './run-log'
-import { SuiteRun } from './suite-run'
+import { SuiteRun } from '../suite-run/suite-run'
 
 // For a single case: each failed run's log printed, nothing written, so a trial run leaves no folder behind.
 export class ConsoleReporter implements CaseReporter {

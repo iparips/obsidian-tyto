@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { RunLog } from '../run-log'
-import { SuiteRun } from '../suite-run'
+import { SuiteRun } from '../../suite-run/suite-run'
 import { CheckedAssertion } from '../../check/checked-assertion'
 import { RunErrored, RunFailed } from '../../check/run-outcome'
 import { anEvalCase } from '../../eval-case-builder'
