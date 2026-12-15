@@ -26,6 +26,7 @@ export interface EngineEventPorts extends ModelCallPorts {
 // Seven subscriptions the panel only forwards to the reducer, wired once. They
 // share a shape, so listing them here leaves the component holding the state
 // and the markup rather than the plumbing.
+// eslint-disable-next-line max-lines-per-function -- One subscription per engine channel
 export const useEngineEvents = (
   ports: EngineEventPorts,
   dispatchFn: (action: PanelAction) => void,

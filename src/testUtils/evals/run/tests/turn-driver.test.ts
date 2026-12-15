@@ -213,6 +213,7 @@ describe('TurnDriver', () => {
         expect(sentAt(1).some((message) => message.content === 'It was Wednesday.')).toBe(true)
       })
 
+      // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
       it('records each turn apart and the run over both', async () => {
         respondsWith(
           aToolTurn(aToolCall('resolve_date', { phrase: 'yesterday' })),

@@ -42,6 +42,7 @@ interface HistoryEntryProps {
   ports?: EntryPorts
 }
 
+// eslint-disable-next-line complexity -- Each live control renders only on its own entry kind
 export const HistoryEntry = ({ entry, ports = {} }: HistoryEntryProps) => {
   const text = entryText(entry)
   const weight = EntryWeights.of(entry.kind)

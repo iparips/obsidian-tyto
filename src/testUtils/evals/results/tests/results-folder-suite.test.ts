@@ -55,6 +55,7 @@ describe('ResultsFolder', () => {
     const ZERO = { median: 0, highest: 0 }
     const NO_REFUSALS = { skills: 0, noteNotChosen: 0, repeatedLookup: 0, anchor: 0, other: 0 }
 
+    // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
     it('stamps the finish, after the run block and each group with its cases and failed runs', () => {
       const folder = create()
       const tally = CaseTally.of(

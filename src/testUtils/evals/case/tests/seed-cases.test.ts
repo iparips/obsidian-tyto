@@ -25,6 +25,7 @@ const pathsNamedBy = (evalCase: EvalCase): string[] => [
 ]
 
 describe('the seed cases', () => {
+  // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
   it('parse with no id repeated', () => {
     expect(
       loadCases()

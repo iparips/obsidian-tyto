@@ -26,6 +26,7 @@ interface ParkedAnswers {
 // The two promises a parked turn is waiting on, held rather than dispatched
 // because the engine is awaiting them: the reducer renders what was asked, and
 // these settle what is behind it (NFR6).
+// eslint-disable-next-line max-lines-per-function -- One subscription per asker and the two settles
 export const useParkedAnswers = (
   ports: ParkedAnswerPorts,
   dispatchFn: (action: PanelAction) => void,

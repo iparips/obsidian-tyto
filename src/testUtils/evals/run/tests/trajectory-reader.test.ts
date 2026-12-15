@@ -7,6 +7,7 @@ const call = (id: string, name: string, args: Record<string, unknown> = {}) =>
 
 describe('TrajectoryReader', () => {
   describe('read', () => {
+    // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
     it('lists calls across steps in history order, each with its arguments and exact result', () => {
       const history = [
         ChatMessage.user('find the walk'),

@@ -63,6 +63,7 @@ export class EngineFactory {
     return new EditEngine(repositories.sessions, turnFactory, progress)
   }
 
+  // eslint-disable-next-line max-lines-per-function -- One argument per part TurnRunnerFactory takes, which E3 keeps wide
   private buildTurnFactory(
     modelProvider: ChatProvider,
     progress: TurnProgressPublisher,

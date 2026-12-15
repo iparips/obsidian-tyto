@@ -17,6 +17,7 @@ export const SUITE_RUN: SuiteRun = {
   startedAt: new Date(2026, 10, 19, 9),
 }
 
+// eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
 export const sampleVault = (): SampleVault => {
   const notes: Record<string, string> = {
     [TARGET]: '# 11-19-Thu\n\n## Log\n',

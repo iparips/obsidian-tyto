@@ -64,7 +64,7 @@ export class NoteGrep {
     return new GrepHits([], 0, 0, false, order)
   }
 
-  // eslint-disable-next-line max-params -- They pass GrepHits' facts through
+  // eslint-disable-next-line max-params, max-lines-per-function -- They pass GrepHits' facts through
   private async searched(
     files: readonly TFile[],
     expression: RegExp,

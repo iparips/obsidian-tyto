@@ -10,6 +10,7 @@ export class SkillSection {
     return [[SkillSection.rules(), ...SkillSection.catalogue(skills)].join('\n')]
   }
 
+  // eslint-disable-next-line max-lines-per-function -- One subject, each paragraph building on the last
   static rules(): string {
     return [
       'This vault defines the skills listed below. When an utterance',

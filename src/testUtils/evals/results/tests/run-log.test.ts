@@ -37,6 +37,7 @@ const logOf = (outcome: RunFailed | RunErrored, record = aRunRecord()) =>
 
 describe('RunLog', () => {
   describe('build', () => {
+    // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
     it('lays out a failed run: case, intent, rationale, given, when, then, diff and transcript', () => {
       expect(logOf(new RunFailed([BROKEN])).split('\n')).toEqual([
         '# Questions about my notes: mornington-walk, run 3 of 5: failed',

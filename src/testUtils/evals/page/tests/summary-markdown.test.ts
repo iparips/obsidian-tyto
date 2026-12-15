@@ -49,6 +49,7 @@ describe('SummaryMarkdown', () => {
       expect(markdown).toContain('Plugin 0.5.6. Finished after 16 minutes 35 seconds.')
     })
 
+    // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
     it('totals the cases and gives each group a table with a row per case', () => {
       expect(SummaryMarkdown.build(SUITE_RUN, [PASSING, FAILING], null)).toBe(
         [

@@ -12,6 +12,7 @@ describe('GivenSection', () => {
       ])
     })
 
+    // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
     it('adds every command, scripted answer, editor text and overlay note the case sets', () => {
       const evalCase = anEvalCase({
         target: 'Inbox.md',

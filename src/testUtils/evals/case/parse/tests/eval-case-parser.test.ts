@@ -6,6 +6,7 @@ import { PATH, TARGET, failureOf, minimal, parsed, withGiven, withThen } from '.
 
 describe('EvalCaseParser', () => {
   describe('parse', () => {
+    // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
     it('parses every field of a complete case', () => {
       const evalCase = parsed({
         test_intent: 'Adds oat milk to the list',

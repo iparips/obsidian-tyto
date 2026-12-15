@@ -52,6 +52,7 @@ export interface SessionPanelProps
   renderMarkdownFn?: MarkdownRenderFn
 }
 
+// eslint-disable-next-line max-lines-per-function -- Seven hooks and the handlers that join their results
 export const SessionPanel = (props: SessionPanelProps) => {
   const [state, dispatch] = useRecordedHistory(props, props.entries ?? [])
   const asking = state.phase === 'asking'

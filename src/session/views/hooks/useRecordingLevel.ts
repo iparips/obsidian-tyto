@@ -26,6 +26,7 @@ const WAIT_FOR_STREAM_MS = 30_000
 // The level and the clock, which are the two live facts a recording strip
 // shows. Both end with the stream, so one hook owns the frame loop that feeds
 // them.
+// eslint-disable-next-line max-lines-per-function -- The refs and frame loop of one meter share its closure
 export const useRecordingLevel = (
   streamFn: () => MediaStream | null,
   reducedMotion = prefersReducedMotion(),

@@ -32,6 +32,7 @@ describe('TranscriptEarlierTurns', () => {
       expect(TranscriptEarlierTurns.build(1, undefined)).toEqual([])
     })
 
+    // eslint-disable-next-line tests/max-lines-per-function -- The expected lines are the rendered block the case asserts
     it('writes each message as sent where the earlier turns were cut', () => {
       const sent = aGrepExchange('swim', 'found')
 

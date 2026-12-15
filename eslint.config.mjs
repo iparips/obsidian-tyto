@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 import obsidianmd from 'eslint-plugin-obsidianmd'
 import { TEST_FILES } from './test-files.mjs'
+import { FunctionLengthOutsideDescribe } from './scripts/eslint/function-length-outside-describe.mjs'
 
 // Every folder under src is a package, entered through its index.ts. testUtils
 // is the exception: it has no index, and tests import it by path.
@@ -29,7 +30,9 @@ const HOOK_IN_TSX = 'Define a hook in a .ts file under hooks/, where it is held 
 // The code-generation skill's limits, plus complexity and max-params, which are
 // chosen. Every one fails the build, for source and test code alike (D8).
 const RULES = {
+  'max-lines-per-function': ['error', { max: 20, skipBlankLines: true, skipComments: true }],
   'max-depth': ['error', 1],
+  complexity: ['error', 10],
   'max-params': ['error', 4],
   'max-classes-per-file': ['error', 1],
   'no-restricted-syntax': ['error', ...LOOPS],
@@ -123,6 +126,7 @@ export default [
     files: ['src/**/*.tsx'],
     ignores: TEST_FILES,
     rules: {
+      'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
       'no-restricted-syntax': [
         'error',
         ...LOOPS,
@@ -133,10 +137,18 @@ export default [
     },
   },
   {
+    // A describe only groups tests, and its callbacks were most of the function-length
+    // findings in tests, so tests swap the limit for one that skips describe and holds
+    // it, hooks and helpers.
     files: TEST_FILES,
     ignores: ['src/**/*.d.ts'],
+    plugins: {
+      tests: { rules: { 'max-lines-per-function': FunctionLengthOutsideDescribe.rule } },
+    },
     rules: {
       ...RULES,
+      'max-lines-per-function': 'off',
+      'tests/max-lines-per-function': RULES['max-lines-per-function'],
       'no-restricted-syntax': ['error', ...LOOPS, ON_CHANGE],
     },
   },

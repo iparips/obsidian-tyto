@@ -18,6 +18,7 @@ const aRecord = (usage: TokenUsage | null) =>
 
 describe('SpendJson', () => {
   describe('buildCase', () => {
+    // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
     it('carries median and highest per figure, partial runs, refusals and a numbered entry per run', () => {
       const spend = CaseSpend.of([aRecord(new TokenUsage(1_000_000, 0))])
 

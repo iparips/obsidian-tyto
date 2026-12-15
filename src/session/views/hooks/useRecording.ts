@@ -34,6 +34,7 @@ interface Recording {
 
 // Capturing an utterance and turning it into text, which is the half of the
 // panel that never touches a turn.
+// eslint-disable-next-line max-lines-per-function -- The refs and effects of one recording share its closure
 export const useRecording = (
   ports: RecordingPorts,
   phase: Phase,

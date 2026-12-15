@@ -5,6 +5,7 @@ import { Seconds } from '../models/seconds'
 // display. What the user saw goes in the transcript verbatim, so a reader
 // matches the document against the screenshot they also have.
 export class TranscriptEntryLines {
+  // eslint-disable-next-line max-lines-per-function, complexity -- One case per PanelEntry kind, as HistoryEntry renders them
   static of(entry: PanelEntry): string[] {
     switch (entry.kind) {
       case 'user':
