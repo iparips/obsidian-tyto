@@ -9,7 +9,7 @@ updated: 2026-12-15
 | ------------ | ---------- | --------------------------------------- |
 | Requirements | 2026-12-15 | 7: 5 fixed, 2 parked (D6, D7), resolved |
 | Design       | 2026-12-15 | 8: 8 fixed; D14 added after it          |
-| Build        | 2026-12-15 | 4: 3 fixed, 1 open (Build-4)            |
+| Build        | 2026-12-15 | 4: 4 fixed                              |
 
 Extracts bun run report and scripts/report-page into a library a repo runs from its root, with one config file in and one output folder out. Tyto becomes its first consumer.
 

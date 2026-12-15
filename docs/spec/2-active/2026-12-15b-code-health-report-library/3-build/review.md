@@ -7,7 +7,7 @@ updated: 2026-12-15
 
 ## Build Review
 
-2026-12-15, self-review of a8871b0..58d4acb, verdict ready with one open finding (Build-4) for the user. Test coverage is in [test-coverage/1-index.md](test-coverage/1-index.md).
+2026-12-15, self-review of a8871b0..58d4acb, verdict ready; Build-4 fixed after the user's go-ahead. Test coverage is in [test-coverage/1-index.md](test-coverage/1-index.md).
 
 ### Build-1: npm pack shipped every tests folder [fixed]
 
@@ -27,9 +27,11 @@ eslintConfig of the wrong type, eslintRuleWeights or steps not an object, a fall
 
 Fixed: one test each in report-config.test.mjs and report-doctor.test.mjs.
 
-### Build-4: report-page/page-data.mjs is one line over the file limit [open]
+### Build-4: report-page/page-data.mjs is one line over the file limit [fixed]
 
-The sourceRoot line takes it to 121 lines of code against the code-generation skill's 120. Fix: move getChangeStatuses, perWindow and mapByPath into a class of their own beside it. The design leaves splitting report-page out of scope, so this waits for the user.
+The sourceRoot line takes it to 121 lines of code against the code-generation skill's 120. The design left splitting report-page out of scope, so the user decided.
+
+Fixed: getChangeStatuses, perWindow and mapByPath move to PageDataTables (Report) in page-data-tables.mjs; page-data.mjs holds 110 lines of code.
 
 ### Checks
 
@@ -50,7 +52,6 @@ The design deviations:
 
 ### Open questions
 
-- Build-4: split page-data.mjs now, or leave it with report-page's other splits.
 - 2026-12-15c's design names "the judge switch's check" in ReportDoctor. With per-tool checks that becomes the claude check in ToolChecks, whose SWITCH_TOOLS map gains judge. Its design should say so before its build.
 
 ### Pre-existing

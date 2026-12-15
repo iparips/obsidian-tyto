@@ -3,6 +3,7 @@ import { Band } from './band.mjs'
 import { CATEGORIES, CRAP_LABELS } from './categories.mjs'
 import { CoverageSummary } from './coverage-summary.mjs'
 import { FileFindings } from './file-findings.mjs'
+import { PageDataTables } from './page-data-tables.mjs'
 
 const NOT_RUN = { state: 'notRun' }
 const NOT_IN_SCOPE = { state: 'notInScope' }
@@ -17,7 +18,7 @@ export class PageData {
       generatedOn: new Date().toLocaleDateString('sv-SE'),
       windows: Object.entries(dates).map(([name, since]) => ({ name, since })),
       sourceRoot: inputs.sourceRoot,
-      inputs: { ...inputs.statuses, ...PageData.getChangeStatuses(changes) },
+      inputs: { ...inputs.statuses, ...PageDataTables.getChangeStatuses(changes) },
       categories: CATEGORIES,
       files: inputs.scope.map((file) => PageData.buildFile(file, sources, root)),
     }
@@ -27,16 +28,20 @@ export class PageData {
   static collectSources(inputs, changes, root) {
     const read = PageData.readIfRan
     const perWindow = (readFn) =>
-      PageData.perWindow(Object.keys(inputs.hotspots), (w) => read(inputs.hotspots[w], readFn))
+      PageDataTables.perWindow(Object.keys(inputs.hotspots), (w) =>
+        read(inputs.hotspots[w], readFn),
+      )
     return {
       complexity: read(inputs.health, FileFindings.fromHealth),
-      crap: read(inputs.health, (health) => PageData.mapByPath(health.file_scores, 'crap_max')),
+      crap: read(inputs.health, (health) =>
+        PageDataTables.mapByPath(health.file_scores, 'crap_max'),
+      ),
       duplication: read(inputs.dupes, FileFindings.fromDupes),
       unused: read(inputs.deadCode, FileFindings.fromDeadCode),
       security: read(inputs.security, FileFindings.fromSecurity),
       eslint: read(inputs.eslint, (report) => FileFindings.fromEslint(report, root)),
       hotspots: perWindow(FileFindings.fromHotspots),
-      scores: perWindow((json) => PageData.mapByPath(json.hotspots, 'score')),
+      scores: perWindow((json) => PageDataTables.mapByPath(json.hotspots, 'score')),
       changes,
       coverage: inputs.coverage,
     }
@@ -63,7 +68,7 @@ export class PageData {
   static buildCells(file, sources, crapMax) {
     const windows = Object.keys(sources.changes)
     const countCell = (id, counts) =>
-      PageData.perWindow(windows, (w) => PageData.buildCountCell(id, counts[w], file.path))
+      PageDataTables.perWindow(windows, (w) => PageData.buildCountCell(id, counts[w], file.path))
     return {
       ...Object.fromEntries(
         FIXED.map((id) => [
@@ -83,11 +88,11 @@ export class PageData {
       ...Object.fromEntries(
         FIXED.map((id) => [id, PageData.findFindings(sources[id], file) ?? []]),
       ),
-      hotspots: PageData.perWindow(
+      hotspots: PageDataTables.perWindow(
         windows,
         (w) => PageData.findFindings(sources.hotspots[w], file) ?? [],
       ),
-      changes: PageData.perWindow(windows, () => []),
+      changes: PageDataTables.perWindow(windows, () => []),
     }
   }
 
@@ -127,24 +132,5 @@ export class PageData {
 
   static buildCrap(max) {
     return { max, label: CRAP_LABELS.find((level) => max >= level.from)?.label ?? null }
-  }
-
-  static getChangeStatuses(changes) {
-    return Object.fromEntries(
-      Object.entries(changes).map(([w, counts]) => {
-        const step = `changes-${w}`
-        const failed = { ran: false, step, outcome: 'failed', note: 'git log failed' }
-        return [step, counts ? { ran: true, step, outcome: 'ran', note: '' } : failed]
-      }),
-    )
-  }
-
-  static perWindow(windows, buildFn) {
-    return Object.fromEntries(windows.map((w) => [w, buildFn(w)]))
-  }
-
-  // fallow leaves an empty array out of its JSON.
-  static mapByPath(entries = [], field) {
-    return new Map(entries.map((entry) => [entry.path, entry[field]]))
   }
 }
