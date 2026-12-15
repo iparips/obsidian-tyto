@@ -116,7 +116,9 @@ try {
     console.log(`📝 Write them by hand into docs/release-notes/${newVersion}.md`)
   }
   console.log(`📝 To push: git push origin main --tags`)
-  console.log(`🚀 To release: Create a release on GitHub using tag ${newVersion}`)
+  console.log(
+    `🚀 To release: gh release create ${newVersion} --title "v${newVersion}" --notes-file docs/release-notes/${newVersion}.md --verify-tag`,
+  )
 } catch (error) {
   console.error('❌ Git operations failed:', error.message)
   console.log(`📝 Files updated to version ${newVersion}, but git tag creation failed`)
