@@ -26,7 +26,11 @@ const SECTION = 'Tools'
 export class ToolChecks {
   static examine(steps, tools, facts, root) {
     return [
-      ...TOOLS.map((tool) => ToolChecks.checkTool(tool, steps, tools, facts)),
+      ...TOOLS.map((tool) =>
+        tool.key === 'claude'
+          ? ToolChecks.checkClaude(tool, steps, tools, facts)
+          : ToolChecks.checkTool(tool, steps, tools, facts),
+      ),
       ToolChecks.checkTypeAware(tools, facts),
       ...ToolChecks.checkCoverageProvider(steps, tools, facts, root),
     ]
@@ -45,6 +49,16 @@ export class ToolChecks {
     if (!ToolChecks.isRunByAnyStep(key, steps))
       return ToolChecks.judge(key, 'off', 'not installed, and every step running it is off')
     return ToolChecks.judge(key, 'fail', `not installed ${home}`, `${fix} in report.config.mjs`)
+  }
+
+  // A claude without --safe-mode fails every judge call, so it fails here when the judge runs.
+  static checkClaude(tool, steps, tools, facts) {
+    if (tools.claude === null || facts.claudeHasSafeMode !== false)
+      return ToolChecks.checkTool(tool, steps, tools, facts)
+    const detail = `${facts.versions.claude} at ${tools.claude} has no --safe-mode, which the judge passes`
+    if (!ToolChecks.isRunByAnyStep('claude', steps))
+      return ToolChecks.judge('claude', 'off', `${detail}, and the judge is off`)
+    return ToolChecks.judge('claude', 'fail', detail, 'upgrade Claude Code to 2.1.347 or later')
   }
 
   static checkTypeAware(tools, facts) {

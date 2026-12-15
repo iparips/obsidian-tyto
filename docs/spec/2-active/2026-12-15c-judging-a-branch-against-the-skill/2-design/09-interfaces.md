@@ -1,11 +1,11 @@
 ---
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Interfaces
 
-Plain .mjs, types in comments, paths under scripts/code-health-report, in build order. A ClaudeCallOutcomes value carries init, the first stream-json line's fields, for the log. The judge gets a folder of its own, judge/, beside runner/ and report-page/, and package.json's files list gains it. runner/ then holds ten files, the package limit, and judge/ seven: the log's rendering took a class of its own, JudgeLog, to keep BranchJudge under the file limit.
+Plain .mjs, types in comments, paths under scripts/code-health-report, in build order. A ClaudeCallOutcomes value carries init, the first stream-json line's fields, for the log. The judge gets a folder of its own, judge/, beside runner/ and report-page/, and package.json's files list gains it. runner/ then holds ten files, the package limit, and judge/ ten. JudgeLog, ClaudeStreamJson and ChangedFileSelection (Report) each took a class of its own to keep BranchJudge and ClaudeCaller under the file limit, and JudgeSettings (Report) to keep ReportConfig (Report) under it.
 
 ## runner/run-arguments.mjs (new)
 
@@ -60,9 +60,9 @@ export class ClaudeCallOutcomes {
 }
 ```
 
-## judge/claude-caller.mjs (new)
+## judge/claude-caller.mjs and judge/claude-stream-json.mjs (new)
 
-The seam the tests fake. Only ask spawns claude.
+The seam the tests fake. Only ClaudeCaller.ask spawns claude.
 
 ```javascript
 export const CALL_TIMEOUT = 5 * 60_000
@@ -71,8 +71,10 @@ export class ClaudeCaller {
   async ask(prompt) {} // Promise of a ClaudeCallOutcomes value; never rejects
   describeCommand() {} // the argv and workDir, for the log
   static buildArgs({ model, systemPromptFile, schema }) {} // string[]
-  static readStreamJson({ stdout, stderr, exitCode, seconds }) {} // a ClaudeCallOutcomes value, from the stream-json lines
   static describeStop(timedOut, signal) {} // the timeout or the signal, or null when claude exited by itself
+}
+export class ClaudeStreamJson {
+  static read({ stdout, stderr, exitCode, seconds }) {} // a ClaudeCallOutcomes value, from the stream-json lines
 }
 ```
 
@@ -85,7 +87,7 @@ export class JudgeFindings {
 }
 ```
 
-## judge/branch-judge.mjs (new)
+## judge/branch-judge.mjs and judge/changed-file-selection.mjs (new)
 
 ```javascript
 export const JUDGE_CONCURRENCY = 4
@@ -93,9 +95,11 @@ export class BranchJudge {
   constructor(callerFactoryFn) {} // ({ systemPromptFile, schema, workDir }) => a ClaudeCaller
   // Writes judge/system-prompt.md, judge/findings.json and the log; throws naming each file it could not judge.
   async judge({ changeSet, settings, root, out, env, logFile }) {}
+}
+export class ChangedFileSelection {
   // An untracked file's null changedLines become every line, read from disk with its text and lineCount.
   static readChangedFile(file, root) {}
-  static selectFiles(files, maxFiles, isTestFn) {} // files as readChangedFile returns them; { judged, skipped: [{ path, reason }] }
+  static selectFiles(files, maxFiles, isTestFn) {} // files as ChangedFileSelection.readChangedFile returns them; { judged, skipped: [{ path, reason }] }
 }
 ```
 

@@ -68,8 +68,8 @@ Decisions are in [decisions/1-index.md](decisions/1-index.md), and the checks a 
 
 ### Task
 
-- [The library's package layout](../../2026-12-15b-code-health-report-library/2-design/03-package.md) - open first: where today's paths move. scripts/report.mjs becomes bin/code-health-report.mjs, which parses only --doctor, and the step list moves to runner/report-steps.mjs
-- [The library's config](../../2026-12-15b-code-health-report-library/2-design/04-config.md) - where the base revision and the skill path's variable join report.config.mjs
+- [The library's package layout](../../../3-archived/2026-12-15b-code-health-report-library/2-design/03-package.md) - open first: where today's paths move. scripts/report.mjs becomes bin/code-health-report.mjs, which parses only --doctor, and the step list moves to runner/report-steps.mjs
+- [The library's config](../../../3-archived/2026-12-15b-code-health-report-library/2-design/04-config.md) - where the base revision and the skill path's variable join report.config.mjs
 - scripts/report-page/scope-files.mjs - the file scope every category reads; the change set narrows it. Moves under the package's report-page/
 - scripts/report-page/categories.mjs - where Coding Guidelines Compliance joins as a category with its levels and legend
 - scripts/report-page/priorities-markdown.mjs - where the unscored Coding Guidelines Compliance list joins priorities.md
@@ -78,7 +78,7 @@ Decisions are in [decisions/1-index.md](decisions/1-index.md), and the checks a 
 ### Project
 
 - [2026-12-10e-code-health-report research: the model judge](../../../1-upcoming/2026-12-10e-code-health-report/research/10-model-judge.md) - open when shaping the judge's prompt and output: the rules it covers, strict JSON, keeping it honest, who runs the model
-- [2026-12-15b-code-health-report-library](../../2026-12-15b-code-health-report-library/index.md) - open when designing: the library's config and step list are what the diff option, the judge and the category extend (D7)
+- [2026-12-15b-code-health-report-library](../../../3-archived/2026-12-15b-code-health-report-library/index.md) - open when designing: the library's config and step list are what the diff option, the judge and the category extend (D7)
 
 ### Architecture
 

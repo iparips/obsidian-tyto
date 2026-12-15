@@ -96,6 +96,25 @@ describe('SetupFacts', () => {
       expect(facts.versions.claude).toBe('2.1.347 (Claude Code)')
     })
 
+    describe('claudeHasSafeMode', () => {
+      const writeClaude = (help) => {
+        writeFileSync(join(root, 'claude'), `#!/bin/sh\necho "${help}"\n`, { mode: 0o755 })
+        return SetupFacts.read(root, root, { ...NO_TOOLS, claude: join(root, 'claude') })
+      }
+
+      it('reports true when claude --help lists --safe-mode', () => {
+        expect(writeClaude('  --safe-mode  Disable customisations').claudeHasSafeMode).toBe(true)
+      })
+
+      it('reports false when claude --help does not list it', () => {
+        expect(writeClaude('  --print  Print the response').claudeHasSafeMode).toBe(false)
+      })
+
+      it('reports null when claude did not resolve', () => {
+        expect(SetupFacts.read(root, root, NO_TOOLS).claudeHasSafeMode).toBeNull()
+      })
+    })
+
     it('reports the version of node on the PATH, and nodeIsBun false', () => {
       const facts = SetupFacts.read(root, root, NO_TOOLS)
 

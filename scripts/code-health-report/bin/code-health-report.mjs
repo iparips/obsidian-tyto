@@ -77,13 +77,18 @@ function readChangeSet(revision) {
     )
     process.exit(1)
   }
-  return ChangeSet.read({
-    root: ROOT,
-    sourceRoot: settings.sourceRoot,
-    baseRevision: revision,
-    mergeBase,
-    isInScopeFn: (path) => ScopeFiles.isInScope(path, settings),
-  })
+  try {
+    return ChangeSet.read({
+      root: ROOT,
+      sourceRoot: settings.sourceRoot,
+      baseRevision: revision,
+      mergeBase,
+      isInScopeFn: (path) => ScopeFiles.isInScope(path, settings),
+    })
+  } catch (error) {
+    process.stderr.write(`--base ${revision}: ${error.message}\n`)
+    process.exit(1)
+  }
 }
 
 // A load error is reported alone, since there is no object to check further.
@@ -107,7 +112,9 @@ function exitWithConfigProblems(problems) {
 function diagnose(raw, problems) {
   const settings = problems.length > 0 ? null : ReportConfig.applyDefaults(raw ?? {})
   const checks = examineSetup(settings)
-  process.stdout.write(ReportDoctor.renderDiagnosis({ checks, raw, settings, problems }))
+  process.stdout.write(
+    ReportDoctor.renderDiagnosis({ checks, raw, settings, problems, baseRevision }),
+  )
   process.exit(ReportDoctor.hasFailures(checks) || problems.length > 0 ? 1 : 0)
 }
 

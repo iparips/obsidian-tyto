@@ -1,15 +1,15 @@
 ---
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Judging A Branch Against The Skill
 
-| Stage        | Reviewed   | Findings           |
-| ------------ | ---------- | ------------------ |
-| Requirements | 2026-12-15 | 9: 9 fixed         |
-| Design       | 2026-12-15 | 10: 10 fixed       |
-| Build        | 2026-12-15 | 6: 1 fixed, 5 open |
+| Stage        | Reviewed   | Findings     |
+| ------------ | ---------- | ------------ |
+| Requirements | 2026-12-15 | 9: 9 fixed   |
+| Design       | 2026-12-15 | 10: 10 fixed |
+| Build        | 2026-12-15 | 6: 6 fixed   |
 
 Adds a diff option to bun run report, naming a base revision, and a model judge that reads each changed file against the code-generation skill's rules no lint rule checks.
 

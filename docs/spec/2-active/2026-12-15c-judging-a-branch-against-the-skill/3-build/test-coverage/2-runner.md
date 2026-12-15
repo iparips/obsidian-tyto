@@ -61,6 +61,7 @@ resolve: [y] claude from process.env.PATH
 
 ```text
 versions.claude: [y] null, spawning nothing  [y] a script printing a version
+claudeHasSafeMode: [y] --help lists it  [y] does not  [y] null without claude
 rubric: [y] folder with SKILL.md  [y] folder without  [y] no variable
 ```
 
@@ -78,12 +79,16 @@ claude row
   [y] found: ok with version and path
   [y] missing and judge off: off
   [y] missing and judge on: fail with the install fix
+  [y] no --safe-mode and judge on: fail with the upgrade fix
+  [y] no --safe-mode and judge off: off
 rubric row
   [y] judge off: off   [y] SKILL.md: ok
   [y] not set: fail    [y] no SKILL.md: fail naming the folder
-renderDiagnosis: [y] claude under Tools, judge under Steps, rubric under Environment
+renderDiagnosis
+  [y] claude under Tools, judge under Steps, rubric under Environment
+  [y] no base revision: judge off, running only with --base
 ```
 
 - report-doctor.test.mjs: the every-check-ok case with a base revision, and a describe for the judge.
 
-> Gaps: none against the plan. The Steps line without --base reads on; see Build-2 in the review.
+> Gaps: none.

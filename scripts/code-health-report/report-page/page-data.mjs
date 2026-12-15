@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { Band } from './band.mjs'
 import { CATEGORIES, CRAP_LABELS } from './categories.mjs'
+import { ComplianceCells } from './compliance/compliance-cells.mjs'
 import { CoverageSummary } from './coverage-summary.mjs'
 import { FileFindings } from './file-findings.mjs'
 import { PageDataTables } from './page-data-tables.mjs'
@@ -39,20 +40,21 @@ export class PageData {
       )
     return {
       complexity: read(inputs.health, FileFindings.fromHealth),
-      crap: read(inputs.health, (health) =>
-        PageDataTables.mapByPath(health.file_scores, 'crap_max'),
-      ),
+      crap: read(inputs.health, PageData.readCrap),
       duplication: read(inputs.dupes, FileFindings.fromDupes),
       unused: read(inputs.deadCode, FileFindings.fromDeadCode),
       security: read(inputs.security, FileFindings.fromSecurity),
       eslint: read(inputs.eslint, (report) => FileFindings.fromEslint(report, root)),
-      compliance: read(inputs.compliance, FileFindings.fromJudge),
-      unjudged: read(inputs.compliance, (json) => PageDataTables.mapByPath(json.skipped, 'reason')),
+      ...ComplianceCells.collectSources(inputs.compliance),
       hotspots: perWindow(FileFindings.fromHotspots),
       scores: perWindow((json) => PageDataTables.mapByPath(json.hotspots, 'score')),
       changes,
       coverage: inputs.coverage,
     }
+  }
+
+  static readCrap(health) {
+    return PageDataTables.mapByPath(health.file_scores, 'crap_max')
   }
 
   static readIfRan(input, readFn) {
@@ -84,17 +86,10 @@ export class PageData {
           PageData.buildCell(id, PageData.findFindings(sources[id], file), file, crapMax),
         ]),
       ),
-      ...PageData.buildUnjudgedCell(file, sources.unjudged),
+      ...ComplianceCells.buildUnjudgedCell(file, sources.unjudged),
       hotspots: countCell('hotspots', sources.scores),
       changes: countCell('changes', sources.changes),
     }
-  }
-
-  // A file the judge passed over reads as not judged, never as clean.
-  static buildUnjudgedCell(file, unjudged) {
-    const reason = unjudged?.get(file.path)
-    if (reason === undefined) return {}
-    return { compliance: { ...NOT_IN_SCOPE, note: `Not judged: ${reason}.` } }
   }
 
   // The findings the details panel lists: empty where the input did not run, which its cell says.

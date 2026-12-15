@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Settings, Category And Priorities
@@ -30,13 +30,14 @@ The library's doctor makes one check per step switch, failing when the switch's 
 - ToolPaths.resolve (Report) gains claude, found by ToolPaths.findOnPath (Report, new): the first executable named claude in the PATH's folders, or null. claude is installed globally, not as a package, so the package.json lookup cannot find it.
 - The switch-to-tool map gains judge: claude. ReportDoctor.examine takes baseRevision and treats the judge switch as off without it, so a whole-repo run shows the judge off rather than failing for a missing claude.
 - SetupFacts.read records claude's version in versions.claude from `claude --version` when it resolved, since it has no package.json, and the rubric folder from CODE_HEALTH_RUBRIC_DIR.
+- SetupFacts.readClaudeHasSafeMode (Report, new) reads `claude --help` for --safe-mode, which an older claude rejects. Volta can put such a claude first on the PATH. ToolChecks.checkClaude (Report, new) fails that claude with the fix upgrade Claude Code to 2.1.347 or later when the judge runs, and reads it off otherwise.
 - One row is added after page bundle:
 
 | Check  | ok when                                             | Otherwise, and the fix offered                                                    |
 | ------ | --------------------------------------------------- | --------------------------------------------------------------------------------- |
 | rubric | CODE_HEALTH_RUBRIC_DIR names a folder with SKILL.md | off when the judge is off; fail: set CODE_HEALTH_RUBRIC_DIR to the skill's folder |
 
-A fail costs the judge step, not the run. The bin builds the judge step with `missing: tools.claude ? null : 'claude'`, so runStep records StepOutcomes.toolNotFound (Report) for it as for any tool. A missing rubric has no such route: BranchJudge throws naming the variable. --doctor's Tools section lists claude with its version and path; its Environment section, the rubric folder.
+A fail costs the judge step, not the run. The bin builds the judge step with `missing: tools.claude ? null : 'claude'`, so runStep records StepOutcomes.toolNotFound (Report) for it as for any tool. A missing rubric has no such route: BranchJudge throws naming the variable. --doctor's Tools section lists claude with its version and path; its Environment section, the rubric folder. Without --base, its Steps section lists the judge as `off  judge: runs only with --base`.
 
 ## The Judge Step's Off Note
 
@@ -68,7 +69,7 @@ CATEGORIES (Report) gains an entry after ESLint:
 - ReportInputs reads judge/findings.json when the judge ran, under the key compliance, as it reads every other input. Off, failed or missing, the input is null and the cell says the step did not run.
 - FileFindings.fromJudge (Report, new) maps each finding to the page's shape: line, group the rule, title `confidence high`, message the reason.
 - PageData adds compliance to its fixed categories and to collectSources, so a judged file's cell is its finding count, banded by Band.ofValue (Report), and the details panel lists each finding.
-- A file in scope that findings.json does not list as judged, past the cap or with no changed lines, gets `{ state: 'notInScope', note: 'Not judged: past the 30-file cap.' }` or the no-changed-lines reason. The page already shows notInScope as a dash and leaves it out of folder sums, so the file never reads as clean (D12). DetailsPane.createCategory (Report) shows the cell's note where it has one, in place of the test-files sentence at details-pane.mjs:57-58.
+- A file in scope that findings.json does not list as judged, past the cap or with no changed lines, gets `{ state: 'notInScope', note: 'Not judged: past the 30-file cap.' }` or the no-changed-lines reason. The page already shows notInScope as a dash and leaves it out of folder sums, so the file never reads as clean (D12). DetailsPane.createCategory (Report) shows the cell's note where it has one, in place of the test-files sentence at details-pane.mjs:57-58. A folder's cell carries no note, so a folder takes its first file's note when every file has one.
 - PageData.build also carries `judge: { model, rubricHash, skipped }` from findings.json, or null.
 - PriorityRanking reads only the categories in WEIGHTS, which compliance is not, so the ranking does not move (D6).
 
@@ -76,11 +77,11 @@ Without --base, the page gains the Coding Guidelines Compliance option and nothi
 
 ## The Page's Status Line
 
-Toolbar.createStatus (Report) writes, after the generated date: the change set's clause from [03-change-set.md](03-change-set.md), then ` · judged by claude-opus-5-5, rubric 3fa2c1d09b7e` when data.judge is set.
+StatusLine.create (Report) writes, after the generated date: the change set's clause from [03-change-set.md](03-change-set.md), then ` · judged by claude-opus-5-5, rubric 3fa2c1d09b7e` when data.judge is set.
 
 ## priorities.md
 
-PrioritiesMarkdown.render (Report) appends a Coding Guidelines Compliance section after the ranking's parts, built by describeCompliance (Report, new).
+PrioritiesMarkdown.render (Report) appends a Coding Guidelines Compliance section after the ranking's parts, built by ComplianceMarkdown.describe (Report, new).
 
 ```markdown
 ## Coding Guidelines Compliance
@@ -101,4 +102,4 @@ Not judged: src/z.ts, past the 30-file cap.
 | failed or skipped | `The judge did not run: <note>.`           |
 | off, or missing   | no section                                 |
 
-describeCompliance reads data.inputs.judge for the outcome, data.judge for the model, hash and skipped files, and each file's findings.compliance.
+ComplianceMarkdown.describe reads data.inputs.judge for the outcome, data.judge for the model, hash and skipped files, and each file's findings.compliance.

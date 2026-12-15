@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # The Change Set
@@ -21,6 +21,7 @@ bun run report --base origin/main
 After the config and setup checks, before outDir is deleted, the bin calls ChangeSet.resolveMergeBase(root, baseRevision), which runs `git merge-base HEAD <revision>` in root.
 
 - A revision git does not know, or one with no history shared with HEAD, gives null. The bin prints `--base <revision>: git finds no merge base with HEAD; fetch it or check its name` and exits 1, writing nothing.
+- A git command that fails inside ChangeSet.read throws naming it. The bin's readChangeSet prints `--base <revision>: <message>` and exits 1, before outDir is touched.
 - On a pull request, actions/checkout checks out GitHub's merge commit, whose parents are main's tip and the branch. Its merge base with origin/main is main's tip at the merge, even if main has moved since, so the change set is the pull request's files.
 
 ## Reading The Changed Files
@@ -61,4 +62,4 @@ ReportPageWriter.write takes `changeSet`, null without --base, and passes it to 
 
 A count of one reads `1 file`. The merge base shows as its first seven characters; judge/findings.json holds it whole. A run without --base prints none of these lines.
 
-PageData.build carries `changeSet: { baseRevision, mergeBase, fileCount }`, or null, into the page data, and Toolbar.createStatus (Report) writes the clause. The model and rubric hash join the same status line, per [06-compliance.md](06-compliance.md).
+PageData.build carries `changeSet: { baseRevision, mergeBase, fileCount }`, or null, into the page data, and StatusLine.create (Report) writes the clause. The model and rubric hash join the same status line, per [06-compliance.md](06-compliance.md).

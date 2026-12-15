@@ -19,6 +19,7 @@ const FACTS = {
     coverageProvider: '4.1.12',
     claude: '2.1.347 (Claude Code)',
   },
+  claudeHasSafeMode: true,
   fallowConfig: '.fallowrc.jsonc',
   gitRoot: '/repo',
   nodeVersion: 'v22.20.0',
@@ -98,6 +99,31 @@ describe('ReportDoctor', () => {
             'install Claude Code with npm install -g @anthropic-ai/claude-code, or switch judge off in report.config.mjs',
           ),
         )
+      })
+
+      it('fails claude with the upgrade fix when it has no --safe-mode with a base revision', () => {
+        const facts = {
+          versions: { ...FACTS.versions, claude: '2.1.114 (Claude Code)' },
+          claudeHasSafeMode: false,
+        }
+
+        const checks = examine({ baseRevision: 'origin/main', facts })
+
+        expect(findCheck(checks, 'claude')).toEqual(
+          check(
+            'Tools',
+            'claude',
+            'fail',
+            '2.1.114 (Claude Code) at /usr/local/bin/claude has no --safe-mode, which the judge passes',
+            'upgrade Claude Code to 2.1.347 or later',
+          ),
+        )
+      })
+
+      it('is off for a claude with no --safe-mode without a base revision', () => {
+        const checks = examine({ facts: { claudeHasSafeMode: false } })
+
+        expect(findCheck(checks, 'claude').level).toBe('off')
       })
 
       it('fails the rubric naming CODE_HEALTH_RUBRIC_DIR when it is not set', () => {
@@ -288,12 +314,26 @@ describe('ReportDoctor', () => {
         raw: null,
         settings: ReportConfig.applyDefaults({}),
         problems: [],
+        baseRevision: 'origin/main',
       })
 
       expect(text.split('\n').filter((line) => /claude:|judge:|rubric:/.test(line))).toEqual([
         '  ok    claude: 2.1.347 (Claude Code) at /usr/local/bin/claude',
         '  on   judge: runs claude, found',
         '  ok    rubric: /skills/code-generation',
+      ])
+    })
+
+    it('lists judge off as running only with --base when there is no base revision', () => {
+      const text = ReportDoctor.renderDiagnosis({
+        checks: examine(),
+        raw: null,
+        settings: ReportConfig.applyDefaults({}),
+        problems: [],
+      })
+
+      expect(text.split('\n').filter((line) => line.includes('judge:'))).toEqual([
+        '  off  judge: runs only with --base',
       ])
     })
 

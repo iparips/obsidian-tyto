@@ -26,25 +26,39 @@ const INPUT_STEPS = {
 export class ReportInputs {
   // changeSet is ChangeSet.read's value, or null without --base.
   static read({ outcomes, windows, out, root, config, changeSet = null }) {
-    const readJson = (step, file) =>
-      outcomes.get(step)?.ran ? JSON.parse(readFileSync(resolve(root, out, file), 'utf8')) : null
-    const single = Object.fromEntries(
-      Object.entries(INPUT_FILES).map(([key, file]) => [key, readJson(INPUT_STEPS[key], file)]),
-    )
+    const run = { outcomes, root, out }
     const hotspots = Object.fromEntries(
-      windows.map((w) => [w, readJson(`fallow-hotspots-${w}`, `fallow/hotspots-${w}.json`)]),
+      windows.map((w) => [
+        w,
+        ReportInputs.readJson(run, `fallow-hotspots-${w}`, `fallow/hotspots-${w}.json`),
+      ]),
     )
     const steps = [...Object.values(INPUT_STEPS), ...windows.map((w) => `fallow-hotspots-${w}`)]
     return {
       scope: ScopeFiles.list(root, config, changeSet?.files.map((file) => file.path) ?? null),
       sourceRoot: config.sourceRoot,
-      ...single,
+      ...ReportInputs.readSingles(run),
       hotspots,
       statuses: Object.fromEntries(
         steps.map((step) => [step, ReportInputs.getStatus(outcomes, step)]),
       ),
       changeSet: ReportInputs.summariseChangeSet(changeSet),
     }
+  }
+
+  static readSingles(run) {
+    return Object.fromEntries(
+      Object.entries(INPUT_FILES).map(([key, file]) => [
+        key,
+        ReportInputs.readJson(run, INPUT_STEPS[key], file),
+      ]),
+    )
+  }
+
+  static readJson({ outcomes, root, out }, step, file) {
+    return outcomes.get(step)?.ran
+      ? JSON.parse(readFileSync(resolve(root, out, file), 'utf8'))
+      : null
   }
 
   static summariseChangeSet(changeSet) {

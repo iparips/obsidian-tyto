@@ -36,11 +36,11 @@ compliance cell
 
 > Gaps: none. The ranking case the plan named was dropped as unchanged code; see 7-report-page.md.
 
-## PrioritiesMarkdown (Report)
+## PrioritiesMarkdown and ComplianceMarkdown (Report)
 
 ```text
 describeChangeSet: [y] base, short merge base, count  [y] none
-describeCompliance
+ComplianceMarkdown.describe
   [y] off  [y] status missing  [y] failed: did not run with its note
   [y] findings by file and line  [y] no findings  [y] skipped files listed
 [i] render places both, through the generated-line and ranking cases
@@ -48,11 +48,13 @@ describeCompliance
 
 > Gaps: none.
 
-## Toolbar and DetailsPane (Report)
+## StatusLine and DetailsPane (Report)
 
 ```text
-Toolbar.createStatus: [y] change set and judge clauses  [y] neither
-DetailsPane.createCategory, notInScope: [y] the cell's note  [y] none: test-files sentence
+StatusLine.create: [y] change set and judge clauses  [y] neither
+DetailsPane.createCategory, notInScope
+  [y] a file: the cell's note  [y] none: test-files sentence
+  [y] a folder, every file noted: the first note  [y] a file without: test-files sentence
 ```
 
-> Gaps: a folder whose every file is unjudged shows the test-files sentence; see Build-3 in the review.
+> Gaps: none.

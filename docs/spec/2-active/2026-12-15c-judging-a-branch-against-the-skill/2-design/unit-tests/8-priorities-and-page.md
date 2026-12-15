@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Priorities And Page
@@ -10,7 +10,7 @@ Cases added to priorities-markdown.test.mjs in report-page/tests, and to toolbar
 ## PrioritiesMarkdown.render
 
 ```text
-describeChangeSet after the generated line; describeCompliance after the parts, by the judge's outcome
+describeChangeSet after the generated line; ComplianceMarkdown.describe after the parts, by the judge's outcome
 ```
 
 ```text
@@ -29,7 +29,7 @@ the judge was off, or its status is missing
   writes no Coding Guidelines Compliance heading
 ```
 
-## Toolbar.createStatus
+## StatusLine.create
 
 ```text
 generated date, then the change-set clause when data.changeSet, then the judge clause when data.judge, then what did not run

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Branch Judge
@@ -12,8 +12,8 @@ branch-judge.test.mjs in judge/tests, new. Each case writes a skill folder and t
 ```text
 rubric = Rubric.read(env)                       throws before any call
 write judge/system-prompt.md; hash it; schema from listRules
-files = changeSet.files read by readChangedFile, null changedLines becoming every line
-{ judged, skipped } = selectFiles(files, settings.judgeMaxFiles, isTest)
+files = changeSet.files read by ChangedFileSelection.readChangedFile, null changedLines becoming every line
+{ judged, skipped } = ChangedFileSelection.selectFiles(files, settings.judgeMaxFiles, isTest)
 caller = callerFactoryFn({ systemPromptFile, schema, workDir })
 ask the first file alone, then the rest JUDGE_CONCURRENCY at a time
   a failure: ask once more
@@ -44,7 +44,7 @@ the log
   holds the first answer's init fields
 ```
 
-## selectFiles
+## ChangedFileSelection.selectFiles
 
 ```text
 drop files with an empty changedLines; order source before test, then most changed lines, then path

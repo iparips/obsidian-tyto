@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Caller And Screen
@@ -20,7 +20,7 @@ returns --safe-mode, --setting-sources with an empty value, --strict-mcp-config,
 passes the schema as one JSON argument
 ```
 
-### readStreamJson
+### ClaudeStreamJson.read
 
 ```text
 parse each line; keep the init line and the result line

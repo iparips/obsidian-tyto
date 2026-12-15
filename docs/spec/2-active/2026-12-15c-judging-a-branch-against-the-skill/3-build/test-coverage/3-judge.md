@@ -20,14 +20,14 @@ buildSchema: [y] rule enum   hashSystemPrompt: [y] stable, [y] changes with the 
 
 > Gaps: none.
 
-## ClaudeCaller and ClaudeCallOutcomes (Report, new)
+## ClaudeCaller, ClaudeStreamJson and ClaudeCallOutcomes (Report, new)
 
 ```text
 ask / runClaude
   [i] success: the end-to-end run
   [n] spawn error  [n] timeout kills the group
 buildArgs: [y] model, stream-json, schema as one argument, isolation flags
-readStreamJson
+ClaudeStreamJson.read
   [y] answer: findings, model, context tokens, init
   [y] is_error: failure with the result text and stderr
   [y] no structured_output   [y] no result line   [y] non-zero exit after a result
@@ -37,7 +37,7 @@ describeCommand: [y] the resolved command, the schema as its rule count
 ofAnswer / ofFailure: [y] both
 ```
 
-- claude-caller.test.mjs and claude-call-outcomes.test.mjs.
+- claude-caller.test.mjs, claude-stream-json.test.mjs and claude-call-outcomes.test.mjs.
 
 > Gaps: ask's spawn error and timeout, untested by design.
 
@@ -61,8 +61,8 @@ ofAnswer / ofFailure: [y] both
 ```text
 [y] Rubric.read throws before any caller is built
 write system-prompt.md; build the caller   [y] prompt file passed to the factory
-readChangedFile: [y] untracked file: every line changed
-selectFiles
+ChangedFileSelection.readChangedFile: [y] untracked file: every line changed
+ChangedFileSelection.selectFiles
   [y] past the cap: skipped with the cap reason
   [y] source before test   [y] most changed lines first
   [y] no changed lines: skipped, not counted
@@ -78,6 +78,6 @@ JudgeLog.render
   [n] no init line from any call
 ```
 
-- branch-judge.test.mjs, with a fake caller per path.
+- branch-judge.test.mjs, with a fake caller per path; changed-file-selection.test.mjs for selectFiles.
 
 > Gaps: batching past one batch, an empty judged list, and the log's no-init branch.

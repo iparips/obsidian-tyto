@@ -1,5 +1,6 @@
 import { Dom } from './dom.mjs'
 import { FolderTree } from './folder-tree.mjs'
+import { StatusLine } from './status-line.mjs'
 
 // The controls along the top, and the legend under them stating both categories' levels.
 export class Toolbar {
@@ -8,7 +9,7 @@ export class Toolbar {
       Dom.create('span', { class: 'brand', text: 'Code health' }),
       ...Toolbar.createChoices(data, stateRepository),
       Toolbar.createScope(data, stateRepository),
-      Toolbar.createStatus(data),
+      StatusLine.create(data),
     )
     const legend = document.getElementById('legend')
     const draw = (state) => {
@@ -67,33 +68,6 @@ export class Toolbar {
 
   static listWindows(data) {
     return data.windows.map((w) => [w.name, `${w.name}, since ${w.since}`])
-  }
-
-  static createStatus(data) {
-    const notRun = Object.values(data.inputs).filter((input) => !input.ran)
-    const parts = notRun.map((input) => `${input.step} ${input.outcome}`)
-    return Dom.create('span', { class: 'status' }, [
-      [
-        `Generated ${data.generatedOn}`,
-        ...Toolbar.describeChangeSet(data),
-        ...Toolbar.describeJudge(data),
-      ].join(' · '),
-      ...(parts.length
-        ? [Dom.create('span', { class: 'not-run', text: ` · Did not run: ${parts.join(', ')}` })]
-        : []),
-    ])
-  }
-
-  static describeChangeSet({ changeSet }) {
-    if (!changeSet) return []
-    const { baseRevision, mergeBase, fileCount } = changeSet
-    return [
-      `Against ${baseRevision} at ${mergeBase.slice(0, 7)}, ${fileCount} file${fileCount === 1 ? '' : 's'}`,
-    ]
-  }
-
-  static describeJudge({ judge }) {
-    return judge ? [`judged by ${judge.model}, rubric ${judge.rubricHash}`] : []
   }
 
   // A test file or folder that drops out moves the selection and zoom up to the nearest one left.

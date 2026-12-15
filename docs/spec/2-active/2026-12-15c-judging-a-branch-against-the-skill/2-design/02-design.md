@@ -115,5 +115,5 @@ Nothing else in the library changes shape. The category, the inputs and the page
 ## References
 
 - [1-requirements/1-requirements.md](../1-requirements/1-requirements.md) and [decisions/1-index.md](../1-requirements/decisions/1-index.md) - D1 to D7, implemented as written
-- [2026-12-15b library design](../../2026-12-15b-code-health-report-library/2-design/02-design.md) - 03-package.md, 04-config.md, 05-runner-and-page.md and 06-interfaces.md, which this design extends
+- [2026-12-15b library design](../../../3-archived/2026-12-15b-code-health-report-library/2-design/02-design.md) - 03-package.md, 04-config.md, 05-runner-and-page.md and 06-interfaces.md, which this design extends
 - Every site this change touches is listed in [11-tasks.md](11-tasks.md), with today's line where the file exists today

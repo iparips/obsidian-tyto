@@ -9,7 +9,7 @@ const NODE_PROBE = "[process.versions.node, process.versions.bun ?? ''].join(' '
 
 // What a run depends on, read from disk, git and node, for ReportDoctor to judge.
 export class SetupFacts {
-  // { versions, fallowConfig, gitRoot, nodeVersion, nodeIsBun, pageBundle, rubric }
+  // { versions, claudeHasSafeMode, fallowConfig, gitRoot, nodeVersion, nodeIsBun, pageBundle, rubric }
   static read(root, packageDir, tools, env = {}) {
     const node = SetupFacts.readNode()
     const { claude = null, ...packages } = tools
@@ -18,6 +18,7 @@ export class SetupFacts {
         ...SetupFacts.readVersions(packages),
         claude: SetupFacts.readClaudeVersion(claude),
       },
+      claudeHasSafeMode: SetupFacts.readClaudeHasSafeMode(claude),
       fallowConfig: FALLOW_CONFIGS.find((name) => existsSync(join(root, name))) ?? null,
       gitRoot: SetupFacts.readGitRoot(root),
       nodeVersion: node.version,
@@ -32,6 +33,13 @@ export class SetupFacts {
     if (claude === null) return null
     const result = spawnSync(claude, ['--version'], { encoding: 'utf8', timeout: 30_000 })
     return result.status === 0 ? result.stdout.split('\n')[0].trim() : null
+  }
+
+  // The judge passes --safe-mode, which an older claude rejects; null when claude is absent or --help fails.
+  static readClaudeHasSafeMode(claude) {
+    if (claude === null) return null
+    const result = spawnSync(claude, ['--help'], { encoding: 'utf8', timeout: 30_000 })
+    return result.status === 0 ? result.stdout.includes('--safe-mode') : null
   }
 
   static readRubric(env) {

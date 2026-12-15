@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, statSync } from 'node:fs'
 import { isAbsolute, join, posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { JUDGE_CHECKS, JUDGE_DEFAULTS } from '../judge/judge-settings.mjs'
 
 const CONFIG_FILE = 'report.config.mjs'
 
@@ -27,9 +28,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   outDir: 'reports',
   eslintConfig: null,
   eslintRuleWeights: {},
-  judgeModel: 'claude-opus-5-5',
-  judgeMaxFiles: 30,
-  judgeSkipRules: [],
+  ...JUDGE_DEFAULTS,
   steps: Object.fromEntries(STEP_SWITCHES.map((name) => [name, true])),
 })
 
@@ -41,9 +40,7 @@ const CHECKS = {
   outDir: (value, root) => ReportConfig.checkOutDir(value, root),
   eslintConfig: (value, root) => ReportConfig.checkEslintConfig(value, root),
   eslintRuleWeights: (value) => ReportConfig.checkWeights(value),
-  judgeModel: (value) => ReportConfig.checkJudgeModel(value),
-  judgeMaxFiles: (value) => ReportConfig.checkJudgeMaxFiles(value),
-  judgeSkipRules: (value) => ReportConfig.checkJudgeSkipRules(value),
+  ...JUDGE_CHECKS,
   steps: (value) => ReportConfig.checkSteps(value),
 }
 
@@ -125,23 +122,6 @@ export class ReportConfig {
     return Object.entries(value)
       .filter(([, weight]) => !(Number.isFinite(weight) && weight >= 0))
       .map(([rule]) => `eslintRuleWeights ${rule} must be a number, 0 or more`)
-  }
-
-  static checkJudgeModel(value) {
-    return typeof value === 'string' && value.trim() !== ''
-      ? []
-      : ['judgeModel must be a non-empty string']
-  }
-
-  static checkJudgeMaxFiles(value) {
-    return Number.isInteger(value) && value >= 1
-      ? []
-      : ['judgeMaxFiles must be a whole number, 1 or more']
-  }
-
-  static checkJudgeSkipRules(value) {
-    const isStrings = Array.isArray(value) && value.every((rule) => typeof rule === 'string')
-    return isStrings ? [] : ['judgeSkipRules must be an array of strings']
   }
 
   static checkSteps(value) {

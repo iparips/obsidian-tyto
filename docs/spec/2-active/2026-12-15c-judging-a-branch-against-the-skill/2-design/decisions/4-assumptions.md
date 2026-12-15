@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Assumptions: Judging A Branch Against The Skill
@@ -16,7 +16,7 @@ The requirements' assumptions on fork pull requests, agent-config's moving main 
 ## Claude Code's Behaviour
 
 - --system-prompt-file stays accepted. Version 2.1.347 takes it though --help does not list it, and CI pins that version. If a later version drops it, the system prompt moves to --system-prompt: at about 36 KB it fits Linux's 128 KB limit on one argument.
-- --json-schema keeps returning structured_output on the result line. If it stops, readStreamJson parses the result text as JSON instead, and the retry covers a bad answer.
+- --json-schema keeps returning structured_output on the result line. If it stops, ClaudeStreamJson.read parses the result text as JSON instead, and the retry covers a bad answer.
 - The residue in D9 stays near 630 tokens. A Claude Code upgrade that grows it moves both local and CI together; the agreement check compares the two, not an absolute figure.
 
 ## Running

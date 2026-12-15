@@ -28,11 +28,11 @@ export class ReportDoctor {
     return lines.length > 0 ? ['Setup:', ...lines] : []
   }
 
-  static renderDiagnosis({ checks, raw, settings, problems }) {
+  static renderDiagnosis({ checks, raw, settings, problems, baseRevision = null }) {
     const sections = [
       ReportDoctor.renderConfig(raw, settings, problems),
       ReportDoctor.renderChecks('Tools', checks),
-      settings === null ? [] : ReportDoctor.renderSteps(settings, checks),
+      settings === null ? [] : ReportDoctor.renderSteps(settings, checks, baseRevision),
       ReportDoctor.renderChecks('Environment', checks),
     ]
     return sections.flat().join('\n')
@@ -67,8 +67,10 @@ export class ReportDoctor {
     return [section, ...lines, '']
   }
 
-  static renderSteps(settings, checks) {
+  // The judge runs only with a base revision, whatever its switch says.
+  static renderSteps(settings, checks, baseRevision) {
     const lines = STEP_SWITCHES.map((name) => {
+      if (name === 'judge' && baseRevision === null) return '  off  judge: runs only with --base'
       const tool = ToolChecks.getSwitchTool(name)
       const found = checks.some((check) => check.subject === tool && check.level === 'ok')
       return `  ${settings.steps[name] ? 'on ' : 'off'}  ${name}: runs ${tool}, ${found ? 'found' : 'missing'}`

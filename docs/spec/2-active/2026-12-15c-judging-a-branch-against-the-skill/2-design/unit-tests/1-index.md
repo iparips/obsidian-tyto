@@ -1,6 +1,6 @@
 ---
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Unit Tests: Judging A Branch Against The Skill
@@ -17,7 +17,7 @@ The plan per production method this design adds or changes, against the test fil
 
 ## Shape
 
-- No unit test runs claude. BranchJudge takes callerFactoryFn, and its tests pass a factory returning a fake whose ask resolves a ClaudeCallOutcomes value per path. ClaudeCaller's tests cover buildArgs and readStreamJson, which are pure; ask, the one method that spawns, stays untested, as runProcess is.
+- No unit test runs claude. BranchJudge takes callerFactoryFn, and its tests pass a factory returning a fake whose ask resolves a ClaudeCallOutcomes value per path. ClaudeCaller's tests cover ClaudeCaller.buildArgs and ClaudeStreamJson.read, which are pure; ask, the one method that spawns, stays untested, as runProcess is.
 - ChangeSet's tests run real git in a temporary folder: git init, then commits with user.name and user.email passed by -c, as the library's ChangeCounts tests do. The folder is realpathSync(mkdtempSync(...)), for the macOS link the library's ToolPaths tests note.
 - Temporary folders hold every file a test writes. Nothing writes inside the repo.
 - report-fixtures.mjs gains two builders, `aJudgeFindings` and `aChangeSet`, shaped as findings.json and ChangeSet.read's value; tests build inputs through them or inline. No new fake beyond the caller.
