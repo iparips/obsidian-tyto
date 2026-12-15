@@ -1,9 +1,11 @@
+#!/usr/bin/env node
 // bun run report: every code health tool in turn, into reports/. It fails only when a
 // tool could not run, never on findings. docs/developer/3-code-health-report.md has more.
 import { spawn, spawnSync } from 'node:child_process'
 import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import reportConfig from '../report.config.mjs'
-import { ReportPageWriter } from './report-page/report-page-writer.mjs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { ReportPageWriter } from '../report-page/report-page-writer.mjs'
 
 const OUT = 'reports'
 const MINUTE = 60_000
@@ -11,6 +13,9 @@ const WINDOWS = ['week', 'month', 'quarter', 'year', 'all']
 // fallow and ESLint exit 1 for findings and 2 for an error; the rest exit non-zero only on failure.
 const FINDINGS_TOOLS = new Set(['fallow', 'eslint'])
 
+// eslint-disable-next-line no-unsanitized/method -- the repo's own config, from the folder the report runs in
+const reportConfig = (await import(pathToFileURL(join(process.cwd(), 'report.config.mjs')).href))
+  .default
 const dates = getWindowDates()
 const results = new Map()
 let running = null

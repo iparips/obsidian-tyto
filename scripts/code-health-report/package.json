@@ -1,0 +1,38 @@
+{
+  "name": "code-health-report",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Runs coverage, fallow and ESLint over a repo and joins their output into one page and a ranked list of files to fix.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "bin": {
+    "code-health-report": "bin/code-health-report.mjs"
+  },
+  "files": [
+    "bin",
+    "runner",
+    "report-page",
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "fallow": "3.57.0",
+    "fallow-type-aware": "3.57.0",
+    "minimatch": "^11.0.1"
+  },
+  "peerDependencies": {
+    "eslint": ">=9",
+    "vitest": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  }
+}

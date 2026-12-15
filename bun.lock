@@ -17,6 +17,7 @@
         "@testing-library/user-event": "^14.6.1",
         "@types/node": "^20.0.0",
         "@vitest/coverage-v8": "4.1.12",
+        "code-health-report": "workspace:*",
         "diff": "^9.0.0",
         "eslint": "^9",
         "eslint-plugin-obsidianmd": "^0.6.0",
@@ -32,6 +33,26 @@
         "vitest": "^4.1.12",
         "yaml": "^2.9.1",
       },
+    },
+    "scripts/code-health-report": {
+      "name": "code-health-report",
+      "version": "0.0.0",
+      "bin": {
+        "code-health-report": "bin/code-health-report.mjs",
+      },
+      "dependencies": {
+        "fallow": "3.57.0",
+        "fallow-type-aware": "3.57.0",
+        "minimatch": "^11.0.1",
+      },
+      "peerDependencies": {
+        "eslint": ">=9",
+        "vitest": ">=4",
+      },
+      "optionalPeers": [
+        "eslint",
+        "vitest",
+      ],
     },
   },
   "overrides": {
@@ -323,6 +344,8 @@
     "chalk": ["chalk@4.1.2", "", { "dependencies": { "ansi-styles": "^4.1.0", "supports-color": "^7.1.0" } }, "sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA=="],
 
     "chrono-node": ["chrono-node@2.10.1", "", {}, "sha512-tPOsBzYVAK5zth+CiHCgp5NGeqRc4mMD8FPthQ5IxkgjPWWxIFdM5odnmfw//IRAzl6C++Xy8olQW7wn5qBR1g=="],
+
+    "code-health-report": ["code-health-report@workspace:scripts/code-health-report"],
 
     "color-convert": ["color-convert@2.0.1", "", { "dependencies": { "color-name": "~1.1.4" } }, "sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ=="],
 

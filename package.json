@@ -3,6 +3,9 @@
   "version": "0.9.0",
   "description": "Edit notes by voice. Dictate, restructure lists and headings, and ask questions about your notes in plain speech. AI-powered, using your own Mistral key.",
   "main": "main.js",
+  "workspaces": [
+    "scripts/code-health-report"
+  ],
   "scripts": {
     "build": "bun build src/main.ts --outdir . --entry-naming \"[name].[ext]\" --external obsidian --format cjs --minify --define process.env.NODE_ENV='\"production\"'",
     "build:dev": "bun build src/main.ts --outdir . --entry-naming \"[name].[ext]\" --external obsidian --format cjs",
@@ -16,7 +19,7 @@
     "format": "prettier --write . --log-level warn",
     "test": "vitest run --reporter=verbose --no-watch",
     "evals": "bun scripts/evals.mjs",
-    "report": "bun scripts/report.mjs"
+    "report": "bun scripts/code-health-report/bin/code-health-report.mjs"
   },
   "keywords": [],
   "author": "Ilya Paripsa",
@@ -28,6 +31,7 @@
     "@testing-library/user-event": "^14.6.1",
     "@types/node": "^20.0.0",
     "@vitest/coverage-v8": "4.1.12",
+    "code-health-report": "workspace:*",
     "diff": "^9.0.0",
     "eslint": "^9",
     "eslint-plugin-obsidianmd": "^0.6.0",

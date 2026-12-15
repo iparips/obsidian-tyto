@@ -55,7 +55,8 @@ The runner folder holds the run, report-page the reading and the page. Nothing i
 }
 ```
 
-- The bin's shebang is `#!/usr/bin/env node`, and the file keeps its executable bit through git mv.
+- The bin's shebang is `#!/usr/bin/env node`, and git records the file as executable. scripts/report.mjs was not, since Bun ran it by path, so commit 1 sets the bit.
+- The bin and ReportConfig.load import report.config.mjs by a computed path, which the obsidianmd preset's no-unsanitized/method rule flags. Each carries a described eslint-disable line, since the path is the repo's own config.
 - The peers are optional because a repo may switch their steps off (D5). A repo running coverage also installs its own coverage provider, which the package never names.
 - engines follows fallow's own `"node": ">=22"`, since fallow's launcher is a Node script.
 
