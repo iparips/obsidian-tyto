@@ -1,0 +1,29 @@
+---
+created: 2026-12-15
+updated: 2026-12-15
+---
+
+# Build Review: Sub-spec 5, Eval Harness
+
+Where the build departed from the design, and why. 1-design/10-review.md is at its 120-line limit, so build notes start here.
+
+## Build Notes
+
+### Bld-1: A non-markdown open unbinds only from the next turn
+
+The design's outline said the next request names no note. Within the turn, the bound note stays put: the second request of the same turn still carries the note. The test sends a second utterance and checks that turn's first request.
+
+### Bld-2: The non-markdown test does not pin followOpens alone
+
+RunSession.followOpens (Evals) unbinds on a non-markdown file-open. TargetNoteMover (Engine) does the same for a run_command that opens one, and it runs after the file-open event. Both mutations tried, passing the path through and dropping followOpens, left every test green. The test pins what a run does, not which of the two does it. A FakeApp file-open outside a command would be needed to reach followOpens alone, and nothing in a run raises one.
+
+### Bld-3: No driven run records a step without a provider call
+
+ModelService (Engine) calls TranscriptRepository.recordCallEnded (Session) once complete returns, whatever it returned. Every step a run records therefore carries a provider call, and the empty arm of buildRecord's providerCalls filter is unreachable from a driven run. No test was written for it.
+
+### Bld-4: RunSession's constructor came to 22 lines
+
+With the design's shape it passed the 20-line function limit. Two moves brought it to 20, each naming something the code already had:
+
+- describePluginRow names the transcript's Plugin row, which the design already had RunSession build.
+- buildEngine calls followOpens, since following opens is part of how the plugin wires an engine.

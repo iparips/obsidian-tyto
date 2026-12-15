@@ -32,7 +32,8 @@ Fixes src/testUtils/evals, the eval harness and its own tests, measured since 20
 
 ## Build
 
-- [2-build/prompt.md](2-build/prompt.md) - the prompt handing the build to a fresh session
+- [2-build/1-prompt.md](2-build/1-prompt.md) - the prompt handing the build to a fresh session
+- [2-build/2-review.md](2-build/2-review.md) - where the build left the design, and its self-review
 
 ## Owns
 

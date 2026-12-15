@@ -1,39 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TurnDriver } from '../turn-driver'
-import { SampleVault } from '../../vault/sample-vault'
 import { ChatMessage, ChatProvider, ChatTurn } from '../../../../model/providers/types'
 import { Outcomes } from '../../../../shared/models/outcome'
 import { aTextTurn, aToolCall, aToolTurn } from '../../../builders'
 import { anEvalCase } from '../../eval-case-builder'
-
-const TARGET = 'Journal/11-19-Thu.md'
-const DAILY_TODAY = 'Journal/11-19-Thu.md'
-const OTHER = 'Projects/garden.md'
-const VERSION = '0.5.6, eval at abc1234'
-
-const sampleVault = (): SampleVault => {
-  const notes: Record<string, string> = {
-    [TARGET]: '# 11-19-Thu\n\n## Log\n',
-    [OTHER]: '# Garden\n',
-    '0 - Meta/Skills/lists/SKILL.md':
-      '---\nname: lists\ndescription: How to add to a list.\n---\nbody',
-    '0 - Meta/Skills/journal/SKILL.md':
-      '---\nname: journal\ndescription: How to write a journal.\n---\nbody',
-  }
-  const files = Object.fromEntries(
-    Object.entries(notes).map(([path, text]) => [`/evals/vault/${path}`, text]),
-  )
-  files['/evals/vault/.obsidian/daily-notes.json'] = JSON.stringify({
-    folder: 'Journal',
-    format: 'MM-DD-ddd',
-  })
-  const modified = Object.keys(notes)
-    .map((path) => `'${path}': '2026-11-18T10:00'`)
-    .join('\n')
-  const attempt = SampleVault.fromFiles(files, modified)
-  if (attempt.hasFailed()) throw new Error(attempt.message)
-  return attempt.value
-}
+import { DAILY_TODAY, OTHER, SUITE_RUN, TARGET, VERSION, sampleVault } from './run-fixtures'
 
 describe('TurnDriver', () => {
   let complete: ReturnType<typeof vi.fn<ChatProvider['complete']>>
@@ -48,7 +19,7 @@ describe('TurnDriver', () => {
   }
 
   const drive = (fields: Parameters<typeof anEvalCase>[0] = {}) =>
-    new TurnDriver(sampleVault(), { complete }, VERSION).drive(
+    new TurnDriver(sampleVault(), { complete }, SUITE_RUN).drive(
       anEvalCase({ target: TARGET, ...fields }),
     )
 
@@ -180,7 +151,7 @@ describe('TurnDriver', () => {
           ),
       )
 
-      const record = await new TurnDriver(sampleVault(), { complete }, VERSION, 10).drive(
+      const record = await new TurnDriver(sampleVault(), { complete }, SUITE_RUN, 10).drive(
         anEvalCase({ target: TARGET }),
       )
 
@@ -203,7 +174,7 @@ describe('TurnDriver', () => {
             applicable_skills: [],
           }),
         )
-      const driver = new TurnDriver(sampleVault(), { complete }, VERSION)
+      const driver = new TurnDriver(sampleVault(), { complete }, SUITE_RUN)
       complete
         .mockResolvedValueOnce(Outcomes.success(edit()))
         .mockResolvedValueOnce(Outcomes.success(aTextTurn('done')))

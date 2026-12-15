@@ -74,15 +74,7 @@ const breaker = new AccountFailureBreaker(
 )
 
 const runnerOf = (suiteRun: SuiteRun, reporter: CaseReporter): CaseRunner => {
-  const transcriptVersion = `${suiteRun.pluginVersion}, eval at ${suiteRun.commit}`
-  const driver = new TurnDriver(
-    loaded(SampleVault.load()),
-    breaker,
-    transcriptVersion,
-    RUN_TIMEOUT_MS,
-    model,
-    reasoningEffort,
-  )
+  const driver = new TurnDriver(loaded(SampleVault.load()), breaker, suiteRun, RUN_TIMEOUT_MS)
   return new CaseRunner(driver, reporter)
 }
 

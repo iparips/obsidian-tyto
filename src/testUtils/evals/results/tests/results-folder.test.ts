@@ -15,6 +15,7 @@ import { CaseChecker } from '../../check/case-checker'
 import { ChatProvider } from '../../../../model/providers/types'
 import { Outcomes } from '../../../../shared/models/outcome'
 import { aTextTurn } from '../../../builders'
+import { EVAL_MODEL, EVAL_REASONING_EFFORT } from '../../eval-config'
 
 const CASE = anEvalCase({
   id: 'mornington-walk',
@@ -261,9 +262,15 @@ describe('ResultsFolder', () => {
         },
         runs: 1,
       })
-      const record = await new TurnDriver(attempt.value, { complete }, '0.5.6, eval').drive(
-        evalCase,
-      )
+      const record = await new TurnDriver(
+        attempt.value,
+        { complete },
+        {
+          ...SUITE_RUN,
+          model: EVAL_MODEL,
+          reasoningEffort: EVAL_REASONING_EFFORT,
+        },
+      ).drive(evalCase)
       const folder = create()
       const failing = new RunFailed([
         BROKEN,
