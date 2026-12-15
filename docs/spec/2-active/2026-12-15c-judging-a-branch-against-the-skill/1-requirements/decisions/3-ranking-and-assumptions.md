@@ -27,14 +27,14 @@ Recommend the working tree, since the tools already read it.
 
 ### D6: Do judged findings move the priority ranking? [resolved 2026-12-15]
 
-Listed only, unscored, in a Conformance list under the ranking. The user took the recommendation. Weighting comes once the hand-labelled check has passed on a few branches.
+Listed only, unscored, in a Coding Guidelines Compliance list under the ranking. The user took the recommendation. Weighting comes once the hand-labelled check has passed on a few branches.
 
 priorities.md ranks files by what their findings cost. A judged finding is advisory and can be wrong.
 
 Scenario: a changed file has no tool findings but three judged ones.
 
 - Ranked: it appears in priorities.md with a score, among files with real lint warnings.
-- Listed only: it appears in a Conformance list under the ranking, unscored, until the judge has earned trust.
+- Listed only: it appears in a Coding Guidelines Compliance list under the ranking, unscored, until the judge has earned trust.
 
 | Option      | Cost                                                           |
 | ----------- | -------------------------------------------------------------- |

@@ -61,4 +61,4 @@ ReportPageWriter.write takes `changeSet`, null without --base, and passes it to 
 
 The merge base shows as its first seven characters; judge/findings.json holds it whole. A run without --base prints none of these lines.
 
-PageData.build carries `changeSet: { baseRevision, mergeBase, fileCount }`, or null, into the page data, and Toolbar.createStatus (Report) writes the clause. The model and rubric hash join the same status line, per [06-conformance.md](06-conformance.md).
+PageData.build carries `changeSet: { baseRevision, mergeBase, fileCount }`, or null, into the page data, and Toolbar.createStatus (Report) writes the clause. The model and rubric hash join the same status line, per [06-compliance.md](06-compliance.md).

@@ -23,9 +23,9 @@ Fixed: In Scope requires the judge to see only the rubric, the file and its diff
 
 ### Req-3: The unchanged-report check contradicts the new category [fixed]
 
-The check said a run with no base matches the page from before. The page now holds a Conformance category, shown as off.
+The check said a run with no base matches the page from before. The page now holds a Coding Guidelines Compliance category, shown as off.
 
-Fixed: the check compares every category but Conformance, and expects Conformance to show as off.
+Fixed: the check compares every category but Coding Guidelines Compliance, and expects Coding Guidelines Compliance to show as off.
 
 ### Req-4: Untracked files fall out of the change set [fixed]
 

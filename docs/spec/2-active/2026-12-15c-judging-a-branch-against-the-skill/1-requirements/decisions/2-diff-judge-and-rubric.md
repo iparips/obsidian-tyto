@@ -38,7 +38,7 @@ The option names a base revision. The judge needs the change set either way; the
 Scenario: a branch changes four files, and one of them has a clone of code elsewhere.
 
 - Every category narrows: the page shows four files, each with its duplication, complexity and judged findings. The branch's whole story is on one page.
-- Only the judge narrows: the page shows all of src, and Conformance is blank outside the four files. The reader hunts for the branch's files.
+- Only the judge narrows: the page shows all of src, and Coding Guidelines Compliance is blank outside the four files. The reader hunts for the branch's files.
 
 | Option                 | Cost                                                                      |
 | ---------------------- | ------------------------------------------------------------------------- |
@@ -87,7 +87,7 @@ Recommend an environment variable.
 
 ### D7: Does this build before or after the report becomes a library? [resolved 2026-12-15]
 
-After. The user took the recommendation: the diff option, the judge and the Conformance category are built as library features, with their settings in report.config.mjs.
+After. The user took the recommendation: the diff option, the judge and the Coding Guidelines Compliance category are built as library features, with their settings in report.config.mjs.
 
 2026-12-15b-code-health-report-library moves the report into a self-contained package, and rules out new categories until the move lands.
 

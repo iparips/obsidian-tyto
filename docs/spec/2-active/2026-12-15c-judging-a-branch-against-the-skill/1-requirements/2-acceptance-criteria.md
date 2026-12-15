@@ -38,7 +38,7 @@ And   summary.txt names origin/main, the merge-base commit and the file count
 ```gherkin
 Given a commit on the branch adding a method named fileNames that returns a list
 When  the developer runs the report against origin/main
-Then  the Conformance category flags that file
+Then  the Coding Guidelines Compliance category flags that file
 And   the finding names the Naming rule and the line of fileNames
 ```
 
@@ -70,6 +70,6 @@ If the judge shows as failed, check the job's log for the secret and the skill p
 ```gherkin
 Given main checked out
 When  the developer runs bun run report with no base
-Then  every category but Conformance matches a run from before this change
-And   Conformance and the judge show as off
+Then  every category but Coding Guidelines Compliance matches a run from before this change
+And   Coding Guidelines Compliance and the judge show as off
 ```

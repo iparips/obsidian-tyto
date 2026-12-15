@@ -14,8 +14,8 @@ First check the prerequisite in the repo: scripts/code-health-report exists with
 
 Read up front: index.md, 2-design/02-design.md, 2-design/11-tasks.md, 2-design/09-interfaces.md, 2-design/10-changed-signatures.md, 2-design/decisions/1-index.md and the files it links. Then, before each commit:
 - 1: 2-design/03-change-set.md, and unit-tests 2, 7 and 8
-- 2: 2-design/06-conformance.md, and unit-tests 7 and 8
-- 3: 2-design/04-judge.md, 05-judge-prompt-and-log.md, 06-conformance.md, and unit-tests 3 to 6
+- 2: 2-design/06-compliance.md, and unit-tests 7 and 8
+- 3: 2-design/04-judge.md, 05-judge-prompt-and-log.md, 06-compliance.md, and unit-tests 3 to 6
 - 4: 2-design/07-ci-and-config.md and 08-docs.md
 
 Follow CLAUDE.md, the code-generation and code-unit-tests skills, and docs/developer/architecture/1-overview.md.

@@ -27,7 +27,7 @@ Adds a diff option to bun run report, naming a base revision, and a model judge 
 - [2-design/03-change-set.md](2-design/03-change-set.md) - --base, the merge base, the git commands, what narrows
 - [2-design/04-judge.md](2-design/04-judge.md) - the exact claude -p invocation, its isolation measured, signing in, the schema, the cap
 - [2-design/05-judge-prompt-and-log.md](2-design/05-judge-prompt-and-log.md) - the prompts, the rubric hash, findings.json, logs/judge.log
-- [2-design/06-conformance.md](2-design/06-conformance.md) - the settings, setup rows, the category, the page and priorities.md
+- [2-design/06-compliance.md](2-design/06-compliance.md) - the settings, setup rows, the category, the page and priorities.md
 - [2-design/07-ci-and-config.md](2-design/07-ci-and-config.md) - the report job and Tyto's config
 - [2-design/08-docs.md](2-design/08-docs.md) - the text the package README and Tyto's doc gain
 - [2-design/09-interfaces.md](2-design/09-interfaces.md) - every new class

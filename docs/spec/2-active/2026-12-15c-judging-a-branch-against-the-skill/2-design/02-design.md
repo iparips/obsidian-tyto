@@ -7,7 +7,7 @@ updated: 2026-12-15
 
 ## Goal
 
-code-health-report gains `--base <revision>`. With it, the page and priorities.md narrow to the files changed since the merge base, and a judge step sends each changed file to an isolated claude -p against the code-generation skill, shown as an unscored Conformance category.
+code-health-report gains `--base <revision>`. With it, the page and priorities.md narrow to the files changed since the merge base, and a judge step sends each changed file to an isolated claude -p against the code-generation skill, shown as an unscored Coding Guidelines Compliance category.
 
 Decisions D8 to D13 are in [decisions/1-index.md](decisions/1-index.md), all settled by this design on evidence gathered 2026-12-15. D9 corrects one requirements line; the requirements' reference to the bin now says it parses --doctor, which the library design added.
 
@@ -16,7 +16,7 @@ Decisions D8 to D13 are in [decisions/1-index.md](decisions/1-index.md), all set
 - [03-change-set.md](03-change-set.md) - the option, the git commands, what narrows, and where the base revision is named
 - [04-judge.md](04-judge.md) - the exact claude -p invocation, what isolates it, signing in, the schema, the cap and retries
 - [05-judge-prompt-and-log.md](05-judge-prompt-and-log.md) - the system prompt, a file's prompt, the rubric hash, findings.json and what logs/judge.log holds
-- [06-conformance.md](06-conformance.md) - the settings, the category, the page and the Conformance list in priorities.md
+- [06-compliance.md](06-compliance.md) - the settings, the category, the page and the Coding Guidelines Compliance list in priorities.md
 - [07-ci-and-config.md](07-ci-and-config.md) - the Build workflow, the secret and Tyto's config
 - [08-docs.md](08-docs.md) - the text the package README and Tyto's doc gain
 - [09-interfaces.md](09-interfaces.md) - every new class
@@ -26,21 +26,21 @@ Decisions D8 to D13 are in [decisions/1-index.md](decisions/1-index.md), all set
 
 ## Behaviour Change
 
-| Concern                       | Library as designed                    | New                                                                              |
-| ----------------------------- | -------------------------------------- | -------------------------------------------------------------------------------- |
-| Arguments                     | --doctor only                          | --doctor and --base <revision>                                                   |
-| Files on the page and ranking | every file in scope                    | with --base, only those changed since the merge base, untracked ones included    |
-| Tools                         | run over the whole repo                | unchanged: still the whole repo, only what is shown narrows (D2)                 |
-| Unknown base revision         | not applicable                         | printed, exit 1, outDir untouched                                                |
-| Judge step                    | none                                   | with --base, judges up to 30 changed files; without, off                         |
-| Page categories               | seven                                  | eight: Conformance, after ESLint                                                 |
-| Page status line              | generated date, steps that did not run | plus base revision, merge base and file count; model and rubric hash when judged |
-| priorities.md                 | ranking only                           | plus a change-set line and an unscored Conformance list after the ranking (D6)   |
-| summary.txt                   | churn windows and step table           | plus a change-set line with --base                                               |
-| Settings                      | eight                                  | eleven, with judgeModel, judgeMaxFiles and judgeSkipRules; switch judge          |
-| Setup check                   | seven checks                           | claude through the judge switch, and a rubric row, both off without --base       |
-| Exit code                     | 1 when a step that is on failed        | unchanged; a judge that cannot run is such a step, its findings never are        |
-| Build workflow, pull request  | whole-repo report                      | report against origin/main, judge signed in from CLAUDE_CODE_OAUTH_TOKEN         |
+| Concern                       | Library as designed                    | New                                                                                             |
+| ----------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Arguments                     | --doctor only                          | --doctor and --base <revision>                                                                  |
+| Files on the page and ranking | every file in scope                    | with --base, only those changed since the merge base, untracked ones included                   |
+| Tools                         | run over the whole repo                | unchanged: still the whole repo, only what is shown narrows (D2)                                |
+| Unknown base revision         | not applicable                         | printed, exit 1, outDir untouched                                                               |
+| Judge step                    | none                                   | with --base, judges up to 30 changed files; without, off                                        |
+| Page categories               | seven                                  | eight: Coding Guidelines Compliance, after ESLint                                               |
+| Page status line              | generated date, steps that did not run | plus base revision, merge base and file count; model and rubric hash when judged                |
+| priorities.md                 | ranking only                           | plus a change-set line and an unscored Coding Guidelines Compliance list after the ranking (D6) |
+| summary.txt                   | churn windows and step table           | plus a change-set line with --base                                                              |
+| Settings                      | eight                                  | eleven, with judgeModel, judgeMaxFiles and judgeSkipRules; switch judge                         |
+| Setup check                   | seven checks                           | claude through the judge switch, and a rubric row, both off without --base                      |
+| Exit code                     | 1 when a step that is on failed        | unchanged; a judge that cannot run is such a step, its findings never are                       |
+| Build workflow, pull request  | whole-repo report                      | report against origin/main, judge signed in from CLAUDE_CODE_OAUTH_TOKEN                        |
 
 ## Behaviour Sequence
 
@@ -85,10 +85,11 @@ sequenceDiagram
                 Judge-->>Bin: done, or throws naming the files it could not judge
             end
             Bin->>Writer: write with the change set
-            Note over Writer: scope narrowed to the change set, Conformance read from judge/findings.json
+            Note over Writer: scope narrowed to the change set, Coding Guidelines Compliance read from judge/findings.json
         end
     end
 ```
+
 Green: calls the change adds.
 
 ## Where The Library Leaves No Seam
@@ -101,7 +102,7 @@ The library design (2026-12-15b, 2-design files as they stand in the working tre
 - ToolPaths (Report) resolves packages only, and ReportDoctor.examine (Report) knows nothing of the arguments. ToolPaths finds claude on the PATH, and examine takes the base revision, so the judge switch's check is off without one.
 - DetailsPane (Report) explains a notInScope cell only as a test file. It shows the cell's note when there is one, for a file the judge did not reach.
 
-Nothing else in the library changes shape. The category, the inputs and the page reach Conformance through the lists they already read.
+Nothing else in the library changes shape. The category, the inputs and the page reach Coding Guidelines Compliance through the lists they already read.
 
 ## Out Of Scope
 

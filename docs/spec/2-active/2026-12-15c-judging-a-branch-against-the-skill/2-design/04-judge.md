@@ -102,5 +102,5 @@ judgeMaxFiles, default 30 (D11). A file with no changed lines is not judged and 
 
 - The first file runs alone, so its call writes the system prompt to the prompt cache; the rest run four at a time. A second call with the 35 KB rubric read 12,236 tokens from cache and wrote none.
 - A call fails on a spawn error, the timeout, a non-zero exit, is_error, or no structured_output. It is retried once.
-- BranchJudge writes judge/findings.json with every file it judged, then throws if any file failed twice: `could not judge 2 of 12 files: src/a.ts (401 OAuth access token is invalid), ...` (D12). The step fails, the run exits 1, and Conformance shows as not run.
+- BranchJudge writes judge/findings.json with every file it judged, then throws if any file failed twice: `could not judge 2 of 12 files: src/a.ts (401 OAuth access token is invalid), ...` (D12). The step fails, the run exits 1, and Coding Guidelines Compliance shows as not run.
 - Before any call, a missing rubric throws: `CODE_HEALTH_RUBRIC_DIR is not set; point it at the code-generation skill's folder`, or `CODE_HEALTH_RUBRIC_DIR <dir> holds no SKILL.md`.

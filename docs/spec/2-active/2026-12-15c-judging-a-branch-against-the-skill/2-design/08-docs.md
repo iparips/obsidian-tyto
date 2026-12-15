@@ -48,7 +48,7 @@ A section added after Working From priorities.md:
 ```markdown
 ## Judging A Branch
 
-With --base, the judge step sends each changed file whole, with its diff, to claude -p, against the code-generation skill. Its findings show as the Conformance category and as an unscored list at the end of priorities.md. They never move the ranking or fail the run; a judge that cannot run does fail its step.
+With --base, the judge step sends each changed file whole, with its diff, to claude -p, against the code-generation skill. Its findings show as the Coding Guidelines Compliance category and as an unscored list at the end of priorities.md. They never move the ranking or fail the run; a judge that cannot run does fail its step.
 
 - It runs claude -p from an empty temporary folder with --safe-mode, --setting-sources '', --strict-mcp-config and --tools '', so it reads none of your CLAUDE.md, settings, skills or hooks. A run on your machine and one in CI judge from the same context.
 - It reports a finding only on a line the branch changed, or in a file it added.
@@ -61,7 +61,7 @@ With --base, the judge step sends each changed file whole, with its diff, to cla
 Reading The Page, a bullet added at the end:
 
 ```markdown
-- Conformance counts the judge's findings on a branch run. A file the judge did not reach shows a dash, and its panel says why.
+- Coding Guidelines Compliance counts the judge's findings on a branch run. A file the judge did not reach shows a dash, and its panel says why.
 ```
 
 ## Tyto's Doc
