@@ -28,11 +28,22 @@ export class PrioritiesMarkdown {
       '',
       `Generated ${data.generatedOn} by code-health-report.`,
       '',
+      ...PrioritiesMarkdown.describeChangeSet(data),
       ...PrioritiesMarkdown.describeMissing(data),
       ...PrioritiesMarkdown.describeUsage(weights),
       ...PrioritiesMarkdown.describeTotals(parts),
       ...parts.flatMap((part) => PrioritiesMarkdown.describePart(part)),
     ].join('\n')
+  }
+
+  static describeChangeSet({ changeSet }) {
+    if (!changeSet) return []
+    const { baseRevision, mergeBase, fileCount } = changeSet
+    const files = `${fileCount} file${fileCount === 1 ? '' : 's'}`
+    return [
+      `Against ${baseRevision} at ${mergeBase.slice(0, 7)}: ${files} changed. Only those files are listed.`,
+      '',
+    ]
   }
 
   // A tool that did not run would rank its files as clean, so the reader is told.

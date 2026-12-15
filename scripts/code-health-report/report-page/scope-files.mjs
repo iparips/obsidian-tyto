@@ -5,10 +5,12 @@ import { minimatch } from 'minimatch'
 // The page's scope: every file under the source root that sourceFiles matches and excludedFiles
 // misses, tests included.
 export class ScopeFiles {
-  static list(root, config) {
+  // Given onlyPaths, the scope holds those paths alone.
+  static list(root, config, onlyPaths = null) {
     return readdirSync(join(root, config.sourceRoot), { recursive: true })
       .map((relative) => `${config.sourceRoot}/${relative.split('\\').join('/')}`)
       .filter((path) => ScopeFiles.isInScope(path, config))
+      .filter((path) => onlyPaths === null || onlyPaths.includes(path))
       .sort()
       .map((path) => ({
         path,
@@ -17,9 +19,9 @@ export class ScopeFiles {
       }))
   }
 
-  static isInScope(path, { sourceFiles, excludedFiles }) {
+  static isInScope(path, { sourceRoot, sourceFiles, excludedFiles }) {
     const matches = (globs) => globs.some((glob) => minimatch(path, glob, { dot: true }))
-    return matches(sourceFiles) && !matches(excludedFiles)
+    return path.startsWith(`${sourceRoot}/`) && matches(sourceFiles) && !matches(excludedFiles)
   }
 
   static isTest(path, testFiles) {

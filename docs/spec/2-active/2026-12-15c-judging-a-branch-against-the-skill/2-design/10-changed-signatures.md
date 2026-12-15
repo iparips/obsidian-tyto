@@ -46,7 +46,7 @@ export const CATEGORIES // gains the compliance entry
 
 // report-page/scope-files.mjs
 class ScopeFiles {
-  static isInScope(path, config) {} // new
+  static isInScope(path, config) {} // the library's, gains the sourceRoot check
   static list(root, config, onlyPaths = null) {} // gains onlyPaths
 }
 

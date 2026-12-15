@@ -29,6 +29,21 @@ describe('PrioritiesMarkdown', () => {
       expect(render([])).toContain('Generated 2026-12-14 by code-health-report.')
     })
 
+    describe('describeChangeSet', () => {
+      it('writes the line naming the base revision, short merge base and file count', () => {
+        const changeSet = { baseRevision: 'origin/main', mergeBase: '1a2b3c4d5e6f', fileCount: 4 }
+
+        expect(PrioritiesMarkdown.describeChangeSet({ changeSet })).toEqual([
+          'Against origin/main at 1a2b3c4: 4 files changed. Only those files are listed.',
+          '',
+        ])
+      })
+
+      it('writes no line without a change set', () => {
+        expect(PrioritiesMarkdown.describeChangeSet({ changeSet: null })).toEqual([])
+      })
+    })
+
     it('renders no line about describe callbacks', () => {
       expect(render([])).not.toContain('describe callbacks')
     })

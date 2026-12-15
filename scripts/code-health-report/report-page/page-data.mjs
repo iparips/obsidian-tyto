@@ -21,6 +21,7 @@ export class PageData {
       inputs: { ...inputs.statuses, ...PageDataTables.getChangeStatuses(changes) },
       categories: CATEGORIES,
       files: inputs.scope.map((file) => PageData.buildFile(file, sources, root)),
+      changeSet: inputs.changeSet,
     }
   }
 

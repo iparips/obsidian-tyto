@@ -13,7 +13,7 @@ Test files in runner/tests, both new: run-arguments.test.mjs and change-set.test
 
 ```text
 each arg: --doctor sets doctor; --base takes the next arg, --base=<revision> its own value
---base with no revision, or a second --base: a problem; any other arg: unknown argument problem
+--base with no revision, a dashed one, or a second --base: a problem; any other arg: unknown argument problem
 ```
 
 ```text
@@ -25,6 +25,8 @@ no arguments
   returns both
 --base as the last argument
   returns a problem naming --base's missing revision
+--base followed by --doctor
+  returns the missing-revision problem, and doctor true
 --base given twice
   returns a problem
 --verbose

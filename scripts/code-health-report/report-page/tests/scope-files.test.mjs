@@ -77,6 +77,35 @@ describe('ScopeFiles', () => {
 
       expect(paths).toEqual(['src/one.mjs'])
     })
+
+    it('lists the one file onlyPaths names, with its lines and isTest', () => {
+      writeFile('src/one.ts', 'a')
+      writeFile('src/two.ts', 'a')
+
+      expect(ScopeFiles.list(root, config(), ['src/two.ts'])).toEqual([
+        { path: 'src/two.ts', lines: 1, isTest: false },
+      ])
+    })
+
+    it('lists nothing when onlyPaths is empty', () => {
+      writeFile('src/one.ts', 'a')
+
+      expect(ScopeFiles.list(root, config(), [])).toEqual([])
+    })
+  })
+
+  describe('isInScope', () => {
+    it('holds for a .ts file under src', () => {
+      expect(ScopeFiles.isInScope('src/a/one.ts', DEFAULT_SETTINGS)).toBe(true)
+    })
+
+    it('does not hold for a .d.ts file under src', () => {
+      expect(ScopeFiles.isInScope('src/a/types.d.ts', DEFAULT_SETTINGS)).toBe(false)
+    })
+
+    it('does not hold for a .ts file under scripts', () => {
+      expect(ScopeFiles.isInScope('scripts/one.ts', DEFAULT_SETTINGS)).toBe(false)
+    })
   })
 
   describe('isTest', () => {

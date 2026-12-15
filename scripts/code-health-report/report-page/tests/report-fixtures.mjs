@@ -90,5 +90,14 @@ export const aReportInputs = (root, fields) => ({
   eslint: anEslintReport(root),
   hotspots: { week: aHotspots(), month: aHotspots() },
   statuses: {},
+  changeSet: null,
+  ...fields,
+})
+
+// What ChangeSet.read returns, one modified file per path.
+export const aChangeSet = (paths = [], fields) => ({
+  baseRevision: 'origin/main',
+  mergeBase: '1a2b3c4d5e6f7a8b9c0d',
+  files: paths.map((path) => ({ path, status: 'modified', diff: '', changedLines: [1] })),
   ...fields,
 })

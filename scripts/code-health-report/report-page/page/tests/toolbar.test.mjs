@@ -4,6 +4,22 @@ import { Toolbar } from '../toolbar.mjs'
 import { aFileEntry } from './page-fixtures.mjs'
 
 describe('Toolbar', () => {
+  describe('createStatus', () => {
+    const data = (fields) => ({ generatedOn: '2026-12-15', inputs: {}, changeSet: null, ...fields })
+
+    it('reads the base revision, short merge base and file count with a change set', () => {
+      const changeSet = { baseRevision: 'origin/main', mergeBase: '1a2b3c4d5e6f', fileCount: 4 }
+
+      expect(Toolbar.createStatus(data({ changeSet })).textContent).toBe(
+        'Generated 2026-12-15 · Against origin/main at 1a2b3c4, 4 files',
+      )
+    })
+
+    it('reads as the library leaves it without one', () => {
+      expect(Toolbar.createStatus(data()).textContent).toBe('Generated 2026-12-15')
+    })
+  })
+
   describe('findNearest', () => {
     const root = FolderTree.build([aFileEntry({ path: 'lib/alpha/one.ts' })], 'all', 'lib')
 

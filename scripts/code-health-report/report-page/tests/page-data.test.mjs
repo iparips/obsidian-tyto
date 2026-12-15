@@ -55,6 +55,16 @@ describe('PageData', () => {
       expect(build(anyInputs({ sourceRoot: 'lib' })).sourceRoot).toBe('lib')
     })
 
+    it("carries the inputs' change set into the page data", () => {
+      const changeSet = { baseRevision: 'origin/main', mergeBase: '1a2b3c4', fileCount: 4 }
+
+      expect(build(anyInputs({ changeSet })).changeSet).toEqual({
+        baseRevision: 'origin/main',
+        mergeBase: '1a2b3c4',
+        fileCount: 4,
+      })
+    })
+
     describe('when every input ran', () => {
       it('lists the two src files and not scripts/x.mjs', () => {
         expect(build().files.map((file) => file.path)).toEqual([SOURCE, TEST])

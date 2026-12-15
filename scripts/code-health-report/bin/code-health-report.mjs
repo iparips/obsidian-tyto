@@ -13,9 +13,12 @@ import {
 } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { ReportPageWriter } from '../report-page/report-page-writer.mjs'
+import { ScopeFiles } from '../report-page/scope-files.mjs'
+import { ChangeSet } from '../runner/change-set.mjs'
 import { ReportConfig } from '../runner/report-config.mjs'
 import { ReportDoctor } from '../runner/report-doctor.mjs'
 import { ReportSteps } from '../runner/report-steps.mjs'
+import { RunArguments } from '../runner/run-arguments.mjs'
 import { SetupFacts } from '../runner/setup-facts.mjs'
 import { StepOutcomes } from '../runner/step-outcomes.mjs'
 import { ToolPaths } from '../runner/tool-paths.mjs'
@@ -25,7 +28,7 @@ const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url))
 const MINUTE = 60_000
 const WINDOWS = ['week', 'month', 'quarter', 'year', 'all']
 
-const isDoctor = readArguments()
+const { doctor: isDoctor, baseRevision } = readArguments()
 const { raw, problems } = await readConfig()
 const tools = ToolPaths.resolve(ROOT, import.meta.url)
 if (isDoctor) diagnose(raw, problems)
@@ -35,6 +38,7 @@ if (raw === null)
   process.stdout.write('No report.config.mjs, so every setting takes its default.\n')
 const settings = ReportConfig.applyDefaults(raw ?? {})
 printSetup(settings)
+const changeSet = baseRevision === null ? null : readChangeSet(baseRevision)
 const OUT = settings.outDir
 const dates = getWindowDates()
 const results = new Map()
@@ -51,13 +55,30 @@ printSummary()
 process.exit([...results.values()].some((result) => result.fatal) ? 1 : 0)
 
 function readArguments() {
-  const args = process.argv.slice(2)
-  const unknown = args.find((arg) => arg !== '--doctor')
-  if (unknown !== undefined) {
-    process.stderr.write(`unknown argument ${unknown}; the only one is --doctor\n`)
+  const parsed = RunArguments.parse(process.argv.slice(2))
+  if (parsed.problems.length > 0) {
+    process.stderr.write(parsed.problems.map((problem) => `${problem}\n`).join(''))
     process.exit(1)
   }
-  return args.includes('--doctor')
+  return parsed
+}
+
+// Before outDir is deleted, so an unknown revision leaves the last report in place.
+function readChangeSet(revision) {
+  const mergeBase = ChangeSet.resolveMergeBase(ROOT, revision)
+  if (mergeBase === null) {
+    process.stderr.write(
+      `--base ${revision}: git finds no merge base with HEAD; fetch it or check its name\n`,
+    )
+    process.exit(1)
+  }
+  return ChangeSet.read({
+    root: ROOT,
+    sourceRoot: settings.sourceRoot,
+    baseRevision: revision,
+    mergeBase,
+    isInScopeFn: (path) => ScopeFiles.isInScope(path, settings),
+  })
 }
 
 // A load error is reported alone, since there is no object to check further.
@@ -132,6 +153,7 @@ function buildSteps() {
           out: OUT,
           root: ROOT,
           config: settings,
+          changeSet,
         }),
     },
   ]
@@ -231,13 +253,27 @@ function printSummary() {
       .trimEnd(),
   )
   const windows = WINDOWS.map((w) => `${w} since ${dates[w]}`)
-  const summary = ['Churn windows: ' + windows.join(', '), '', ...table, ''].join('\n')
+  const summary = [
+    'Churn windows: ' + windows.join(', '),
+    ...describeChangeSet(),
+    '',
+    ...table,
+    '',
+  ].join('\n')
   writeFileSync(`${OUT}/summary.txt`, summary)
   process.stdout.write(`\n${summary}`)
   // A step whose tool was not found has no log, and its note already says why.
   ;[...results]
     .filter(([name, r]) => r.outcome === 'failed' && existsSync(`${OUT}/logs/${name}.log`))
     .forEach(([name]) => printLogTail(name))
+}
+
+function describeChangeSet() {
+  if (changeSet === null) return []
+  const count = changeSet.files.length
+  const files = `${count} file${count === 1 ? '' : 's'}`
+  const base = `${changeSet.baseRevision}, merge base ${changeSet.mergeBase.slice(0, 7)}`
+  return [`Change set: ${files} changed against ${base}.`]
 }
 
 function printLogTail(name) {

@@ -5,7 +5,7 @@ updated: 2026-12-15
 
 # Interfaces
 
-Plain .mjs, types in comments, paths under scripts/code-health-report, in build order. A ClaudeCallOutcomes value carries init, the first stream-json line's fields, for the log. The judge gets a folder of its own, judge/, beside runner/ and report-page/, and package.json's files list gains it. runner/ then holds eight files, judge/ six.
+Plain .mjs, types in comments, paths under scripts/code-health-report, in build order. A ClaudeCallOutcomes value carries init, the first stream-json line's fields, for the log. The judge gets a folder of its own, judge/, beside runner/ and report-page/, and package.json's files list gains it. runner/ then holds ten files, the package limit, and judge/ six.
 
 ## runner/run-arguments.mjs (new)
 

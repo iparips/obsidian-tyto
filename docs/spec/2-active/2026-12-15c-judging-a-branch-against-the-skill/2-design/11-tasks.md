@@ -10,7 +10,7 @@ Four commits, after the library's seven have landed, each leaving bun run test, 
 ## 1. Narrow The Report To A Change Set
 
 - RunArguments and ChangeSet, with runner/tests/run-arguments.test.mjs and change-set.test.mjs.
-- ScopeFiles.isInScope, factored out of the filter in list at scope-files.mjs:10-20, and list's onlyPaths.
+- ScopeFiles.isInScope, which the library's build already factored out of list, gains the check that a path sits under sourceRoot, since a changed path does not come from the walk; and list's onlyPaths.
 - ReportInputs.read at report-inputs.mjs:25-42 takes changeSet, narrows the scope, and returns changeSet's summary; ReportPageWriter.write at report-page-writer.mjs:11-12 passes it on.
 - PageData.build at page-data.mjs:14-23 carries changeSet; PrioritiesMarkdown.render at priorities-markdown.mjs:21-30 calls describeChangeSet after the generated line; Toolbar.createStatus at page/toolbar.mjs:72-81 writes the clause.
 - The bin: RunArguments.parse in place of the library's --doctor check; resolveMergeBase and read after the setup check and before the rmSync at report.mjs:22; changeSet into the report-page step's write call at report.mjs:91-98; printSummary at report.mjs:193-216 writes the change-set line after the churn windows.
