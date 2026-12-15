@@ -38,7 +38,7 @@ export class ToolPaths {
 
 ```javascript
 export class SetupFacts {
-  // { configFound, versions, fallowConfig, gitRoot, nodeVersion, nodeIsBun, pageBundle }
+  // { versions, fallowConfig, gitRoot, nodeVersion, nodeIsBun, pageBundle }; a found config shows as raw, not a fact
   static read(root, packageDir, tools) {}   // versions read from each resolved tool's package.json
 }
 ```
@@ -48,10 +48,23 @@ export class SetupFacts {
 ```javascript
 // A check: { section, subject, level: 'ok' | 'off' | 'warn' | 'fail', detail, fix }
 export class ReportDoctor {
-  static examine({ settings, tools, facts, root }) {} // checks; settings null skips the switches
+  static examine({ settings, tools, facts, root }) {} // checks; settings null judges as if every step is on
   static hasFailures(checks) {}
   static renderSetupLines(checks) {}        // a normal run's warn and fail lines, empty when all ok
   static renderDiagnosis({ checks, raw, settings, problems }) {} // --doctor's sections
+}
+```
+
+## runner/tool-checks.mjs and runner/environment-checks.mjs (new)
+
+```javascript
+export class ToolChecks {
+  static examine(steps, tools, facts, root) {} // fallow, eslint, vitest, fallow-type-aware, coverage provider
+  static getSwitchTool(name) {}             // 'vitest', 'eslint' or 'fallow'
+  static isRunByAnyStep(toolKey, steps) {}
+}
+export class EnvironmentChecks {
+  static examine(steps, facts, root) {}     // fallow config, git, node, page bundle
 }
 ```
 

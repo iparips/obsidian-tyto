@@ -23,7 +23,7 @@ a package not installed
 ## SetupFacts.read
 
 ```text
-configFound: report.config.mjs exists; versions: each resolved tool's package.json version
+versions: each resolved tool's package.json version
 fallowConfig: first of .fallowrc.json, .fallowrc.jsonc in root, else null
 gitRoot: git rev-parse --show-toplevel in root, null on failure
 nodeVersion and nodeIsBun: from node -p, null version when node will not start
@@ -34,7 +34,7 @@ Each case uses a realpathSync temporary folder, with git init where the case nee
 
 ```text
 a folder with no config, git or fallow config
-  reports each absent: configFound false, gitRoot null, fallowConfig null
+  reports each absent: gitRoot null, fallowConfig null, pageBundle null
 a git work tree with .fallowrc.jsonc
   reports the root and the config's name
 a resolved tool
@@ -48,16 +48,16 @@ node on the PATH
 ## ReportDoctor.examine
 
 ```text
-one check per step switch, then coverage provider, type-aware, fallow config, git, node, page bundle
-switch false: off; tool null: fail with fix; else ok with path and version
-settings null: no switch checks
+one check per tool (fallow, eslint, vitest), then type-aware, coverage provider, fallow config, git, node, page bundle
+tool resolved: ok with version and path; null with every step running it off: off; else fail with fix
+settings null: judged as if every step is on
 ```
 
 ```text
 every tool and fact present
   returns every check ok
-a switch off
-  returns off for it, and no fail even though its tool is missing
+a tool whose only switch is off
+  returns off for it, and no fail even though it is missing
 eslint missing with the eslint switch on
   fails the eslint check, offering to add eslint to devDependencies
 no coverage provider in tools
@@ -74,7 +74,7 @@ nodeIsBun true
 no page bundle
   fails, naming the build script
 settings null
-  returns no switch checks, and the rest
+  judges the tools as if every step is on
 ```
 
 ## ReportDoctor.hasFailures
@@ -105,4 +105,5 @@ renderDiagnosis
   marks a setting from the file as set, and an absent one as default
   lists config problems under Config, and leaves out Steps when settings is null
   shows each tool's version and path, or missing with its fix
+  lists every switch under Steps, on or off, with its tool and whether that resolved
 ```

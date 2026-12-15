@@ -1,0 +1,71 @@
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { SetupFacts } from '../setup-facts.mjs'
+
+const NO_TOOLS = {
+  fallow: null,
+  fallowTypeAware: null,
+  eslint: null,
+  vitest: null,
+  coverageProvider: null,
+}
+
+describe('SetupFacts', () => {
+  describe('read', () => {
+    let root
+
+    beforeEach(() => {
+      root = realpathSync(mkdtempSync(join(tmpdir(), 'setup-facts-')))
+    })
+
+    afterEach(() => {
+      rmSync(root, { recursive: true, force: true })
+    })
+
+    it('reports each absent in a folder with no git or fallow config', () => {
+      const facts = SetupFacts.read(root, root, NO_TOOLS)
+
+      expect([facts.gitRoot, facts.fallowConfig, facts.pageBundle]).toEqual([null, null, null])
+    })
+
+    it("reports the root and the config's name for a git work tree with .fallowrc.jsonc", () => {
+      spawnSync('git', ['init', '-q'], { cwd: root })
+      writeFileSync(join(root, '.fallowrc.jsonc'), '{}')
+
+      const facts = SetupFacts.read(root, root, NO_TOOLS)
+
+      expect([facts.gitRoot, facts.fallowConfig]).toEqual([root, '.fallowrc.jsonc'])
+    })
+
+    it("reports a resolved tool's package.json version", () => {
+      mkdirSync(join(root, 'eslint/bin'), { recursive: true })
+      writeFileSync(join(root, 'eslint/package.json'), JSON.stringify({ version: '9.39.5' }))
+
+      const facts = SetupFacts.read(root, root, {
+        ...NO_TOOLS,
+        eslint: join(root, 'eslint/bin/eslint.js'),
+      })
+
+      expect(facts.versions).toEqual({ ...NO_TOOLS, eslint: '9.39.5' })
+    })
+
+    it("reports the bundle's path for a package folder holding dist/page.js", () => {
+      mkdirSync(join(root, 'dist'))
+      writeFileSync(join(root, 'dist/page.js'), '')
+
+      expect(SetupFacts.read(root, root, NO_TOOLS).pageBundle).toBe(join(root, 'dist/page.js'))
+    })
+
+    it('reports the version of node on the PATH, and nodeIsBun false', () => {
+      const facts = SetupFacts.read(root, root, NO_TOOLS)
+
+      expect([facts.nodeVersion, facts.nodeIsBun]).toEqual([
+        expect.stringMatching(/^v\d+\./),
+        false,
+      ])
+    })
+  })
+})

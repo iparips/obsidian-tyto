@@ -1,0 +1,258 @@
+import { describe, expect, it } from 'vitest'
+import { ReportConfig } from '../report-config.mjs'
+import { ReportDoctor } from '../report-doctor.mjs'
+
+const TOOLS = {
+  fallow: '/pkg/fallow/bin/fallow',
+  fallowTypeAware: '/pkg/fallow-type-aware/fallow-type-aware.mjs',
+  eslint: '/repo/eslint/bin/eslint.js',
+  vitest: '/repo/vitest/vitest.mjs',
+  coverageProvider: '/repo/@vitest/coverage-v8',
+}
+const FACTS = {
+  versions: {
+    fallow: '3.57.0',
+    fallowTypeAware: '3.57.0',
+    eslint: '9.39.5',
+    vitest: '4.1.12',
+    coverageProvider: '4.1.12',
+  },
+  fallowConfig: '.fallowrc.jsonc',
+  gitRoot: '/repo',
+  nodeVersion: 'v22.20.0',
+  nodeIsBun: false,
+  pageBundle: '/pkg/dist/page.js',
+}
+
+const examine = ({
+  raw = {},
+  settings = ReportConfig.applyDefaults(raw),
+  tools = {},
+  facts = {},
+} = {}) =>
+  ReportDoctor.examine({
+    settings,
+    tools: { ...TOOLS, ...tools },
+    facts: { ...FACTS, ...facts },
+    root: '/repo',
+  })
+const findCheck = (checks, subject) => checks.find((check) => check.subject === subject)
+const check = (section, subject, level, detail, fix = '') => ({
+  section,
+  subject,
+  level,
+  detail,
+  fix,
+})
+
+describe('ReportDoctor', () => {
+  describe('examine', () => {
+    it('returns every check ok when every tool and fact is present', () => {
+      expect(examine()).toEqual([
+        check('Tools', 'fallow', 'ok', '3.57.0 at /pkg/fallow/bin/fallow'),
+        check('Tools', 'eslint', 'ok', '9.39.5 at /repo/eslint/bin/eslint.js'),
+        check('Tools', 'vitest', 'ok', '4.1.12 at /repo/vitest/vitest.mjs'),
+        check(
+          'Tools',
+          'fallow-type-aware',
+          'ok',
+          '3.57.0 at /pkg/fallow-type-aware/fallow-type-aware.mjs',
+        ),
+        check('Tools', 'coverage provider', 'ok', '4.1.12 at /repo/@vitest/coverage-v8'),
+        check('Environment', 'fallow config', 'ok', '.fallowrc.jsonc'),
+        check('Environment', 'git', 'ok', '/repo'),
+        check('Environment', 'node', 'ok', 'v22.20.0'),
+        check('Environment', 'page bundle', 'ok', '/pkg/dist/page.js'),
+      ])
+    })
+
+    it('returns off for a tool whose only switch is off, and no fail even though it is missing', () => {
+      const checks = examine({ raw: { steps: { eslint: false } }, tools: { eslint: null } })
+
+      expect(findCheck(checks, 'eslint')).toEqual(
+        check('Tools', 'eslint', 'off', 'not installed, and every step running it is off'),
+      )
+    })
+
+    it('fails the eslint check, offering to add eslint to devDependencies, when it is missing with its switch on', () => {
+      expect(findCheck(examine({ tools: { eslint: null } }), 'eslint')).toEqual(
+        check(
+          'Tools',
+          'eslint',
+          'fail',
+          'not installed in the repo',
+          'add eslint to devDependencies, or switch eslint off in report.config.mjs',
+        ),
+      )
+    })
+
+    describe('no coverage provider in tools', () => {
+      it('fails when coverage is on', () => {
+        expect(
+          findCheck(examine({ tools: { coverageProvider: null } }), 'coverage provider').level,
+        ).toBe('fail')
+      })
+
+      it('returns no provider check when coverage is off', () => {
+        const checks = examine({
+          raw: { steps: { coverage: false } },
+          tools: { coverageProvider: null },
+        })
+
+        expect(findCheck(checks, 'coverage provider')).toBeUndefined()
+      })
+    })
+
+    it('warns when fallow-type-aware is missing', () => {
+      expect(
+        findCheck(examine({ tools: { fallowTypeAware: null } }), 'fallow-type-aware').level,
+      ).toBe('warn')
+    })
+
+    it('warns when there is no fallow config with a fallow step on', () => {
+      expect(findCheck(examine({ facts: { fallowConfig: null } }), 'fallow config').level).toBe(
+        'warn',
+      )
+    })
+
+    it('fails when the root is not a git work tree', () => {
+      expect(findCheck(examine({ facts: { gitRoot: null } }), 'git')).toEqual(
+        check(
+          'Environment',
+          'git',
+          'fail',
+          '/repo is not inside a git work tree',
+          'run from a git checkout: churn windows and change counts read its history',
+        ),
+      )
+    })
+
+    it('fails, naming bun --bun, when node is Bun', () => {
+      expect(findCheck(examine({ facts: { nodeIsBun: true } }), 'node').fix).toBe(
+        'drop bun --bun, which puts Bun in place of node',
+      )
+    })
+
+    it('fails, naming the build script, when there is no page bundle', () => {
+      expect(findCheck(examine({ facts: { pageBundle: null } }), 'page bundle')).toEqual(
+        check(
+          'Environment',
+          'page bundle',
+          'fail',
+          'dist/page.js is missing',
+          "run the package's build script",
+        ),
+      )
+    })
+
+    it('judges the tools as if every step is on when settings is null', () => {
+      const checks = examine({ settings: null, tools: { eslint: null } })
+
+      expect(findCheck(checks, 'eslint').level).toBe('fail')
+    })
+  })
+
+  describe('hasFailures', () => {
+    it('is false for a warn and an off only', () => {
+      expect(ReportDoctor.hasFailures([{ level: 'warn' }, { level: 'off' }])).toBe(false)
+    })
+
+    it('is true for one fail', () => {
+      expect(ReportDoctor.hasFailures([{ level: 'ok' }, { level: 'fail' }])).toBe(true)
+    })
+  })
+
+  describe('renderSetupLines', () => {
+    it('writes one line per warn and fail, each with its fix', () => {
+      const checks = examine({ tools: { eslint: null, fallowTypeAware: null } })
+
+      expect(ReportDoctor.renderSetupLines(checks)).toEqual([
+        'Setup:',
+        '  eslint: not installed in the repo. Fix: add eslint to devDependencies, or switch eslint off in report.config.mjs.',
+        '  fallow-type-aware: not installed, so fallow runs without type-aware analysis. Fix: reinstall code-health-report.',
+      ])
+    })
+
+    it('writes nothing when every check is ok or off', () => {
+      const checks = examine({ raw: { steps: { eslint: false } }, tools: { eslint: null } })
+
+      expect(ReportDoctor.renderSetupLines(checks)).toEqual([])
+    })
+  })
+
+  describe('renderDiagnosis', () => {
+    it('marks a setting from the file as set, and an absent one as default', () => {
+      const raw = { outDir: 'out' }
+      const settings = ReportConfig.applyDefaults(raw)
+
+      const text = ReportDoctor.renderDiagnosis({
+        checks: examine({ raw }),
+        raw,
+        settings,
+        problems: [],
+      })
+
+      expect(text.split('\n').filter((line) => /^ {2}(outDir|sourceRoot):/.test(line))).toEqual([
+        '  sourceRoot: "src" (default)',
+        '  outDir: "out" (set)',
+      ])
+    })
+
+    it('lists config problems under Config, and leaves out Steps when settings is null', () => {
+      const problems = ['unknown setting fooBar; the settings are sourceRoot']
+      const checks = examine({ settings: null })
+
+      const text = ReportDoctor.renderDiagnosis({
+        checks,
+        raw: { fooBar: 1 },
+        settings: null,
+        problems,
+      })
+
+      expect(
+        text.split('\n').filter((line) => /^\S/.test(line) || line.includes('problem')),
+      ).toEqual([
+        'Config',
+        '  problem: unknown setting fooBar; the settings are sourceRoot',
+        'Tools',
+        'Environment',
+      ])
+    })
+
+    it("shows each tool's version and path, or missing with its fix", () => {
+      const checks = examine({ tools: { eslint: null } })
+      const settings = ReportConfig.applyDefaults({})
+
+      const text = ReportDoctor.renderDiagnosis({ checks, raw: null, settings, problems: [] })
+
+      expect(
+        text.split('\n').filter((line) => /^ {2}(ok|fail) +(fallow|eslint):/.test(line)),
+      ).toEqual([
+        '  ok    fallow: 3.57.0 at /pkg/fallow/bin/fallow',
+        '  fail  eslint: not installed in the repo. Fix: add eslint to devDependencies, or switch eslint off in report.config.mjs',
+      ])
+    })
+
+    it('lists every switch under Steps, on or off, with its tool and whether that resolved', () => {
+      const raw = { steps: { coverage: false } }
+      const checks = examine({ raw, tools: { eslint: null } })
+
+      const text = ReportDoctor.renderDiagnosis({
+        checks,
+        raw,
+        settings: ReportConfig.applyDefaults(raw),
+        problems: [],
+      })
+
+      expect(
+        text
+          .split('\n')
+          .filter((line) => /^ {2}(on |off) {2}(coverage|eslint|fallow-viz):/.test(line)),
+      ).toEqual([
+        '  off  coverage: runs vitest, found',
+        '  on   fallow-viz: runs fallow, found',
+        '  on   eslint: runs eslint, missing',
+      ])
+    })
+  })
+})

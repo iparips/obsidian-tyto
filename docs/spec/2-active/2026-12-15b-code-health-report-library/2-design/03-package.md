@@ -20,6 +20,8 @@ scripts/code-health-report/
   runner/tool-paths.mjs              (new) each tool's bin, resolved
   runner/setup-facts.mjs             (new) what a run depends on, read from disk, git and node
   runner/report-doctor.mjs           (new) those facts judged into checks, and --doctor's diagnosis
+  runner/tool-checks.mjs             (new) the Tools checks: each tool resolved, or what it costs missing
+  runner/environment-checks.mjs      (new) the Environment checks: fallow config, git, node, page bundle
   runner/tests/                      (new) a test file per runner class, and fixtures/ with two configs
   report-page/                       today's scripts/report-page, moved whole with its tests
   report-page/finding-weights.mjs    (new) what each finding weighs, config's ESLint rules included

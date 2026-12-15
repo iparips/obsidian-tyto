@@ -1,19 +1,41 @@
 #!/usr/bin/env node
-// bun run report: every code health tool in turn, into reports/. It fails only when a
-// tool could not run, never on findings. docs/developer/3-code-health-report.md has more.
+// code-health-report: every code health tool in turn, into outDir. It fails only when a
+// tool could not run, never on findings. The package's README.md has more.
 import { spawn, spawnSync } from 'node:child_process'
-import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { ReportPageWriter } from '../report-page/report-page-writer.mjs'
 import { ReportConfig } from '../runner/report-config.mjs'
+import { ReportDoctor } from '../runner/report-doctor.mjs'
+import { ReportSteps } from '../runner/report-steps.mjs'
+import { SetupFacts } from '../runner/setup-facts.mjs'
+import { StepOutcomes } from '../runner/step-outcomes.mjs'
+import { ToolPaths } from '../runner/tool-paths.mjs'
 
 const ROOT = process.cwd()
-const settings = await loadSettings()
-const OUT = settings.outDir
+const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url))
 const MINUTE = 60_000
 const WINDOWS = ['week', 'month', 'quarter', 'year', 'all']
-// fallow and ESLint exit 1 for findings and 2 for an error; the rest exit non-zero only on failure.
-const FINDINGS_TOOLS = new Set(['fallow', 'eslint'])
 
+const isDoctor = readArguments()
+const { raw, problems } = await readConfig()
+const tools = ToolPaths.resolve(ROOT, import.meta.url)
+if (isDoctor) diagnose(raw, problems)
+// A wrong config could point outDir at source, so every problem stops the run before anything is deleted.
+if (problems.length > 0) exitWithConfigProblems(problems)
+if (raw === null)
+  process.stdout.write('No report.config.mjs, so every setting takes its default.\n')
+const settings = ReportConfig.applyDefaults(raw ?? {})
+printSetup(settings)
+const OUT = settings.outDir
 const dates = getWindowDates()
 const results = new Map()
 let running = null
@@ -28,22 +50,23 @@ await buildSteps().reduce((previous, step) => previous.then(() => runStep(step))
 printSummary()
 process.exit([...results.values()].some((result) => result.fatal) ? 1 : 0)
 
-// A wrong config could point outDir at source, so every problem stops the run before anything is deleted.
-async function loadSettings() {
-  const raw = await loadRawConfig()
-  const problems = ReportConfig.findProblems(raw, ROOT)
-  if (problems.length > 0) exitWithConfigProblems(problems)
-  return ReportConfig.applyDefaults(raw)
+function readArguments() {
+  const args = process.argv.slice(2)
+  const unknown = args.find((arg) => arg !== '--doctor')
+  if (unknown !== undefined) {
+    process.stderr.write(`unknown argument ${unknown}; the only one is --doctor\n`)
+    process.exit(1)
+  }
+  return args.includes('--doctor')
 }
 
-async function loadRawConfig() {
+// A load error is reported alone, since there is no object to check further.
+async function readConfig() {
   try {
     const raw = await ReportConfig.load(ROOT)
-    if (raw === null)
-      process.stdout.write('No report.config.mjs, so every setting takes its default.\n')
-    return raw ?? {}
+    return { raw, problems: ReportConfig.findProblems(raw ?? {}, ROOT) }
   } catch (error) {
-    return exitWithConfigProblems([`could not load: ${error.message}`])
+    return { raw: null, problems: [`could not load: ${error.message}`] }
   }
 }
 
@@ -52,6 +75,25 @@ function exitWithConfigProblems(problems) {
     `report.config.mjs:\n${problems.map((problem) => `  ${problem}\n`).join('')}`,
   )
   process.exit(1)
+}
+
+// Writes and deletes nothing, and exits 1 when a check failed or the config has a problem.
+function diagnose(raw, problems) {
+  const settings = problems.length > 0 ? null : ReportConfig.applyDefaults(raw ?? {})
+  const checks = examineSetup(settings)
+  process.stdout.write(ReportDoctor.renderDiagnosis({ checks, raw, settings, problems }))
+  process.exit(ReportDoctor.hasFailures(checks) || problems.length > 0 ? 1 : 0)
+}
+
+// A failed check costs the steps that need it, not the run.
+function printSetup(settings) {
+  const lines = ReportDoctor.renderSetupLines(examineSetup(settings))
+  if (lines.length > 0) process.stdout.write(`${lines.join('\n')}\n\n`)
+}
+
+function examineSetup(settings) {
+  const facts = SetupFacts.read(ROOT, PACKAGE_DIR, tools)
+  return ReportDoctor.examine({ settings, tools, facts, root: ROOT })
 }
 
 function getWindowDates() {
@@ -78,41 +120,7 @@ function dateAgo(months, days) {
 
 function buildSteps() {
   return [
-    {
-      name: 'coverage',
-      tool: 'vitest',
-      args: ['run', '--coverage', '--no-watch'],
-      timeout: 10 * MINUTE,
-    },
-    fallow(
-      'fallow-health',
-      'health',
-      ['health', '--coverage', `${OUT}/coverage/coverage-final.json`, '--since', dates.all],
-      ['coverage'],
-    ),
-    ...WINDOWS.map((w) =>
-      fallow(`fallow-hotspots-${w}`, `hotspots-${w}`, [
-        'health',
-        '--hotspots',
-        '--since',
-        dates[w],
-      ]),
-    ),
-    ...['dupes', 'dead-code', 'architecture'].map((command) =>
-      fallow(`fallow-${command}`, command, [command]),
-    ),
-    {
-      name: 'fallow-security',
-      tool: 'fallow',
-      args: ['security', '--format', 'json', '-o', `${OUT}/fallow/security.json`, '--quiet'],
-    },
-    {
-      name: 'fallow-viz',
-      tool: 'fallow',
-      args: ['viz', '--out', `${OUT}/fallow/viz.html`, '--no-open', '--quiet'],
-    },
-    eslint('eslint', 'json', 'report.json'),
-    eslint('eslint-html', 'html', 'report.html'),
+    ...ReportSteps.build({ settings, dates, windows: WINDOWS, tools }),
     // No needs: it runs when an input failed, and reads each one's outcome from results.
     {
       name: 'report-page',
@@ -129,24 +137,9 @@ function buildSteps() {
   ]
 }
 
-function eslint(name, format, file) {
-  const output = ['--format', format, '--output-file', `${OUT}/eslint/${file}`]
-  return { name, tool: 'eslint', args: ['--config', 'eslint.report.config.mjs', ...output, 'src'] }
-}
-
-function fallow(name, file, args, needs) {
-  const output = [
-    '--format',
-    'markdown',
-    '-o',
-    `${OUT}/fallow/${file}.md`,
-    '--json-file',
-    `${OUT}/fallow/${file}.json`,
-  ]
-  return { name, tool: 'fallow', args: [...args, ...output, '--quiet'], needs }
-}
-
 async function runStep(step) {
+  if (step.off) return record(step, StepOutcomes.ofSwitchedOff())
+  if (step.missing) return record(step, StepOutcomes.ofToolNotFound(step, ROOT))
   const blocker = (step.needs ?? []).find((need) => !results.get(need).ran)
   if (blocker)
     return record(step, {
@@ -156,14 +149,10 @@ async function runStep(step) {
     })
   const started = Date.now()
   const exit = await (step.inProcess ? runInProcess(step) : runProcess(step))
-  return record(step, { ...classify(step, exit), seconds: (Date.now() - started) / 1000 })
-}
-
-function classify(step, { code, note }) {
-  if (code === 0) return { outcome: 'ran', ran: true, code }
-  if (code === 1 && FINDINGS_TOOLS.has(step.tool))
-    return { outcome: 'ran with findings', ran: true, code }
-  return { outcome: 'failed', fatal: true, code, note: note ?? `exit ${code}` }
+  return record(step, {
+    ...StepOutcomes.classify(step, exit),
+    seconds: (Date.now() - started) / 1000,
+  })
 }
 
 function record(step, result) {
@@ -188,7 +177,11 @@ function runProcess(step) {
   const log = openSync(`${OUT}/logs/${step.name}.log`, 'w')
   const timeout = step.timeout ?? 2 * MINUTE
   return new Promise((resolve) => {
-    const child = spawn(step.tool, step.args, { stdio: ['ignore', log, log], detached: true })
+    const child = spawn(step.command, step.args, {
+      stdio: ['ignore', log, log],
+      detached: true,
+      env: { ...process.env, ...step.env },
+    })
     let timedOut = false
     const timer = setTimeout(() => {
       timedOut = true
@@ -241,7 +234,10 @@ function printSummary() {
   const summary = ['Churn windows: ' + windows.join(', '), '', ...table, ''].join('\n')
   writeFileSync(`${OUT}/summary.txt`, summary)
   process.stdout.write(`\n${summary}`)
-  ;[...results].filter(([, r]) => r.outcome === 'failed').forEach(([name]) => printLogTail(name))
+  // A step whose tool was not found has no log, and its note already says why.
+  ;[...results]
+    .filter(([name, r]) => r.outcome === 'failed' && existsSync(`${OUT}/logs/${name}.log`))
+    .forEach(([name]) => printLogTail(name))
 }
 
 function printLogTail(name) {

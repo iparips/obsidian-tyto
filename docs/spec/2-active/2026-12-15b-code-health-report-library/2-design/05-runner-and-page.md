@@ -45,7 +45,7 @@ SetupFacts (Report, new) reads what a run depends on; ReportDoctor (Report, new)
 
 | Check             | ok when                                              | Otherwise, and the fix offered                                     |
 | ----------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| each step switch  | its tool resolved                                    | off when switched off; fail: add the tool to devDependencies        |
+| fallow, eslint, vitest | the tool resolved                               | off when every step running it is off; fail: add it to devDependencies, or switch its step off |
 | coverage provider | @vitest/coverage-v8 or -istanbul resolves from root  | fail when coverage is on: add a provider                           |
 | type-aware        | fallow-type-aware resolved                           | warn: fallow runs without type-aware analysis; reinstall the package |
 | fallow config     | .fallowrc.json or .fallowrc.jsonc in root            | warn when a fallow step is on: fallow uses its defaults             |
@@ -54,6 +54,8 @@ SetupFacts (Report, new) reads what a run depends on; ReportDoctor (Report, new)
 | page bundle       | dist/page.js exists                                  | fail: run the package's build script                               |
 
 The node check spawns `node -p "process.versions.bun ?? ''"`: real Node prints an empty line, and Bun's shim under bun --bun prints its version, which is how Des-1 would have shown.
+
+The checks are per tool, not per switch: a missing fallow is one fail, not seven. --doctor's Steps section is drawn from the settings and the tool checks rather than being checks of its own, so a normal run prints each missing tool once. ReportDoctor keeps examine and the rendering; ToolChecks and EnvironmentChecks hold the two sections' checks, to keep each file inside the size limit.
 
 ### A Normal Run
 
