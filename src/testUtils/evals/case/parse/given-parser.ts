@@ -26,14 +26,11 @@ export class GivenParser {
     const given = top.readMapping('given', GIVEN_KEYS)
     if (!given) throw new CaseFieldError('given.today', 'is required')
     const target = given.readString('target')
-    const editorText = given.readString('editor')
-    if (editorText !== null && target === null)
-      throw new CaseFieldError('given.editor', 'needs a given.target')
     return {
       today: GivenParser.parseToday(given),
       target,
       overlayNotes: GivenParser.parseNotes(given),
-      editorText,
+      editorText: GivenParser.parseEditorText(given, target),
       commands: given
         .readList('commands')
         .map((entry, at) => GivenParser.parseCommand(given, entry, at)),
@@ -43,6 +40,14 @@ export class GivenParser {
         ? given.readNumber('turn_step_budget', 0)
         : null,
     }
+  }
+
+  // Editor text stands in for the open note's unsaved buffer, so it needs a note to sit over.
+  private static parseEditorText(given: CaseFields, target: string | null): string | null {
+    const editorText = given.readString('editor')
+    if (editorText !== null && target === null)
+      throw new CaseFieldError('given.editor', 'needs a given.target')
+    return editorText
   }
 
   // Local 09:00, so the zone cancels out of every date the turn derives.
