@@ -55,28 +55,7 @@ Before writing or reviewing code, read [CONTRIBUTING.md](CONTRIBUTING.md) § Cod
 
 ## Build
 
-```bash
-bun run test      # unit suite
-bun run verify    # typecheck, tests with the coverage gate, lint, fallow, format, then bundle for development
-bun run test:coverage # the unit suite, failing on any coverage finding the report would list
-bun run lint:fallow   # unused code, complexity, duplication and security, after test:coverage
-bun run build     # the release bundle, minified
-bun run build:dev # the same bundle unminified, which is what verify runs
-bun run report    # coverage, fallow, the lint and the health page, into reports/
-```
-
-`build` is the bundle alone because the community directory's scan calls it to
-rebuild from source and compare against the released main.js. It minifies,
-which is about half the size; `build:dev` does not, so a stack trace from an
-installed build still names its functions.
-`./install` and `verify` both use the development one.
-
-`verify` is the one to run by hand, and two things are worth knowing about it:
-
-- It runs prettier over the whole repo, so it reformats files unrelated to your
-  change. Keep that reformatting and commit it on its own, as a whitespace
-  commit separate from the change you were making.
-- It writes main.js at the repo root. That file is generated, not source.
+[docs/developer/1-building-and-installing.md](docs/developer/1-building-and-installing.md) holds every build command. `bun run verify` is the one to run by hand; it reformats the whole repo, and that page says how to commit the result.
 
 ## Review Tooling
 

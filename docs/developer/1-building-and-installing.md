@@ -14,11 +14,12 @@ bun run test:coverage # the unit suite, failing on any coverage finding the repo
 bun run lint:fallow   # unused code, complexity, duplication and security, after test:coverage
 bun run build       # the release bundle, minified
 bun run build:dev   # the same bundle unminified, which is what verify runs
+bun run report      # coverage, fallow, the lint and the health page, into reports/
 ```
 
 The build writes main.js at the repo root, next to manifest.json and styles.css. Those three files are the plugin.
 
-`build` is the bundle alone because the community directory's scan calls it to rebuild from source and compare the result against the released main.js. `verify` is the one to run by hand.
+`build` is the bundle alone because the community directory's scan calls it to rebuild from source and compare the result against the released main.js. `verify` is the one to run by hand. It runs prettier over the whole repo, so it reformats files unrelated to your change: keep that reformatting and commit it on its own, as a whitespace commit separate from the change you were making.
 
 Two bundles, because the one worth shipping is the one worth debugging least. `build` minifies, which is about half the size and is what CI, a release and the directory's scan all produce. `build:dev` does not, so a stack trace from an installed development build still names its functions, and `./install` uses it for the same reason.
 
