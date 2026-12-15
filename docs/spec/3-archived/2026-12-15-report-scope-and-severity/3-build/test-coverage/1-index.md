@@ -5,7 +5,7 @@ updated: 2026-12-15
 
 # Test Coverage
 
-Every branch the build added is unit tested, directly or through a caller; the panel's notRun and notInScope paths and the CSS tints are left to 4-acceptance-criteria.md.
+Every branch the build added is unit tested, directly or through a caller; the panel's notRun and notInScope paths and the CSS tints are left to 1-requirements/2-acceptance-criteria.md.
 
 Markers: [y] covered directly, [n] not covered, [i] indirect or incidental.
 

@@ -44,9 +44,9 @@ The split between source and test is hard-coded in ScopeFiles.isTest (report pag
 
 ### Project
 
-- [../2026-12-14b-fixing-report-findings/5-eval-harness/design/5-findings-ledger.md](../2026-12-14b-fixing-report-findings/5-eval-harness/design/5-findings-ledger.md) - open when settling D4: the harness findings designed against test limits
-- [../../3-archived/2026-12-14-health-report-page/2-requirements.md](../../3-archived/2026-12-14-health-report-page/2-requirements.md) - open when changing the page: the behaviour this spec amends
+- [../../../2-active/2026-12-14b-fixing-report-findings/2-sub-specs/5-eval-harness/1-design/07-findings-ledger.md](../../../2-active/2026-12-14b-fixing-report-findings/2-sub-specs/5-eval-harness/1-design/07-findings-ledger.md) - open when settling D4: the harness findings designed against test limits
+- [../../../3-archived/2026-12-14-health-report-page/2-requirements.md](../../../3-archived/2026-12-14-health-report-page/2-requirements.md) - open when changing the page: the behaviour this spec amends
 
 ### Architecture
 
-- [../../../developer/3-code-health-report.md](../../../developer/3-code-health-report.md) - open when checking what each tool measures and over which files
+- [../../../../developer/3-code-health-report.md](../../../../developer/3-code-health-report.md) - open when checking what each tool measures and over which files

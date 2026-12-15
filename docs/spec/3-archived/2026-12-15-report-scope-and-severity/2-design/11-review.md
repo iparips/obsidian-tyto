@@ -7,11 +7,11 @@ updated: 2026-12-15
 
 ## Design Review
 
-2026-12-15. Verdict: not ready. Six findings fixed, one rejected with a scratch test, and the index's 0-prompt-build.md written at handover, so the stage is ready.
+2026-12-15. Verdict: not ready. Six findings fixed, one rejected with a scratch test, and the index's 3-build/1-prompt.md written at handover, so the stage is ready.
 
 ### Des-1: No note for sub-spec 5's redesign [fixed]
 
-The index promised one and the design prompt asked for it. Sub-spec 5's redesign prompt also cites 3-decisions.md, now decisions/, and D1 to D5, now D1 to D9.
+The index promised one and the design prompt asked for it. Sub-spec 5's redesign prompt also cites 3-decisions.md, now 1-requirements/3-decisions.md and 2-design/10-decisions.md, and D1 to D5, now D1 to D9.
 
 Fixed: For Sub-spec 5's Redesign, below.
 
@@ -19,11 +19,11 @@ Fixed: For Sub-spec 5's Redesign, below.
 
 The reviewer linted an edited vite.config.mts importing a .mjs through stdin under eslint.config.mjs: exit 0, with a control that failed on a missing module.
 
-Fixed: the assumption and its fallback are gone; decisions/1-index.md records the check.
+Fixed: the assumption and its fallback are gone; 2-design/10-decisions.md records the check.
 
 ### Des-3: The new doc bullet overclaimed the guard [fixed]
 
-design/6-docs.md said the guard fails for any config; it loads only vite.config.mts, eslint.report.config.mjs and report.config.mjs. D1's resolution said the same.
+2-design/07-docs.md said the guard fails for any config; it loads only vite.config.mts, eslint.report.config.mjs and report.config.mjs. D1's resolution said the same.
 
 Fixed: both name the three files, and D1 says eslint.config.mjs imports the list unguarded.
 
@@ -31,7 +31,7 @@ Fixed: both name the three files, and D1 says eslint.config.mjs imports the list
 
 priority-file-markdown.mjs line 18 and coverage-section.mjs lines 42 to 47 read file.crap, so test files lose highest CRAP in priorities.md and in a folder's Coverage section.
 
-Fixed: design/3-scope-setting.md names both; the out-of-scope bullet now says why the Coverage section changes without its code changing.
+Fixed: 2-design/04-scope-setting.md names both; the out-of-scope bullet now says why the Coverage section changes without its code changing.
 
 ### Des-5: FileRanking could not count findings, and four plan gaps [fixed]
 
@@ -43,17 +43,17 @@ Fixed: listFindings moves to FolderTree; the sort reads crap?.max ?? 0; the setu
 
 Exporting EngineFactory from wiring/index.ts makes turn-driver.ts load SessionLeaf and SessionController, which import the session and settings views.
 
-Rejected: a scratch vitest run importing src/wiring/index.ts under environment node with node-window.ts as setup, as vite.evals.config.mts runs, passed. design/5-lint-fixes.md records it.
+Rejected: a scratch vitest run importing src/wiring/index.ts under environment node with node-window.ts as setup, as vite.evals.config.mts runs, passed. 2-design/06-lint-fixes.md records it.
 
-### Des-7: The index lists 0-prompt-build.md before it exists [fixed]
+### Des-7: The index lists 3-build/1-prompt.md before it exists [fixed]
 
 Fixed: written at handover.
 
 ## For Sub-spec 5's Redesign
 
-What 2026-12-14b-fixing-report-findings/5-eval-harness must know when it redesigns from 0-prompt-redesign.md.
+What 2026-12-14b-fixing-report-findings/2-sub-specs/5-eval-harness must know when it redesigns from 1-design/02-prompt-redesign.md.
 
-- The decisions are in decisions/, not 3-decisions.md, and run D1 to D9. D7 to D9 concern the report's setting and panel, not the harness.
+- The decisions are in 1-requirements/3-decisions.md and 2-design/10-decisions.md, not 3-decisions.md, and run D1 to D9. D7 to D9 concern the report's setting and panel, not the harness.
 - test-files.mjs decides what is harness source: every file under src/testUtils/evals but tests folders and *.eval.ts. A file the redesign adds directly under src/testUtils, or in another of its folders, is test code. A new folder under src/testUtils/evals is source.
 - The report measures harness source with coverage, CRAP from that coverage, and the source limits of 120 lines a file and 20 a function, describe callbacks included. priorities.md gains its coverage gaps too.
 - eslint.config.mjs, which verify runs, now holds harness source to the package-import rule and the test-double type rules. A file the redesign moves or splits imports other packages through their index.ts, or a models file by path. Harness tests and suite.eval.ts keep their exemption.

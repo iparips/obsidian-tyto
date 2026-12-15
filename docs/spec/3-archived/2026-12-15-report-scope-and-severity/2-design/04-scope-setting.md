@@ -5,7 +5,7 @@ updated: 2026-12-15
 
 # Scope Setting
 
-Tyto's test code is written once, in test-files.mjs at the repo root. Three consumers import it: vite.config.mts, eslint.report.config.mjs and report.config.mjs, the report's setting. eslint.config.mjs imports it for its two test-double blocks, per [5-lint-fixes.md](5-lint-fixes.md).
+Tyto's test code is written once, in test-files.mjs at the repo root. Three consumers import it: vite.config.mts, eslint.report.config.mjs and report.config.mjs, the report's setting. eslint.config.mjs imports it for its two test-double blocks, per [06-lint-fixes.md](06-lint-fixes.md).
 
 ## The Globs
 
@@ -84,4 +84,4 @@ static isInCoverageScope(file, coverage, root) // coverage !== null && join(root
 
 ## The Guard
 
-scripts/tests/test-files.test.mjs (new) loads both configs and the report setting, and asserts each one's test globs equal TEST_FILES. Globs about something else are named in the test and set aside: '**/*.d.ts' in vite's exclude, 'src/**/*.d.ts' in eslint.report's source ignores. Its cases are in [../unit-tests/1-index.md](../unit-tests/1-index.md).
+scripts/tests/test-files.test.mjs (new) loads both configs and the report setting, and asserts each one's test globs equal TEST_FILES. Globs about something else are named in the test and set aside: '**/*.d.ts' in vite's exclude, 'src/**/*.d.ts' in eslint.report's source ignores. Its cases are in [unit-tests/1-index.md](unit-tests/1-index.md).

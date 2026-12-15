@@ -108,3 +108,7 @@ Scenario: this spec lands and someone runs bun run verify.
 The import rule is about packages, and src/testUtils is not one, so the exemption is not a test-code rule.
 
 Recommend keeping the exemptions. The report's limits are what D5 chose; the package rules can follow if the harness ever becomes a package.
+
+## Assumptions
+
+Two, both checked on 2026-12-15 and holding: vitest lists unrun files, and fallow scores a file missing from coverage. [../2-design/04-scope-setting.md](../2-design/04-scope-setting.md) gives the evidence.

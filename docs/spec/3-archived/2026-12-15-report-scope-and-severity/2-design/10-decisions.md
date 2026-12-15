@@ -62,3 +62,7 @@ Scenario: the user selects src/session, holding one red file and three ochre.
 | ----------------- | -------------------------------------------------------- |
 | Worst file band   | The heading's colour is not a cell the map draws         |
 | Plain for folders | Only a selected file ever tints the category heading     |
+
+## Assumptions
+
+One, checked on 2026-12-15 and holding: vite.config.mts lints clean importing a .mjs. A stdin lint of the edited config under eslint.config.mjs exited 0.

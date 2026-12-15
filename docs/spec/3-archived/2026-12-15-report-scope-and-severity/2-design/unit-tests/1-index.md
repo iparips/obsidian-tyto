@@ -21,4 +21,4 @@ One heading per production method the design changes or adds, with the test file
 - ReportPageWriter.write gains config and passes it through. It has no test today, being the in-process step's body, and the acceptance criteria's real run covers it.
 - FolderTree.listFindings moves from DetailsPane unchanged; FileRanking's and DetailsPane's tests exercise it.
 - The 41 lint fixes and the index exports change no behaviour. bun run lint is their check, and the existing suites import the same classes.
-- page.css's tint rules are judged by eye, in 4-acceptance-criteria.md.
+- page.css's tint rules are judged by eye, in 1-requirements/2-acceptance-criteria.md.

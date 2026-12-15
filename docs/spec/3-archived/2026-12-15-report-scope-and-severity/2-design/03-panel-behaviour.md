@@ -5,7 +5,7 @@ updated: 2026-12-15
 
 # Panel Behaviour
 
-The details panel only. The scope setting's effects, including CRAP leaving files outside coverage, are in [3-scope-setting.md](3-scope-setting.md).
+The details panel only. The scope setting's effects, including CRAP leaving files outside coverage, are in [04-scope-setting.md](04-scope-setting.md).
 
 ## Behaviour Change
 

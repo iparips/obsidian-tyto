@@ -7,8 +7,8 @@ updated: 2026-12-15
 
 ## Spec
 
-- [../2-requirements.md](../2-requirements.md) - what changes and why
-- [../decisions/1-index.md](../decisions/1-index.md) - D1 to D6 from requirements, D7 to D9 from this design
+- [../1-requirements/1-requirements.md](../1-requirements/1-requirements.md) - what changes and why
+- [../1-requirements/3-decisions.md](../1-requirements/3-decisions.md) - D1 to D6 from requirements, D7 to D9 from this design
 
 ## Sites Touched, As Read On 2026-12-15
 
@@ -35,11 +35,11 @@ updated: 2026-12-15
 | eslint.config.mjs                          | 92, 134      | test-double blocks' files                   |
 | src/testUtils/evals/case/case-fields.ts    | 71           | the unnecessary assertion                   |
 
-The 40 import sites are listed by the rule itself: run bun run lint after the config change. [5-lint-fixes.md](5-lint-fixes.md) gives them by package.
+The 40 import sites are listed by the rule itself: run bun run lint after the config change. [06-lint-fixes.md](06-lint-fixes.md) gives them by package.
 
 ## Tests That Move With Their Subject
 
-- scripts/report-page/tests/scope-files.test.mjs lines 55 to 71: the four isTest cases test Tyto's hard-coded split, which goes. They give way to the glob cases in [../unit-tests/1-index.md](../unit-tests/1-index.md).
+- scripts/report-page/tests/scope-files.test.mjs lines 55 to 71: the four isTest cases test Tyto's hard-coded split, which goes. They give way to the glob cases in [unit-tests/1-index.md](unit-tests/1-index.md).
 - scripts/report-page/tests/page-data.test.mjs lines 87 to 95: coverage not in scope now follows coverage-final.json, not isTest.
 - scripts/report-page/tests/report-inputs.test.mjs: both read calls take the object form.
 - scripts/report-page/tests/file-findings.test.mjs: expected findings gain overLimitRatio.

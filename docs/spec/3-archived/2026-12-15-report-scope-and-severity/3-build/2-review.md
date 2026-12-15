@@ -17,21 +17,21 @@ Fixed: the two ratio computations moved to OverLimitRatio (Report Page, new) in 
 
 ### Build-2: The design named no shared band order [fixed]
 
-FileRanking and ViolationRanking both sort red, ochre, grey, and design/4-panel.md gave neither a home for that order. The build added Band.compareWorstFirst (Report Page, new) in band.mjs.
+FileRanking and ViolationRanking both sort red, ochre, grey, and 2-design/05-panel.md gave neither a home for that order. The build added Band.compareWorstFirst (Report Page, new) in band.mjs.
 
-Fixed: design/4-panel.md names compareWorstFirst and OverLimitRatio.
+Fixed: 2-design/05-panel.md names compareWorstFirst and OverLimitRatio.
 
 ### Build-3: A count of one read "1 findings" [fixed]
 
 The design's figure text was "N findings" for every count. FileRanking.describeFindingCount writes "1 finding" for one.
 
-Fixed: design/4-panel.md states the singular.
+Fixed: 2-design/05-panel.md states the singular.
 
 ### Checks
 
 | Check             | Result                                                                                                                                                                              |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Design delta      | Pass after Build-2 and Build-3. D1 to D9 each traced to code; 7-references.md's lines held; bun run lint after commit 4's config change reported 41 errors in 18 files, as designed |
+| Design delta      | Pass after Build-2 and Build-3. D1 to D9 each traced to code; 2-design/08-references.md's lines held; bun run lint after commit 4's config change reported 41 errors in 18 files, as designed |
 | Unrequested edits | Pass. prettier ran on touched files only; the groupByPath rewrite is the ratio's default                                                                                            |
 | New branch tests  | Pass, with the gaps in test-coverage/1-index.md: DetailsPane.createCategory's notRun and notInScope paths                                                                           |
 | Leftovers         | Pass. No TODO, console call, local path or story number in the diff                                                                                                                 |
