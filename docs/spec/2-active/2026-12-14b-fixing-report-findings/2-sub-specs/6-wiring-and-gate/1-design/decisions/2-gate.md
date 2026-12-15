@@ -5,7 +5,7 @@ updated: 2026-12-15
 
 # Decisions: The Gate's Shape
 
-## D6.1: How do the report rules reach eslint.config.mjs? [open]
+## D6.1: How do the report rules reach eslint.config.mjs? [taken by default]
 
 bun run lint runs eslint.config.mjs. The report's rules live in eslint.report.config.mjs, at warn, and only bun run report runs them. D2 makes every one an error.
 
@@ -22,6 +22,8 @@ Scenario: a later spec raises the function limit for hooks, and edits one config
 | Shared module   | A third file, and both configs still to read                                                                                          |
 
 Recommend move and retire: a rule cannot then be reported without being gated, or the reverse.
+
+Taken by default on 2026-12-15, unanswered when G1 to G8 needed it.
 
 ## D6.2: How does coverage fail the build? [open]
 
@@ -77,7 +79,7 @@ Scenario: the package moves to its own repo and gains an exports field, as a pub
 
 Recommend the gate in the package with one export: the gap rule is the package's, and an export is the boundary a published package keeps.
 
-## D6.7: How does the report reach eslint.config.mjs at G8? [open]
+## D6.7: How does the report reach eslint.config.mjs at G8? [taken by default]
 
 report.config.mjs names eslint.report.config.mjs as eslintConfig, which the report passes with --config. Its config check fails the run when the named file is missing, so G8 changes report.config.mjs in the commit that deletes the file. The package's default, null, passes no --config, and ESLint's own lookup finds eslint.config.mjs, as bun run lint does.
 
@@ -92,6 +94,8 @@ Scenario: a later change renames eslint.config.mjs to eslint.config.ts.
 | Drop the setting       | The config a reader looks for is implied, stated in the doc |
 
 Recommend dropping the setting: the report then finds its config exactly as lint does, which is D6.1's point.
+
+Taken by default on 2026-12-15, unanswered when G8 needed it.
 
 ## D6.8: Where does test:coverage write coverage-final.json? [open]
 

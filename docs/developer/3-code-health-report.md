@@ -8,7 +8,7 @@ bun run report runs the code health report, scripts/code-health-report, over Tyt
 2. [Tyto's Settings](#tytos-settings)
 3. [Coverage](#coverage)
 4. [fallow](#fallow)
-5. [The Report's ESLint Rules](#the-reports-eslint-rules)
+5. [The ESLint Rules](#the-eslint-rules)
 6. [Reading It On GitHub](#reading-it-on-github)
 7. [What It Does Not Check](#what-it-does-not-check)
 
@@ -26,10 +26,9 @@ bun run report
 
 ## Tyto's Settings
 
-report.config.mjs sets three things; every other setting takes the package's default, which is Tyto's layout: src, its .ts and .tsx files less declarations, and reports/.
+report.config.mjs sets two things; every other setting takes the package's default, which is Tyto's layout: src, its .ts and .tsx files less declarations, and reports/. eslintConfig's default, ESLint's own lookup, finds eslint.config.mjs, so the report lints with the config bun run lint runs.
 
-- testFiles comes from test-files.mjs, Tyto's one list of test code: tests folders, src/testUtils less the eval harness, and *.eval.ts entry files. vite.config.mts, both ESLint configs and report.config.mjs import it, and scripts/tests/test-files.test.mjs fails if one writes a test glob of its own.
-- eslintConfig is eslint.report.config.mjs, below.
+- testFiles comes from test-files.mjs, Tyto's one list of test code: tests folders, src/testUtils less the eval harness, and *.eval.ts entry files. vite.config.mts, eslint.config.mjs and report.config.mjs import it, and scripts/tests/test-files.test.mjs fails if one writes a test glob of its own.
 - eslintRuleWeights weighs @typescript-eslint/naming-convention and no-restricted-syntax at 3, as a rename or a one-statement rewrite.
 
 ## Coverage
@@ -40,9 +39,9 @@ vite.config.mts measures src less the globs in test-files.mjs and declaration fi
 
 The package brings its own fallow. Tyto keeps its own too, at its own pin, for the gate the fixing-report-findings spec adds. Both read .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, leaves function length to ESLint, and turns on type-aware analysis. It still analyses tests, and ignores scripts/, which holds the package.
 
-## The Report's ESLint Rules
+## The ESLint Rules
 
-eslint.report.config.mjs checks the code-generation skill's limits: 120 lines a file, 20 a function, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix, other than on-prefixed props and a ref's current. Every rule is a warning.
+eslint.config.mjs checks the code-generation skill's limits over src: 120 lines a file, 20 a function, 60 for a .tsx component, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix, other than on-prefixed props and a ref's current. Every rule is an error, and a site kept after review carries an eslint-disable comment saying why.
 
 It lints test files too, at 240 lines a file, twice the source limit. There the function-length limit skips describe callbacks, which only group tests, and holds every it, hook and helper to 20 lines. scripts/eslint/function-length-outside-describe.mjs wraps ESLint's own rule to do it.
 

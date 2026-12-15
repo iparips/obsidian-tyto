@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import eslintReportConfig from '../../eslint.report.config.mjs'
+import eslintConfig from '../../eslint.config.mjs'
 import reportConfig from '../../report.config.mjs'
 import { TEST_FILES } from '../../test-files.mjs'
 import viteConfig from '../../vite.config.mts'
@@ -10,10 +10,11 @@ const NON_TEST_GLOBS = ['**/*.d.ts', 'src/**/*.d.ts']
 const withoutNonTestGlobs = (globs) => globs.filter((glob) => !NON_TEST_GLOBS.includes(glob))
 
 const findTestBlock = () =>
-  eslintReportConfig.find((block) => block.rules?.['tests/max-lines-per-function'] !== undefined)
+  eslintConfig.find((block) => block.rules?.['tests/max-lines-per-function'] !== undefined)
 
+// By its rules rather than its files: an earlier block, the import rule, also covers src.
 const findSourceBlock = () =>
-  eslintReportConfig.find((block) => block.files?.includes('src/**/*.{ts,tsx}'))
+  eslintConfig.find((block) => block.rules?.['max-params'] !== undefined)
 
 describe('TEST_FILES', () => {
   describe('vite.config.mts', () => {
@@ -24,7 +25,7 @@ describe('TEST_FILES', () => {
     })
   })
 
-  describe('eslint.report.config.mjs', () => {
+  describe('eslint.config.mjs', () => {
     it('holds exactly the test globs to test limits', () => {
       expect(findTestBlock().files).toEqual(TEST_FILES)
     })
