@@ -65,6 +65,10 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      # After the test step, whose coverage file the health check reads.
+      - name: Unused code, complexity, duplication and security
+        run: bun run lint:fallow
+
       # The same script the community directory's scan calls to rebuild from
       # source, so the two agree by construction.
       - name: Build

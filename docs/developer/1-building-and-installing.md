@@ -9,8 +9,9 @@ bun run test        # unit test suite
 bun run lint        # eslint
 bun run lint:fix    # eslint with autofix
 bun run format      # prettier
-bun run verify      # typecheck, test, lint, format, then bundle for development
+bun run verify      # typecheck, tests with the coverage gate, lint, fallow, format, then bundle for development
 bun run test:coverage # the unit suite, failing on any coverage finding the report would list
+bun run lint:fallow   # unused code, complexity, duplication and security, after test:coverage
 bun run build       # the release bundle, minified
 bun run build:dev   # the same bundle unminified, which is what verify runs
 ```

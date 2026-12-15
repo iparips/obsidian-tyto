@@ -20,7 +20,7 @@ bun run report
 
 - It builds the page's script, then runs the report under Bun, writing reports/, which git ignores.
 - It takes 30 to 40 seconds, half of it the unit suite under coverage.
-- verify and lint do not run it. The Build workflow does, beside the build and never failing it.
+- verify and lint do not run it, but fail on every finding it would list: lint on the ESLint rules, verify on coverage and fallow too. The Build workflow runs it beside the build, never failing it.
 - The report's own tests run in bun run test.
 - `bun scripts/code-health-report/bin/code-health-report.mjs --doctor` checks Tyto's setup without running anything.
 
@@ -37,7 +37,7 @@ vite.config.mts measures src less the globs in test-files.mjs and declaration fi
 
 ## fallow
 
-The package brings its own fallow. Tyto keeps its own too, at its own pin, for the gate the fixing-report-findings spec adds. Both read .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, leaves function length to ESLint, and turns on type-aware analysis. It still analyses tests, and ignores scripts/, which holds the package.
+The package brings its own fallow. Tyto keeps its own too, at its own pin, for bun run lint:fallow, which verify and the Build workflow run: dead code and health with coverage, then dupes and security, each failing on any finding. Both read .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, leaves function length to ESLint, and turns on type-aware analysis. It still analyses tests, and ignores scripts/, which holds the package.
 
 ## The ESLint Rules
 
@@ -51,7 +51,7 @@ Every push to main and every pull request runs the report in the Build workflow'
 
 - The run's summary page shows priorities.md, so the ranking reads without a download.
 - The code-health-report artefact holds the whole reports/ folder for 30 days. Download it, unzip it, and open index.html from disk.
-- Findings never fail the job. A tool that fails does, and the report and artefact are still written from the tools that ran.
+- Findings never fail the report job: the build job beside it fails on them instead. A tool that fails does fail it, and the report and artefact are still written from the tools that ran.
 
 ## What It Does Not Check
 

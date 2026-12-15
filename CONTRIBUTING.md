@@ -18,7 +18,7 @@ Tyto is an Obsidian plugin built with [Bun](https://bun.sh/) and TypeScript. Bun
 
 ```bash
 bun run test     # unit suite
-bun run verify   # typecheck, test, lint, format, then bundle for development
+bun run verify   # typecheck, tests with the coverage gate, lint, fallow, format, then bundle for development
 ./install        # build and copy into the vault in .env
 ```
 

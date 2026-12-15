@@ -43,7 +43,7 @@ Recommend the gate script: the gate exists so the report stays empty, and only t
 
 Taken by default on 2026-12-15, unanswered when F1 needed it.
 
-## D6.3: Which fallow checks join verify and CI, and at what thresholds? [open]
+## D6.3: Which fallow checks join verify and CI, and at what thresholds? [taken by default]
 
 The report's fallow categories are unused code, complexity, duplication and security. Bare fallow, run as verify would run it, fails on error-severity unused code and on health findings, and reports clones without failing. It also warns on 40 private type leaks, which the report does not list.
 
@@ -62,6 +62,8 @@ Scenario: someone adds a clone of a 20-line function to src/search.
 Thresholds stay the report's: cyclomatic 20, cognitive 15 and CRAP 30, measured with coverage, plus fallow's default dupes settings. Nothing new is chosen.
 
 Recommend bare fallow with coverage, then dupes and security each with --fail-on-issues, as 03-gate.md's lint:fallow script.
+
+Taken by default on 2026-12-15, unanswered when F2 needed it.
 
 ## D6.6: Where does the coverage gate live, now the report is a package? [taken by default]
 
