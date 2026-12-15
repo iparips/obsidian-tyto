@@ -7,8 +7,8 @@ import { FakeCommandRegistry } from '../../testUtils/fake-command-registry'
 
 const builderOver = (
   registry: FakeCommandRegistry,
-  readSettings: () => TytoSettings,
-): SettingsPanelBuilder => new SettingsPanelBuilder(registry.asApp(), readSettings)
+  readSettingsFn: () => TytoSettings,
+): SettingsPanelBuilder => new SettingsPanelBuilder(registry.asApp(), readSettingsFn)
 
 const settingsAllowing = (...commandAllowList: string[]): TytoSettings => ({
   ...DEFAULT_SETTINGS,

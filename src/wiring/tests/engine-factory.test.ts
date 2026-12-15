@@ -23,7 +23,7 @@ const dailyNotes = (): DailyNotesSettings => {
 const YESTERDAY_NOTE = '1 - Journal/Weekly/Week-47/11-18-Wed.md'
 
 const runTurn = async (
-  factoryOf: (scope: PluginScope) => EngineFactory,
+  buildFactoryFn: (scope: PluginScope) => EngineFactory,
   withDailyNotes = false,
 ) => {
   const evalCase = anEvalCase({ target: NOTE })
@@ -41,7 +41,7 @@ const runTurn = async (
       Outcomes.success(aToolTurn(aToolCall('resolve_date', { phrase: 'yesterday' }))),
     )
     .mockResolvedValue(Outcomes.success(aTextTurn('done')))
-  const engine = factoryOf(
+  const engine = buildFactoryFn(
     new PluginScope(app.asApp(), () => EvalSettings.build(evalCase, 'some-model')),
   ).build({ complete }, app.vault.getFileByPath(NOTE), new SilentTurnProgressPublisher())
   await engine.processUtterance('what was yesterday')

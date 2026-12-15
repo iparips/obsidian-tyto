@@ -25,11 +25,7 @@ export const aProgressEntry = (...lines: ProgressLine[]): EntryOf<'progress'> =>
 export const aUserEntry = (text: string, transcriptionMs?: number): EntryOf<'user'> =>
   transcriptionMs === undefined ? { kind: 'user', text } : { kind: 'user', text, transcriptionMs }
 
-export const aChoiceEntry = (
-  candidates: string[],
-  text: string,
-  pending = false,
-): EntryOf<'choice'> => ({
+const aChoiceEntry = (candidates: string[], text: string, pending = false): EntryOf<'choice'> => ({
   kind: 'choice',
   candidates,
   pending,
