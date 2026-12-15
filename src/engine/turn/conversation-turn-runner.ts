@@ -16,6 +16,7 @@ import { ReplyCorrection } from './ending/reply-correction'
 // One turn, from the utterance that opened it to the outcome it returns. Holds
 // its collaborators and drives them; what it spends lives in TurnSpend.
 export class ConversationTurnRunner {
+  // eslint-disable-next-line max-params -- The loop drives seven collaborators and one allowance
   constructor(
     private repository: CurrentTurnRepository,
     private cancellationController: TurnCancellationController,

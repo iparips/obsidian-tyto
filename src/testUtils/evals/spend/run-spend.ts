@@ -7,6 +7,7 @@ import { RefusalCounts } from './refusal-counts'
 // One run's figures. A retried provider call is one ProviderCall timed across its
 // retries, carrying its last attempt's usage, so a failed attempt adds no tokens.
 export class RunSpend {
+  // eslint-disable-next-line max-params -- Private, called only by of and total, which set the six together
   private constructor(
     // Summed over the calls that carried usage; null where calls were made and none did.
     readonly tokens: TokenUsage | null,

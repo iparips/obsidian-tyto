@@ -28,6 +28,7 @@ export class CurrentTurnRepository {
   private resolvedNote: ResolvedNote | null
   private readonly instructions: AgentsMdChain
 
+  // eslint-disable-next-line max-params -- What the turn opened on, each from a different source
   constructor(
     resolution: OpenableResolution,
     private readonly vaultSkills: readonly Skill[] = [],

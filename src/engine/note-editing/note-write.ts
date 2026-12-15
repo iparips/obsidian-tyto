@@ -5,6 +5,7 @@ import { PositionConverter } from './position-converter'
 // note for a vault write and the replaced range for an editor one, so the same
 // value goes through either without the caller working the other form out.
 export class NoteWrite {
+  // eslint-disable-next-line max-params -- Built through ofReplacedOffsets
   private constructor(
     readonly content: string,
     readonly replacement: string,

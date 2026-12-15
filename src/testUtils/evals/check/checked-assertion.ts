@@ -5,6 +5,7 @@ type TurnSection = 'tool_calls' | 'conversation'
 
 // One assertion a check made, held or broken, in words a log and an issue line print.
 export class CheckedAssertion {
+  // eslint-disable-next-line max-params -- An assertion's four words and its held flag; bundling two only lengthens every call
   private constructor(
     readonly section: AssertionSection,
     readonly assertion: string,
@@ -31,6 +32,7 @@ export class CheckedAssertion {
     return new CheckedAssertion(section, assertion, expected, actual, false)
   }
 
+  // eslint-disable-next-line max-params -- An assertion's four words and its held flag; bundling two only lengthens every call
   static of(
     held: boolean,
     section: AssertionSection,

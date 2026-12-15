@@ -26,6 +26,7 @@ const DECLINED_RESULT =
 // One tool call, run and published. The loop owns the conversation; this owns
 // what a call does to the note, the session and the panel.
 export class ToolDispatcher {
+  // eslint-disable-next-line max-params -- Routes each call to the tool that runs it; its parts are injected
   constructor(
     private noteEditTool: NoteEditTool,
     private harnessToolsService: HarnessToolsService,

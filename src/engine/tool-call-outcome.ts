@@ -6,6 +6,7 @@ import { ChatMessage } from '../model/providers/models/chat-message'
 // reads, plus the two facts the loop acts on. Built through the factories, so
 // a refusal cannot be recorded as an edit or the other way round.
 export class ToolCallOutcome {
+  // eslint-disable-next-line max-params -- Built through its named factories, which set paired fields together
   private constructor(
     readonly result: string,
     // Absent when the call changed nothing, so the turn keeps the position of

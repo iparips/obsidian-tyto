@@ -27,6 +27,7 @@ export interface TurnAskersService {
 // Builds each turn's dispatcher and the parts it routes to, from what the
 // session holds.
 export class ToolDispatcherFactory {
+  // eslint-disable-next-line max-params -- The session parts each turn's dispatcher is built from
   constructor(
     private sessionRepository: SessionRepository,
     private targetNoteResolver: TargetNoteResolver,

@@ -21,6 +21,7 @@ import { ToolCallExecutor } from './tool-call-executor'
 // Holds what outlives a turn and builds what does not, so the turn-scoped
 // boundary is one class rather than a convention spread across the loop.
 export class TurnRunnerFactory {
+  // eslint-disable-next-line max-params -- Holds every session-scoped part a turn-scoped class is built from
   constructor(
     private sessionRepository: SessionRepository,
     // Session-scoped, so the repositories it holds outlive each turn it opens.

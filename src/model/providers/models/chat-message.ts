@@ -6,6 +6,7 @@ export type ChatRole = 'system' | 'user' | 'assistant' | 'tool'
 // so a role always carries the payload that belongs to it: only a tool result
 // has a call id, and only an assistant turn has tool calls.
 export class ChatMessage {
+  // eslint-disable-next-line max-params -- Private, built only through named factories
   private constructor(
     private readonly role: ChatRole,
     readonly content: string,

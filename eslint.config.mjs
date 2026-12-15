@@ -13,6 +13,7 @@ const PACKAGES = readdirSync(`${import.meta.dirname}/src`, { withFileTypes: true
 // chosen. Every one fails the build, for source and test code alike (D8).
 const RULES = {
   'max-classes-per-file': ['error', 1],
+  'max-params': ['error', 4],
 }
 
 export default [

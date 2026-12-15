@@ -23,6 +23,7 @@ import { SkillsFolder } from '../../skills'
 // grep over content. Both record what they found, or open_note refuses
 // everything they offered.
 export class SearchToolsService {
+  // eslint-disable-next-line max-params -- Three readers and two inputs read per call
   constructor(
     private noteGlob: NoteGlob,
     private noteGrep: NoteGrep,

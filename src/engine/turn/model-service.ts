@@ -19,6 +19,7 @@ import { ToolCatalogue } from '../tools/schemas/tool-catalogue'
 // One of the two outward calls a step makes. The loop that decides when to make
 // it is ConversationTurnRunner; what it calls back is ToolCallExecutor.
 export class ModelService {
+  // eslint-disable-next-line max-params -- Five sources, each read by ask
   constructor(
     private sessionRepository: SessionRepository,
     private turnCancellationController: TurnCancellationController,

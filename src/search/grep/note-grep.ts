@@ -64,6 +64,7 @@ export class NoteGrep {
     return new GrepHits([], 0, 0, false, order)
   }
 
+  // eslint-disable-next-line max-params -- They pass GrepHits' facts through
   private async searched(
     files: readonly TFile[],
     expression: RegExp,
@@ -121,6 +122,7 @@ export class NoteGrep {
     return NoteExcerpt.around(content, matches[0].index ?? 0)
   }
 
+  // eslint-disable-next-line max-params -- They pass GrepHits' facts through
   private static capped(
     found: DatedHit[],
     total: number,

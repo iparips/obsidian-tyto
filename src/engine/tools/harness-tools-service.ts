@@ -15,6 +15,7 @@ import { NoteReadToolService } from './note-reading/note-read-tool-service'
 export class HarnessToolsService {
   private readonly noteReadToolService: NoteReadToolService
 
+  // eslint-disable-next-line max-params -- Routes eight harness tools, one collaborator each
   constructor(
     private commandRunner: ObsidianCommandRunner,
     private noteReader: NoteReader,

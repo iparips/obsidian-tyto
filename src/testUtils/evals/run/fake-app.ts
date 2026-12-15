@@ -23,6 +23,7 @@ export class FakeApp {
     private readonly nowFn: () => Date,
   ) {}
 
+  // eslint-disable-next-line max-params -- The vault's parts, which its tests build one at a time
   static forCase(
     notes: ReadonlyMap<string, SampleNote>,
     evalCase: EvalCase,

@@ -5,6 +5,7 @@ import { ResultOrder } from '../models/result-order'
 // rows are what survived the cap and the total is what the model must be told
 // about (FR13).
 export class GrepHits {
+  // eslint-disable-next-line max-params -- Each field is a separate fact the report states
   constructor(
     readonly hits: readonly SearchHit[],
     readonly total: number,

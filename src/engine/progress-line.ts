@@ -7,6 +7,7 @@
 // publishes none, and the resolved instructions are reported before the first
 // call of all.
 export class ProgressLine {
+  // eslint-disable-next-line max-params -- Built through its named factories
   constructor(
     readonly label: string,
     readonly detail: string,
