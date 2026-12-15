@@ -45,16 +45,16 @@ A run past five minutes is cancelled through EditEngine.cancelTurn (Engine) and 
 
 ## Where It Lives
 
-| Folder in src/testUtils/evals | Holds                                                                  |
-| ----------------------------- | ---------------------------------------------------------------------- |
-| case                          | The case format and its parser                                         |
-| vault                         | Loading evals/vault and its daily notes settings                       |
-| run                           | FakeApp, TurnDriver, the scripted user, the panel recorder, CaseRunner |
-| provider                      | The retry and account-failure wrappers                                 |
-| check                         | One check per then section, and the vault diff                         |
-| report                        | The tally, the issue line, the console summary                         |
-| spend                         | Each run's and case's tokens, calls, model time, refusals and cost     |
-| results                       | The results folder, the run log and results.json                       |
-| page                          | report.html, the page to browse a suite run by                         |
+| Folder in src/testUtils/evals | Holds                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| case                          | The case format, loading and selecting case files; parse/ holds the parser |
+| vault                         | Loading evals/vault and its daily notes settings                           |
+| run                           | FakeApp, TurnDriver, the scripted user, the panel recorder, CaseRunner     |
+| provider                      | The retry and account-failure wrappers                                     |
+| check                         | One check per then section, and the vault diff                             |
+| report                        | The tally, the issue line, the console summary                             |
+| spend                         | Each run's and case's tokens, calls, model time, refusals and cost         |
+| results                       | The results folder, the run log and results.json                           |
+| page                          | report.html, the page to browse a suite run by                             |
 
 suite.eval.ts declares one Vitest test per case. bun run test never picks it up, since it matches only .test.ts files.

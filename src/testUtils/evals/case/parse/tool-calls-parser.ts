@@ -1,7 +1,7 @@
 import { CaseFieldError } from './case-field-error'
 import { CaseFields } from './case-fields'
-import { CallExpectation, ToolCallExpectations } from './eval-case'
-import { ToolNames } from './tool-names'
+import { CallExpectation, ToolCallExpectations } from '../eval-case'
+import { ToolNames } from '../tool-names'
 
 const KEYS = [
   'called',

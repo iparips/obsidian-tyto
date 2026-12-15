@@ -1,8 +1,8 @@
-import { OpenMode } from '../../../settings'
+import { OpenMode } from '../../../../settings'
 import { CaseFieldError } from './case-field-error'
 import { CaseFields } from './case-fields'
 import { GIVEN_KEYS } from './case-groups'
-import { DeclaredCommand, ScriptedAnswerLists } from './eval-case'
+import { DeclaredCommand, ScriptedAnswerLists } from '../eval-case'
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 const PINNED_HOUR = 9

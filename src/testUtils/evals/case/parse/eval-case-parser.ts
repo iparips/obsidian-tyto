@@ -1,9 +1,9 @@
 import { parse } from 'yaml'
-import { Attempt, Outcomes } from '../../../shared/models/outcome'
+import { Attempt, Outcomes } from '../../../../shared/models/outcome'
 import { CaseFieldError } from './case-field-error'
 import { CaseFields } from './case-fields'
 import { TOP_KEYS, WHEN_KEYS } from './case-groups'
-import { EvalCase } from './eval-case'
+import { EvalCase } from '../eval-case'
 import { GivenParser } from './given-parser'
 import { ThenParser } from './then-parser'
 

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { Attempt } from '../../../shared/models/outcome'
 import { EvalCase } from './eval-case'
-import { EvalCaseParser } from './eval-case-parser'
+import { EvalCaseParser } from './parse/eval-case-parser'
 
 const CASES_PREFIX = /^.*evals\/cases\//
 

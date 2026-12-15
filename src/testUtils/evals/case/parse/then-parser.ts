@@ -1,8 +1,13 @@
 import { CaseFieldError } from './case-field-error'
 import { CaseFields } from './case-fields'
 import { THEN_KEYS } from './case-groups'
-import { CaseExpectations, VaultExpectations, NoteExpectation, TurnExpectations } from './eval-case'
-import { DEFAULT_PASS_RATE, DEFAULT_RUNS } from '../eval-config'
+import {
+  CaseExpectations,
+  VaultExpectations,
+  NoteExpectation,
+  TurnExpectations,
+} from '../eval-case'
+import { DEFAULT_PASS_RATE, DEFAULT_RUNS } from '../../eval-config'
 import { ToolCallsParser } from './tool-calls-parser'
 import { ConversationParser } from './conversation-parser'
 

@@ -1,7 +1,7 @@
-import { TurnEndingKind } from '../../../model'
+import { TurnEndingKind } from '../../../../model'
 import { CaseFieldError } from './case-field-error'
 import { CaseFields } from './case-fields'
-import { AnswerExpectation, ConversationExpectations, ReplyExpectation } from './eval-case'
+import { AnswerExpectation, ConversationExpectations, ReplyExpectation } from '../eval-case'
 
 // Failed is the provider's, which a run reports as an error rather than asserting.
 const ENDINGS: readonly string[] = Object.values(TurnEndingKind).filter(

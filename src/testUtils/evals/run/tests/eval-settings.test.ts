@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { stringify } from 'yaml'
 import { EvalSettings } from '../eval-settings'
-import { EvalCaseParser } from '../../case/eval-case-parser'
+import { EvalCaseParser } from '../../case/parse/eval-case-parser'
 import { EvalCase } from '../../case/eval-case'
 
 const aCase = (given: Record<string, unknown> = {}): EvalCase => {
