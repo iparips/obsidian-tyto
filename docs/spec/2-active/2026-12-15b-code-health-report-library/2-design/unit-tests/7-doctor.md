@@ -24,7 +24,6 @@ a package not installed
 
 ```text
 configFound: report.config.mjs exists; versions: each resolved tool's package.json version
-coverageProvider: first of @vitest/coverage-v8, -istanbul resolving from root, else null
 fallowConfig: first of .fallowrc.json, .fallowrc.jsonc in root, else null
 gitRoot: git rev-parse --show-toplevel in root, null on failure
 nodeVersion and nodeIsBun: from node -p, null version when node will not start
@@ -36,8 +35,8 @@ Each case uses a realpathSync temporary folder, with git init where the case nee
 ```text
 a folder with no config, git or fallow config
   reports each absent: configFound false, gitRoot null, fallowConfig null
-a git work tree with .fallowrc.jsonc and @vitest/coverage-v8 installed
-  reports the root, the config's name and the provider
+a git work tree with .fallowrc.jsonc
+  reports the root and the config's name
 a resolved tool
   reports its package.json version
 a package folder holding dist/page.js
@@ -61,7 +60,7 @@ a switch off
   returns off for it, and no fail even though its tool is missing
 eslint missing with the eslint switch on
   fails the eslint check, offering to add eslint to devDependencies
-no coverage provider
+no coverage provider in tools
   fails when coverage is on
   returns no provider check when coverage is off
 fallow-type-aware missing

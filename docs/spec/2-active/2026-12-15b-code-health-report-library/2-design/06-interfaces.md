@@ -27,7 +27,8 @@ export class ReportConfig {
 ```javascript
 export class ToolPaths {
   // packageUrl is the package's own import.meta.url, a parameter so tests can start elsewhere.
-  static resolve(root, packageUrl) {}       // { fallow, fallowTypeAware, eslint, vitest }, each a path or null
+  // { fallow, fallowTypeAware, eslint, vitest, coverageProvider }: bin paths, the provider's folder, or null
+  static resolve(root, packageUrl) {}
   static findBin(packageName, fromFile) {}  // the bin's absolute path, or null when unresolved
   static findPackage(packageName, fromFile) {} // the package's folder, or null; findBin builds on it
 }
@@ -37,7 +38,7 @@ export class ToolPaths {
 
 ```javascript
 export class SetupFacts {
-  // { configFound, versions, coverageProvider, fallowConfig, gitRoot, nodeVersion, nodeIsBun, pageBundle }
+  // { configFound, versions, fallowConfig, gitRoot, nodeVersion, nodeIsBun, pageBundle }
   static read(root, packageDir, tools) {}   // versions read from each resolved tool's package.json
 }
 ```
@@ -62,14 +63,14 @@ classify moves here from the bin, with FINDINGS_TOOLS, and gains the output chec
 export class StepOutcomes {
   static classify(step, exit) {}            // { outcome, ran?, fatal?, code, note? }, as today
   static ofSwitchedOff() {}                 // { outcome: 'off', ran: false, fatal: false, note }
-  static ofToolNotFound(step, root) {}      // { outcome: 'failed', fatal: true, note naming the tool and root }
+  static ofToolNotFound(step, root) {}      // { outcome: 'failed', fatal: true, note naming step.missing and root }
 }
 ```
 
 ## runner/report-steps.mjs (new)
 
 ```javascript
-// A step: { name, tool, command, args, env?, needs?, timeout?, output?, off? }
+// A step: { name, tool, command, args, env?, needs?, timeout?, output?, off?, missing }
 export class ReportSteps {
   static build({ settings, dates, windows, tools }) {} // steps, report-page excluded
 }
@@ -116,5 +117,4 @@ static describeUsage(weights) {}
 // PrioritiesMarkdown.render, passes config.sourceRoot and root to ChangeCounts.read, and calls PageHtml.build without await.
 // page/folder-tree.mjs: every caller passes data.sourceRoot; callers are listed in 09-tasks.md.
 static build(files, scope, sourceRoot) {}
-// page/toolbar.mjs and page/url-state.mjs: findNearest and read keep their signatures.
 ```

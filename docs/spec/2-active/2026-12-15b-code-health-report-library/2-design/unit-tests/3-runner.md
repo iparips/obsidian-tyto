@@ -30,11 +30,14 @@ a package not installed
 
 ```text
 fallow and fallowTypeAware from packageUrl; eslint and vitest from root/package.json
+coverageProvider: first of @vitest/coverage-v8, -istanbul found by findPackage from root, else null
 ```
 
 ```text
 a root with eslint and vitest installed, and a package with neither fallow
   returns eslint and vitest paths under root, and null for both fallow paths
+a root with @vitest/coverage-istanbul only
+  returns its folder as coverageProvider
 ```
 
 The root is realpathSync(mkdtempSync(...)): on macOS tmpdir() is /var/folders, a link, and the resolver returns /private/var/folders.
@@ -69,7 +72,7 @@ exit 0 with a declared output missing
 ofSwitchedOff
   is off, not ran, not fatal, noting report.config.mjs
 ofToolNotFound
-  is failed and fatal, naming the step's tool and the root
+  is failed and fatal, naming the step's missing dependency and the root
 ```
 
 ## ReportSteps
@@ -78,7 +81,8 @@ ofToolNotFound
 
 ```text
 today's list in today's order, each with command from tools, off from its switch
-coverage on: health takes --coverage and needs coverage; off: neither
+coverage on with vitest and a provider: health takes --coverage and needs coverage; otherwise neither
+missing: the first unresolved dependency of the step, else null
 eslint: --config only when set; target sourceRoot
 fallow: env FALLOW_TYPE_AWARE_BIN when tools.fallowTypeAware is set
 ```
@@ -93,6 +97,14 @@ every switch on
 coverage switched off
   marks coverage off
   gives fallow-health neither --coverage nor a need
+vitest missing
+  sets coverage's missing to vitest
+  gives fallow-health neither --coverage nor a need
+no coverage provider
+  sets coverage's missing to the provider
+  gives fallow-health neither --coverage nor a need
+eslint missing
+  sets missing to eslint on both ESLint steps
 fallow-hotspots switched off
   marks all five window steps off
 eslintConfig null
