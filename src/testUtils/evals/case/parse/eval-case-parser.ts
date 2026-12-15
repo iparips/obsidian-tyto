@@ -1,9 +1,9 @@
 import { parse } from 'yaml'
-import { Attempt, Outcomes } from '../../../shared/models/outcome'
+import { Attempt, Failure, Outcomes } from '../../../../shared/models/outcome'
 import { CaseFieldError } from './case-field-error'
 import { CaseFields } from './case-fields'
 import { TOP_KEYS, WHEN_KEYS } from './case-groups'
-import { EvalCase } from './eval-case'
+import { EvalCase } from '../eval-case'
 import { GivenParser } from './given-parser'
 import { ThenParser } from './then-parser'
 
@@ -21,12 +21,10 @@ export class EvalCaseParser {
 
   // Every case file at once, since an id must be unique across groups.
   static parseAll(sources: ReadonlyMap<string, string>): Attempt<EvalCase[]> {
-    const cases: EvalCase[] = []
-    for (const [path, source] of sources) {
-      const attempt = EvalCaseParser.parse(path, source)
-      if (attempt.hasFailed()) return Outcomes.failure('apply', attempt.message)
-      cases.push(attempt.value)
-    }
+    const attempts = [...sources].map(([path, source]) => EvalCaseParser.parse(path, source))
+    const failed = attempts.find((attempt): attempt is Failure<EvalCase> => attempt.hasFailed())
+    if (failed) return Outcomes.failure('apply', failed.message)
+    const cases = attempts.flatMap((attempt) => (attempt.hasFailed() ? [] : [attempt.value]))
     const repeat = EvalCaseParser.findRepeatedId(cases, [...sources.keys()])
     return repeat ? Outcomes.failure('apply', repeat) : Outcomes.success(cases)
   }

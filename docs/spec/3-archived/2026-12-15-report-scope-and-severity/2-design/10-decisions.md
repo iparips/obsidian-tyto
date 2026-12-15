@@ -19,11 +19,11 @@ Scenario: a second repo installs the report library and keeps its tests in spec 
 - A package.json key: the repo adds a "report" key, which holds only JSON, so it cannot import a shared glob module as Tyto does.
 - A command-line flag: every invocation, and every CI job, repeats the globs.
 
-| Option                  | Cost                                                       |
-| ----------------------- | ---------------------------------------------------------- |
-| report.config.mjs       | One more root file                                         |
-| package.json key        | No imports, so Tyto's globs would be written twice         |
-| Command-line flag       | The globs live in every script that runs the report        |
+| Option            | Cost                                                |
+| ----------------- | --------------------------------------------------- |
+| report.config.mjs | One more root file                                  |
+| package.json key  | No imports, so Tyto's globs would be written twice  |
+| Command-line flag | The globs live in every script that runs the report |
 
 Today scripts/report.mjs imports the file directly; finding it from the working directory is the library's work.
 
@@ -39,11 +39,11 @@ Scenario: a red file holds 4 function-length warnings, 1 file-length warning at 
 - By one finding's own band: every ESLint warning reads grey, so nothing in the list explains the red but the count in the heading.
 - By how far past the limit alone: file length leads at 1.25; the 4 function-length warnings scatter by their ratios, and naming, with no limit, sinks.
 
-| Option                      | Cost                                                                 |
-| --------------------------- | -------------------------------------------------------------------- |
-| Group band, then ratio      | A far-over lone warning can sit below a group of slight ones         |
-| One finding's own band      | ESLint warnings never tinted; clones and unused always ochre         |
-| Ratio alone                 | The list's colours no longer run red, ochre, grey from the top       |
+| Option                 | Cost                                                           |
+| ---------------------- | -------------------------------------------------------------- |
+| Group band, then ratio | A far-over lone warning can sit below a group of slight ones   |
+| One finding's own band | ESLint warnings never tinted; clones and unused always ochre   |
+| Ratio alone            | The list's colours no longer run red, ochre, grey from the top |
 
 Ordering by band keeps the colours monotone down the list, so it reads like the map. Security's group is its severity, so the tool's severity still leads there.
 
@@ -58,10 +58,10 @@ Scenario: the user selects src/session, holding one red file and three ochre.
 - Worst file band: the heading reads red, matching the first entry beneath it.
 - No band for a folder: the heading stays plain, though red cells sit inside the frame.
 
-| Option            | Cost                                                     |
-| ----------------- | -------------------------------------------------------- |
-| Worst file band   | The heading's colour is not a cell the map draws         |
-| Plain for folders | Only a selected file ever tints the category heading     |
+| Option            | Cost                                                 |
+| ----------------- | ---------------------------------------------------- |
+| Worst file band   | The heading's colour is not a cell the map draws     |
+| Plain for folders | Only a selected file ever tints the category heading |
 
 ## Assumptions
 

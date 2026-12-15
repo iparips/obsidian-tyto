@@ -11,8 +11,8 @@ import { ResultsJson } from './results-json'
 import { ReportPage } from '../page/report-page'
 import { SummaryMarkdown } from '../page/summary-markdown'
 import { RunLog } from './run-log'
-import { ModelLabel } from './model-label'
-import { SuiteRun } from './suite-run'
+import { ModelLabel } from '../suite-run/model-label'
+import { SuiteRun } from '../suite-run/suite-run'
 
 // One suite run's folder under the gitignored evals/results: a log and a
 // transcript per run as it ends, and results.json, report.html and summary.md after every case.
@@ -22,6 +22,7 @@ export class ResultsFolder implements CaseReporter {
   private constructor(
     private readonly path: string,
     private readonly suiteRun: SuiteRun,
+    private readonly runLog: RunLog,
   ) {}
 
   // evals/results/<timestamp>-<commit>[-dirty]-<model>, named once in beforeAll.
@@ -36,7 +37,7 @@ export class ResultsFolder implements CaseReporter {
       `${stamp}-${suiteRun.commit}${dirty}-${ModelLabel.describeForPath(suiteRun)}`,
     )
     mkdirSync(path, { recursive: true })
-    return new ResultsFolder(path, suiteRun)
+    return new ResultsFolder(path, suiteRun, new RunLog(suiteRun, true))
   }
 
   getResultsPath(): string {
@@ -52,7 +53,7 @@ export class ResultsFolder implements CaseReporter {
   ): void {
     this.write(
       RunLogPaths.getLogPath(evalCase, runNumber),
-      RunLog.build(this.suiteRun, evalCase, runNumber, record, outcome, true),
+      this.runLog.build(evalCase, runNumber, record, outcome),
     )
     this.write(RunLogPaths.getTranscriptPath(evalCase, runNumber), record.transcript)
   }

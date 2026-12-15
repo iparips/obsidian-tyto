@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RetryingChatProvider } from '../retrying-chat-provider'
 import {
   ChatProvider,
@@ -88,6 +88,26 @@ describe('RetryingChatProvider', () => {
       )
 
       expect(complete).toHaveBeenCalledTimes(1)
+    })
+
+    describe('when no wait is given', () => {
+      afterEach(() => {
+        vi.useRealTimers()
+      })
+
+      it('retries a 429 only once the first delay has passed on the clock', async () => {
+        vi.useFakeTimers()
+        const complete = answering(failed(429), SUCCESS)
+
+        const pending = new RetryingChatProvider({ complete }).complete([], OfferedTools.of([]))
+        await vi.advanceTimersByTimeAsync(1999)
+        const callsBeforeDelay = complete.mock.calls.length
+        await vi.advanceTimersByTimeAsync(1)
+
+        expect(callsBeforeDelay).toBe(1)
+        expect(complete).toHaveBeenCalledTimes(2)
+        expect(await pending).toBe(SUCCESS)
+      })
     })
 
     describe('when a tool choice is given', () => {

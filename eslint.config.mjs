@@ -149,7 +149,7 @@ export default [
     files: [
       'src/testUtils/evals/suite.eval.ts',
       'src/testUtils/evals/results/results-folder.ts',
-      'src/testUtils/evals/results/git-state.ts',
+      'src/testUtils/evals/suite-run/git-state.ts',
       'src/testUtils/evals/results/tests/**/*.ts',
     ],
     rules: {

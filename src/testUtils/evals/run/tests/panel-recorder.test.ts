@@ -43,6 +43,23 @@ describe('PanelRecorder', () => {
     })
   })
 
+  it('records a running-low warning as the panel shows it', () => {
+    const recorder = new PanelRecorder('tidy them all', NOTE, new TranscriptRepository())
+
+    recorder.buildPublisher().publishRunningLow('Two steps left.')
+
+    expect(recorder.getItems()).toEqual([
+      {
+        kind: 'turn',
+        target: NOTE,
+        entries: [
+          { kind: 'user', text: 'tidy them all' },
+          { kind: 'warning', text: 'Two steps left.' },
+        ],
+      },
+    ])
+  })
+
   it('lands a recorded question in order with the progress', () => {
     const recorder = new PanelRecorder('add it', NOTE, new TranscriptRepository())
     const publisher = recorder.buildPublisher()

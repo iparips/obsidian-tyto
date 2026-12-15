@@ -51,7 +51,7 @@ a case giving editor text over its target
 a case giving no target
   drives the turn with no note bound
 a command opening a non-markdown file
-  unbinds the session, so the next request names no note
+  unbinds the session, so the next turn's request names no note
 ```
 
-The fourth, a recorded step without a provider call, is tested only if a driven run can produce one. If none can, the builder says so in 1-design/10-review.md rather than test a state the caller cannot reach.
+The fourth, a recorded step without a provider call, is tested only if a driven run can produce one. None can: [../../2-build/2-review.md](../../2-build/2-review.md) says why.
