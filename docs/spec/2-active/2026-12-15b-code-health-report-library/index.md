@@ -5,11 +5,11 @@ updated: 2026-12-15
 
 # Code Health Report Library
 
-| Stage        | Reviewed    | Findings                                |
-| ------------ | ----------- | --------------------------------------- |
-| Requirements | 2026-12-15  | 7: 5 fixed, 2 parked (D6, D7), resolved |
-| Design       | 2026-12-15  | 8: 8 fixed; D14 added after it          |
-| Build        | Not started |                                         |
+| Stage        | Reviewed   | Findings                                |
+| ------------ | ---------- | --------------------------------------- |
+| Requirements | 2026-12-15 | 7: 5 fixed, 2 parked (D6, D7), resolved |
+| Design       | 2026-12-15 | 8: 8 fixed; D14 added after it          |
+| Build        | 2026-12-15 | 4: 3 fixed, 1 open (Build-4)            |
 
 Extracts bun run report and scripts/report-page into a library a repo runs from its root, with one config file in and one output folder out. Tyto becomes its first consumer.
 
@@ -37,4 +37,6 @@ Extracts bun run report and scripts/report-page into a library a repo runs from 
 
 ## Build
 
-- [3-build/prompt.md](3-build/prompt.md) - the prompt that hands the build to a fresh session
+- [3-build/prompt.md](3-build/prompt.md) - the prompt that handed the build to a fresh session; spent
+- [3-build/review.md](3-build/review.md) - the build's self-review: findings, checks and what is pre-existing
+- [3-build/test-coverage/1-index.md](3-build/test-coverage/1-index.md) - which branches the unit tests reach, per changed class
