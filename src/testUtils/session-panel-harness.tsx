@@ -3,8 +3,8 @@ import { act, render, RenderResult } from '@testing-library/preact'
 import { RecorderPort, SessionPanel, SessionPanelProps } from '../session/views/SessionPanel'
 import { Utterance } from '../recorder'
 import { Attempt, Outcomes } from '../shared/models/outcome'
-import { TurnResult } from '../engine'
-import { aTurnResult } from './builders'
+import { TurnEnding } from '../engine'
+import { aTurnEnding } from './builders'
 
 // A SessionPanel over the props every panel test needs: a recorder that hands
 // back audio, a transcription that hears "spoken words", and a turn that succeeds.
@@ -18,9 +18,9 @@ export class SessionPanelHarness {
   readonly transcribeFn: Mock<(blob: Blob, mimeType: string) => Promise<Attempt<string>>> = vi
     .fn()
     .mockResolvedValue(Outcomes.success('spoken words'))
-  readonly processUtteranceFn: Mock<(text: string) => Promise<TurnResult>> = vi
+  readonly processUtteranceFn: Mock<(text: string) => Promise<TurnEnding>> = vi
     .fn()
-    .mockResolvedValue(aTurnResult(Outcomes.success('made the edit')))
+    .mockResolvedValue(aTurnEnding(Outcomes.success('made the edit')))
   private readonly hiddenListeners: (() => void)[] = []
 
   render(overrides: Partial<SessionPanelProps> = {}): RenderResult {

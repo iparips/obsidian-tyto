@@ -4,7 +4,7 @@ import { CheckedAssertion } from '../checked-assertion'
 import { RunErrored, RunFailed, RunPassed } from '../run-outcome'
 import { aCaseExpectations, anEvalCase, aToolCallExpectations } from '../../eval-case-builder'
 import { aRecordedCall, aRunRecord, aTurnRecord } from '../../run-record-builder'
-import { TurnResult } from '../../../../engine/turn/ending/turn-result'
+import { TurnEnding } from '../../../../engine/turn/ending/turn-ending'
 import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
 import { Outcomes } from '../../../../shared/models/outcome'
 
@@ -26,7 +26,7 @@ describe('CaseChecker', () => {
     it('errors a provider failure, whatever the calls', () => {
       const record = aRunRecord({
         calls: [aRecordedCall('ask_user')],
-        result: TurnResult.of(
+        result: TurnEnding.of(
           TurnEndingKind.Failed,
           Outcomes.failure('chat', 'API responded 429: slow down'),
         ),
@@ -105,7 +105,7 @@ describe('CaseChecker', () => {
 
       it('errors a run whose first turn failed', () => {
         const failed = aTurnRecord({
-          result: TurnResult.of(
+          result: TurnEnding.of(
             TurnEndingKind.Failed,
             Outcomes.failure('chat', 'API responded 500'),
           ),

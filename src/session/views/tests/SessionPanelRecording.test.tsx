@@ -4,8 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { ChoiceRequest, SessionPanelProps } from '../SessionPanel'
 import { Outcomes } from '../../../shared/models/outcome'
 import { PanelItem } from '../../models/panel-state'
-import { TurnResult } from '../../../engine'
-import { aTurnResult } from '../../../testUtils/builders'
+import { TurnEnding } from '../../../engine'
+import { aTurnEnding } from '../../../testUtils/builders'
 import { SessionPanelHarness } from '../../../testUtils/session-panel-harness'
 
 describe('SessionPanel', () => {
@@ -78,7 +78,7 @@ describe('SessionPanel', () => {
 
   describe('when a turn is running', () => {
     it('records the utterance before the model is called, so an eviction keeps it', async () => {
-      let settle: (result: TurnResult) => void = () => undefined
+      let settle: (result: TurnEnding) => void = () => undefined
       harness.processUtteranceFn.mockReturnValue(new Promise((resolveFn) => (settle = resolveFn)))
       renderPanel()
 
@@ -87,7 +87,7 @@ describe('SessionPanel', () => {
       expect(lastRecorded()).toEqual([
         { kind: 'turn', target: null, entries: [{ kind: 'user', text: 'add a heading' }] },
       ])
-      await act(async () => settle(aTurnResult(Outcomes.success('made the edit'))))
+      await act(async () => settle(aTurnEnding(Outcomes.success('made the edit'))))
     })
   })
 
@@ -113,7 +113,7 @@ describe('SessionPanel', () => {
 
     it('records the error when the turn failed', async () => {
       harness.processUtteranceFn.mockResolvedValue(
-        aTurnResult(Outcomes.failure('chat', 'the provider failed')),
+        aTurnEnding(Outcomes.failure('chat', 'the provider failed')),
       )
       renderPanel()
 
@@ -134,7 +134,7 @@ describe('SessionPanel', () => {
     })
 
     it('records the cancellation when the user stopped the turn', async () => {
-      harness.processUtteranceFn.mockResolvedValue(aTurnResult(Outcomes.cancelled('chat', [])))
+      harness.processUtteranceFn.mockResolvedValue(aTurnEnding(Outcomes.cancelled('chat', [])))
       renderPanel()
 
       await runTurn()
@@ -173,13 +173,13 @@ describe('SessionPanel', () => {
 
   describe('when the panel is closed mid-turn', () => {
     it('records the turn that ended after the unmount, which no effect could', async () => {
-      let settle: (result: TurnResult) => void = () => undefined
+      let settle: (result: TurnEnding) => void = () => undefined
       harness.processUtteranceFn.mockReturnValue(new Promise((resolveFn) => (settle = resolveFn)))
       const view = renderPanel()
       await runTurn()
 
       view.unmount()
-      settle(aTurnResult(Outcomes.success('made the edit')))
+      settle(aTurnEnding(Outcomes.success('made the edit')))
 
       await waitFor(() =>
         expect(lastRecorded()).toEqual([

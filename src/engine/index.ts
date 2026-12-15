@@ -14,7 +14,7 @@ export {
   TurnCancellationController,
   ToolDispatcherFactory,
   TurnOpener,
-  TurnResult,
+  TurnEnding,
   TurnRunnerFactory,
 } from './turn'
 export { AnswerRequest, ChoiceRequest, NoteChoiceService, UserQuestionService } from './waiting'

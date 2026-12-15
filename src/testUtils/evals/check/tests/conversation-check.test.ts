@@ -3,7 +3,7 @@ import { ConversationCheck } from '../conversation-check'
 import { CheckedAssertion } from '../checked-assertion'
 import { aRunRecord, aTurnRecord } from '../../run-record-builder'
 import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
-import { TurnResult } from '../../../../engine/turn/ending/turn-result'
+import { TurnEnding } from '../../../../engine/turn/ending/turn-ending'
 import { Outcomes } from '../../../../shared/models/outcome'
 
 const WALK = 'Week-46/11-14-Sat.md'
@@ -12,7 +12,7 @@ const answering = (text: string, sources: string[]) => aRunRecord({ answers: [{ 
 describe('ConversationCheck', () => {
   it('breaks ending naming both kinds', () => {
     const record = aRunRecord({
-      result: TurnResult.of(TurnEndingKind.Exhausted, Outcomes.failure('chat', 'out of steps')),
+      result: TurnEnding.of(TurnEndingKind.Exhausted, Outcomes.failure('chat', 'out of steps')),
     })
 
     expect(
@@ -68,7 +68,7 @@ describe('ConversationCheck', () => {
 
     it('holds a replied turn containing the text without regard to case', () => {
       const record = aTurnRecord({
-        result: TurnResult.of(TurnEndingKind.Replied, Outcomes.success('An Evening swim.')),
+        result: TurnEnding.of(TurnEndingKind.Replied, Outcomes.success('An Evening swim.')),
       })
 
       expect(ConversationCheck.check(expectingReply(['evening']), record)).toEqual([
@@ -78,7 +78,7 @@ describe('ConversationCheck', () => {
 
     it('breaks a turn that ended on no text', () => {
       const record = aTurnRecord({
-        result: TurnResult.of(TurnEndingKind.Cancelled, Outcomes.cancelled('chat', [])),
+        result: TurnEnding.of(TurnEndingKind.Cancelled, Outcomes.cancelled('chat', [])),
       })
 
       expect(ConversationCheck.check(expectingReply(['evening']), record)).toEqual([

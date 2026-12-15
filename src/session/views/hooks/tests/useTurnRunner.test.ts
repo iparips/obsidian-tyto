@@ -3,13 +3,13 @@ import { renderHook } from '@testing-library/preact'
 import { useTurnRunner, TurnRunnerPorts } from '../useTurnRunner'
 import { PanelAction } from '../../../models/panel-action'
 import { Outcomes } from '../../../../shared/models/outcome'
-import { TurnResult } from '../../../../engine'
+import { TurnEnding } from '../../../../engine'
 import { TurnEndingKind } from '../../../../model'
-import { aTurnResult } from '../../../../testUtils/builders'
+import { aTurnEnding } from '../../../../testUtils/builders'
 
 describe('useTurnRunner', () => {
   let dispatchFn: Mock<(action: PanelAction) => void>
-  let processUtteranceFn: Mock<(text: string) => Promise<TurnResult>>
+  let processUtteranceFn: Mock<(text: string) => Promise<TurnEnding>>
   let notifySucceededFn: Mock<(summary: string) => void>
   let notifyFailedFn: Mock<(message: string) => void>
 
@@ -30,7 +30,7 @@ describe('useTurnRunner', () => {
     await result.current(text, transcriptionMs)
   }
 
-  const endingAfter = async (turn: TurnResult) => {
+  const endingAfter = async (turn: TurnEnding) => {
     processUtteranceFn.mockResolvedValue(turn)
     await runTurn()
     return dispatchFn.mock.lastCall?.[0]
@@ -47,7 +47,7 @@ describe('useTurnRunner', () => {
   })
 
   it('dispatches turnAnswered and notifies success when the turn ended on its answer', async () => {
-    const turn = aTurnResult(Outcomes.success('It was 12k.'), TurnEndingKind.Answered)
+    const turn = aTurnEnding(Outcomes.success('It was 12k.'), TurnEndingKind.Answered)
 
     const ending = await endingAfter(turn)
 
@@ -56,14 +56,14 @@ describe('useTurnRunner', () => {
   })
 
   it('dispatches the summary and notifies success when the turn succeeded', async () => {
-    const ending = await endingAfter(aTurnResult(Outcomes.success('made the edit')))
+    const ending = await endingAfter(aTurnEnding(Outcomes.success('made the edit')))
 
     expect(notifySucceededFn).toHaveBeenCalledWith('made the edit')
     expect(ending).toEqual({ type: 'summary', text: 'made the edit' })
   })
 
   it('dispatches turnCancelled and notifies nobody when the user cancelled', async () => {
-    const ending = await endingAfter(aTurnResult(Outcomes.cancelled('chat', ['todo.md'])))
+    const ending = await endingAfter(aTurnEnding(Outcomes.cancelled('chat', ['todo.md'])))
 
     expect(notifySucceededFn).not.toHaveBeenCalled()
     expect(notifyFailedFn).not.toHaveBeenCalled()
@@ -71,7 +71,7 @@ describe('useTurnRunner', () => {
   })
 
   it('dispatches turnExhausted with the closing summary when the turn ran out of steps', async () => {
-    const turn = aTurnResult(
+    const turn = aTurnEnding(
       Outcomes.failure('chat', 'Tyto ran out of steps'),
       TurnEndingKind.Exhausted,
       'Changed three notes.',
@@ -88,7 +88,7 @@ describe('useTurnRunner', () => {
   })
 
   it('dispatches failed and notifies the failure when the turn failed', async () => {
-    const ending = await endingAfter(aTurnResult(Outcomes.failure('chat', 'it broke')))
+    const ending = await endingAfter(aTurnEnding(Outcomes.failure('chat', 'it broke')))
 
     expect(notifyFailedFn).toHaveBeenCalledWith('it broke')
     expect(ending).toEqual({ type: 'failed', step: 'chat', message: 'it broke' })

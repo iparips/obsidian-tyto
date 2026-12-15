@@ -1,4 +1,4 @@
-import { TurnResult } from '../../engine'
+import { TurnEnding } from '../../engine'
 import { TurnEndingKind } from '../../model'
 import { Outcomes } from '../../shared/models/outcome'
 import { RecordedToolCall, RunRecord, TurnRecord } from './run/run-record'
@@ -7,7 +7,7 @@ import { RecordedToolCall, RunRecord, TurnRecord } from './run/run-record'
 export const aTurnRecord = (fields: Partial<TurnRecord> = {}): TurnRecord => ({
   calls: [],
   turnSteps: 1,
-  result: TurnResult.of(TurnEndingKind.Replied, Outcomes.success('done')),
+  result: TurnEnding.of(TurnEndingKind.Replied, Outcomes.success('done')),
   answers: [],
   ...fields,
 })

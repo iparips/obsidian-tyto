@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
 import { TurnEndingKind } from '../../model'
 import { Success } from '../../shared/models/outcome'
-import { TurnResult } from '../turn/ending/turn-result'
+import { TurnEnding } from '../turn/ending/turn-ending'
 import { UtteranceQueue } from '../utterance-queue'
 
-const ANSWERED = TurnResult.of(TurnEndingKind.Answered, new Success('done'))
+const ANSWERED = TurnEnding.of(TurnEndingKind.Answered, new Success('done'))
 
 describe('UtteranceQueue', () => {
   describe('when the first utterance run rejects', () => {
     const failingFirst = () =>
       vi
-        .fn<(text: string) => Promise<TurnResult>>()
+        .fn<(text: string) => Promise<TurnEnding>>()
         .mockRejectedValueOnce(new Error('offline'))
         .mockResolvedValue(ANSWERED)
 

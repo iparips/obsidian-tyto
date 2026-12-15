@@ -1,9 +1,9 @@
 import { PanelAction } from '../../models/panel-action'
-import { TurnResult } from '../../../engine'
+import { TurnEnding } from '../../../engine'
 import { TurnEndingKind } from '../../../model'
 
 export interface TurnRunnerPorts {
-  processUtterance: (text: string) => Promise<TurnResult>
+  processUtterance: (text: string) => Promise<TurnEnding>
   // Notices rather than records: only the plugin knows whether the panel is on
   // screen, so it decides what a turn is worth telling the user (FR22, FR23).
   // Each carries what its notice says, and a cancel calls neither, because the
@@ -24,7 +24,7 @@ export const useTurnRunner =
     notifyEnding(result.outcome, ports)
   }
 
-const endingActionOf = (result: TurnResult): PanelAction => {
+const endingActionOf = (result: TurnEnding): PanelAction => {
   const outcome = result.outcome
   // Ahead of the shape-first branches, since an answered ending is a success
   // and would otherwise take the summary branch and write a second entry.
@@ -38,7 +38,7 @@ const endingActionOf = (result: TurnResult): PanelAction => {
 
 // A cancelled turn tells nobody: the user is the one who stopped it, so they
 // already know (FR28).
-const notifyEnding = (outcome: TurnResult['outcome'], ports: TurnRunnerPorts): void => {
+const notifyEnding = (outcome: TurnEnding['outcome'], ports: TurnRunnerPorts): void => {
   if (outcome.succeeded()) return ports.notifySucceeded?.(outcome.value)
   if (!outcome.wasCancelled()) ports.notifyFailed?.(outcome.message)
 }

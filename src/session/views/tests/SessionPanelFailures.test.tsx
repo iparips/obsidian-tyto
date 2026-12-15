@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, Mock, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { Outcomes } from '../../../shared/models/outcome'
-import { aTurnResult } from '../../../testUtils/builders'
+import { aTurnEnding } from '../../../testUtils/builders'
 import { Utterance } from '../../../recorder'
 import { SessionPanelHarness } from '../../../testUtils/session-panel-harness'
 
@@ -27,7 +27,7 @@ describe('SessionPanel', () => {
     it('reports the message when a turn fails', async () => {
       const notifyFailed = vi.fn()
       harness.processUtteranceFn.mockResolvedValue(
-        aTurnResult(Outcomes.failure('chat', 'it broke')),
+        aTurnEnding(Outcomes.failure('chat', 'it broke')),
       )
       harness.render({ notifyFailed })
 
@@ -39,7 +39,7 @@ describe('SessionPanel', () => {
     it('reports nothing when the turn is cancelled, since the user stopped it', async () => {
       const notifySucceeded = vi.fn()
       const notifyFailed = vi.fn()
-      harness.processUtteranceFn.mockResolvedValue(aTurnResult(Outcomes.cancelled('chat', [])))
+      harness.processUtteranceFn.mockResolvedValue(aTurnEnding(Outcomes.cancelled('chat', [])))
       harness.render({ notifySucceeded, notifyFailed })
 
       await userEvent.type(screen.getByLabelText('Instruction'), 'do it{Enter}')
@@ -152,7 +152,7 @@ describe('SessionPanel', () => {
   describe('when a chat failure lands', () => {
     it('offers no retry, since nothing but a transcription has audio behind it', async () => {
       harness.processUtteranceFn.mockResolvedValue(
-        aTurnResult(Outcomes.failure('chat', 'model unavailable')),
+        aTurnEnding(Outcomes.failure('chat', 'model unavailable')),
       )
       harness.render()
       await userEvent.click(screen.getByRole('button', { name: 'Record' }))

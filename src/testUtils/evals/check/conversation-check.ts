@@ -1,6 +1,6 @@
 import { AnswerExpectation, ConversationExpectations, ReplyExpectation } from '../case/eval-case'
 import { PublishedAnswer, TurnRecord } from '../run/run-record'
-import { TurnResult } from '../../../engine'
+import { TurnEnding } from '../../../engine'
 import { CheckedAssertion } from './checked-assertion'
 
 // The conversation section: how the turn ended, and what its answer or reply said. Never the wording.
@@ -47,7 +47,7 @@ export class ConversationCheck {
   }
 
   // The text the turn ended on: an answer's or a reply's, since a follow-up may end either way.
-  private static checkReply(expected: ReplyExpectation, result: TurnResult): CheckedAssertion[] {
+  private static checkReply(expected: ReplyExpectation, result: TurnEnding): CheckedAssertion[] {
     const outcome = result.outcome
     if (!outcome.succeeded())
       return [CheckedAssertion.broken('conversation', 'reply', 'the turn ended on text', 'no text')]

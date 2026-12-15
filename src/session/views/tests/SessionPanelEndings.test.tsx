@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { Outcomes } from '../../../shared/models/outcome'
 import { RetargetReport } from '../../session-listeners'
-import { aTurnResult } from '../../../testUtils/builders'
+import { aTurnEnding } from '../../../testUtils/builders'
 import { SessionPanelHarness } from '../../../testUtils/session-panel-harness'
 import { TurnEndingKind } from '../../../model'
 
@@ -21,7 +21,7 @@ describe('SessionPanel', () => {
 
     beforeEach(() => {
       harness.processUtteranceFn.mockResolvedValue(
-        aTurnResult(Outcomes.failure('chat', RAN_OUT), TurnEndingKind.Exhausted, SUMMARY),
+        aTurnEnding(Outcomes.failure('chat', RAN_OUT), TurnEndingKind.Exhausted, SUMMARY),
       )
     })
 
@@ -73,7 +73,7 @@ describe('SessionPanel', () => {
     describe('when the turn ends answered', () => {
       const anAnsweredTurn = (answer = 'It was 12k.') =>
         harness.processUtteranceFn.mockResolvedValue(
-          aTurnResult(Outcomes.success(answer), TurnEndingKind.Answered),
+          aTurnEnding(Outcomes.success(answer), TurnEndingKind.Answered),
         )
 
       const runATurn = async () => {
@@ -113,7 +113,7 @@ describe('SessionPanel', () => {
 
     describe('when the turn ends replied', () => {
       it('writes the assistant entry, as today', async () => {
-        harness.processUtteranceFn.mockResolvedValue(aTurnResult(Outcomes.success('made the edit')))
+        harness.processUtteranceFn.mockResolvedValue(aTurnEnding(Outcomes.success('made the edit')))
         harness.render({ onAnswer })
 
         await userEvent.type(screen.getByLabelText('Instruction'), 'do it{Enter}')

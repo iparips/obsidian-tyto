@@ -3,8 +3,8 @@ import { act, screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { Outcomes } from '../../../shared/models/outcome'
 import { RetargetReport } from '../../session-listeners'
-import { TurnResult } from '../../../engine'
-import { aTurnResult } from '../../../testUtils/builders'
+import { TurnEnding } from '../../../engine'
+import { aTurnEnding } from '../../../testUtils/builders'
 import { SessionPanelHarness } from '../../../testUtils/session-panel-harness'
 
 describe('SessionPanel', () => {
@@ -17,13 +17,13 @@ describe('SessionPanel', () => {
 
   describe('when cancelling', () => {
     let cancelTurn: Mock<() => void>
-    let resolveTurn: (value: TurnResult) => void
+    let resolveTurn: (value: TurnEnding) => void
 
     beforeEach(() => {
       cancelTurn = vi.fn()
       resolveTurn = () => undefined
       harness.processUtteranceFn.mockReturnValue(
-        new Promise<TurnResult>((resolveFn) => (resolveTurn = resolveFn)),
+        new Promise<TurnEnding>((resolveFn) => (resolveTurn = resolveFn)),
       )
     })
 
@@ -38,7 +38,7 @@ describe('SessionPanel', () => {
 
       expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy()
 
-      resolveTurn(aTurnResult(Outcomes.success('ok')))
+      resolveTurn(aTurnEnding(Outcomes.success('ok')))
       await waitFor(() => expect(screen.getByText('ok')).toBeTruthy())
     })
 
@@ -49,7 +49,7 @@ describe('SessionPanel', () => {
 
       expect(cancelTurn).toHaveBeenCalled()
 
-      resolveTurn(aTurnResult(Outcomes.cancelled('chat')))
+      resolveTurn(aTurnEnding(Outcomes.cancelled('chat')))
       await waitFor(() => expect(screen.getByText(/Stopped/)).toBeTruthy())
     })
 
@@ -60,7 +60,7 @@ describe('SessionPanel', () => {
 
       expect(screen.getByRole('button', { name: 'Cancel' }).hasAttribute('disabled')).toBe(true)
 
-      resolveTurn(aTurnResult(Outcomes.cancelled('chat')))
+      resolveTurn(aTurnEnding(Outcomes.cancelled('chat')))
       await waitFor(() => expect(screen.getByText(/Stopped/)).toBeTruthy())
     })
 
@@ -68,7 +68,7 @@ describe('SessionPanel', () => {
       await startTurn()
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
-      resolveTurn(aTurnResult(Outcomes.cancelled('chat', ['Journal/day.md'])))
+      resolveTurn(aTurnEnding(Outcomes.cancelled('chat', ['Journal/day.md'])))
 
       await waitFor(() =>
         expect(screen.getByText('Stopped. Already changed: Journal/day.md')).toBeTruthy(),
@@ -79,7 +79,7 @@ describe('SessionPanel', () => {
       await startTurn()
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
-      resolveTurn(aTurnResult(Outcomes.cancelled('chat')))
+      resolveTurn(aTurnEnding(Outcomes.cancelled('chat')))
 
       await waitFor(() => expect(screen.getByText('Stopped. Nothing was changed.')).toBeTruthy())
     })
@@ -88,7 +88,7 @@ describe('SessionPanel', () => {
       await startTurn()
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
-      resolveTurn(aTurnResult(Outcomes.cancelled('chat')))
+      resolveTurn(aTurnEnding(Outcomes.cancelled('chat')))
 
       await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeTruthy())
     })

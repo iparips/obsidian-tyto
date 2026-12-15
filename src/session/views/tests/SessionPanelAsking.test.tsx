@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
-import { TurnResult } from '../../../engine'
+import { TurnEnding } from '../../../engine'
 import { SessionPanelHarness } from '../../../testUtils/session-panel-harness'
 
 describe('SessionPanel', () => {
@@ -40,7 +40,7 @@ describe('SessionPanel', () => {
     // The turn never settles, so the panel stays in a running phase the way it
     // does while the engine waits on the model.
     beforeEach(() => {
-      harness.processUtteranceFn.mockReturnValue(new Promise<TurnResult>(() => undefined))
+      harness.processUtteranceFn.mockReturnValue(new Promise<TurnEnding>(() => undefined))
       harness.render({ onChoiceRequested })
     })
 
@@ -147,7 +147,7 @@ describe('SessionPanel', () => {
     }
 
     beforeEach(() => {
-      harness.processUtteranceFn.mockReturnValue(new Promise<TurnResult>(() => undefined))
+      harness.processUtteranceFn.mockReturnValue(new Promise<TurnEnding>(() => undefined))
       harness.render({ onQuestionAsked })
     })
 

@@ -1,4 +1,4 @@
-import { TurnResult } from '../../../engine'
+import { TurnEnding } from '../../../engine'
 import { ProviderCall } from '../../../session/transcript/models/record/provider-call'
 
 export interface RecordedToolCall {
@@ -18,7 +18,7 @@ export interface PublishedAnswer {
 export interface TurnRecord {
   calls: readonly RecordedToolCall[]
   turnSteps: number
-  result: TurnResult
+  result: TurnEnding
   // Every answer that reached the panel, in order. A refused answer_from_search publishes none.
   answers: readonly PublishedAnswer[]
 }

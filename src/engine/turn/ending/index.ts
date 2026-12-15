@@ -1,1 +1,1 @@
-export { TurnResult } from './turn-result'
+export { TurnEnding } from './turn-ending'

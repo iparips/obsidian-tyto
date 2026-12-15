@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { Attempt, Outcomes } from '../../../shared/models/outcome'
-import { TurnResult } from '../../../engine'
-import { aTurnResult } from '../../../testUtils/builders'
+import { TurnEnding } from '../../../engine'
+import { aTurnEnding } from '../../../testUtils/builders'
 import { SessionPanelHarness } from '../../../testUtils/session-panel-harness'
 
 describe('SessionPanel', () => {
@@ -117,7 +117,7 @@ describe('SessionPanel', () => {
 
     it('renders an error entry naming the step when an outcome fails', async () => {
       harness.processUtteranceFn.mockResolvedValue(
-        aTurnResult(Outcomes.failure('chat', 'model unavailable')),
+        aTurnEnding(Outcomes.failure('chat', 'model unavailable')),
       )
       harness.render()
       await userEvent.click(screen.getByRole('button', { name: 'Record' }))
@@ -258,9 +258,9 @@ describe('SessionPanel', () => {
 
   describe('when typing', () => {
     it('offers no send button while a turn is thinking', async () => {
-      let resolveTurn: (value: TurnResult) => void = () => undefined
+      let resolveTurn: (value: TurnEnding) => void = () => undefined
       harness.processUtteranceFn.mockReturnValue(
-        new Promise<TurnResult>((resolveFn) => (resolveTurn = resolveFn)),
+        new Promise<TurnEnding>((resolveFn) => (resolveTurn = resolveFn)),
       )
       harness.render()
       await userEvent.type(screen.getByRole('textbox', { name: 'Instruction' }), 'do it')
@@ -268,7 +268,7 @@ describe('SessionPanel', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Send' }))
 
       expect(screen.queryByRole('button', { name: 'Send' })).toBeNull()
-      resolveTurn(aTurnResult(Outcomes.success('ok')))
+      resolveTurn(aTurnEnding(Outcomes.success('ok')))
       await waitFor(() => expect(screen.getByText('ok')).toBeTruthy())
     })
 

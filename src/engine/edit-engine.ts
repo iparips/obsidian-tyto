@@ -4,7 +4,7 @@ import { TurnRunnerFactory } from './turn/turn-runner-factory'
 import { SessionRepository } from './session-repository'
 import { TurnProgressPublisher } from './turn-progress-publisher'
 import { UtteranceQueue } from './utterance-queue'
-import { TurnResult } from './turn/ending/turn-result'
+import { TurnEnding } from './turn/ending/turn-ending'
 import { TurnEndingKind } from '../model'
 
 export class EditEngine {
@@ -35,11 +35,11 @@ export class EditEngine {
     this.currentTurnRunner?.cancel()
   }
 
-  processUtterance(text: string): Promise<TurnResult> {
+  processUtterance(text: string): Promise<TurnEnding> {
     return this.utterances.enqueue(text)
   }
 
-  private async runTurn(text: string): Promise<TurnResult> {
+  private async runTurn(text: string): Promise<TurnEnding> {
     this.sessionRepository.startTurn(text)
     const runnerCreationOutcome = await this.currentTurnRunnerFactory.build()
 
@@ -47,7 +47,7 @@ export class EditEngine {
     // the kind the rest of the path expects.
     if (runnerCreationOutcome.hasFailed()) {
       this.sessionRepository.recordTurnEnding(TurnEndingKind.Failed)
-      return TurnResult.of(
+      return TurnEnding.of(
         TurnEndingKind.Failed,
         Outcomes.failure(runnerCreationOutcome.step, runnerCreationOutcome.message),
       )

@@ -2,7 +2,7 @@ import { ChatTurn, ToolCall } from '../model/providers/types'
 import { TFile } from 'obsidian'
 import { SessionRepository } from '../engine/session-repository'
 import { Outcome } from '../shared/models/outcome'
-import { TurnResult } from '../engine/turn/ending/turn-result'
+import { TurnEnding } from '../engine/turn/ending/turn-ending'
 import { TurnEndingKind } from '../model/history/turn-ending-kind'
 import { TurnBudget } from '../model/turn-budget'
 import { DailyNoteFormat } from '../search/daily-notes/daily-note-format'
@@ -31,11 +31,11 @@ export const aClock = (...readingsMs: number[]): (() => number) => {
 
 // The shape the panel reads off a finished turn. Replied by default, which is
 // every ending the outcome alone used to say.
-export const aTurnResult = (
+export const aTurnEnding = (
   outcome: Outcome<string>,
   kind: TurnEndingKind = TurnEndingKind.Replied,
   closingSummary: string | null = null,
-): TurnResult => TurnResult.of(kind, outcome, closingSummary)
+): TurnEnding => TurnEnding.of(kind, outcome, closingSummary)
 
 export const aSession = (path = 'note.md'): SessionRepository =>
   new SessionRepository({ path, basename: path.replace(/\.md$/, '') } as TFile)

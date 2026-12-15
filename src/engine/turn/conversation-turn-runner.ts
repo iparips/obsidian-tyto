@@ -10,7 +10,7 @@ import { TurnOutcomes } from './ending/turn-outcomes'
 import { EndedTurn, TurnStepOutcome, TurnStepOutcomes } from './ending/turn-step-outcome'
 import { TranscriptWriter } from '../transcript-writing/transcript-writer'
 import { StepCharge } from '../transcript-writing/step-charge'
-import { TurnResult } from './ending/turn-result'
+import { TurnEnding } from './ending/turn-ending'
 import { ReplyCorrection } from './ending/reply-correction'
 
 // One turn, from the utterance that opened it to the outcome it returns. Holds
@@ -33,7 +33,7 @@ export class ConversationTurnRunner {
     this.cancellationController.cancel()
   }
 
-  async run(): Promise<TurnResult> {
+  async run(): Promise<TurnEnding> {
     const spend = new TurnSpend(this.maxIterations)
     while (!spend.isExhausted()) {
       const turnStepOutcome = await this.runTurnStep(spend)
@@ -54,10 +54,10 @@ export class ConversationTurnRunner {
     )
   }
 
-  private recordEndingAndGetResult(endedTurn: EndedTurn): TurnResult {
+  private recordEndingAndGetResult(endedTurn: EndedTurn): TurnEnding {
     this.transcriptRepository.recordEnding(endedTurn.kind, this.modelService.getHistoryLength())
     this.turnEndingService.recordEnding(endedTurn.kind)
-    return TurnResult.ofEndedTurn(endedTurn)
+    return TurnEnding.ofEndedTurn(endedTurn)
   }
 
   private async runTurnStep(spend: TurnSpend): Promise<TurnStepOutcome> {

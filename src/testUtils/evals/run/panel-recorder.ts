@@ -1,4 +1,4 @@
-import { TurnProgressPublisher, TurnResult, ChoiceRequest, AnswerRequest } from '../../../engine'
+import { TurnProgressPublisher, TurnEnding, ChoiceRequest, AnswerRequest } from '../../../engine'
 import { TurnEndingKind } from '../../../model'
 import {
   PanelReducer,
@@ -59,7 +59,7 @@ export class PanelRecorder {
   }
 
   // How the panel settles a turn once processUtterance returns.
-  recordResult(result: TurnResult): void {
+  recordResult(result: TurnEnding): void {
     const outcome = result.outcome
     if (result.answered() && outcome.succeeded()) return this.dispatch({ type: 'turnAnswered' })
     if (outcome.succeeded()) return this.dispatch({ type: 'summary', text: outcome.value })

@@ -5,7 +5,7 @@ import { TranscriptRepository } from '../../../../session/transcript/transcript-
 import { AnswerRequest } from '../../../../engine/waiting/answer-request'
 import { TurnEndingKind } from '../../../../model/history/turn-ending-kind'
 import { Outcomes } from '../../../../shared/models/outcome'
-import { aTurnResult } from '../../../builders'
+import { aTurnEnding } from '../../../builders'
 
 const NOTE = 'note.md'
 
@@ -96,7 +96,7 @@ describe('PanelRecorder', () => {
       const recorder = new PanelRecorder('tidy them all', NOTE, new TranscriptRepository())
 
       recorder.recordResult(
-        aTurnResult(
+        aTurnEnding(
           Outcomes.failure('chat', 'Tyto ran out of steps for this turn after 20.'),
           TurnEndingKind.Exhausted,
           'Changed three notes.',

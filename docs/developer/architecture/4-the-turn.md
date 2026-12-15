@@ -7,7 +7,7 @@ in [2-vocabulary.md](2-vocabulary.md).
 
 ## How A Turn Ends
 
-The turn's return type is TurnResult (Engine Turn Ending): the ending kind
+The turn's return type is TurnEnding (Engine Turn Ending): the ending kind
 beside an Outcome of string, of whose three states only one carries that string.
 
 | State     | Carries                  | Panel shows                                |
