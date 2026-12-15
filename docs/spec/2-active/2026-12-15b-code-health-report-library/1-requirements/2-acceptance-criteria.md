@@ -9,7 +9,7 @@ updated: 2026-12-15
 
 - Tyto at the commit before the move, with reports/ from a bun run report kept aside for comparison
 - Tyto after the move, with dependencies installed
-- A scratch TypeScript repo outside Tyto, with git history, source under a folder not named src, tests in spec folders, ESLint and Vitest installed, and no fallow of its own. It installs a packed copy of the package, built first and made with npm pack, so nothing it imports can resolve from Tyto's node_modules through a symlink
+- A scratch TypeScript repo outside Tyto, with git history, source under a folder not named src, tests in spec folders, ESLint and Vitest installed with json and html among Vitest's coverage reporters, and no fallow of its own. It installs a packed copy of the package, built first and made with npm pack, so nothing it imports can resolve from Tyto's node_modules through a symlink
 
 ### Tyto's page is unchanged by the move
 
@@ -57,4 +57,14 @@ When  the user runs the command
 Then  the summary shows coverage as off, fallow health as ran, and the run exits 0
 And   the page and priorities.md say coverage did not run, rather than showing it as zero
 And   the Complexity category still shows fallow's findings
+```
+
+### A wrong config deletes nothing
+
+```gherkin
+Given the scratch repo after a run, with its output folder in place
+And   report.config.mjs gains an unknown setting and an outDir of its source root
+When  the user runs the command
+Then  both problems are printed and the run exits 1
+And   the output folder and the source root are as they were
 ```

@@ -19,7 +19,7 @@ The library is a command a repo runs from its root. It reads one config file, ru
 
 ### What A Repo Supplies
 
-- report.config.mjs at the repo root: the test globs (today's only setting), the source roots and globs in scope, and the output folder.
+- report.config.mjs at the repo root: the test globs (today's only setting), the source root and the globs in scope under it, and the output folder (D13).
 - Its own tool configs: .fallowrc.jsonc, a Vitest config, and an ESLint config for the report, whose path report.config.mjs names.
 - Vitest with a coverage provider, and ESLint, as its own dev dependencies. The library declares them as peer dependencies and runs the repo's install of each, since they load the repo's configs and plugins (D2).
 - A git checkout, for the churn windows and commit counts.
@@ -27,7 +27,7 @@ The library is a command a repo runs from its root. It reads one config file, ru
 ### What The Library Owns
 
 - fallow and fallow-type-aware, as its own dependencies pinned to the same version: it parses fallow's JSON, and the repo supplies only .fallowrc.jsonc (D2). The companion is needed whenever that config turns type-aware analysis on, as Tyto's does.
-- The run: the step list, where coverage writes its JSON and in what format, churn windows, timeouts, the outcome of each step, logs, summary.txt and the exit code.
+- The run: the step list, where coverage writes its JSON (D9), churn windows, timeouts, the outcome of each step, logs, summary.txt and the exit code.
 - Reading each tool's JSON, and joining it per file into the page data.
 - Categories, bands, the priority ranking and its default weights.
 - The page's script and stylesheet, and the priorities file's wording.
@@ -44,10 +44,10 @@ Today's reports/ tree, under the folder the config names: index.html, priorities
   - the reports folder in the runner, the readers and the priorities text
   - the ESLint step's config path and target folder
   - the two ESLint rules weighted at 3 in priority-ranking.mjs, which become Tyto's entries in the per-rule weights map (D6)
-  - the coverage folder and json reporter, set today in vite.config.mts: the library passes them to Vitest when it runs coverage, keeping the repo's own reporters
+  - the coverage folder, set today in vite.config.mts: the library passes it to Vitest when it runs coverage, and the repo's own reporters, which must include json, stay in its config (D9)
 - Let a repo switch steps off in report.config.mjs, one per tool command: coverage, each fallow command, ESLint. A step switched off is reported as off, not failed, and does not set the exit code (D5). Switching coverage off still runs fallow health, without coverage (D7).
 - Word priorities.md for any repo: the command that regenerates it, and nothing about particular ESLint rules, such as today's note on describe callbacks, since the repo's config decides them (D4). ESLint weights per rule come from config, each rule not listed counting at the default 10 (D6).
-- Run under Bun and Node: the page's script is bundled when the library is built, not by Bun.build at report time (D3). verify fails when the built bundle is older than the page's source.
+- Run under Bun and Node: the page's script is bundled when the library is built, not by Bun.build at report time (D3). The bundle is generated before every run and every pack, so no run reads one older than the page's source (D10).
 - Make it a self-contained package inside Tyto, importing nothing from Tyto, with a bin a repo runs and the dependencies above. Its tests keep running in bun run test. A separate repo comes later, when a second repo wants it (D1).
 - Move Tyto onto it: bun run report calls the library, and Tyto keeps test-files.mjs, report.config.mjs, its tool configs, and its ESLint rules with scripts/eslint/function-length-outside-describe.mjs (D4). Tyto keeps its own fallow too, for the gate in 2026-12-14b-fixing-report-findings sub-spec 6; the two pins may differ.
 - Rewrite docs/developer/3-code-health-report.md: what the library does moves to the library's README, and the Tyto doc keeps Tyto's settings.
