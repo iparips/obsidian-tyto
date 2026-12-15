@@ -1,6 +1,16 @@
 # Code Health Report
 
-bun run report runs coverage, fallow and a report-only lint over the repo, builds a page from their results, and writes everything under reports/, which git ignores. verify and lint do not run it. The Build workflow does, beside the build and never failing it.
+bun run report runs the code health report, scripts/code-health-report, over Tyto. Its [README](../../scripts/code-health-report/README.md) says what the report runs, what it writes and how to read the page. This page holds what is Tyto's: how it runs here, and the settings it runs with.
+
+## Table of Contents
+
+1. [Running It](#running-it)
+2. [Tyto's Settings](#tytos-settings)
+3. [Coverage](#coverage)
+4. [fallow](#fallow)
+5. [The Report's ESLint Rules](#the-reports-eslint-rules)
+6. [Reading It On GitHub](#reading-it-on-github)
+7. [What It Does Not Check](#what-it-does-not-check)
 
 ## Running It
 
@@ -8,59 +18,33 @@ bun run report runs coverage, fallow and a report-only lint over the repo, build
 bun run report
 ```
 
+- It builds the page's script, then runs the report under Bun, writing reports/, which git ignores.
 - It takes 30 to 40 seconds, half of it the unit suite under coverage.
-- It deletes reports/ first, so every file there comes from the run that just ended.
-- It prints a summary table, one row per step, and writes the same table to reports/summary.txt.
-- It exits 0 when every tool ran, findings or not. It exits 1 when a tool failed or a step was skipped because its input failed, and prints the last 20 lines of each failed step's log.
-- A step that does not return within its timeout is stopped and counts as failed: 10 minutes for coverage, 2 for the rest.
+- verify and lint do not run it. The Build workflow does, beside the build and never failing it.
+- The report's own tests run in bun run test.
+- `bun scripts/code-health-report/bin/code-health-report.mjs --doctor` checks Tyto's setup without running anything.
 
-## Where To Start
+## Tyto's Settings
 
-Open reports/index.html in a browser. It works from disk, with no server and no network. To fix things, start from reports/priorities.md instead.
+report.config.mjs sets three things; every other setting takes the package's default, which is Tyto's layout: src, its .ts and .tsx files less declarations, and reports/.
 
-- The tree on the left lists src's folders and files, each with its value in the chosen category. Sort it to put the worst first at each level.
-- The map in the middle sizes each file by lines of code and colours it by the chosen category: grey, ochre from moderate, red from high. Lay a second category over it as hatching: sparse stripes at moderate, crosshatch at high. The legend states each category's levels.
-- The panel on the right explains the selected folder or file's colour in each chosen category. A folder lists its files worst first: by band, then by the figure that set it. Each file shows those figures and its findings, worst group first. Every heading and figure that sets a colour is drawn in it. Coverage, with a link to the vitest page, and size follow.
-- Report scope picks Source files, Test files or All files, and opens on Source files. report.config.mjs names the test files, from the globs in test-files.mjs: tests folders, src/testUtils less the eval harness, and *.eval.ts entry files. A file vitest leaves out of coverage-final.json says its coverage is not in scope. Highest CRAP colours a file only where coverage measured it, since fallow scores an unmeasured file as if no test ran it.
-- A category whose tool did not run says so rather than showing zero.
+- testFiles comes from test-files.mjs, Tyto's one list of test code: tests folders, src/testUtils less the eval harness, and *.eval.ts entry files. vite.config.mts, both ESLint configs and report.config.mjs import it, and scripts/tests/test-files.test.mjs fails if one writes a test glob of its own.
+- eslintConfig is eslint.report.config.mjs, below.
+- eslintRuleWeights weighs @typescript-eslint/naming-convention and no-restricted-syntax at 3, as a rename or a one-statement rewrite.
 
-The categories are fallow's complexity, duplication, unused code, security and hotspots, ESLint's warnings, and commits per file in a churn window. The page's highest CRAP uses measured coverage; viz.html, which cannot take coverage, estimates it, so the two can disagree. Believe the page.
+## Coverage
 
-## Churn Windows
+vite.config.mts measures src less the globs in test-files.mjs and declaration files, so the eval harness is measured as source. Its reporters are json, which the report reads, html, which the page links to, plus lcov and a text summary. The report names the folder, reports/coverage. bun run test leaves coverage off.
 
-Five windows, each dated once when the run starts. fallow's hotspots and the page's commit counts both take the same date, so a window means the same history to both.
+## fallow
 
-| Window  | Starts                       |
-| ------- | ---------------------------- |
-| week    | 7 days before today          |
-| month   | 1 month before today         |
-| quarter | 3 months before today        |
-| year    | 1 year before today          |
-| all     | the date of the first commit |
+The package brings its own fallow. Tyto keeps its own too, at its own pin, for the gate the fixing-report-findings spec adds. Both read .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, leaves function length to ESLint, and turns on type-aware analysis. It still analyses tests, and ignores scripts/, which holds the package.
 
-## What Each File Holds
+## The Report's ESLint Rules
 
-```text
-reports/
-  index.html               the page to start from: every finding, by folder and file
-  priorities.md            the files to fix first, source then test, ranked, with each one's findings
-  summary.txt              the table printed at the end, with each window's date
-  logs/<step>.log          each step's stdout and stderr; report-page's holds its error's stack, if it failed
-  coverage/                coverage-final.json, lcov.info, and the HTML report at index.html
-  fallow/                  health, hotspots-<window>, dupes, dead-code, architecture: .md and .json
-                           security.json, viz.html
-  eslint/                  every warning from eslint.report.config.mjs: report.json, and report.html to browse
-```
+eslint.report.config.mjs checks the code-generation skill's limits: 120 lines a file, 20 a function, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix, other than on-prefixed props and a ref's current. Every rule is a warning.
 
-- Coverage covers src less the globs in test-files.mjs and declaration files, so the eval harness is measured as source. bun run test leaves coverage off.
-- test-files.mjs at the repo root is Tyto's one list of test code. vite.config.mts, both ESLint configs and report.config.mjs import it. scripts/tests/test-files.test.mjs fails if vite.config.mts, eslint.report.config.mjs or report.config.mjs writes a test glob of its own.
-- fallow health takes the measured coverage, so its change risk (CRAP) uses real figures. Every fallow command reads .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, leaves function length to ESLint, and turns on type-aware analysis. It still analyses tests.
-- viz.html is fallow's self-contained map of the module graph. Open it in a browser.
-- eslint.report.config.mjs checks the code-generation skill's limits: 120 lines a file, 20 a function, one level of branching, plus complexity 10 and 4 parameters. It also flags loops, more than one class a file, parameter reassignment, Result and Verdict type names, and function-valued parameters and properties without the Fn suffix, other than on-prefixed props and a ref's current. Every rule is a warning. It lints test files too, the globs in test-files.mjs, at 240 lines a file, twice the source limit. There the function-length limit skips describe callbacks, which only group tests, and holds every it, hook and helper to 20 lines; scripts/eslint/function-length-outside-describe.mjs wraps ESLint's own rule to do it.
-
-## Working From The Priorities
-
-reports/priorities.md ranks source files by what their findings cost, raised by how often each file changed in the last quarter. It lists every file with a finding, source code first and then test code, each highest score first in three sections: Priority 1 to fix first, Priority 2 next, Priority 3 when passing. Each file lists its findings worst first, with the lines to start at. A source file also lists its coverage gaps: functions no test runs, and, under 80% of lines covered, every uncovered run of lines. Work down it from the top, fix a file whole, and run bun run report again to re-rank. The weights are stated at the top of the file.
+It lints test files too, at 240 lines a file, twice the source limit. There the function-length limit skips describe callbacks, which only group tests, and holds every it, hook and helper to 20 lines. scripts/eslint/function-length-outside-describe.mjs wraps ESLint's own rule to do it.
 
 ## Reading It On GitHub
 

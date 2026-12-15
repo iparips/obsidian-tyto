@@ -30,7 +30,7 @@ Run `verify` before a commit. After a reinstall, toggle the plugin off and on in
 - [Releasing](docs/developer/2-releasing.md) - cutting a release and checking its assets
 - [Architecture](docs/developer/architecture/1-overview.md) - the packages, the rules across them, and how a turn runs
 - [Evals](docs/developer/evals/1-index.md) - running the suite against the real model, writing a case, and investigating a failure
-- [Code health report](docs/developer/3-code-health-report.md) - running bun run report, what each output holds, and the health page
+- [Code health report](docs/developer/3-code-health-report.md) - running bun run report, Tyto's report settings, and where the report's own README is
 - [Manual testing](docs/developer/manual-testing/1-index.md) - scenarios to run by hand, and debugging on a phone
 - [Specs](docs/spec) - every feature's requirements and design, in 1-upcoming, 2-active and 3-archived
 

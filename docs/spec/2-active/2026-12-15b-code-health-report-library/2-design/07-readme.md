@@ -7,6 +7,8 @@ updated: 2026-12-15
 
 scripts/code-health-report/README.md, in full. It takes what docs/developer/3-code-health-report.md says about the report itself; [08-tyto-doc.md](08-tyto-doc.md) keeps what is Tyto's.
 
+The built file adds a table of contents, since it has more than six sections.
+
 ````markdown
 # Code Health Report
 

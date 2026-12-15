@@ -7,6 +7,8 @@ updated: 2026-12-15
 
 docs/developer/3-code-health-report.md, replaced in full. What the report does moves to the package README ([07-readme.md](07-readme.md)); this keeps how Tyto runs it and Tyto's settings. CONTRIBUTING.md:33's description becomes: `running bun run report, Tyto's report settings, and where the report's own README is`.
 
+The built file adds a table of contents, since it has more than six sections. The built page also links the README.
+
 ````markdown
 # Code Health Report
 
