@@ -64,9 +64,9 @@ describe('StepOutcomes', () => {
     })
   })
 
-  describe('ofSwitchedOff', () => {
+  describe('switchedOff', () => {
     it('is off, not ran, not fatal, noting report.config.mjs', () => {
-      expect(StepOutcomes.ofSwitchedOff()).toEqual({
+      expect(StepOutcomes.switchedOff()).toEqual({
         outcome: 'off',
         ran: false,
         fatal: false,
@@ -75,9 +75,9 @@ describe('StepOutcomes', () => {
     })
   })
 
-  describe('ofToolNotFound', () => {
+  describe('toolNotFound', () => {
     it("is failed and fatal, naming the step's missing dependency and the root", () => {
-      expect(StepOutcomes.ofToolNotFound({ missing: 'eslint' }, '/repo')).toEqual({
+      expect(StepOutcomes.toolNotFound({ missing: 'eslint' }, '/repo')).toEqual({
         outcome: 'failed',
         ran: false,
         fatal: true,

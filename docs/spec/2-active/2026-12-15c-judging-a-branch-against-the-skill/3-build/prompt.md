@@ -21,7 +21,7 @@ Read up front: index.md, 2-design/02-design.md, 2-design/11-tasks.md, 2-design/0
 Follow CLAUDE.md, the code-generation and code-unit-tests skills, and docs/developer/architecture/1-overview.md.
 
 Verify before trusting:
-- The library as built against the 2026-12-15b design files 11-tasks.md cites: the bin's argument check, runInProcess, StepOutcomes.ofSwitchedOff, ReportDoctor.examine and ScopeFiles.list. Where the build differs from its design, follow the code and fix this spec.
+- The library as built against the 2026-12-15b design files 11-tasks.md cites: the bin's argument check, runInProcess, StepOutcomes.switchedOff, ReportDoctor.examine and ScopeFiles.list. Where the build differs from its design, follow the code and fix this spec.
 - claude --help on the installed version still lists --safe-mode, --setting-sources, --strict-mcp-config, --tools and --json-schema, and claude -p still accepts --system-prompt-file. Run the invocation in 04-judge.md once from an empty folder.
 - npm's @anthropic-ai/claude-code still publishes the version 07-ci-and-config.md pins.
 

@@ -9,11 +9,11 @@ updated: 2026-12-15
 
 Three rows join the library's settings table in 04-config.md, and one switch joins the step switches, with claude as its tool.
 
-| Setting           | Type               | Default           | Read by                               |
-| ----------------- | ------------------ | ----------------- | ------------------------------------- |
-| judgeModel        | non-empty string   | 'claude-opus-5-5' | each claude call's --model            |
-| judgeMaxFiles     | integer, 1 or more | 30                | the cap                               |
-| judgeSkipRules    | array of strings   | []                | the system prompt's Checked elsewhere |
+| Setting        | Type               | Default           | Read by                               |
+| -------------- | ------------------ | ----------------- | ------------------------------------- |
+| judgeModel     | non-empty string   | 'claude-opus-5-5' | each claude call's --model            |
+| judgeMaxFiles  | integer, 1 or more | 30                | the cap                               |
+| judgeSkipRules | array of strings   | []                | the system prompt's Checked elsewhere |
 
 | Switch | Steps it covers |
 | ------ | --------------- |
@@ -36,11 +36,11 @@ The library's doctor makes one check per step switch, failing when the switch's 
 | ------ | --------------------------------------------------- | --------------------------------------------------------------------------------- |
 | rubric | CODE_HEALTH_RUBRIC_DIR names a folder with SKILL.md | off when the judge is off; fail: set CODE_HEALTH_RUBRIC_DIR to the skill's folder |
 
-A fail costs the judge step, not the run. The bin builds the judge step with `missing: tools.claude ? null : 'claude'`, so runStep records StepOutcomes.ofToolNotFound (Report) for it as for any tool. A missing rubric has no such route: BranchJudge throws naming the variable. --doctor's Tools section lists claude with its version and path; its Environment section, the rubric folder.
+A fail costs the judge step, not the run. The bin builds the judge step with `missing: tools.claude ? null : 'claude'`, so runStep records StepOutcomes.toolNotFound (Report) for it as for any tool. A missing rubric has no such route: BranchJudge throws naming the variable. --doctor's Tools section lists claude with its version and path; its Environment section, the rubric folder.
 
 ## The Judge Step's Off Note
 
-The step shape gains `disabledReason`, and runStep records `StepOutcomes.ofSwitchedOff(step.disabledReason)`, so a step without one keeps the config note. The bin's judge step:
+The step shape gains `disabledReason`, and runStep records `StepOutcomes.switchedOff(step.disabledReason)`, so a step without one keeps the config note. The bin's judge step:
 
 ```javascript
 { name: 'judge', tool: 'claude', disabledCondition: !baseRevision || !settings.steps.judge,

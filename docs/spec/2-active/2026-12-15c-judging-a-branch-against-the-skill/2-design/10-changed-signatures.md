@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS // gains judgeModel: 'claude-opus-5-5', judgeMaxFi
 
 // runner/step-outcomes.mjs
 class StepOutcomes {
-  static ofSwitchedOff(note = 'switched off in report.config.mjs') {} // the note becomes a parameter
+  static switchedOff(reason = 'switched off in report.config.mjs') {} // gains reason, which becomes the outcome's note
 }
 
 // runner/tool-paths.mjs
@@ -36,7 +36,7 @@ class ReportDoctor {
 }
 ```
 
-A step is a plain object, built by ReportSteps (Report) and the bin, so it has no class. Its shape gains disabledReason?, which the bin's runStep function passes to StepOutcomes.ofSwitchedOff (Report). The judge step is the only one to set it, per [06-compliance.md](06-compliance.md).
+A step is a plain object, built by ReportSteps (Report) and the bin, so it has no class. Its shape gains disabledReason?, which the bin's runStep function passes to StepOutcomes.switchedOff (Report). The judge step is the only one to set it, per [06-compliance.md](06-compliance.md).
 
 ## Report Page
 

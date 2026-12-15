@@ -98,7 +98,7 @@ The library design (2026-12-15b, 2-design files as they stand in the working tre
 
 - The bin rejects every argument but --doctor. RunArguments (Report, new) takes over the parsing, and the rejection line names both arguments.
 - runInProcess writes an in-process step's log itself, empty on success. It now creates the log, passes its path to the step, and appends the stack on failure, so the judge's log survives.
-- StepOutcomes.ofSwitchedOff (Report) always notes the config, and a step has no field for another note. A step gains disabledReason, which runStep passes on, so the judge can say it runs only with --base.
+- StepOutcomes.switchedOff (Report) always notes the config, and a step has no field for another note. A step gains disabledReason, which runStep passes on, so the judge can say it runs only with --base.
 - ToolPaths (Report) resolves packages only, and ReportDoctor.examine (Report) knows nothing of the arguments. ToolPaths finds claude on the PATH, and examine takes the base revision, so the judge switch's check is off without one.
 - DetailsPane (Report) explains a notInScope cell only as a test file. It shows the cell's note when there is one, for a file the judge did not reach.
 

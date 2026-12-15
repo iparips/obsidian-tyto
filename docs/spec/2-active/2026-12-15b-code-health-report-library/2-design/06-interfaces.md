@@ -75,8 +75,8 @@ classify moves here from the bin, with FINDINGS_TOOLS, and gains the output chec
 ```javascript
 export class StepOutcomes {
   static classify(step, exit) {} // { outcome, ran?, fatal?, code, note? }, as today
-  static ofSwitchedOff() {} // { outcome: 'off', ran: false, fatal: false, note }
-  static ofToolNotFound(step, root) {} // { outcome: 'failed', fatal: true, note naming step.missing and root }
+  static switchedOff() {} // { outcome: 'off', ran: false, fatal: false, note }
+  static toolNotFound(step, root) {} // { outcome: 'failed', fatal: true, note naming step.missing and root }
 }
 ```
 

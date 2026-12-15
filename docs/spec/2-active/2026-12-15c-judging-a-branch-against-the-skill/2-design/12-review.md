@@ -13,11 +13,11 @@ updated: 2026-12-15
 
 The library's doctor makes one check per step switch and fails when the switch's tool is null (library unit-tests/7-doctor.md:51-52). The judge had no tool, and the design added a separate claude row beside it.
 
-Fixed: ToolPaths finds claude on the PATH, the switch map gives judge the tool claude, examine treats the switch as off without a base revision, and the judge step's missing field routes a missing claude through ofToolNotFound. Only the rubric row is new.
+Fixed: ToolPaths finds claude on the PATH, the switch map gives judge the tool claude, examine treats the switch as off without a base revision, and the judge step's missing field routes a missing claude through toolNotFound. Only the rubric row is new.
 
-### Des-2: The judge's off note had no route to ofSwitchedOff [fixed]
+### Des-2: The judge's off note had no route to switchedOff [fixed]
 
-runStep calls ofSwitchedOff() with no argument, and the step shape had no field for a note. No commit named the bin passing the base revision to examine.
+runStep calls switchedOff() with no argument, and the step shape had no field for a note. No commit named the bin passing the base revision to examine.
 
 Fixed: the step shape gains disabledReason, which runStep passes on; 06-compliance.md gives the judge step's literal, and commit 3 names both bin changes.
 

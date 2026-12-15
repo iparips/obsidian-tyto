@@ -24,7 +24,7 @@ steps: { judge: false }
 
 applyDefaults' existing case gains the three defaults and the judge switch.
 
-## StepOutcomes.ofSwitchedOff
+## StepOutcomes.switchedOff
 
 ```text
 outcome off, ran false, fatal false, note as given or the config note
