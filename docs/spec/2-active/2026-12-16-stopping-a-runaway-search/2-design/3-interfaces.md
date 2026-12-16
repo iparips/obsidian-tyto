@@ -9,7 +9,7 @@ The new files sit in src/search/pattern-scan/ (Search, new), beside grep/ and da
 
 ## New Files, In Build Order
 
-src/search/pattern-scan/scan-messages.ts - declarations only: the wire format both sides of the worker share, as interfaces since a class instance does not survive the structured clone, and the port PatternScan talks through:
+src/search/pattern-scan/scan-messages.ts - declarations only: the wire format both sides of the worker share, as interfaces since a class instance does not survive the structured clone, and the port PatternScan (Search, new) talks through:
 
 ```typescript
 export interface MatchSpan {
@@ -24,18 +24,19 @@ export interface ScanRequest {
   readonly texts: readonly string[]
 }
 
-// One per text, sent as soon as that text is scanned, so each reply also re-arms the time limit.
-export interface ScanReply {
-  readonly position: number
-  readonly spans: readonly MatchSpan[]
-}
+// Started arrives once the worker holds the texts and has compiled the pattern, so start-up
+// and the copy are never timed. Scanned arrives per text, and each re-arms the time limit.
+export type ScanReply =
+  | { readonly kind: 'started' }
+  | { readonly kind: 'scanned'; readonly position: number; readonly spans: readonly MatchSpan[] }
 
 // The worker's side: its global self in Obsidian, a worker_threads shim in tests.
+// A listener method rather than an onmessage property, which lint forbids assigning.
 export interface WorkerScope {
-  onmessage: ((event: { data: ScanRequest }) => void) | null
+  addEventListener(type: 'message', onMessage: (event: { data: ScanRequest }) => void): void
   postMessage(reply: ScanReply): void
 }
-// The page's side: BlobWorker in Obsidian, and the doubles of 5-unit-tests.md in tests.
+// The page's side: BlobWorker in Obsidian, and the doubles of unit-tests/1-index.md in tests.
 export interface WorkerPort {
   listen(onReplyFn: (reply: ScanReply) => void, onFailureFn: () => void): void
   post(request: ScanRequest): void
@@ -54,7 +55,7 @@ export const matchInWorker = (scope: WorkerScope): void => {}
 export const MATCH_IN_WORKER_SOURCE = `(${matchInWorker.toString()})(self)`
 ```
 
-The body sets scope.onmessage to compile the request's pattern with flags gi, run matchAll over each text in order, and post one ScanReply per text.
+The body adds a message listener to scope that compiles the request's pattern with flags gi, posts started, then runs matchAll over each text in order and posts one scanned reply per text.
 
 src/search/pattern-scan/blob-worker.ts - the production port, since the plugin ships as one main.js with no worker file beside it:
 
@@ -66,7 +67,7 @@ export class BlobWorker implements WorkerPort {
 }
 ```
 
-BlobWorker.terminate also revokes the object URL. Revoking it any sooner races the Worker's fetch of its script.
+BlobWorker.terminate (Search, new) also revokes the object URL. Revoking it any sooner races the Worker's fetch of its script.
 
 src/search/pattern-scan/pattern-scan.ts - one run of a pattern over a list of texts, holding the port, the timer and the replies so far:
 
@@ -78,7 +79,7 @@ export class PatternScan {
 }
 ```
 
-The refusals of [2-design.md](2-design.md) § What The Model Is Told are its private statics.
+The refusals of [4-changed-members.md](4-changed-members.md) § What The Model Is Told are its private statics.
 
 src/search/pattern-scan/pattern-scanner.ts - the factory, holding what outlives a scan:
 
@@ -92,4 +93,4 @@ export class PatternScanner {
 }
 ```
 
-src/search/index.ts gains `export { BlobWorker, PatternScanner } from './pattern-scan'`, through a pattern-scan/index.ts exporting both.
+src/search/pattern-scan/index.ts exports BlobWorker and PatternScanner (Search, new), and src/search/index.ts re-exports both for the wiring.

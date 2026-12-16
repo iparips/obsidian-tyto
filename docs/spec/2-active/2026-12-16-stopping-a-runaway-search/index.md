@@ -12,7 +12,7 @@ Active.
 | Stage        | Reviewed | Findings |
 | ------------ | -------- | -------- |
 | Requirements | 2026-12-16 | 6: 6 fixed |
-| Design       | no       |          |
+| Design       | 2026-12-16 | 8: 7 fixed, 1 parked (D4) |
 | Build        | no       |          |
 
 Stops a grep_notes pattern, and the tag search that reuses it, from holding Obsidian's UI thread for seconds or minutes on a catastrophically backtracking match. From [issue #12](https://github.com/iparips/obsidian-tyto/issues/12).
@@ -30,6 +30,7 @@ Stops a grep_notes pattern, and the tag search that reuses it, from holding Obsi
 - [2-design/2-design.md](2-design/2-design.md) - goal, behaviour change, the sequence, and what the model is told
 - [2-design/3-interfaces.md](2-design/3-interfaces.md) - the new pattern-scan types
 - [2-design/4-changed-members.md](2-design/4-changed-members.md) - the existing members that change, and every construction site
-- [2-design/5-unit-tests.md](2-design/5-unit-tests.md) - the test doubles and the unit-test plan
-- [2-design/6-tasks.md](2-design/6-tasks.md) - the build order
-- [2-design/7-decisions.md](2-design/7-decisions.md) - no open decisions; the assumptions the design rests on
+- [2-design/unit-tests/1-index.md](2-design/unit-tests/1-index.md) - the test doubles and the unit-test plan, per method
+- [2-design/5-tasks.md](2-design/5-tasks.md) - the build order
+- [2-design/6-decisions.md](2-design/6-decisions.md) - D4, open and blocking: a lint exemption for the thread test double; and the assumptions the design rests on
+- [2-design/7-review.md](2-design/7-review.md) - the design review: seven findings fixed, one parked as D4
