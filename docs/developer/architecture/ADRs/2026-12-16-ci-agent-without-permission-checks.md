@@ -20,6 +20,8 @@ Locally, a person approves each command the agent wants to run. In CI no one is 
 
 Run the agent with `--permission-mode bypassPermissions`, so it can do in CI what it can do on a laptop: run any script, install packages, use git and gh.
 
+Also set the action's `restrict_untrusted_prs` to false. The action treats a pull request whose author lacks write access as untrusted, and every bot counts as one, so a run resumed on the agent's own pull request got a deny list covering bun, node, npm and every shell. Deny rules hold even with checks off, so bypassPermissions alone left the gate blocked.
+
 The run is bounded by what surrounds it rather than by per-command checks:
 
 - Only the lead starts or resumes a run: the job checks the actor is the repo owner, and the action checks write access.
@@ -27,6 +29,7 @@ The run is bounded by what surrounds it rather than by per-command checks:
 - A ruleset, Protect main, blocks direct updates, deletion and force-pushes to main for everyone but repository admins. The agent works on its own branch and cannot reach main.
 - The Mistral key lives in the CI environment, which this job does not declare. The evals stay with the Evals workflow, which a separate job dispatches at most once per build.
 - Deny rules still hold with checks off: `bun run evals`, `gh workflow` and `gh pr merge` stay blocked.
+- A resumed run only starts on a pull request `claude[bot]` opened, so turning off the untrusted pull request rule never applies it to someone else's code.
 
 ## Options Considered
 

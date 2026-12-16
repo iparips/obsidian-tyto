@@ -76,6 +76,10 @@ jobs:
           # Anyone can comment on a public repo: only the lead's comments and the
           # agent's own reach its prompt.
           include_comments_by_actor: ${{ github.repository_owner }},claude[bot]
+          # The agent's own pull requests count as untrusted, since bots lack write
+          # access, and that denies bun, node and every shell on a resumed run. Only
+          # the lead resumes a run, and only on a pull request the agent opened.
+          restrict_untrusted_prs: false
           prompt: |
             You are the CI agent of CLAUDE.md § Branching § In CI. Follow that section and CLAUDE.md § Evals. Your lead is @${{ github.repository_owner }}.
 
