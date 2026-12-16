@@ -7,7 +7,7 @@ updated: 2026-12-16
 
 ## Design Review
 
-2026-12-16. The reviewer said not ready. Seven findings are fixed and one is parked as D4, so the stage waits on Ilya.
+2026-12-16. The reviewer said not ready. Seven findings are fixed and one was parked as D4, which fell away when D1 moved to re2js.
 
 ### Des-1: The worker scope's onmessage property fails lint [fixed]
 
@@ -52,3 +52,47 @@ Fixed: the scan lands in one commit with its callers, and task 2 names both inde
 ### Des-8: Text-generation breaches [fixed]
 
 Fixed: code mentions carry their system and new marker. What the model is told moved into 4-changed-members.md, which leaves 2-design.md under six sections, so it needs no table of contents. Prettier in verify pads the tables.
+
+## Design Review (round 2)
+
+2026-12-16, of the design rewritten for re2js. The reviewer said not ready; with the fixes below the stage is ready. No JavaScript runtime was allowed, so the reviewer checked the re2js API against its 2.11.0 types and built source.
+
+### Des-9: A timing test that regresses could hang the suite [fixed]
+
+A RegExp match is synchronous, so vitest's testTimeout, 10 seconds in vite.config.mts:15, cannot interrupt it. `(\w+\s?)+$` on a line past 1,000 characters would run for hours under RegExp.
+
+Fixed: 4-unit-tests.md explains the mechanism, sizes each input so RegExp takes seconds, and has the builder run each timing test red against today's code first.
+
+### Des-10: Three changed methods had no heading in the test plan [fixed]
+
+NoteGrep.searched, NoteGrep.scan and TagReader.isTagMatchedBy (Search) change their parameter type.
+
+Fixed: each has a heading saying the callers' cases run through it.
+
+### Des-11: The compile outline missed two catch branches [fixed]
+
+The design caught any RE2JSException and branched on a null getPattern, and neither had a case.
+
+Fixed: SearchPattern.compile catches RE2JSSyntaxException alone and puts its whole message in the text, so neither branch exists. The plan says why no case covers an error that propagates.
+
+### Des-12: The UTF-16 offset assumption was checkable [fixed]
+
+Fixed: the assumption records the reviewer's read of the built source, and why it cannot run here.
+
+### Des-13: Code mentions lacked their system, and two table cells used backticks [fixed]
+
+Fixed: every mention the reviewer listed carries its system, each run of same-system names takes one suffix at its end, the NoteGrep stub types every parameter, and the table cells are plain.
+
+### Des-14: The index and the decisions intro disagreed with D4 [fixed]
+
+Fixed: both say D4 fell away with the worker.
+
+### Des-15: The description missed nested repeats that multiply past 1000 [fixed]
+
+re2js refuses `(x{50}){50}` (build/index.cjs:5037).
+
+Fixed: the description and the refusal text name it, and both name escaped letters such as `\e`, which the requirements review found.
+
+### Des-16: The reviews predated the rewrite [fixed]
+
+Fixed: both stages have a second round on record.

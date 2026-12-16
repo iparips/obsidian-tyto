@@ -7,27 +7,27 @@ updated: 2026-12-16
 
 ## Goal
 
-grep_notes and its tag lines run the model's pattern in a Web Worker, and a note the pattern spends over 1 second on stops the search with a refusal that says why. Obsidian's UI thread never runs the pattern over a note or a tag again, so no pattern can freeze it.
+grep_notes and its tag lines compile the model's pattern with re2js in place of RegExp, so every match runs in time linear in the note's length and no pattern can freeze Obsidian. A pattern RE2 cannot run is refused with its reason, and grep_notes's description says which syntax works.
 
-- [3-interfaces.md](3-interfaces.md) - every type the change adds
-- [4-changed-members.md](4-changed-members.md) - the existing members it changes, every construction site, and what the model is told
-- [unit-tests/1-index.md](unit-tests/1-index.md) - the unit-test plan, per method
-- [5-tasks.md](5-tasks.md) - the build order, commit by commit
-- [6-decisions.md](6-decisions.md) - D4, open and blocking: a lint exemption for the thread test double; and the assumptions the design rests on
+- [3-changed-members.md](3-changed-members.md) - the new class, the existing members that change, and what the model is told
+- [4-unit-tests.md](4-unit-tests.md) - the unit-test plan, per method
+- [5-tasks.md](5-tasks.md) - the build order
+- [6-decisions.md](6-decisions.md) - no open decisions; the assumptions the design rests on
 
 ## Behaviour Change
 
-| Concern                          | Today                                                   | New                                                                                           |
-| -------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Where the pattern runs           | content.matchAll on the UI thread, note by note         | One worker per grep call, over every admitted note's text, then one over the tag names         |
-| A pattern stalling on one note   | Obsidian frozen until the match ends                    | The worker is terminated 1 second after the last note finished, and the call is refused. Start-up is not timed |
-| A pattern stalling on a tag name | Obsidian frozen until the match ends                    | The same limit per tag name, and the whole call refused with no paths recorded                 |
-| Refusal text                     | Only for an invalid pattern                             | Also for a stopped pattern, naming the limit, the shapes that stall and what to write instead |
-| grep_notes's pattern description | Says plain text works                                   | Also states the limit, the shapes to avoid and what to write instead                          |
-| TagReader.findTagsMatching (Search) | Returns TagListing, synchronously                       | Returns Promise of Attempt of TagListing                                                      |
-| Paths recorded as found          | Before the tag search                                   | After it, so a refused call records no path the model was never shown                         |
-| Results of an ordinary pattern   | Hits, counts, excerpts, order, tag lines                | Unchanged                                                                                     |
-| Logging                          | None in search                                          | None: the refusal is the record, in the transcript                                            |
+| Concern                                         | Today                                                 | New                                                                                |
+| ----------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Engine matching a note and a tag name           | RegExp, backtracking                                  | re2js, linear in the text's length                                                 |
+| The dentist pattern on a 3,000-char line        | Tens of seconds on the UI thread                      | Milliseconds                                                                       |
+| Pattern that is not JavaScript syntax           | Refused: "roofing( is not a valid regular expression" | Unchanged                                                                          |
+| Backreference, lookaround, repeat over 1000, \e | Runs, with backtracking                               | Refused, naming the reason; the tag lines list no tags, as for an invalid pattern  |
+| Dot and \s                                      | JavaScript's meaning                                  | Unchanged: the pattern is translated from JavaScript syntax before RE2 compiles it |
+| Results of an ordinary pattern                  | Hits, counts, excerpts, order, tag lines              | Unchanged, but for Unicode case folding and an emoji read as one character         |
+| grep_notes's pattern description                | Says plain text works                                 | Also lists what is supported and what is refused                                   |
+| Where the match runs                            | UI thread                                             | UI thread: a linear match needs no worker and no time limit                        |
+| Logging                                         | None in search                                        | None: the refusal is the record, in the transcript                                 |
+| main.js                                         | No regex library                                      | Bundles re2js, MIT, with no dependencies of its own                                |
 
 ## Behaviour Sequence
 
@@ -37,49 +37,40 @@ sequenceDiagram
     participant Tools as SearchToolsService [Engine]
     participant Grep as NoteGrep [Search]
     participant Tags as TagReader [Search]
-    participant Scanner as PatternScanner [Search, new]
-    participant Scan as PatternScan [Search, new]
-    participant Worker as matchInWorker [Search, new]
+    participant Pattern as SearchPattern [Search, new]
 
     Model->>Tools: grep
     alt "Today"
         Tools->>Grep: find
-        Note over Grep: matchAll per note on the UI thread
+        Note over Grep: new RegExp, then matchAll per note, backtracking
         Grep-->>Tools: Attempt of GrepHits
         Tools->>Tags: findTagsMatching
-        Note over Tags: test per tag name on the UI thread
+        Note over Tags: new RegExp, then test per tag name
         Tags-->>Tools: TagListing
     else "Proposed"
         Tools->>Grep: find
-        Note over Grep: invalid pattern refused here, as today
         rect rgba(46, 160, 67, 0.35)
-        Grep->>Scanner: scan
-        Scanner->>Scan: run
-        Scan->>Worker: post ScanRequest
-        Worker-->>Scan: started
-        Note over Scan: start-up and the copy are never timed
-        loop "each note text"
-            Worker-->>Scan: scanned
-            Note over Scan: started and each scanned re-arm the 1 second timer
+        Grep->>Pattern: compile
         end
-        end
-        alt "Every note scanned"
-            Scan-->>Grep: Success of SpansByText
-            Grep-->>Tools: Success of GrepHits
+        alt "Not JavaScript syntax, or RE2 refuses it"
             rect rgba(46, 160, 67, 0.35)
-            Tools->>Tags: findTagsMatching
-            Tags->>Scanner: scan
-            Scanner-->>Tags: Attempt of SpansByText
-            Tags-->>Tools: Attempt of TagListing
-            end
-            Note over Tools: a failed tag scan is refused as the grep is
-        else "Timer fires or the worker errors"
-            rect rgba(46, 160, 67, 0.35)
-            Scan->>Worker: terminate
-            Scan-->>Grep: Failure naming the limit
+            Pattern-->>Grep: Failure naming the reason
             end
             Grep-->>Tools: Failure
             Tools-->>Model: Refusal
+        else "Compiled"
+            rect rgba(46, 160, 67, 0.35)
+            Pattern-->>Grep: Success of RE2JS
+            end
+            Note over Grep: RE2JS.matchAll per note, linear
+            Grep-->>Tools: Success of GrepHits
+            Tools->>Tags: findTagsMatching
+            rect rgba(46, 160, 67, 0.35)
+            Tags->>Pattern: compile
+            Pattern-->>Tags: Success of RE2JS
+            end
+            Note over Tags: RE2JS.test per tag name, linear
+            Tags-->>Tools: TagListing
         end
     end
 ```
@@ -88,14 +79,16 @@ Green: calls the change adds.
 
 ## Out Of Scope
 
-- A shape check before the worker starts (D1's option 4), so a stalling pattern costs the model a second before it hears why.
-- Reusing one worker across calls. A worker per call is created in milliseconds and needs no cleanup when the plugin unloads.
+- re2js's lookbehind flag. It runs lookbehinds in linear time, but slower, and the model rarely needs one. Refusing every lookaround keeps the tool description to one rule.
+- Every other RegExp in src: each is the plugin's own fixed pattern, never the model's.
+- SearchToolsService.grep (Engine). It already turns a failed grep into a Refusal and takes the tag listing as it is.
 
 ## References
 
 - [../1-requirements/1-requirements.md](../1-requirements/1-requirements.md), and D1 to D3 in [../1-requirements/3-decisions.md](../1-requirements/3-decisions.md)
-- src/search/grep/note-grep.ts:38 NoteGrep.find (Search), :68 NoteGrep.searched, :99 NoteGrep.scan; src/search/grep/note-excerpt.ts:13 NoteExcerpt.countMatchesOutside, :24 NoteExcerpt.isInside
-- src/search/tag-reader.ts:33 TagReader.findTagsMatching (Search), :41 TagReader.isTagMatchedBy
-- src/engine/tools/search-tools-service.ts:47 SearchToolsService.grep (Engine), :56 its SearchToolsService.recordFoundPaths call, :60 its TagReader.findTagsMatching call
-- src/engine/tools/schemas/search-tool-schemas.ts:33 the pattern's description
-- src/wiring/harness-tools-factory.ts:62 HarnessToolsFactory.buildSearchTools (Wiring)
+- src/search/grep/note-grep.ts:38 NoteGrep.find, :51 NoteGrep.compiled, :59 NoteGrep.invalid, :68 NoteGrep.searched and :99 NoteGrep.scan (Search)
+- src/search/tag-reader.ts:33 TagReader.findTagsMatching, :41 TagReader.isTagMatchedBy and :47 TagReader.compiled (Search)
+- src/engine/tools/search-tools-service.ts:47 SearchToolsService.grep (Engine), and :55 its Refusal of a failed grep
+- src/engine/tools/schemas/search-tool-schemas.ts:33 grep_notes's pattern description
+- src/shared/models/outcome.ts:67 Attempt and :69 Outcomes (Shared)
+- re2js 2.11.0 README, "Translating Regular Expressions": what RE2JS.translateRegExp changes, and what RE2JS.compile (re2js) rejects

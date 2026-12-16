@@ -38,3 +38,49 @@ Fixed: each is split into two checks, one behaviour each.
 ### Req-6: Code mentions lacked their system, and a table cell held backticks [fixed]
 
 Fixed: References name each class with its system, and the D1 table cell is plain text.
+
+## Requirements Review (round 2)
+
+2026-12-16, after D1 changed to re2js and the requirements were rewritten. The reviewer said not ready; with the fixes below the stage is ready. The reviewer could not run node or bun here, so it read re2js 2.11.0's built source instead.
+
+### Req-7: The list of what RE2 refuses was incomplete [fixed]
+
+re2js also refuses repeat counts over 1000 (build/index.cjs:4721, :5037) and a letter escape such as `\e` (:4829). Its messages say "invalid escape sequence", never "backreference".
+
+Fixed: In Scope lists all four shapes, and says the plugin supplies the wording the model reads.
+
+### Req-8: The speed assumption leaned on a prefilter every grep skips [fixed]
+
+re2js skips its literal prefilter for a case-folded pattern (build/index.cjs:3575), and every grep is case-insensitive.
+
+Fixed: the assumption now rests on the lazy DFA, and the hand-run ordinary search on a phone is its check.
+
+### Req-9: "No pattern can hang" overstated a per-match guarantee [fixed]
+
+matchAll runs one linear search per match, so a pattern that scans ahead before a short match can cost time quadratic in the note's length.
+
+Fixed: In Scope claims linear time per search, and a new assumption names the quadratic shape and its follow-up.
+
+### Req-10: Ordinary results do change in two edge cases [fixed]
+
+RE2 folds case by Unicode's rules and matches whole code points, so `s` matches "ſ" and `.` takes an emoji whole.
+
+Fixed: In Scope names both.
+
+### Req-11: Code mentions lacked their system, and a paragraph backticked two kinds of thing [fixed]
+
+Fixed: RegExp (JavaScript) and Refusal (Engine) carry their systems, and D1's body names the RegExp in plain words.
+
+### Req-12: Out Of Scope listed readings nobody proposed [fixed]
+
+The path globs and the plugin's own RegExps were never proposed as in scope.
+
+Fixed: Out Of Scope keeps only the eval case D3 declined.
+
+### Req-13: A defect with no Steps To Replicate [fixed]
+
+Fixed: the section is added, from the long-line case in D1.
+
+### Req-14: The Motivation timings could not be re-run [rejected]
+
+They were measured in Node in the first run on this branch. A reviewer without node cannot repeat them, which leaves them unverified, not wrong.
