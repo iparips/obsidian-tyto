@@ -15,6 +15,7 @@ import {
 import { fileURLToPath } from 'node:url'
 import { BranchJudge } from '../judge/branch-judge.mjs'
 import { ClaudeCaller } from '../judge/claude-caller.mjs'
+import { JudgeLogin } from '../judge/judge-login.mjs'
 import { ReportPageWriter } from '../report-page/report-page-writer.mjs'
 import { ScopeFiles } from '../report-page/scope-files.mjs'
 import { ChangeSet } from '../runner/change-set.mjs'
@@ -176,7 +177,12 @@ function buildSteps() {
 function buildJudgeStep() {
   const judge = new BranchJudge(
     (options) =>
-      new ClaudeCaller({ ...options, model: settings.judgeModel, command: tools.claude }),
+      new ClaudeCaller({
+        ...options,
+        model: settings.judgeModel,
+        command: tools.claude,
+        env: JudgeLogin.buildEnv(process.env),
+      }),
   )
   return {
     name: 'judge',

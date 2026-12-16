@@ -49,7 +49,7 @@ It lints test files too, at 240 lines a file, twice the source limit. There the 
 
 ## Reading It On GitHub
 
-Every push to main runs the whole-repo report in the Build workflow's report job. A pull request runs it against origin/main, judge included, signed in from the CLAUDE_CODE_OAUTH_TOKEN secret. That token comes from claude setup-token and lasts about a year: a 401 in logs/judge.log means it is time to make a new one.
+Every push to main runs the whole-repo report in the Build workflow's report job. A pull request runs it against origin/main, judge included, signed in from the CLAUDE_CODE_OAUTH_TOKEN secret. That token comes from claude setup-token and lasts about a year: a 401 in logs/judge.log means it is time to make a new one. The Build issue agent runs the judge too, signed in from the same secret passed as JUDGE_CLAUDE_OAUTH_TOKEN.
 
 - The run's summary page shows priorities.md, so the ranking reads without a download.
 - The code-health-report artefact holds the whole reports/ folder for 30 days. Download it, unzip it, and open index.html from disk.

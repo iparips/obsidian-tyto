@@ -131,6 +131,7 @@ With --base, the judge step sends each changed file whole, with its diff, to cla
 - The page and priorities.md name the model that answered and a hash of the rubric. Compare two runs only when both match.
 - If two runs on the same commit disagree, compare each file's context tokens in their logs/judge.log. Beyond about 150 apart, one run loaded context the other did not.
 - In CI, set CLAUDE_CODE_OAUTH_TOKEN from claude setup-token, or ANTHROPIC_API_KEY, never both.
+- Where an agent runs the report, as in the Build issue workflow, set JUDGE_CLAUDE_OAUTH_TOKEN instead: the agent's shell never sees CLAUDE_CODE_OAUTH_TOKEN, and the judge hands this one to claude under that name.
 
 ## Building It
 

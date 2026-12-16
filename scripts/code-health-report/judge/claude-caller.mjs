@@ -19,11 +19,12 @@ const ISOLATION_FLAGS = [
 // One isolated claude -p per file, run from an empty folder. The seam the tests fake: only ask spawns.
 export class ClaudeCaller {
   // command is the claude ToolPaths resolved, so the call runs the one the setup check judged.
-  constructor({ model, systemPromptFile, schema, workDir, command }) {
+  constructor({ model, systemPromptFile, schema, workDir, command, env }) {
     this.args = ClaudeCaller.buildArgs({ model, systemPromptFile, schema })
     this.ruleCount = schema.properties.findings.items.properties.rule.enum.length
     this.workDir = workDir
     this.command = command
+    this.env = env
   }
 
   // Never rejects: a spawn error or a timeout is a failure like any other.
@@ -39,7 +40,11 @@ export class ClaudeCaller {
   // Detached, so the timeout kills the whole group, as the bin's runProcess does.
   runClaude(prompt) {
     return new Promise((resolve) => {
-      const child = spawn(this.command, this.args, { cwd: this.workDir, detached: true })
+      const child = spawn(this.command, this.args, {
+        cwd: this.workDir,
+        detached: true,
+        env: this.env,
+      })
       const output = ClaudeCaller.collectOutput(child)
       const timer = setTimeout(() => {
         output.timedOut = true
