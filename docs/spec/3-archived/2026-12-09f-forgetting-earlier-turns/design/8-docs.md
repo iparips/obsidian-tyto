@@ -56,7 +56,7 @@ Restoring rebuilds the turns from those marks through StoredMessages.toHistory. 
 
 ## The Rename (D13)
 
-docs/developer/architecture/4-the-turn.md and 5-asking-the-model.md, and docs/spec/1-upcoming/2026-12-09b-harness-review/4-ideas-6-to-10.md, name TurnRepository. Each becomes CurrentTurnRepository in the rename commit, with the diagram alias TurnRepo becoming CurrentTurn. The alias landed in commit 1, missed by commit 0.
+docs/developer/architecture/4-the-turn.md and 5-asking-the-model.md, and docs/spec/1-ideas/2026-12-09b-idea-harness-review/4-ideas-6-to-10.md, name TurnRepository. Each becomes CurrentTurnRepository in the rename commit, with the diagram alias TurnRepo becoming CurrentTurn. The alias landed in commit 1, missed by commit 0.
 
 ## docs/developer/architecture/1-overview.md
 

@@ -5,6 +5,15 @@ updated: 2026-12-10
 
 # Code Health Report
 
+## Status
+
+| Stage        | Status      |
+| ------------ | ----------- |
+| Discovery    | Done        |
+| Requirements | Not started |
+| Design       | Not started |
+| Build        | Not started |
+
 A free, local report on Tyto's code, run as part of the build and written to files: coverage, complexity, churn and size drawn as a code city, plus flags where code breaks the code-generation skill's size, block and naming rules. Nothing here is decided: requirements come next.
 
 Four tools cover it, none needing an account. Vitest measures coverage. fallow, an MIT Rust analyser, reports complexity, change risk, churn hotspots, duplication, dead code and cycles. ESLint flags the skill's rules, with custom rules for the block checks. CodeCharta merges coverage, complexity, churn and the flags into one map drawn as a 3D city.
@@ -14,15 +23,6 @@ Rules that need judgement go to a model judge, run by hand under the existing Cl
 The view is a flat treemap of packages, sized by file count, lines or churn, with overlays on each file for size, complexity, guideline compliance, bugs and security.
 
 - [research/01-index.md](research/01-index.md) - the research, one file per topic, ending in the recommendation and its open questions
-
-## Status
-
-| Stage        | Status      |
-| ------------ | ----------- |
-| Research     | Done        |
-| Requirements | Not started |
-| Design       | Not started |
-| Build        | Not started |
 
 ## Sources
 

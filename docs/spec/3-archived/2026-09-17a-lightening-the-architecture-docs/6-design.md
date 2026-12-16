@@ -57,8 +57,8 @@ carry most of what survives. The release files mostly fail it.
 | 2026-08-28b-mobile-mvp        | 52    | 3-capture                     | The container differs by platform, and why     |
 | 2026-09-02-agents-md-loading  | 75    | 5-asking-the-model            | Write target picks the chain, nearest wins     |
 | 4-obsidian-agent-harness      | 39    | 6-reaching-a-note             | The model never chooses a write path           |
-| 5-desktop-v1                  | 68    | nothing                       | Unbuilt; it lives in 1-upcoming                |
-| 6-mobile-v1                   | 49    | nothing                       | Unbuilt; it lives in 1-upcoming                |
+| 5-desktop-v1                  | 68    | nothing                       | Unbuilt; it lives in 1-ideas                |
+| 6-mobile-v1                   | 49    | nothing                       | Unbuilt; it lives in 1-ideas                |
 | 7-package-design              | 231   | 1-overview, and rules to each | The dependency rule, the cycles, the layout    |
 | 8-parking-a-turn              | 117   | 4-the-turn                    | Nearly all of it, condensed                    |
 | 9-an-utterance-and-its-answer | 79    | 4-the-turn                    | Why the engine returns rather than publishes   |
@@ -67,7 +67,7 @@ carry most of what survives. The release files mostly fail it.
 | 12-the-panel-vocabulary       | 122   | 2-vocabulary                  | All of it, near unchanged                      |
 
 Two files land nowhere. Releases 5 and 6 are unbuilt, and each has a fuller
-spec in 1-upcoming, so their content is deleted rather than moved.
+spec in 1-ideas, so their content is deleted rather than moved.
 
 7-package-design splits rather than moves. Its package table and dependency
 diagram are the whole of 1-overview; its layout rules go to the file each
@@ -219,7 +219,7 @@ Inbound links are repointed at the file that took the content:
 | 4-obsidian-agent-harness         | 6-reaching-a-note.md                   |
 | 11-the-two-records.md            | 7-the-panel.md                         |
 | 2026-08-28b-mobile-mvp.md        | 3-capture.md                           |
-| 5, 6                             | the matching spec folder in 1-upcoming |
+| 5, 6                             | the matching spec folder in 1-ideas |
 
 An archived spec keeps its prose. Only the link target changes, because a
 reference to a file that does not exist is a broken link whatever it says.

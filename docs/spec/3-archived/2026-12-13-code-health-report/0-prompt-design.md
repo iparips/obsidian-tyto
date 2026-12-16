@@ -10,7 +10,7 @@ Hands the design of the code health report to a fresh session.
 ```text
 Design the code health report specified in docs/spec/2-active/2026-12-13-code-health-report. This is design only: write no production code, change nothing outside the spec folder, and install nothing into package.json.
 
-Read in this order: 1-index.md, 2-requirements.md, 3-decisions.md, 4-acceptance-criteria.md, 9-reviews.md. Then the research it implements, in docs/spec/1-upcoming/2026-12-10e-code-health-report/research: 09-recommendation.md, 05-code-city.md, 06-rule-flags.md, 07-ddd-checks.md.
+Read in this order: 1-index.md, 2-requirements.md, 3-decisions.md, 4-acceptance-criteria.md, 9-reviews.md. Then the research it implements, in docs/spec/1-ideas/2026-12-10e-idea-code-health-report/research: 09-recommendation.md, 05-code-city.md, 06-rule-flags.md, 07-ddd-checks.md.
 
 The change: one bun run report command that runs Vitest coverage, fallow, a report-only ESLint config and CodeCharta's ccsh over Tyto, writing files under a gitignored reports/ folder, followed by a written evaluation of what each tool produced. Existing tools only; nothing custom beyond the script that runs them.
 

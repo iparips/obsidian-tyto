@@ -74,7 +74,7 @@ anchor in the prompt telling it both.
 ## Two faults, one of them already specified
 
 The repeated globbing is the fault
-[20-repeated-searches](../../1-upcoming/20-repeated-searches/1-index.md) specifies,
+[20-repeated-searches](../../1-ideas/20-repeated-searches/1-index.md) specifies,
 and it is what turned a wrong date into a spent turn. It is not respecified
 here.
 
@@ -165,4 +165,4 @@ Then  resolve_date is absent from it
 
 ### Project
 
-- [20-repeated-searches](../../1-upcoming/20-repeated-searches/1-index.md) - the sibling fault in the same turn, specified separately
+- [20-repeated-searches](../../1-ideas/20-repeated-searches/1-index.md) - the sibling fault in the same turn, specified separately

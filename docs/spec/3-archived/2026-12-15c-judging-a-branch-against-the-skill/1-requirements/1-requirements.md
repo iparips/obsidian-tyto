@@ -77,7 +77,7 @@ Decisions are in [decisions/1-index.md](decisions/1-index.md), and the checks a 
 
 ### Project
 
-- [2026-12-10e-code-health-report research: the model judge](../../../1-upcoming/2026-12-10e-code-health-report/research/10-model-judge.md) - open when shaping the judge's prompt and output: the rules it covers, strict JSON, keeping it honest, who runs the model
+- [2026-12-10e-code-health-report research: the model judge](../../../1-ideas/2026-12-10e-idea-code-health-report/research/10-model-judge.md) - open when shaping the judge's prompt and output: the rules it covers, strict JSON, keeping it honest, who runs the model
 - [2026-12-15b-code-health-report-library](../../../3-archived/2026-12-15b-code-health-report-library/index.md) - open when designing: the library's config and step list are what the diff option, the judge and the category extend (D7)
 
 ### Architecture

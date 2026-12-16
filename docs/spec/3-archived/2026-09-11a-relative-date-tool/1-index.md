@@ -16,7 +16,7 @@ them, and the glob rules make that the only place a spoken date can come from.
 
 A delta on [relative-dates](../2026-09-09-relative-dates/1-index.md), which is the
 prompt-only fix this replaces. The repeated globbing in the same turn is
-[20-repeated-searches](../../1-upcoming/20-repeated-searches/1-index.md), and is not
+[20-repeated-searches](../../1-ideas/20-repeated-searches/1-index.md), and is not
 respecified here.
 
 - [0-prompt.md](0-prompt.md) - the block to paste to a fresh agent building this

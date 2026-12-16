@@ -113,7 +113,7 @@ Two more were dropped in the build, 2026-12-10: "tell me more about the swim" an
 ### Project
 
 - [../../3-archived/2026-12-09e-searching-by-date/1-index.md](../../3-archived/2026-12-09e-searching-by-date/1-index.md) - the work before this, which cut the cost inside a question's turn
-- [../../1-upcoming/2026-12-09b-harness-review/3-ideas-1-to-5.md](../../1-upcoming/2026-12-09b-harness-review/3-ideas-1-to-5.md) - idea 1, with where each level comes from in Pi, OpenCode and Vault Operator
+- [../../1-ideas/2026-12-09b-idea-harness-review/3-ideas-1-to-5.md](../../1-ideas/2026-12-09b-idea-harness-review/3-ideas-1-to-5.md) - idea 1, with where each level comes from in Pi, OpenCode and Vault Operator
 
 ### Architecture
 

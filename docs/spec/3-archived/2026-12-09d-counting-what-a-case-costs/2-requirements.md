@@ -83,7 +83,7 @@ Each refusal is a model call that bought nothing, so the count is part of what a
 
 ### Project
 
-- [../../1-upcoming/2026-12-09b-harness-review/3-ideas-1-to-5.md](../../1-upcoming/2026-12-09b-harness-review/3-ideas-1-to-5.md) - idea 4, where the refusal counts and the per-model spread come from
+- [../../1-ideas/2026-12-09b-idea-harness-review/3-ideas-1-to-5.md](../../1-ideas/2026-12-09b-idea-harness-review/3-ideas-1-to-5.md) - idea 4, where the refusal counts and the per-model spread come from
 
 ### Architecture
 

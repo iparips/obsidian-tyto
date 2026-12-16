@@ -43,7 +43,7 @@ Run `verify` before a commit. After a reinstall, toggle the plugin off and on in
 - [Evals](docs/developer/evals/1-index.md) - running the suite against the real model, writing a case, and investigating a failure
 - [Code health report](docs/developer/3-code-health-report.md) - running bun run report, Tyto's report settings, and where the report's own README is, and judging a branch
 - [Manual testing](docs/developer/manual-testing/1-index.md) - scenarios to run by hand, and debugging on a phone
-- [Specs](docs/spec) - every feature's requirements and design, in 1-upcoming, 2-active and 3-archived
+- [Specs](docs/spec) - every feature's requirements and design, in 1-ideas, 2-active and 3-archived
 
 ## Code Conventions
 

@@ -19,7 +19,7 @@ updated: 2026-12-10
 - src/session/session-repository.ts:43-53 - currentTurnNumber and its comment, now counting turns
 - src/engine/turn/turn-runner-factory.ts:94 - where the turn number is read for a new turn
 - src/engine/turn/turn-repository.ts:14-18 - TurnRepository, renamed CurrentTurnRepository, with its file and src/engine/tests/turn-repository.test.ts
-- the rename's other sites: src/engine/tool-dispatcher.ts, tools/note-edit-tool.ts, tools/harness-result.ts, turn/conversation-turn-runner.ts, turn/model-service.ts, turn/paths-returned-by-vault-repository.ts, turn/turn-runner-factory.ts and turn/tool-call-executor.ts, docs/developer/architecture/4-the-turn.md and 5-asking-the-model.md, and docs/spec/1-upcoming/2026-12-09b-harness-review/4-ideas-6-to-10.md
+- the rename's other sites: src/engine/tool-dispatcher.ts, tools/note-edit-tool.ts, tools/harness-result.ts, turn/conversation-turn-runner.ts, turn/model-service.ts, turn/paths-returned-by-vault-repository.ts, turn/turn-runner-factory.ts and turn/tool-call-executor.ts, docs/developer/architecture/4-the-turn.md and 5-asking-the-model.md, and docs/spec/1-ideas/2026-12-09b-idea-harness-review/4-ideas-6-to-10.md
 - src/session/session-repository.ts:39-41 - chatHistory, now flattening the prefix and the turns
 - src/session/session-repository.ts:55-57 - appendChatMessage, now adding to the open turn
 - src/session/session-snapshot-factory.ts:28 - the messages mapping

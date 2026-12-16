@@ -52,7 +52,7 @@ phrase it does not know refuses rather than resolving to something plausible.
 - Returning the vault's filename for a date. The tool would have to guess the
   format that a glob observes, which is the fault it exists to remove.
 - Stopping a turn that globs the same pattern repeatedly. That is
-  [20-repeated-searches](../../1-upcoming/20-repeated-searches/1-index.md).
+  [20-repeated-searches](../../1-ideas/20-repeated-searches/1-index.md).
 
 ## Where the detail lives
 

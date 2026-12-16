@@ -34,7 +34,7 @@ from the other side: that spec stopped the words being thrown away, and this one
 shows they are being captured while they are spoken.
 
 The strip is also where streaming capture's live partials land, so
-[desktop-v1](../../1-upcoming/2026-09-14b-desktop-v1/3-streaming-capture.md) inherits the row rather than
+[desktop-v1](../../1-ideas/2026-09-14b-idea-desktop-v1/3-streaming-capture.md) inherits the row rather than
 inventing one.
 
 The meter shares the recorder's MediaStream rather than opening its own, so

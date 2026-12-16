@@ -13,7 +13,7 @@ A turn may spend 20 tool calls by default, set by the user as Turn step budget. 
 - A turn that runs out ends on a fixed harness line: try a smaller instruction, and see the steps list. It does not say what landed, what did not, or that the instruction was reasonable and the budget too small.
 - The user never learns the setting exists, or what to raise it to.
 
-The idea came from the harness review, idea 3: [../../1-upcoming/2026-12-09b-harness-review/3-ideas-1-to-5.md](../../1-upcoming/2026-12-09b-harness-review/3-ideas-1-to-5.md). OpenCode ends a run that hits its step limit with one tools-off request for a summary.
+The idea came from the harness review, idea 3: [../../1-ideas/2026-12-09b-idea-harness-review/3-ideas-1-to-5.md](../../1-ideas/2026-12-09b-idea-harness-review/3-ideas-1-to-5.md). OpenCode ends a run that hits its step limit with one tools-off request for a summary.
 
 ## In Scope
 

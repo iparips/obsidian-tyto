@@ -87,7 +87,7 @@ In [2-requirements-scenarios.md](2-requirements-scenarios.md).
 ### Project
 
 - [../../3-archived/2026-12-09d-counting-what-a-case-costs/1-index.md](../../3-archived/2026-12-09d-counting-what-a-case-costs/1-index.md) - the baseline this is judged against: the per-case spend each eval run now reports
-- [../../1-upcoming/2026-12-09b-harness-review/3-ideas-1-to-5.md](../../1-upcoming/2026-12-09b-harness-review/3-ideas-1-to-5.md) - idea 2, resolve_date naming the daily note, which this spec takes in
+- [../../1-ideas/2026-12-09b-idea-harness-review/3-ideas-1-to-5.md](../../1-ideas/2026-12-09b-idea-harness-review/3-ideas-1-to-5.md) - idea 2, resolve_date naming the daily note, which this spec takes in
 
 ### Architecture
 

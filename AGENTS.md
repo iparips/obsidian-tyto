@@ -35,7 +35,7 @@ the user-level AGENTS.md, since this repo is the thing being described.
 | Skill       | Variable                  | Value                            |
 | ----------- | ------------------------- | -------------------------------- |
 | sdd         | work_dir                  | docs/spec                        |
-| sdd         | sdd.work_lifecycle_stages | 1-upcoming, 2-active, 3-archived |
+| sdd         | sdd.work_lifecycle_stages | 1-ideas, 2-active, 3-archived    |
 | code-review | repo_review_rules         | CONTRIBUTING.md § Code Review    |
 
 No categories row, so a spec folder sits directly under a stage. Read a spec

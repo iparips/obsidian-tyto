@@ -47,7 +47,7 @@ All six go, and the shipped content folds into the subsystem files. Ilya chose
 it.
 
 Files 1 to 6 describe releases. Four shipped and are one system; two are
-unbuilt and already specified in 1-upcoming.
+unbuilt and already specified in 1-ideas.
 
 | Option                                  | Cost                                                     |
 | --------------------------------------- | -------------------------------------------------------- |
