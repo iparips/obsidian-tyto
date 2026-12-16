@@ -30,7 +30,7 @@ export const SEARCH_TOOL_SCHEMAS: ToolSchema[] = [
         pattern: {
           type: 'string',
           description:
-            'A JavaScript regular expression, matched case-insensitively across the whole note. Plain text works: most searches need no special characters. Supported: alternation such as Jon|John, character classes, quantifiers, groups, anchors and \\b, and nested quantifiers run quickly. Refused: backreferences such as \\1, lookaheads such as (?=x) and (?!x), lookbehinds, and repeat counts above 1000, including nested ones that multiply past it. A refused pattern returns its reason, so rewrite it without the refused part.',
+            'A JavaScript regular expression, matched case-insensitively across the whole note. Plain text works: most searches need no special characters.',
         },
         path_pattern: {
           type: 'string',

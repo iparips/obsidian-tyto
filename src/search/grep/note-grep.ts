@@ -1,5 +1,4 @@
 import { TFile, Vault } from 'obsidian'
-import { RE2JS } from 're2js'
 import { Attempt, Outcomes } from '../../shared/models/outcome'
 import { AdmittedPaths } from './admitted-paths'
 import { GrepRequest } from './grep-request'
@@ -9,7 +8,6 @@ import { SearchHit } from './search-hit'
 import { NoteExcerpt } from './note-excerpt'
 import { MatchTally } from './match-tally'
 import { NoteDate } from '../daily-notes/note-date'
-import { SearchPattern } from '../search-pattern'
 
 // Ten with excerpts, because a row carries a 200-character one; fifty without,
 // because the rows are paths again.
@@ -38,15 +36,28 @@ export class NoteGrep {
   constructor(private vault: Vault) {}
 
   async find(request: GrepRequest, order: ResultOrder): Promise<Attempt<GrepHits>> {
-    const compiled = SearchPattern.compile(request.pattern)
-    if (compiled.hasFailed()) return Outcomes.failure(compiled.step, compiled.message)
-    const expression = compiled.value
+    const expression = NoteGrep.compiled(request.pattern)
+    if (expression === null) return NoteGrep.invalid(request.pattern)
     const files = this.vault.getMarkdownFiles()
     const selection = request.selectAdmitted(files.map((file) => file.path))
     const admitted = files.filter((file) => selection.includes(file.path))
     if (admitted.length === 0) return Outcomes.success(NoteGrep.nothingAdmitted(order))
     const result = await this.searched(admitted, expression, request, order, selection)
     return Outcomes.success(result)
+  }
+
+  // The model's expression, compiled once per call. Case-insensitive because
+  // prose varies, and global because the count is what `sort: matches` orders by.
+  private static compiled(pattern: string): RegExp | null {
+    try {
+      return new RegExp(pattern, 'gi')
+    } catch {
+      return null
+    }
+  }
+
+  private static invalid(pattern: string): Attempt<GrepHits> {
+    return Outcomes.failure('apply', `${pattern} is not a valid regular expression`)
   }
 
   private static nothingAdmitted(order: ResultOrder): GrepHits {
@@ -56,7 +67,7 @@ export class NoteGrep {
   // eslint-disable-next-line max-params, max-lines-per-function -- They pass GrepHits' facts through
   private async searched(
     files: readonly TFile[],
-    expression: RE2JS,
+    expression: RegExp,
     request: GrepRequest,
     order: ResultOrder,
     selection: AdmittedPaths,
@@ -87,12 +98,12 @@ export class NoteGrep {
   // what the user is looking for.
   private async scan(
     file: TFile,
-    expression: RE2JS,
+    expression: RegExp,
     request: GrepRequest,
     date: NoteDate | null,
   ): Promise<DatedHit | null> {
     const content = await this.vault.cachedRead(file)
-    const matches = [...expression.matchAll(content)]
+    const matches = [...content.matchAll(expression)]
     if (matches.length === 0) return null
     const excerpt = NoteGrep.excerpt(content, matches, request)
     const outside = request.pathsOnly ? 0 : NoteExcerpt.countMatchesOutside(content, matches)

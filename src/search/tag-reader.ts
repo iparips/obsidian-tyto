@@ -1,8 +1,6 @@
 import { getAllTags, MetadataCache, TFile, Vault } from 'obsidian'
-import { RE2JS } from 're2js'
 import { TagCount } from './models/tag-count'
 import { TagListing } from './models/tag-listing'
-import { SearchPattern } from './search-pattern'
 
 // Fifty, mirroring MAX_GLOB_RESULTS: a vocabulary trimmed shorter than that
 // stops being the vault's conventions and starts being a sample.
@@ -31,19 +29,27 @@ export class TagReader {
   }
 
   // Tags whose name, with or without its #, the grep's pattern matches case-insensitively.
+  // Compiled without g, so test() carries no lastIndex from one tag to the next.
   findTagsMatching(pattern: string): TagListing {
-    const compiled = SearchPattern.compile(pattern)
-    // The grep has already refused a pattern that will not compile, so this only guards the call.
-    if (compiled.hasFailed()) return new TagListing([], 0)
-    const expression = compiled.value
+    const expression = TagReader.compiled(pattern)
+    if (expression === null) return new TagListing([], 0)
     const sorted = TagReader.sorted(this.tallyNotesPerTag())
     const matching = sorted.filter((row) => TagReader.isTagMatchedBy(expression, row.tag))
     return new TagListing(matching.slice(0, MAX_GREP_TAGS), matching.length)
   }
 
-  private static isTagMatchedBy(expression: RE2JS, tag: string): boolean {
+  private static isTagMatchedBy(expression: RegExp, tag: string): boolean {
     const bare = tag.replace(/^#/, '')
     return expression.test(bare) || expression.test(`#${bare}`)
+  }
+
+  // The grep has already refused a pattern that will not compile, so null only guards the call.
+  private static compiled(pattern: string): RegExp | null {
+    try {
+      return new RegExp(pattern, 'i')
+    } catch {
+      return null
+    }
   }
 
   private tallyNotesPerTag(): Map<string, number> {

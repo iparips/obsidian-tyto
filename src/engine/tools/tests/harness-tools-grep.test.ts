@@ -179,12 +179,6 @@ describe('HarnessToolsService', () => {
       expect(harnessToolOutcome.result).toBe('roofing( is not a valid regular expression')
     })
 
-    it('refuses a pattern RE2 cannot run, giving the reason', async () => {
-      const harnessToolOutcome = await grep('(dent)ist\\1')
-
-      expect(harnessToolOutcome.result).toContain('(dent)ist\\1 is a pattern search cannot run')
-    })
-
     it('reports the invalid expression as a refusal', async () => {
       const harnessToolOutcome = await grep('roofing(')
 
