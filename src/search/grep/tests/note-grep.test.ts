@@ -200,6 +200,47 @@ describe('NoteGrep', () => {
     })
   })
 
+  describe('when RE2 cannot run the expression', () => {
+    it('refuses a backreference by naming it, rather than failing the turn', async () => {
+      const outcome = await find(aRequest('(dent)ist\\1'))
+
+      expect(outcome.hasFailed() && outcome.message).toContain(
+        '(dent)ist\\1 is a pattern search cannot run',
+      )
+    })
+  })
+
+  // Each input is sized so a backtracking RegExp takes several seconds; RE2 takes milliseconds.
+  describe('when the expression would backtrack catastrophically', () => {
+    const millisecondsToFind = async (pattern: string): Promise<number> => {
+      const started = performance.now()
+      await find(aRequest(pattern, 'Slow/*.md'))
+      return performance.now() - started
+    }
+
+    it('finishes a run of wildcards over a long line in under a second', async () => {
+      vault.withNote('Slow/transcript.md', 'one two '.repeat(150))
+
+      expect(await millisecondsToFind('.*\\s.*\\s.*dentist')).toBeLessThan(1000)
+    })
+
+    it('finishes a nested quantifier anchored at the end in under a second', async () => {
+      vault.withNote('Slow/words.md', `${'word '.repeat(8)}!`)
+
+      expect(await millisecondsToFind('(\\w+\\s?)+$')).toBeLessThan(1000)
+    })
+  })
+
+  describe('when an emoji comes before the match', () => {
+    it('cuts the excerpt around the match, counting offsets as JavaScript does', async () => {
+      vault.withNote('Emoji/note.md', `${'😀'.repeat(150)}  dentist`)
+
+      const result = valueOf(await find(aRequest('dentist', 'Emoji/*.md')))
+
+      expect(result.hits[0].excerpt).toBe(`...${'😀'.repeat(49)}  dentist`)
+    })
+  })
+
   describe('when more notes match than the cap', () => {
     beforeEach(() => {
       Array.from({ length: 15 }).forEach((_, index) =>

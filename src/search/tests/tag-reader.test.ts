@@ -235,6 +235,21 @@ describe('TagReader', () => {
       expect(findTagsMatching('walk')).toEqual(new TagListing([], 0))
     })
 
+    it('finishes a catastrophically backtracking pattern in under a second', () => {
+      vault.withTags(JOURNAL, [`#${'a'.repeat(26)}`])
+      const started = performance.now()
+
+      findTagsMatching('(a+)+b')
+
+      expect(performance.now() - started).toBeLessThan(1000)
+    })
+
+    it('returns an empty result when RE2 cannot run the expression', () => {
+      vault.withTags(JOURNAL, ['#dentist'])
+
+      expect(findTagsMatching('(dent)ist\\1')).toEqual(new TagListing([], 0))
+    })
+
     it('returns an empty result when the expression will not compile', () => {
       vault.withTags(JOURNAL, ['#roofing'])
 
