@@ -43,12 +43,12 @@ PatternShapeChecker.findRepeats (Search, new) splits the pattern into tokens wit
 
 1. An escape, `\` and the character after it. `\*` is a literal star, and `\d` an atom.
 2. A character class, `[` to its first unescaped `]`. A `*` inside one is a literal. JavaScript reads `[]` as an empty class and `[^]` as any character, without the u flag, and so does the token.
-3. A group opening: `(`, `(?:`, `(?=`, `(?!`, the two lookbehind openings, or `(?<name>`. Its `?` is not a quantifier.
+3. A group opening: `(`, `(?:`, `(?=`, `(?!`, the two lookbehind openings, `(?<name>`, or an inline modifier group such as `(?i:` or `(?i-m:`. Its `?` is not a quantifier.
 4. A group closing, `)`.
 5. A quantifier: `*`, `+`, `?`, `{n}`, `{n,}` or `{n,m}`, with an optional lazy `?`. A `{` that opens none of these is a literal, as JavaScript reads it without the u flag.
-6. Any other single character.
+6. Any other single character. This alternative and the escape's both match a line terminator, so a newline between `)` and a quantifier is a token of its own.
 
-Each quantifier token becomes a PatternRepeat (Search, new), following a group when the token before it is `)`. A quantified lookaround, such as `(?=a)*`, which JavaScript allows without the u flag, is therefore refused as a repeated group. A scratch test on this branch confirmed both readings.
+Each quantifier token becomes a PatternRepeat (Search, new), following a group when the token before it is `)`. A quantified lookahead, such as `(?=a)*`, which JavaScript allows without the u flag, is therefore refused as a repeated group. A scratch test on this branch confirmed both readings.
 
 PatternShapeChecker.findRefusalReason runs after NoteGrep.compiled (Search) has accepted the pattern, so it reads only valid JavaScript syntax. A pattern that is invalid and also breaks a rule gets the invalid message. TagReader.compiled (Search) calls it before compiling; the order there changes nothing, since the token RegExp cannot throw on any string.
 
@@ -63,10 +63,10 @@ Each names the pattern, the rule it broke, and what to send instead. A repeated 
 ```
 
 ```text
-.*\s.*dentist has repeats whose choices multiply past 50, which can freeze the search: *, + and {n,} count 50, {n,m} counts m-n+1, ? counts 2 and {n} counts 1. Keep a single * or +, use fixed counts such as \d{4}, or search for the plain words.
+.*\s.*dentist has repeats whose choices multiply to 2500, past 50, which can freeze the search: *, + and {n,} count 50, {n,m} counts m-n+1, ? counts 2 and {n} counts 1. Keep one *, + or range and no other repeat with a choice, use fixed counts such as \d{4}, which count 1, or search for the plain words.
 ```
 
-Neither text writes a lookbehind's syntax: the obsidianmd/regex-lookbehind lint rule reads `(?<=` in any string literal as a lookbehind. The token RegExp matches the lookbehind openings as `<[=!]` after `(?`, which the rule does not read as one.
+Neither text writes a lookbehind's syntax: the obsidianmd/regex-lookbehind lint rule can read either lookbehind opening in a string literal as a lookbehind. The token RegExp matches the lookbehind openings as `<[=!]` after `(?`, which the rule does not read as one.
 
 ## NoteGrep (Search)
 
@@ -97,7 +97,7 @@ TagReader.findTagsMatching (Search) then lists no tags, as for an invalid patter
 
 ## What The Model Is Told
 
-The pattern's description in src/engine/tools/schemas/search-tool-schemas.ts becomes origin/main's two sentences plus one:
+The pattern's description in src/engine/tools/schemas/search-tool-schemas.ts becomes origin/main's two sentences plus one. The block is the runtime text, so the source escapes each backslash:
 
 ```text
 A JavaScript regular expression, matched case-insensitively across the whole note. Plain text works: most searches need no special characters. Search refuses a pattern that repeats a group, such as (ab)+ or (ab){2}, or whose repeats' choices multiply past 50, counting *, + and {n,} as 50, {n,m} as m-n+1, ? as 2 and {n} as 1, so .*a.*b and .{0,20}.{0,20}a are refused while .*a, .{0,20}a and \d{4}-\d{2} pass.

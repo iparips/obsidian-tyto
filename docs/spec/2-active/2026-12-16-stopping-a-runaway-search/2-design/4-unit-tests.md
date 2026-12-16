@@ -38,7 +38,7 @@ counts a lazy *? as the limit, and a lazy {0,20}? as 21
 
 ### findRefusalReason
 
-Tests in src/search/tests/pattern-shape-checker.test.ts. PatternShapeChecker.findRepeats is private, so these cases reach every token alternative through it.
+Tests in src/search/tests/pattern-shape-checker.test.ts. PatternShapeChecker.findRepeats is private, so these cases reach every token alternative through it. The lookbehind case sits in a test file, which the lint rule does not flag.
 
 ```text
 repeats = findRepeats(pattern): one PatternRepeat per quantifier token, following a group when the token before is )
@@ -61,6 +61,8 @@ allowed, returning null
   \.\*, escaped quantifier characters
   (?:Jon|John) smith, a group with no repeat after it
   (?<name>Jon) smith, a named group with no repeat after it
+  (?<=x).*a, a lookbehind opening, whose ? would otherwise count 2
+  (?i:jon) smith.*, an inline modifier group, whose ? would otherwise count 2
   x{,5}*, a brace that opens no count, then one star
 refused as a repeated group
   (\w+\s?)+$, naming it with the whole repeated-group text
@@ -69,9 +71,8 @@ refused as a repeated group
   (Jon)?
   (?=a)*, a quantified lookahead
   (?<name>a)+, a quantified named group
-  a(?<!b)+, a quantified lookbehind
 refused as choices multiplying past 50
-  .*\s.*dentist, naming it with the whole choices text
+  .*\s.*dentist, naming it with the whole choices text and its product, 2500
   .*.*.*z
   .*\s.*\s.*dentist
   .{0,100}.{0,100}z

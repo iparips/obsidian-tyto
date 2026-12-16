@@ -22,12 +22,12 @@ On origin/main the only guard is NoteGrep.compiled (Search), which catches a pat
 
 ## In Scope
 
-- Before compiling, the grep and the tag match refuse a pattern that has either shape (D1, ADR 2):
+- Before matching, the grep and the tag match refuse a pattern that has either shape (D1, ADR 2):
   1. A quantified group: any group, capturing or not, followed by `*`, `+`, `?` or `{...}`, such as `(\w+\s?)+` or `(?:ab){2}`.
-  2. Repeats whose choices multiply past 50. A repeat's choices are its range, max - min + 1, so `?` counts 2, `{0,20}` counts 21 and `\d{4}` counts 1. An unbounded repeat (`*`, `+`, `{n,}`) counts 50. The product runs over the whole pattern, alternation branches and lookarounds included.
+  2. Repeats whose choices multiply past 50. A repeat's choices are its range, max - min + 1, so `?` counts 2, `{0,20}` counts 21 and `\d{4}` counts 1. An unbounded repeat (`*`, `+`, `{n,}`) counts 50. The product runs over the whole pattern, alternation branches and lookarounds included. A lazy `?` after a repeat adds nothing, and a brace that opens no count is a literal.
 - Lookarounds and backreferences are otherwise allowed, and every pattern that passes runs on RegExp (JavaScript) as today.
 - A refused pattern fails as an invalid pattern does today, and the turn carries on. The refusal names the rule the pattern broke and what to send instead (D3).
-- A pattern that is not a valid JavaScript regular expression is refused with today's message, unchanged.
+- A pattern that is not a valid JavaScript regular expression is refused with today's message, unchanged, even when it also breaks a shape rule.
 - grep_notes's pattern description says, in one sentence, which shapes are refused.
 - re2js comes out of package.json and bun.lock, and NoteGrep and TagReader (Search) go back to RegExp.
 - Unit tests show the guard's reach. Allowed: a plain word, `meeting.*john`, `.{0,20}dentist`, `\d{4}-\d{2}-\d{2}` and `(?=.*a)b`. Refused before they run: `(\w+\s?)+$`, `(\w+\s?){1000}$`, `.*.*.*z`, `.*\s.*\s.*dentist`, `.{0,100}.{0,100}z`, `.{0,20}.{0,20}z` and `.{0,100}dentist`.

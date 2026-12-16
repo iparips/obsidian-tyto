@@ -114,3 +114,23 @@ Fixed: the cell escapes them, so it shows .\*.\*.\*z and (a|ab)\*.
 ### Req-20: Smaller wording breaches [fixed]
 
 Fixed with the rewrite for D6.
+
+## Requirements Review (round 4)
+
+2026-12-16, after D6. The reviewer said not ready; with the four fixes below the stage is ready. It checked all twelve example patterns against the rule, and each lands where In Scope puts it.
+
+### Req-21: The product cap had no hand check [fixed]
+
+Fixed: an acceptance check greps a 3,000-character line with `.*\s.*\s.*dentist` and expects a refusal naming the repeats.
+
+### Req-22: No hand check ran a pattern at the cap [fixed]
+
+Fixed: a phone check greps `.*dentist`, product 50, and expects no visible freeze.
+
+### Req-23: "Before compiling" contradicted the invalid message coming first [fixed]
+
+Fixed: In Scope says "before matching", and an invalid pattern that also breaks a shape rule gets today's message.
+
+### Req-24: Lazy repeats and literal braces were open to reading [fixed]
+
+Fixed: In Scope says a lazy `?` adds nothing and a brace that opens no count is a literal.

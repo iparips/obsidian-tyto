@@ -126,3 +126,31 @@ Fixed: CHOICE_LIMIT (Search, new) lives in pattern-repeat.ts.
 ### Des-22: Stale index, build files and wording [fixed]
 
 Fixed: the index records D5 and D6 resolved, the build files are rewritten by the rebuild, long sentences are split, and code mentions carry their markers.
+
+## Design Review (round 4)
+
+2026-12-16, after D6. The reviewer said not ready on one finding. Five are fixed and one is rejected. It ran every planned case through a scratch checker on Node 24, and each lands where the plan puts it.
+
+### Des-23: A planned case was not valid JavaScript [fixed]
+
+`a(?<!b)+` throws "Invalid quantifier": Annex B lets only lookaheads take one. Fixed: the case is dropped, and `(?<=x).*a` tests the lookbehind opening instead. The lint rule did not flag it in the test file, and `bun run verify` passes.
+
+### Des-24: Inline modifier groups read as a group and a quantifier [fixed]
+
+`(?i:jon).*` counted the `?` as 2 and was refused. Fixed: the group openings include `(?flags:` and `(?flags-flags:`, with a case.
+
+### Des-25: The fallback token must match a line terminator [fixed]
+
+Fixed: 3-changed-members.md says both alternatives match one, and the token RegExp uses `[\s\S]`.
+
+### Des-26: The choices refusal invited a pattern it then refuses [fixed]
+
+"Keep a single * or +" read as allowing `colou?r.*`. Fixed: the text gives the product and says to keep one repeat with a choice and no other.
+
+### Des-27: The description sentence is long [rejected]
+
+The reviewer proposed splitting it into a rule and its examples. Ilya asked for one sentence naming the refused shapes, so it stays one. The block now says it is the runtime text.
+
+### Des-28: The modifier misread had no test [fixed]
+
+Fixed with Des-24.

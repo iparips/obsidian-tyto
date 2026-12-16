@@ -20,6 +20,14 @@ When  the user says "search my notes with the pattern (\w+\s?)+$ and tell me wha
 Then  the panel shows a progress line for a refused grep_notes call, naming the quantified group
 ```
 
+### Repeats that froze Obsidian are refused at once
+
+```gherkin
+Given a note whose body is one 3,000-character line with no "dentist"
+When  the user says "search my notes with the pattern .*\s.*\s.*dentist"
+Then  the panel shows a progress line for a refused grep_notes call, naming the repeats
+```
+
 ### The model recovers from the refusal
 
 The outcome is a judgement, so it lands here rather than in the suite.
@@ -36,4 +44,14 @@ Then  the model retries with a pattern the check allows, or tells the user the p
 Given the two dentist notes
 When  the user asks "which notes mention the dentist"
 Then  the answer names both notes
+```
+
+### A pattern at the cap answers without a visible freeze
+
+The phone shows the cost of the cap of 50 first.
+
+```gherkin
+Given the two dentist notes, on a phone
+When  the user says "search my notes with the pattern .*dentist"
+Then  the answer names both notes without a visible freeze
 ```
