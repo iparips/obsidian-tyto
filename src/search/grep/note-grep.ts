@@ -8,6 +8,7 @@ import { SearchHit } from './search-hit'
 import { NoteExcerpt } from './note-excerpt'
 import { MatchTally } from './match-tally'
 import { NoteDate } from '../daily-notes/note-date'
+import { PatternShapeChecker } from '../pattern-shape-checker'
 
 // Ten with excerpts, because a row carries a 200-character one; fifty without,
 // because the rows are paths again.
@@ -38,6 +39,8 @@ export class NoteGrep {
   async find(request: GrepRequest, order: ResultOrder): Promise<Attempt<GrepHits>> {
     const expression = NoteGrep.compiled(request.pattern)
     if (expression === null) return NoteGrep.invalid(request.pattern)
+    const refusal = PatternShapeChecker.findRefusalReason(request.pattern)
+    if (refusal !== null) return Outcomes.failure('apply', refusal)
     const files = this.vault.getMarkdownFiles()
     const selection = request.selectAdmitted(files.map((file) => file.path))
     const admitted = files.filter((file) => selection.includes(file.path))

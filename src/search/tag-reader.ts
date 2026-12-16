@@ -1,6 +1,7 @@
 import { getAllTags, MetadataCache, TFile, Vault } from 'obsidian'
 import { TagCount } from './models/tag-count'
 import { TagListing } from './models/tag-listing'
+import { PatternShapeChecker } from './pattern-shape-checker'
 
 // Fifty, mirroring MAX_GLOB_RESULTS: a vocabulary trimmed shorter than that
 // stops being the vault's conventions and starts being a sample.
@@ -43,8 +44,9 @@ export class TagReader {
     return expression.test(bare) || expression.test(`#${bare}`)
   }
 
-  // The grep has already refused a pattern that will not compile, so null only guards the call.
+  // The grep has already refused a pattern that will not compile or that the shape check refuses, so null only guards the call.
   private static compiled(pattern: string): RegExp | null {
+    if (PatternShapeChecker.findRefusalReason(pattern) !== null) return null
     try {
       return new RegExp(pattern, 'i')
     } catch {

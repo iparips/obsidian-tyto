@@ -30,7 +30,7 @@ export const SEARCH_TOOL_SCHEMAS: ToolSchema[] = [
         pattern: {
           type: 'string',
           description:
-            'A JavaScript regular expression, matched case-insensitively across the whole note. Plain text works: most searches need no special characters.',
+            "A JavaScript regular expression, matched case-insensitively across the whole note. Plain text works: most searches need no special characters. Search refuses a pattern that repeats a group, such as (ab)+ or (ab){2}, or whose repeats' choices multiply past 50, counting *, + and {n,} as 50, {n,m} as m-n+1, ? as 2 and {n} as 1, so .*a.*b and .{0,20}.{0,20}a are refused while .*a, .{0,20}a and \\d{4}-\\d{2} pass.",
         },
         path_pattern: {
           type: 'string',
