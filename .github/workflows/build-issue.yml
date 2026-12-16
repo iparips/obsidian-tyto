@@ -66,6 +66,17 @@ jobs:
             "$RUNNER_TEMP/agent-config/AGENTS.global.md" > ~/.claude/CLAUDE.md
           grep -q 'code_guidelines' ~/.claude/CLAUDE.md
 
+      # Auto mode ignores allow rules for package-manager scripts, so the agent's
+      # gate and tests run through these and are allowed by path. Not a safeguard:
+      # they run the branch's package.json as `bun run` would. Outside the checkout,
+      # so the agent cannot edit them.
+      - name: Write the gate and test commands
+        run: |
+          mkdir -p "$RUNNER_TEMP/tyto"
+          printf '#!/usr/bin/env bash\ncd %q && exec bun run verify\n' "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/tyto/verify.sh"
+          printf '#!/usr/bin/env bash\ncd %q && exec bun run test "$@"\n' "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/tyto/test.sh"
+          chmod +x "$RUNNER_TEMP"/tyto/*.sh
+
       - name: Work the issue
         id: claude
         uses: anthropics/claude-code-action@v1
@@ -86,13 +97,14 @@ jobs:
             1. Every decision for the lead goes through the stage's decisions.md, as the skill says. To stop for decisions: commit, push, make sure a draft pull request exists for this branch, then comment on it tagging @${{ github.repository_owner }}, naming the decisions file and the decision numbers. End the run there.
             2. Open the draft pull request with `gh pr create --draft --base main` the first time you push. Its body links the issue with "Closes #<issue number>" and the spec folder.
             3. Before writing code or tests, load the code-generation and code-unit-tests skills.
-            4. When the build review is done and its fixes are committed, write the PR description through the skill, set it as the pull request's body with `gh pr edit --body-file`, mark it ready with `gh pr ready`, and comment tagging the lead.
-            5. If the issue is unclear or too large to spec, comment on the issue tagging the lead with what you need, and end the run.
+            4. Bun scripts are denied here. The gate, `bun run verify`, is `${{ runner.temp }}/tyto/verify.sh`. Run tests with `${{ runner.temp }}/tyto/test.sh`, which passes its arguments to `bun run test`, so a file path runs one file.
+            5. When the build review is done and its fixes are committed, write the PR description through the skill, set it as the pull request's body with `gh pr edit --body-file`, mark it ready with `gh pr ready`, and comment tagging the lead.
+            6. If the issue is unclear or too large to spec, comment on the issue tagging the lead with what you need, and end the run.
 
             Fill skills_loaded with every skill you loaded, wrote_code with whether this run changed files outside docs/spec, and stopped_for with why the run ended.
           claude_args: |
             --model claude-opus-5-5
-            --allowedTools "Skill,Agent,Bash(bun run verify),Bash(bun run test:*),Bash(bun run typecheck),Bash(bun run lint:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr edit:*),Bash(gh pr ready:*),Bash(gh pr comment:*),Bash(gh pr diff:*)"
+            --allowedTools "Skill,Agent,Bash(${{ runner.temp }}/tyto/verify.sh),Bash(${{ runner.temp }}/tyto/test.sh:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr edit:*),Bash(gh pr ready:*),Bash(gh pr comment:*),Bash(gh pr diff:*)"
             --disallowedTools "Bash(bun run evals:*),Bash(gh workflow:*),Bash(gh pr merge:*)"
             --json-schema '{"type":"object","properties":{"skills_loaded":{"type":"array","items":{"type":"string"},"description":"Names of the skills you loaded with the Skill tool"},"wrote_code":{"type":"boolean"},"stopped_for":{"type":"string","enum":["decisions","build-reviewed","blocked"]},"pr_url":{"type":"string"},"run_evals":{"type":"boolean"},"eval_cases":{"type":"string","description":"Comma-separated case ids the change can affect; empty runs every case"},"eval_reason":{"type":"string"}},"required":["skills_loaded","wrote_code","stopped_for","run_evals"]}'
 
