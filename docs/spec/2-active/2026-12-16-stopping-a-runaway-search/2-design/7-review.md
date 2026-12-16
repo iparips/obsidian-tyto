@@ -96,3 +96,33 @@ Fixed: the description and the refusal text name it, and both name escaped lette
 ### Des-16: The reviews predated the rewrite [fixed]
 
 Fixed: both stages have a second round on record.
+
+## Design Review (round 3)
+
+2026-12-16, of the design rewritten for ADR 2's shape check. The reviewer said not ready. One finding was parked as D6, now resolved; Ilya accepted the rest, and all are fixed.
+
+### Des-17: Several short repeats in a row still freeze [parked, then fixed]
+
+Any number of `.{0,20}` passed rule 2, and five in a row took 20 seconds on 1,000 characters.
+
+Parked: D6 in [6-decisions.md](6-decisions.md). Fixed: rule 2 is now a product of choices with a cap of 50.
+
+### Des-18: The eval list's rule did not match its names [fixed]
+
+Search is on in all 14 cases, not 8. Fixed: the tasks name the cases known to call grep_notes.
+
+### Des-19: Two checked assumptions stayed assumptions [fixed]
+
+Fixed: how the token RegExp reads JavaScript syntax, and that `(?=a)*` is refused, are stated in 3-changed-members.md as facts.
+
+### Des-20: Test plan gaps [fixed]
+
+Fixed: PatternRepeat.read (Search, new) has its own heading, the lookbehind and named-group openings have cases, and NoteGrep.find has a case for an invalid pattern that also breaks a rule.
+
+### Des-21: No file named for the limit constant [fixed]
+
+Fixed: CHOICE_LIMIT (Search, new) lives in pattern-repeat.ts.
+
+### Des-22: Stale index, build files and wording [fixed]
+
+Fixed: the index records D5 and D6 resolved, the build files are rewritten by the rebuild, long sentences are split, and code mentions carry their markers.

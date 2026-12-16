@@ -84,3 +84,33 @@ Fixed: the section is added, from the long-line case in D1.
 ### Req-14: The Motivation timings could not be re-run [rejected]
 
 They were measured in Node in the first run on this branch. A reviewer without node cannot repeat them, which leaves them unverified, not wrong.
+
+## Requirements Review (round 3)
+
+2026-12-16, of the requirements rewritten for ADR 2's shape check. The reviewer said not ready. Ilya accepted every finding, and all are fixed.
+
+### Req-15: Today's code and the dependency's removal were misstated [fixed]
+
+NoteGrep.compiled and TagReader.compiled (Search) exist on origin/main, not on this branch's re2js build, and nothing said re2js comes out.
+
+Fixed: Motivation says "on origin/main", and In Scope has a line removing re2js.
+
+### Req-16: Out Of Scope held a reading nobody proposed, and missed one the issue did [fixed]
+
+Fixed: "Every other RegExp in src" is gone again, and the issue's length cap on patterns is out of scope, since ADR 2 drops it.
+
+### Req-17: Sections out of order, and one not allowed [fixed]
+
+Fixed: In Scope comes before Steps To Replicate, and the Known Limits bullets moved into the decisions file's Assumptions.
+
+### Req-18: The first acceptance check used the wrong terms [fixed]
+
+Fixed: it says "quantified group" and "progress line".
+
+### Req-19: D1's table lost its stars to prettier [fixed]
+
+Fixed: the cell escapes them, so it shows .\*.\*.\*z and (a|ab)\*.
+
+### Req-20: Smaller wording breaches [fixed]
+
+Fixed with the rewrite for D6.

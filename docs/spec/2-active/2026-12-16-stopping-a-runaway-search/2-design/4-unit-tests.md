@@ -11,45 +11,77 @@ Every existing grep and tag test runs unchanged: they are the check that ordinar
 
 A timing test measures with performance.now (DOM) around the call and asserts under 1,000 ms. A RegExp (JavaScript) match is synchronous, so vitest's 10-second testTimeout cannot interrupt it: a regression fails on the assertion once the match returns. Each input is sized so RegExp takes seconds, not hours: the re2js build measured 6 to 10 seconds on Node for a 1,200-character line under `.*\s.*\s.*dentist`, eight words and a "!" under `(\w+\s?)+$`, and a tag of 26 a's under `(a+)+b`. The builder runs each timing test red against origin/main's code first.
 
+## PatternRepeat (Search, new)
+
+### read
+
+Tests in src/search/tests/pattern-repeat.test.ts. PatternRepeat.read is the one place a quantifier becomes a count, so it takes its own file rather than reaching every count through a refusal.
+
+```text
+* or + or {n,} -> CHOICE_LIMIT
+? -> 2
+{n} -> 1
+{n,m} -> m - n + 1
+a lazy ? after any of these changes nothing
+```
+
+```text
+counts * and + as the limit
+counts an open count {2,} as the limit
+counts ? as two
+counts a fixed count {4} as one
+counts a range {0,20} as 21, and {3,5} as 3
+counts a lazy *? as the limit, and a lazy {0,20}? as 21
+```
+
 ## PatternShapeChecker (Search, new)
 
 ### findRefusalReason
 
-Tests in src/search/tests/pattern-shape-checker.test.ts. PatternShapeChecker.findRepeats and PatternShapeChecker.getUpperBound are private, so these cases reach every branch of both. PatternRepeat (Search, new) is reached through them too, and takes no test file of its own.
+Tests in src/search/tests/pattern-shape-checker.test.ts. PatternShapeChecker.findRepeats is private, so these cases reach every token alternative through it.
 
 ```text
 repeats = findRepeats(pattern): one PatternRepeat per quantifier token, following a group when the token before is )
 any repeat follows a group -> the repeated-group text
-more than one repeat isWide -> the wide-repeat text
+product of choices over CHOICE_LIMIT -> the choices text
 otherwise null
 ```
 
 ```text
 allowed, returning null
   a plain word
-  meeting.*john
-  .{0,100}dentist
-  \d{4}-\d{2}-\d{2}
+  meeting.*john, one unbounded repeat at the cap
+  .{0,20}dentist
+  .{0,20}\d{1,2}dentist, a product of 42
+  \d{4}-\d{2}-\d{2}, fixed counts
+  a{21}b{21}, fixed counts above 20
   (?=.*a)b
-  .{0,20}.{0,20}, two repeats bounded at exactly 20
   a[.*+]b, quantifier characters inside a class
+  []a*, an empty class then one star
   \.\*, escaped quantifier characters
   (?:Jon|John) smith, a group with no repeat after it
+  (?<name>Jon) smith, a named group with no repeat after it
   x{,5}*, a brace that opens no count, then one star
 refused as a repeated group
   (\w+\s?)+$, naming it with the whole repeated-group text
   (\w+\s?){1000}$
   (?:ab){2}
   (Jon)?
-refused as more than one wide repeat
-  .*\s.*dentist, naming it with the whole wide-repeat text
+  (?=a)*, a quantified lookahead
+  (?<name>a)+, a quantified named group
+  a(?<!b)+, a quantified lookbehind
+refused as choices multiplying past 50
+  .*\s.*dentist, naming it with the whole choices text
   .*.*.*z
   .*\s.*\s.*dentist
   .{0,100}.{0,100}z
-  a{21}b{21}, two counts above 20
+  .{0,20}.{0,20}z, a product of 441
+  .{0,100}dentist, one range of 101
   x{2,}y+, an open count and a plus
   .*?a.*?, lazy repeats
+  colou?r.*, a ? beside a *
   (?=.*a).*b, a repeat inside a lookahead counting with one outside
+  a.*|b.*, repeats in separate alternation branches
 ```
 
 ## NoteGrep (Search)
@@ -70,7 +102,9 @@ a note holding one 1,200-character line, "one two " repeated, with no "dentist"
 a note holding "word " eight times, then "!"
   refuses (\w+\s?)+$ with its reason, in under a second
 a note mentioning "dentist"
-  finds it with .{0,100}dentist, a single wide repeat
+  finds it with .{0,20}dentist, one range under the cap
+an invalid pattern that also repeats a group, (a)+(
+  refuses it with the invalid-pattern text
 ```
 
 ## TagReader (Search)
@@ -99,7 +133,7 @@ Unchanged. One test in src/engine/tools/tests/harness-tools-grep.test.ts confirm
 
 ```text
 grep_notes called with .*.*.*z
-  returns a refusal carrying the wide-repeat text
+  returns a refusal carrying the choices text
 ```
 
 ## The Pattern's Description

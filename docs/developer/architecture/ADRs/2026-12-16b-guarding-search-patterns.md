@@ -81,7 +81,7 @@ Skip any note that lacks a word the pattern must contain, scan the rest in batch
 
 ```mermaid
 flowchart LR
-    Pattern["Pattern [Search]"] --> Check["Shape Check [Search, new]<br/>Responsibility: refuses a quantified group or a second wide repeat"]
+    Pattern["Pattern [Search]"] --> Check["Shape Check [Search, new]<br/>Responsibility: refuses a quantified group, or repeats whose choices multiply past 50"]
     Check -->|passes| Native["RegExp [JavaScript]"]
     Check -->|refused| Model["Refusal To The Model [Search]"]
 ```
@@ -91,14 +91,25 @@ Arrows: data flow (direction data moves).
 Keep RegExp, and refuse before compiling any pattern that has either:
 
 1. A quantified group, such as `(\w+\s?)+` or `(?:ab){2}`.
-2. More than one wide repeat: one that is unbounded (`*`, `+`, `{n,}`) or bounded above 20, such as `.{0,100}`.
+2. Repeats whose choices multiply past a cap of 50. A repeat's choices are its range, max - min + 1, so `?` counts 2, `{0,20}` counts 21 and a fixed count such as `{4}` counts 1. An unbounded repeat (`*`, `+`, `{n,}`) counts 50, the cap itself. The product runs across the whole pattern, alternation branches and lookarounds included.
 
-One wide repeat passes, so `.{0,100}dentist` runs on RegExp in 0.3 s over the 1,000 notes that took re2js 3.1 s. Rule 2 counts large bounded repeats because several in a row behave like `.*.*.*`: `.{0,100}.{0,100}.{0,100}z` gives a million choices at each position. The limit of 20 lets dates and IDs such as `\d{4}-\d{2}` through, since two repeats of up to 20 cost 400 choices. Lookarounds and backreferences pass. A refusal fails as an invalid pattern does, naming the rule it broke.
+The product counts the ways the engine can split a stretch of text among the repeats, which is what makes `.*.*.*z` slow. `.*` alone passes, and `.*` beside any other repeat with a choice is refused. A fixed count gives the engine no choice, so a date such as `\d{4}-\d{2}-\d{2}` counts 1. Timed in Node over a personal vault of 1,449 notes and 3.3 MB, with each pattern ending in a word no note holds:
 
-- Pro: every pattern that passes runs at RegExp's speed, and plain words are untouched.
+| Pattern                | Product | Cap of 50 | Time     |
+| ---------------------- | ------- | --------- | -------- |
+| `zqxjvk`               | 1       | passes    | 0 ms     |
+| `.{0,20}zqxjvk`        | 21      | passes    | 144 ms   |
+| `.{0,20}\d{1,2}zqxjvk` | 42      | passes    | 141 ms   |
+| `.*zqxjvk`             | 50      | passes    | 326 ms   |
+| `.{0,20}.{0,20}zqxjvk` | 441     | refused   | 2,676 ms |
+
+Multiplying across alternation branches refuses a little more than the engine needs, but it is safe and keeps the code short. Lookarounds and backreferences pass. A refusal fails as an invalid pattern does, naming the rule it broke.
+
+- Pro: the slowest pattern that passed took a third of a second on that vault, and plain words are untouched.
 - Pro: no dependency, about a page of code, and a rule the description can state in one sentence.
-- Con: it refuses some fast patterns, such as `meeting.*john.*friday`, because their words make the engine fail early. The model retries with a simpler one.
-- Con: one wide repeat still costs time in proportion to the line length squared, so a single line of tens of thousands of characters can take seconds.
+- Con: the product overstates patterns whose pieces cannot take the same characters. `.{0,20}\s.{0,20}\s.{0,20}dentist` ran in 16 ms but is refused, as is `meeting.*john.*friday`. The model retries with a simpler one.
+- Con: one unbounded repeat still costs time in proportion to the line length squared, so a single line of tens of thousands of characters can take seconds.
+- Con: time also grows with the vault's size, so a pattern at the cap takes about a second on a 10 MB vault.
 
 ### 5. RE2 or Rust regex in WebAssembly
 
@@ -109,7 +120,7 @@ Compile RE2 (C++) or Rust's regex crate to WebAssembly and match with it. Both b
 
 ## Preferred Option
 
-Option 4, JavaScript RegExp with a shape check. It is the only option that meets criteria 1, 2, 4 and 5 together. It misses criterion 3 in a way the model recovers from with one retry, and only on lines no ordinary note holds. Options 1 to 3 pay for re2js's slowness on every search, and option 5 is worth its build only if search speed becomes a feature in its own right. Follow-up: if refusals prove frequent and the model's retries fail, route a refused shape to re2js rather than refuse it. That keeps re2js as a dependency and lets one pattern match differently by engine, so it waits on evidence from the eval runs and real use.
+Option 4, JavaScript RegExp with a shape check. It is the only option that meets criteria 1, 2, 4 and 5 together. It misses criterion 3 in a way the model recovers from with one retry. It bends criterion 1 only on a very long line or a very large vault. Options 1 to 3 pay for re2js's slowness on every search, and option 5 is worth its build only if search speed becomes a feature in its own right. Follow-up: if refusals prove frequent and the model's retries fail, route a refused shape to re2js rather than refuse it. That keeps re2js as a dependency and lets one pattern match differently by engine, so it waits on evidence from the eval runs and real use.
 
 ## References
 

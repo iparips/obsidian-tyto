@@ -9,7 +9,7 @@ updated: 2026-12-16
 
 ### D1: Refuse risky-looking patterns up front, or let any pattern run under a time limit? [resolved 2026-12-16]
 
-A shape check before compiling, keeping RegExp (JavaScript), as [ADR 2](../../../../developer/architecture/ADRs/2026-12-16b-guarding-search-patterns.md) records. Refuse a pattern with a quantified group, or with more than one wide repeat: one that is unbounded or bounded above 20. Ilya, at D5 in the design, replacing earlier answers of option 3 and then of re2js, which proved slower than RegExp on plain words and on counted repeats.
+A shape check before compiling, keeping RegExp (JavaScript), as [ADR 2](../../../../developer/architecture/ADRs/2026-12-16b-guarding-search-patterns.md) records. Refuse a pattern with a quantified group, or whose repeats' choices multiply past 50 (D6 in the design). Ilya, at D5 and D6 in the design, replacing earlier answers of option 3 and then of re2js, which proved slower than RegExp on plain words and on counted repeats.
 
 Today grep_notes passes the model's pattern straight to a RegExp (JavaScript) with the flags gi, and runs it over each note's text on the UI thread. Asked to find a line ending in a word, the model sends `(\w+\s?)+$`. A note holding the line "word word word word word word word word word word !" keeps that one match busy for 35 seconds, and Obsidian is frozen throughout. The tag lines then run the same pattern over every tag name.
 
@@ -23,7 +23,7 @@ Scenario: the model sends `.*\s.*\s.*dentist` over a vault holding a pasted tran
 
 | Option                                                                    | Cost                                                                                                                                                                                                             |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Refuse long patterns and nested quantifiers before compiling           | A few dozen lines and no new runtime piece. A heuristic: it misses the ._._._z shape and overlapping alternations such as (a\|ab)_, and may refuse a harmless pattern.                                           |
+| 1. Refuse long patterns and nested quantifiers before compiling           | A few dozen lines and no new runtime piece. A heuristic: it misses the .\*.\*.\*z shape and overlapping alternations such as (a\|ab)\*, and may refuse a harmless pattern.                                       |
 | 2. Match literally unless the tool call sets a regex flag                 | A schema and prompt change, so every search case's behaviour may move and the eval suite must judge it. A pattern sent with the flag is as dangerous as today.                                                   |
 | 3. Run the grep and tag match in a Web Worker, stopped after a time limit | Closes every shape. The plugin's first worker: bundled inline from the single main.js, an async message path, and note text copied into the worker on each call. Slower to build and to unit-test than option 1. |
 | 4. Option 1 for a fast, specific refusal, with option 3 behind it         | Both costs. The model hears why at once for the common mistake, rather than after the limit.                                                                                                                     |
@@ -71,4 +71,7 @@ Recommend adding one case, asserting only that the turn answers and edits nothin
 ## Assumptions
 
 - The model rewrites a refused pattern when the refusal names the rule and what to send instead, as it fixes an invalid pattern today. If it repeats the pattern, each attempt spends a Turn step, and the step budget still ends the turn.
-- Few patterns the model writes have two wide repeats or a repeated group, so refusals are rare. ADR 2's follow-up applies if they prove frequent and the retries fail: route a refused shape to a linear engine rather than refuse it.
+- Few patterns the model writes repeat a group or multiply past 50, so refusals are rare. ADR 2's follow-up applies if they prove frequent and the retries fail: route a refused shape to a linear engine rather than refuse it.
+- Some fast patterns are refused, accepted in ADR 2. The product overstates repeats that cannot take the same characters: `meeting.*john.*friday` and `.{0,20}\s.{0,20}\sdentist` run fast but are refused, and the model retries with a simpler one.
+- One unbounded repeat still costs time in proportion to the line's length squared, so a single line of tens of thousands of characters can take seconds, accepted in ADR 2.
+- Time also grows with the vault's size, so a pattern at the cap takes about a second on a 10 MB vault, accepted in ADR 2.

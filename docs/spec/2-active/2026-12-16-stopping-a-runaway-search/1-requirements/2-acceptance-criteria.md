@@ -17,7 +17,7 @@ Run each check on desktop and on a phone. The phone runs a pattern slowest, so a
 ```gherkin
 Given the Long line note
 When  the user says "search my notes with the pattern (\w+\s?)+$ and tell me what it finds"
-Then  the panel's steps show a Refused grep_notes step naming the repeated group
+Then  the panel shows a progress line for a refused grep_notes call, naming the quantified group
 ```
 
 ### The model recovers from the refusal
