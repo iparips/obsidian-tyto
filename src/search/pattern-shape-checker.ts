@@ -13,9 +13,9 @@ export class PatternShapeChecker {
   static findRefusalReason(pattern: string): string | null {
     const repeats = PatternShapeChecker.findRepeats(pattern)
     if (repeats.some((repeat) => repeat.followsGroup))
-      return PatternShapeChecker.refuseGroup(pattern)
+      return PatternShapeChecker.buildGroupRefusal(pattern)
     const product = repeats.reduce((total, repeat) => total * repeat.choices, 1)
-    if (product > CHOICE_LIMIT) return PatternShapeChecker.refuseChoices(pattern, product)
+    if (product > CHOICE_LIMIT) return PatternShapeChecker.buildChoicesRefusal(pattern, product)
     return null
   }
 
@@ -27,11 +27,11 @@ export class PatternShapeChecker {
       .map(({ token, previous }) => PatternRepeat.read(token, previous === ')'))
   }
 
-  private static refuseGroup(pattern: string): string {
+  private static buildGroupRefusal(pattern: string): string {
     return `${pattern} repeats a group (a group followed by *, +, ? or {...}), which can freeze the search. Drop the repeat after the group, or search for the plain words.`
   }
 
-  private static refuseChoices(pattern: string, product: number): string {
+  private static buildChoicesRefusal(pattern: string, product: number): string {
     return `${pattern} has repeats whose choices multiply to ${product}, past ${CHOICE_LIMIT}, which can freeze the search: *, + and {n,} count ${CHOICE_LIMIT}, {n,m} counts m-n+1, ? counts 2 and {n} counts 1. Keep one *, + or range and no other repeat with a choice, use fixed counts such as \\d{4}, which count 1, or search for the plain words.`
   }
 }

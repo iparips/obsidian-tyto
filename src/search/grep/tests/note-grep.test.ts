@@ -200,7 +200,7 @@ describe('NoteGrep', () => {
     })
   })
 
-  describe('when the expression is valid but its shape is refused', () => {
+  describe('when the expression is invalid and its shape is refused too', () => {
     it('refuses an invalid expression that also repeats a group as invalid', async () => {
       const outcome = await find(aRequest('(a)+('))
 

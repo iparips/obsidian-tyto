@@ -179,18 +179,20 @@ describe('HarnessToolsService', () => {
       expect(harnessToolOutcome.result).toBe('roofing( is not a valid regular expression')
     })
 
+    it('reports the invalid expression as a refusal', async () => {
+      const harnessToolOutcome = await grep('roofing(')
+
+      expect(harnessToolOutcome.publishStepSummary?.refused).toBe(true)
+    })
+  })
+
+  describe('when the expression is valid but its shape could freeze the search', () => {
     it('refuses a pattern whose shape could freeze the search, giving the reason', async () => {
       const harnessToolOutcome = await grep('.*.*.*z')
 
       expect(harnessToolOutcome.result).toContain(
         '.*.*.*z has repeats whose choices multiply to 125000, past 50',
       )
-    })
-
-    it('reports the invalid expression as a refusal', async () => {
-      const harnessToolOutcome = await grep('roofing(')
-
-      expect(harnessToolOutcome.publishStepSummary?.refused).toBe(true)
     })
   })
 

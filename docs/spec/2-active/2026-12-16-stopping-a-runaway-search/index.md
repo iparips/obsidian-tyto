@@ -13,7 +13,7 @@ Active.
 | ------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Requirements | 2026-12-16 | 6: 6 fixed; round 2, 8: 7 fixed, 1 rejected; round 3, 6: 6 fixed; round 4, 4: 4 fixed                                                               |
 | Design       | 2026-12-16 | 8: 7 fixed, 1 parked (D4, since resolved); round 2, 8: 8 fixed; round 3, 6: 5 fixed, 1 parked (D6, since resolved); round 4, 6: 5 fixed, 1 rejected |
-| Build        | -          | The re2js build's review parked D5; the shape-check build is not yet reviewed                                                                       |
+| Build        | 2026-12-16 | 4: 3 fixed, 1 rejected; the re2js build's review parked D5, since resolved                                                                          |
 
 Stops a grep_notes pattern, and the tag search that reuses it, from holding Obsidian's UI thread on a catastrophically backtracking match, by refusing the two shapes that cause one before RegExp compiles them: a quantified group, and repeats whose choices multiply past 50, per [ADR 2](../../../developer/architecture/ADRs/2026-12-16b-guarding-search-patterns.md). From [issue #12](https://github.com/iparips/obsidian-tyto/issues/12).
 
