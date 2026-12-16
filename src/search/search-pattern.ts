@@ -13,11 +13,11 @@ export class SearchPattern {
     const native = SearchPattern.parseAsJavaScript(pattern)
     if (native === null)
       return Outcomes.failure('apply', `${pattern} is not a valid regular expression`)
-    const compiled = SearchPattern.compileWithRE2(native)
-    if (compiled instanceof RE2JSSyntaxException) {
-      return Outcomes.failure('apply', SearchPattern.buildUnsupportedText(pattern, compiled))
+    try {
+      return Outcomes.success(RE2JS.compile(RE2JS.translateRegExp(native)))
+    } catch (error) {
+      return SearchPattern.refuseOrRethrow(pattern, error)
     }
-    return Outcomes.success(compiled)
   }
 
   private static parseAsJavaScript(pattern: string): RegExp | null {
@@ -29,17 +29,9 @@ export class SearchPattern {
   }
 
   // A syntax error is RE2 refusing the pattern; any other error is a bug, so it propagates.
-  private static compileWithRE2(native: RegExp): RE2JS | RE2JSSyntaxException {
-    try {
-      return RE2JS.compile(RE2JS.translateRegExp(native))
-    } catch (error) {
-      return SearchPattern.asRefusal(error)
-    }
-  }
-
-  private static asRefusal(error: unknown): RE2JSSyntaxException {
-    if (error instanceof RE2JSSyntaxException) return error
-    throw error
+  private static refuseOrRethrow(pattern: string, error: unknown): Attempt<RE2JS> {
+    if (!(error instanceof RE2JSSyntaxException)) throw error
+    return Outcomes.failure('apply', SearchPattern.buildUnsupportedText(pattern, error))
   }
 
   // re2js's message names the construct but not its kind, so the fixed sentence names the kinds.
