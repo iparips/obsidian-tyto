@@ -1,6 +1,6 @@
 ---
 created: 2026-12-14
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Fixing The Report Findings
@@ -25,13 +25,13 @@ The requirements stage is common to every sub-spec. Each sub-spec folder holds o
 
 ## Sub-specs
 
-Progress as of 2026-12-14.
+Progress as of 2026-12-16: every sub-spec is built and merged.
 
-| Sub-spec                                                                                    | Scope                                                           | State                          |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------ |
-| [1-report-setup](2-sub-specs/1-report-setup/index.md)                                       | report config, fallow config and the shared fakes; first, alone | Built                          |
-| [2-engine](2-sub-specs/2-engine/index.md)                                                   | engine source and tests, and anEngine                           | Build in progress              |
-| [3-session](2-sub-specs/3-session/index.md)                                                 | session source and tests                                        | Build in progress              |
-| [4-model-search-and-small-packages](2-sub-specs/4-model-search-and-small-packages/index.md) | model, search, settings and five small packages                 | Design needs the user's review |
-| [5-eval-harness](2-sub-specs/5-eval-harness/index.md)                                       | the eval harness under src/testUtils/evals                      | Design needs the user's review |
-| [6-wiring-and-gate](2-sub-specs/6-wiring-and-gate/index.md)                                 | wiring, main.ts and the gate; last, alone                       | Design needs the user's review |
+| Sub-spec                                                                                    | Scope                                                           | State |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----- |
+| [1-report-setup](2-sub-specs/1-report-setup/index.md)                                       | report config, fallow config and the shared fakes; first, alone | Built |
+| [2-engine](2-sub-specs/2-engine/index.md)                                                   | engine source and tests, and anEngine                           | Built |
+| [3-session](2-sub-specs/3-session/index.md)                                                 | session source and tests                                        | Built |
+| [4-model-search-and-small-packages](2-sub-specs/4-model-search-and-small-packages/index.md) | model, search, settings and five small packages                 | Built |
+| [5-eval-harness](2-sub-specs/5-eval-harness/index.md)                                       | the eval harness under src/testUtils/evals                      | Built |
+| [6-wiring-and-gate](2-sub-specs/6-wiring-and-gate/index.md)                                 | wiring, main.ts and the gate; last, alone                       | Built |
