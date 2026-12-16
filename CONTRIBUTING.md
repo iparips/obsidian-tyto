@@ -15,7 +15,7 @@ Tyto is an Obsidian plugin built with [Bun](https://bun.sh/) and TypeScript. Bun
 
 ## Prerequisites
 
-- Bun 1.3.13, the version .github/workflows/build.yml pins. Another version builds, but only the pinned one reproduces a release's main.js.
+- Bun at the version package.json names in packageManager, which every workflow installs. Another version builds, but only the pinned one reproduces a release's main.js.
 - Obsidian 1.13.0 or newer
 - A [Mistral API key](https://console.mistral.ai/)
 
