@@ -13,7 +13,8 @@ cannot grep. Detail that src states plainly is left to src.
 - [5-asking-the-model.md](5-asking-the-model.md) - what one model call is made of, and the order the messages go in
 - [6-reaching-a-note.md](6-reaching-a-note.md) - finding the note a turn writes to, and writing to it
 - [7-the-panel.md](7-the-panel.md) - the two records a turn leaves, and what builds the sidebar
-- [ADRs/2026-12-16-ci-agent-without-permission-checks.md](ADRs/2026-12-16-ci-agent-without-permission-checks.md) - why the CI agent runs with Claude Code's permission checks off, and what bounds it instead
+- [ADRs/2026-12-16a-ci-agent-without-permission-checks.md](ADRs/2026-12-16a-ci-agent-without-permission-checks.md) - why the CI agent runs with Claude Code's permission checks off, and what bounds it instead
+- [ADRs/2026-12-16b-guarding-search-patterns.md](ADRs/2026-12-16b-guarding-search-patterns.md) - why search checks a pattern's shape before running it, rather than switching regex engine
 
 Read 2-vocabulary before naming anything a turn, a turn step or a progress
 line. The three nest, and the middle one never reaches the screen.
