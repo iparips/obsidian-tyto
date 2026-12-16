@@ -28,4 +28,4 @@ bun run report    # coverage, fallow, the report lint and the health page, into 
 
 ## The Evaluation
 
-research/14-tool-evaluation.md in docs/spec/1-ideas/2026-12-10e-idea-code-health-report, per the requirements, with a line added to that folder's research/01-index.md. Its per-tool sections start from the counts in [5-tool-runs.md](5-tool-runs.md) and judge them against the full run.
+research/14-tool-evaluation.md in docs/spec/3-archived/2026-12-10e-idea-code-health-report, per the requirements, with a line added to that folder's research/01-index.md. Its per-tool sections start from the counts in [5-tool-runs.md](5-tool-runs.md) and judge them against the full run.

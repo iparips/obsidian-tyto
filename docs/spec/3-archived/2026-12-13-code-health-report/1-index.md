@@ -11,7 +11,7 @@ updated: 2026-12-14
 | Design       | 2026-12-13 | 3: 1 fixed, 2 rejected         |
 | Build        | 2026-12-13 | 6: 4 fixed, 1 resolved, 1 open |
 
-Wire up existing free tools into one bun run report command, coverage, fallow, an ESLint report config and CodeCharta, then judge what they produce on Tyto before deciding whether to build anything custom. The research behind it is 2026-12-10e-code-health-report in 1-ideas.
+Wire up existing free tools into one bun run report command, coverage, fallow, an ESLint report config and CodeCharta, then judge what they produce on Tyto before deciding whether to build anything custom. The research behind it is 2026-12-10e-idea-code-health-report, archived beside this spec.
 
 The CodeCharta code city was built and later removed: the health report page replaced it on 2026-12-14, and nothing read its maps. Requirements and design no longer describe it. D4, the acceptance checks for the city and Java, the tool runs, the test coverage and the reviews are left as they were, as a record.
 

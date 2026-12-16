@@ -73,9 +73,9 @@ Removed on 2026-12-14: the health report page (2026-12-14-health-report-page) re
 
 ### Task
 
-- [research/09-recommendation.md](../../1-ideas/2026-12-10e-idea-code-health-report/research/09-recommendation.md) - open first: the toolchain this task implements, minus the parts named out of scope
-- [research/06-rule-flags.md](../../1-ideas/2026-12-10e-idea-code-health-report/research/06-rule-flags.md) and [research/07-ddd-checks.md](../../1-ideas/2026-12-10e-idea-code-health-report/research/07-ddd-checks.md) - open when choosing the ESLint report config's rules
-- [research/05-code-city.md](../../1-ideas/2026-12-10e-idea-code-health-report/research/05-code-city.md) - open when writing the ccsh commands and the git log for each window
+- [research/09-recommendation.md](../2026-12-10e-idea-code-health-report/research/09-recommendation.md) - open first: the toolchain this task implements, minus the parts named out of scope
+- [research/06-rule-flags.md](../2026-12-10e-idea-code-health-report/research/06-rule-flags.md) and [research/07-ddd-checks.md](../2026-12-10e-idea-code-health-report/research/07-ddd-checks.md) - open when choosing the ESLint report config's rules
+- [research/05-code-city.md](../2026-12-10e-idea-code-health-report/research/05-code-city.md) - open when writing the ccsh commands and the git log for each window
 - vite.config.mts - the Vitest config the coverage block joins
 - eslint.config.mjs - the main config, whose ignores gain reports/ and whose rules the report config builds on
 - package.json - the scripts and dev dependencies the report adds to

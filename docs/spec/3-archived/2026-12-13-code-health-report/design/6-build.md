@@ -39,7 +39,7 @@ Each commit leaves bun run verify green. Run verify once at the end and commit i
 
 - [../2-requirements.md](../2-requirements.md) - what the report runs and writes
 - [../3-decisions.md](../3-decisions.md) - D1 to D7
-- [research/09-recommendation.md](../../../1-ideas/2026-12-10e-idea-code-health-report/research/09-recommendation.md), [05-code-city.md](../../../1-ideas/2026-12-10e-idea-code-health-report/research/05-code-city.md), [06-rule-flags.md](../../../1-ideas/2026-12-10e-idea-code-health-report/research/06-rule-flags.md), [07-ddd-checks.md](../../../1-ideas/2026-12-10e-idea-code-health-report/research/07-ddd-checks.md) - the research this implements
+- [research/09-recommendation.md](../../2026-12-10e-idea-code-health-report/research/09-recommendation.md), [05-code-city.md](../../2026-12-10e-idea-code-health-report/research/05-code-city.md), [06-rule-flags.md](../../2026-12-10e-idea-code-health-report/research/06-rule-flags.md), [07-ddd-checks.md](../../2026-12-10e-idea-code-health-report/research/07-ddd-checks.md) - the research this implements
 - CodeCharta GitLogParser README at tag ana-2.4.0, analysis/analysers/parsers/GitLogParser/README.md - the git log and ls-files commands
 - fallow schema (npx fallow schema, exit_codes) - the exit-code table
 

@@ -89,4 +89,4 @@ From ESLint, run with eslint.report.config.mjs, per D2:
 ### Project
 
 - [design/2-report-script.md](../2026-12-13-code-health-report/design/2-report-script.md) - open when placing the step: the step table, output tree and skip rules the page step must follow
-- [14-tool-evaluation.md](../../1-ideas/2026-12-10e-idea-code-health-report/research/14-tool-evaluation.md) - open when weighing noise: which fallow and lint findings proved false positives on Tyto
+- [14-tool-evaluation.md](../2026-12-10e-idea-code-health-report/research/14-tool-evaluation.md) - open when weighing noise: which fallow and lint findings proved false positives on Tyto
