@@ -39,3 +39,4 @@ Stops a grep_notes pattern, and the tag search that reuses it, from holding Obsi
 - [3-build/1-review.md](3-build/1-review.md) - the builder's handoff and the build reviews
 - [3-build/2-review-prompt.md](3-build/2-review-prompt.md) - the block that starts the build review
 - [3-build/3-test-coverage.md](3-build/3-test-coverage.md) - what the tests reach, per changed method, and the gaps
+- [3-build/4-pr-description.md](3-build/4-pr-description.md) - the pull request's description
