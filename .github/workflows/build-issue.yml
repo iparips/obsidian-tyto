@@ -1,0 +1,150 @@
+# Claude takes an issue the repo owner labels Build through the sdd skill:
+# requirements, design, build and review, on one branch and one draft pull request.
+# It stops at each stage's open decisions and tags the owner; an @claude reply on
+# that pull request resumes it. At most one eval run, asked for once the build is reviewed.
+name: Build issue
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+jobs:
+  implement:
+    # Only the owner starts or resumes a run: a Build label on an issue, or an
+    # @claude comment on a pull request the agent opened.
+    if: >-
+      github.actor == github.repository_owner && (
+        (github.event_name == 'issues' && github.event.label.name == 'Build') ||
+        (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+         github.event.issue.user.login == 'claude[bot]' &&
+         contains(github.event.comment.body, '@claude'))
+      )
+    runs-on: ubuntu-latest
+    # A run can carry a simple feature from requirements to its build review.
+    timeout-minutes: 180
+    # One run per issue or pull request; a second comment waits for the first run.
+    concurrency:
+      group: build-issue-${{ github.event.issue.number }}
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+    outputs:
+      branch: ${{ steps.claude.outputs.branch_name }}
+      result: ${{ steps.claude.outputs.structured_output }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # The same Bun as build.yml, so the agent's gate matches CI's.
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The action loads user settings, so skills linked into ~/.claude/skills load
+      # as they do on a laptop. Outside the workspace, so they are never committed.
+      # The user-level memory gets only the Skill Inputs section, which the skills
+      # resolve their inputs through; the rest of that file is for a laptop.
+      - name: Install the agent-config skills
+        run: |
+          git clone --depth 1 https://github.com/iparips/agent-config "$RUNNER_TEMP/agent-config"
+          mkdir -p ~/.claude/skills
+          for skill in "$RUNNER_TEMP"/agent-config/skills/*/; do
+            ln -s "${skill%/}" ~/.claude/skills/
+          done
+          awk '/^## Skill Inputs/{p=1; print; next} p && /^## /{exit} p' \
+            "$RUNNER_TEMP/agent-config/AGENTS.global.md" > ~/.claude/CLAUDE.md
+          grep -q 'code_guidelines' ~/.claude/CLAUDE.md
+
+      - name: Work the issue
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          label_trigger: Build
+          track_progress: true
+          prompt: |
+            You are the CI agent of CLAUDE.md § Branching § In CI. Follow that section and CLAUDE.md § Evals. Your owner is @${{ github.repository_owner }}.
+
+            Load the sdd skill and take the work through it, from where it stands to the build review:
+
+            - Started by a Build label on issue #${{ github.event.issue.number }}: this is a new piece of work. Write its requirements from the issue, read with `gh issue view ${{ github.event.issue.number }} --comments`.
+            - Started by a comment on a pull request: find the spec folder this branch changes under docs/spec, read its index.md, record the owner's answers from the comment and from the decisions files, and carry on from the stage it records.
+
+            Rules for this run:
+
+            1. Every decision for the owner goes through the stage's decisions.md, as the skill says. To stop for decisions: commit, push, make sure a draft pull request exists for this branch, then comment on it tagging @${{ github.repository_owner }}, naming the decisions file and the decision numbers. End the run there.
+            2. Open the draft pull request with `gh pr create --draft --base main` the first time you push. Its body links the issue with "Closes #<issue number>" and the spec folder.
+            3. Before writing code or tests, load the code-generation and code-unit-tests skills.
+            4. When the build review is done and its fixes are committed, write the PR description through the skill, set it as the pull request's body with `gh pr edit --body-file`, mark it ready with `gh pr ready`, and comment tagging the owner.
+            5. If the issue is unclear or too large to spec, comment on the issue tagging the owner with what you need, and end the run.
+
+            Fill skills_loaded with every skill you loaded, wrote_code with whether this run changed files outside docs/spec, and stopped_for with why the run ended.
+          claude_args: |
+            --model claude-opus-5-5
+            --allowedTools "Skill,Agent,Bash(bun run verify),Bash(bun run test:*),Bash(bun run typecheck),Bash(bun run lint:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr edit:*),Bash(gh pr ready:*),Bash(gh pr comment:*),Bash(gh pr diff:*)"
+            --disallowedTools "Bash(bun run evals:*),Bash(gh workflow:*),Bash(gh pr merge:*)"
+            --json-schema '{"type":"object","properties":{"skills_loaded":{"type":"array","items":{"type":"string"},"description":"Names of the skills you loaded with the Skill tool"},"wrote_code":{"type":"boolean"},"stopped_for":{"type":"string","enum":["decisions","build-reviewed","blocked"]},"pr_url":{"type":"string"},"run_evals":{"type":"boolean"},"eval_cases":{"type":"string","description":"Comma-separated case ids the change can affect; empty runs every case"},"eval_reason":{"type":"string"}},"required":["skills_loaded","wrote_code","stopped_for","run_evals"]}'
+
+      # Text in the prompt is not proof the rules were read: fail a run that never
+      # loaded them. sdd every run; the code skills on any run that wrote code.
+      - name: Check the agent loaded the skills
+        env:
+          RESULT: ${{ steps.claude.outputs.structured_output }}
+        run: |
+          required=(sdd)
+          if printf '%s' "${RESULT:-null}" | jq -e '.wrote_code == true' >/dev/null; then
+            required+=(code-generation code-unit-tests)
+          fi
+          for skill in "${required[@]}"; do
+            if ! printf '%s' "${RESULT:-null}" | jq -e --arg s "$skill" '.skills_loaded | index($s)' >/dev/null; then
+              echo "::error::The agent did not load the $skill skill" >&2
+              exit 1
+            fi
+          done
+
+  # Separate from the agent's job, so the agent never holds a token that can start
+  # a workflow. Only the run that finished the build review may ask, once.
+  evals:
+    needs: implement
+    if: >-
+      fromJSON(needs.implement.outputs.result || '{}').run_evals == true &&
+      fromJSON(needs.implement.outputs.result || '{}').stopped_for == 'build-reviewed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Start the Evals workflow on the agent's branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.implement.outputs.branch }}
+          NUMBER: ${{ github.event.issue.number }}
+          CASES: ${{ fromJSON(needs.implement.outputs.result).eval_cases }}
+          REASON: ${{ fromJSON(needs.implement.outputs.result).eval_reason }}
+        # A run resumed from a pull request comment works on that pull request's branch.
+        run: |
+          if [[ -z "$BRANCH" && "$GITHUB_EVENT_NAME" == issue_comment ]]; then
+            BRANCH=$(gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefName -q .headRefName)
+          fi
+          if [[ -z "$BRANCH" ]]; then
+            echo "::error::No branch to run the evals on" >&2
+            exit 1
+          fi
+          if [[ ! "$CASES" =~ ^[A-Za-z0-9,_-]*$ ]]; then
+            echo "Refusing case list: $CASES" >&2
+            exit 1
+          fi
+          echo "Eval run requested: $REASON" >> "$GITHUB_STEP_SUMMARY"
+          gh workflow run evals.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" -f case="$CASES"

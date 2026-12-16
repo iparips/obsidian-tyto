@@ -8,6 +8,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    # The default three, plus ready_for_review: the report skips a draft, so a
+    # pull request marked ready needs a run of its own.
+    types: [opened, synchronize, reopened, ready_for_review]
   # Published rather than created: a release published from a draft fires no
   # created event, and gets no assets.
   release:
@@ -103,7 +106,9 @@ jobs:
   # The code health report beside the build, never blocking it: findings do not
   # fail a run, and a tool that fails still leaves the rest of the report.
   report:
-    if: github.event_name != 'release'
+    # Not on a draft: the agent pushes a spec there stage by stage, and the judge
+    # waits for the pull request it is asked to review.
+    if: github.event_name != 'release' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     # Up from 15: a branch run makes up to 30 model calls, four at a time.
     timeout-minutes: 30
