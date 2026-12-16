@@ -58,9 +58,9 @@ hit, excerpt and tally built from matches as today
 ```
 
 ```text
-a note holding one 3,000-character line with no "dentist"
+a note holding one 1,200-character line, "one two " repeated, with no "dentist"
   .*\s.*\s.*dentist finishes in under a second, with no hits
-a note holding "word word word word word word word word word word !"
+a note holding "word " eight times, then "!"
   (\w+\s?)+$ finishes in under a second
 a note where an emoji comes before the match
   cuts the excerpt around the match, so offsets still count UTF-16 units

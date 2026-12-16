@@ -33,3 +33,8 @@ Stops a grep_notes pattern, and the tag search that reuses it, from holding Obsi
 - [2-design/5-tasks.md](2-design/5-tasks.md) - the build order
 - [2-design/6-decisions.md](2-design/6-decisions.md) - D4, resolved: it fell away with the worker; and the assumptions the design rests on
 - [2-design/7-review.md](2-design/7-review.md) - the design reviews
+
+## Build
+
+- [3-build/1-review.md](3-build/1-review.md) - the builder's handoff and the build review
+- [3-build/2-review-prompt.md](3-build/2-review-prompt.md) - the block that starts the build review

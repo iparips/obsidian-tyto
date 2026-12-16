@@ -39,10 +39,12 @@ Both failures take the step `apply`, as NoteGrep.invalid (Search) does today.
 The pattern, the exception's message in parentheses, then a fixed sentence naming every shape RE2 refuses. re2js's message names the construct but not its kind, so the fixed sentence is what tells the model "backreference". For `(dent)ist\1`:
 
 ```text
-(dent)ist\1 is a pattern search cannot run (error parsing regexp: invalid escape sequence: `\1`). Search refuses backreferences such as \1, lookarounds such as (?=x) and (?<=x), repeat counts above 1000, and escaped letters with no meaning such as \e. Rewrite the pattern without them.
+(dent)ist\1 is a pattern search cannot run (error parsing regexp: invalid escape sequence: `\1`). Search refuses backreferences such as \1, lookaheads such as (?=x), lookbehinds, and repeat counts above 1000, including nested ones that multiply past it. Rewrite the pattern without them.
 ```
 
 A repeat count over 1000 includes nested repeats whose counts multiply past 1000, such as (x{50}){50}.
+
+Neither text writes a lookbehind's syntax: the obsidianmd/regex-lookbehind lint rule reads `(?<=` in any string literal as a lookbehind. `\e` is not refused: RE2JS.translateRegExp (re2js) turns it into a plain `e`, as JavaScript reads it.
 
 ## NoteGrep (Search)
 
@@ -89,7 +91,7 @@ class TagReader {
 The pattern's description in src/engine/tools/schemas/search-tool-schemas.ts:33 becomes:
 
 ```text
-A JavaScript regular expression, matched case-insensitively across the whole note. Plain text works: most searches need no special characters. Supported: alternation such as Jon|John, character classes, quantifiers, groups, anchors and \b, and nested quantifiers run quickly. Refused: backreferences such as \1, lookarounds such as (?=x), (?!x), (?<=x) and (?<!x), repeat counts above 1000, including nested ones that multiply past it, and escaped letters with no meaning such as \e. A refused pattern returns its reason, so rewrite it without the refused part.
+A JavaScript regular expression, matched case-insensitively across the whole note. Plain text works: most searches need no special characters. Supported: alternation such as Jon|John, character classes, quantifiers, groups, anchors and \b, and nested quantifiers run quickly. Refused: backreferences such as \1, lookaheads such as (?=x) and (?!x), lookbehinds, and repeat counts above 1000, including nested ones that multiply past it. A refused pattern returns its reason, so rewrite it without the refused part.
 ```
 
 grep_notes's own description does not change. The refusal text states the same rule after the fact, so the model meets it either way.

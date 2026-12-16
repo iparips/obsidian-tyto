@@ -16,18 +16,18 @@ grep_notes and its tag lines compile the model's pattern with re2js in place of 
 
 ## Behaviour Change
 
-| Concern                                         | Today                                                 | New                                                                                |
-| ----------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Engine matching a note and a tag name           | RegExp, backtracking                                  | re2js, linear in the text's length                                                 |
-| The dentist pattern on a 3,000-char line        | Tens of seconds on the UI thread                      | Milliseconds                                                                       |
-| Pattern that is not JavaScript syntax           | Refused: "roofing( is not a valid regular expression" | Unchanged                                                                          |
-| Backreference, lookaround, repeat over 1000, \e | Runs, with backtracking                               | Refused, naming the reason; the tag lines list no tags, as for an invalid pattern  |
-| Dot and \s                                      | JavaScript's meaning                                  | Unchanged: the pattern is translated from JavaScript syntax before RE2 compiles it |
-| Results of an ordinary pattern                  | Hits, counts, excerpts, order, tag lines              | Unchanged, but for Unicode case folding and an emoji read as one character         |
-| grep_notes's pattern description                | Says plain text works                                 | Also lists what is supported and what is refused                                   |
-| Where the match runs                            | UI thread                                             | UI thread: a linear match needs no worker and no time limit                        |
-| Logging                                         | None in search                                        | None: the refusal is the record, in the transcript                                 |
-| main.js                                         | No regex library                                      | Bundles re2js, MIT, with no dependencies of its own                                |
+| Concern                                     | Today                                                 | New                                                                                |
+| ------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Engine matching a note and a tag name       | RegExp, backtracking                                  | re2js, linear in the text's length                                                 |
+| The dentist pattern on a 1,200-char line    | Tens of seconds on the UI thread                      | Milliseconds                                                                       |
+| Pattern that is not JavaScript syntax       | Refused: "roofing( is not a valid regular expression" | Unchanged                                                                          |
+| Backreference, lookaround, repeat over 1000 | Runs, with backtracking                               | Refused, naming the reason; the tag lines list no tags, as for an invalid pattern  |
+| Dot and \s                                  | JavaScript's meaning                                  | Unchanged: the pattern is translated from JavaScript syntax before RE2 compiles it |
+| Results of an ordinary pattern              | Hits, counts, excerpts, order, tag lines              | Unchanged, but for Unicode case folding and an emoji read as one character         |
+| grep_notes's pattern description            | Says plain text works                                 | Also lists what is supported and what is refused                                   |
+| Where the match runs                        | UI thread                                             | UI thread: a linear match needs no worker and no time limit                        |
+| Logging                                     | None in search                                        | None: the refusal is the record, in the transcript                                 |
+| main.js                                     | No regex library                                      | Bundles re2js, MIT, with no dependencies of its own                                |
 
 ## Behaviour Sequence
 

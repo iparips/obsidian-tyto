@@ -28,7 +28,7 @@ Today the only guard is NoteGrep.compiled (Search), which catches a pattern that
 
 - The grep and the tag match run the pattern through re2js, a JavaScript port of RE2, in place of RegExp (JavaScript) (D1). Each search for the next match runs in time linear in the text's length, so no pattern can backtrack into seconds on a note or a tag.
 - Both still run on the UI thread, with no worker and no time limit (D2).
-- A pattern RE2 cannot compile is refused as an invalid pattern is today, and the turn carries on. RE2 refuses backreferences such as `\1`, lookarounds such as `(?=x)`, repeat counts above 1000, and an escaped letter that JavaScript reads as the letter itself, such as `\e`.
+- A pattern RE2 cannot compile is refused as an invalid pattern is today, and the turn carries on. RE2 refuses backreferences such as `\1`, lookarounds such as `(?=x)`, and repeat counts above 1000.
 - The refusal names the reason in words the model can act on. re2js's own messages, such as "invalid escape sequence", do not say "backreference", so the plugin supplies that wording.
 - A pattern that is not a valid JavaScript regular expression is refused with today's message, unchanged.
 - grep_notes's pattern description tells the model which regex syntax works and which is refused, before it writes a pattern.
