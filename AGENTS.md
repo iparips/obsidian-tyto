@@ -18,6 +18,16 @@ committing unasked.
 
 Never push, force-push, or merge without being asked.
 
+### In CI
+
+The Build issue workflow (.github/workflows/build-issue.yml) runs an agent on an issue when Ilya labels it Build. There the local rules above flip: work on the branch the run created, commit as you go, push it, and open a pull request against `main`. Never push to `main` and never merge.
+
+The agent takes the issue through the sdd skill, and its stops and handovers change shape in CI:
+
+- A stop for decisions ends the run. The agent pushes, comments on its draft pull request tagging Ilya with the decisions file and numbers, and an @claude reply there starts the next run on the same branch.
+- A handover to the next stage carries on in the same run. It still writes the stage's prompt file and commits the spec folder, but starts no new session: CI has no terminal tabs.
+- Reviewers run in subagents, the build review included.
+
 ## Where Things Are
 
 - [docs/developer/architecture/1-overview.md](docs/developer/architecture/1-overview.md) - the architecture docs, indexed, and the rules that hold across packages
@@ -32,11 +42,12 @@ Never push, force-push, or merge without being asked.
 Values a skill resolves rather than hardcodes. A row here beats the same row in
 the user-level AGENTS.md, since this repo is the thing being described.
 
-| Skill       | Variable                  | Value                            |
-| ----------- | ------------------------- | -------------------------------- |
-| sdd         | work_dir                  | docs/spec                        |
-| sdd         | sdd.work_lifecycle_stages | 1-ideas, 2-active, 3-archived    |
-| code-review | repo_review_rules         | CONTRIBUTING.md § Code Review    |
+| Skill            | Variable                  | Value                            |
+| ---------------- | ------------------------- | -------------------------------- |
+| sdd              | work_dir                  | docs/spec                        |
+| sdd              | sdd.work_lifecycle_stages | 1-ideas, 2-active, 3-archived    |
+| sdd              | issues.fetch_command      | gh issue view <key> --comments   |
+| sdd, code-review | repo_review_rules         | CONTRIBUTING.md § Code Review    |
 
 No categories row, so a spec folder sits directly under a stage. Read a spec
 before changing behaviour it describes, and update it when the behaviour moves.
@@ -65,7 +76,15 @@ Before writing or reviewing code, read [CONTRIBUTING.md](CONTRIBUTING.md) § Cod
 
 ## Evals
 
-Never run the eval suite locally. Run it only through the Evals workflow in GitHub Actions, so every run leaves a record there.
+Never run the eval suite yourself, on a laptop or in CI. Ilya runs it through the Evals workflow in GitHub Actions, so every run is paid for on purpose and leaves a record there.
+
+The CI agent may ask for one eval run per Build issue run, through the run_evals field of its result, and the workflow dispatches it. Ask only when all of these hold:
+
+- `bun run verify` passes on the final commit
+- the self-review is done and its findings fixed
+- the change can alter what the model does: the system prompt, a tool's schema or result, or the turn loop
+
+Name the cases the change can affect in eval_cases rather than running the whole suite. A change to docs, tests, build tooling or UI alone never asks.
 
 ## Prompt Changes Are Behaviour Changes
 
