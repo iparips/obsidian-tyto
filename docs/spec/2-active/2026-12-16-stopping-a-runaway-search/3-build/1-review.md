@@ -9,7 +9,7 @@ The re2js build's review parked D5, which replaced re2js with ADR 2's shape chec
 
 ## Handoff to Review
 
-2026-12-16. Rebuilt on RegExp (JavaScript) from 3ed1ad1d's spec, with the design's round 4 fixes. `bun run verify` passed on the last commit.
+2026-12-16. Rebuilt on RegExp (JavaScript) from 12295d1e's spec, with the reviews' round 4 fixes. `bun run verify` passed on the last commit.
 
 - Two commits: the first takes re2js out and returns every touched file to origin/main's text, and the second adds the check, its callers, their tests and the description sentence. Tasks 2 and 3 share a commit, since the description names the refused shapes the same commit adds.
 - The choices refusal gives the pattern's product, as the design review's Des-26 asked, so its expected text in the tests names 2500 and 125000.
