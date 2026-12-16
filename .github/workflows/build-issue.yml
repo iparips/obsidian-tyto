@@ -65,6 +65,8 @@ jobs:
           awk '/^## Skill Inputs/{p=1; print; next} p && /^## /{exit} p' \
             "$RUNNER_TEMP/agent-config/AGENTS.global.md" > ~/.claude/CLAUDE.md
           grep -q 'code_guidelines' ~/.claude/CLAUDE.md
+          # The judge's rubric, as the report job in build.yml sets it.
+          echo "CODE_HEALTH_RUBRIC_DIR=$RUNNER_TEMP/agent-config/skills/code-generation" >> "$GITHUB_ENV"
 
       - name: Work the issue
         id: claude
