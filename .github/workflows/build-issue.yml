@@ -1,6 +1,6 @@
-# Claude takes an issue the repo owner labels Build through the sdd skill:
+# Claude takes an issue its lead labels Build through the sdd skill:
 # requirements, design, build and review, on one branch and one draft pull request.
-# It stops at each stage's open decisions and tags the owner; an @claude reply on
+# It stops at each stage's open decisions and tags the lead; an @claude reply on
 # that pull request resumes it. At most one eval run, asked for once the build is reviewed.
 name: Build issue
 
@@ -12,8 +12,8 @@ on:
 
 jobs:
   implement:
-    # Only the owner starts or resumes a run: a Build label on an issue, or an
-    # @claude comment on a pull request the agent opened.
+    # Only the lead, who owns the repo, starts or resumes a run: a Build label
+    # on an issue, or an @claude comment on a pull request the agent opened.
     if: >-
       github.actor == github.repository_owner && (
         (github.event_name == 'issues' && github.event.label.name == 'Build') ||
@@ -74,20 +74,20 @@ jobs:
           label_trigger: Build
           track_progress: true
           prompt: |
-            You are the CI agent of CLAUDE.md § Branching § In CI. Follow that section and CLAUDE.md § Evals. Your owner is @${{ github.repository_owner }}.
+            You are the CI agent of CLAUDE.md § Branching § In CI. Follow that section and CLAUDE.md § Evals. Your lead is @${{ github.repository_owner }}.
 
             Load the sdd skill and take the work through it, from where it stands to the build review:
 
             - Started by a Build label on issue #${{ github.event.issue.number }}: this is a new piece of work. Write its requirements from the issue, read with `gh issue view ${{ github.event.issue.number }} --comments`.
-            - Started by a comment on a pull request: find the spec folder this branch changes under docs/spec, read its index.md, record the owner's answers from the comment and from the decisions files, and carry on from the stage it records.
+            - Started by a comment on a pull request: find the spec folder this branch changes under docs/spec, read its index.md, record the lead's answers from the comment and from the decisions files, and carry on from the stage it records.
 
             Rules for this run:
 
-            1. Every decision for the owner goes through the stage's decisions.md, as the skill says. To stop for decisions: commit, push, make sure a draft pull request exists for this branch, then comment on it tagging @${{ github.repository_owner }}, naming the decisions file and the decision numbers. End the run there.
+            1. Every decision for the lead goes through the stage's decisions.md, as the skill says. To stop for decisions: commit, push, make sure a draft pull request exists for this branch, then comment on it tagging @${{ github.repository_owner }}, naming the decisions file and the decision numbers. End the run there.
             2. Open the draft pull request with `gh pr create --draft --base main` the first time you push. Its body links the issue with "Closes #<issue number>" and the spec folder.
             3. Before writing code or tests, load the code-generation and code-unit-tests skills.
-            4. When the build review is done and its fixes are committed, write the PR description through the skill, set it as the pull request's body with `gh pr edit --body-file`, mark it ready with `gh pr ready`, and comment tagging the owner.
-            5. If the issue is unclear or too large to spec, comment on the issue tagging the owner with what you need, and end the run.
+            4. When the build review is done and its fixes are committed, write the PR description through the skill, set it as the pull request's body with `gh pr edit --body-file`, mark it ready with `gh pr ready`, and comment tagging the lead.
+            5. If the issue is unclear or too large to spec, comment on the issue tagging the lead with what you need, and end the run.
 
             Fill skills_loaded with every skill you loaded, wrote_code with whether this run changed files outside docs/spec, and stopped_for with why the run ended.
           claude_args: |
