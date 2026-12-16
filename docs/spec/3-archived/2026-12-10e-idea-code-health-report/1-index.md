@@ -11,12 +11,12 @@ Classification - Done
 
 Archived 2026-12-16: built in 2026-12-13-code-health-report.
 
-| Stage        | Status      |
-| ------------ | ----------- |
-| Discovery    | Done        |
-| Requirements | Done        |
-| Design       | Done        |
-| Build        | Done        |
+| Stage        | Status |
+| ------------ | ------ |
+| Discovery    | Done   |
+| Requirements | Done   |
+| Design       | Done   |
+| Build        | Done   |
 
 A free, local report on Tyto's code, run as part of the build and written to files: coverage, complexity, churn and size drawn as a code city, plus flags where code breaks the code-generation skill's size, block and naming rules. The report page, the library and the branch judge followed in 2026-12-14-health-report-page, 2026-12-15b-code-health-report-library and 2026-12-15c-judging-a-branch-against-the-skill.
 

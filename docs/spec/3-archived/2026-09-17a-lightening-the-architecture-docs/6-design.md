@@ -57,8 +57,8 @@ carry most of what survives. The release files mostly fail it.
 | 2026-08-28b-mobile-mvp        | 52    | 3-capture                     | The container differs by platform, and why     |
 | 2026-09-02-agents-md-loading  | 75    | 5-asking-the-model            | Write target picks the chain, nearest wins     |
 | 4-obsidian-agent-harness      | 39    | 6-reaching-a-note             | The model never chooses a write path           |
-| 5-desktop-v1                  | 68    | nothing                       | Unbuilt; it lives in 1-ideas                |
-| 6-mobile-v1                   | 49    | nothing                       | Unbuilt; it lives in 1-ideas                |
+| 5-desktop-v1                  | 68    | nothing                       | Unbuilt; it lives in 1-ideas                   |
+| 6-mobile-v1                   | 49    | nothing                       | Unbuilt; it lives in 1-ideas                   |
 | 7-package-design              | 231   | 1-overview, and rules to each | The dependency rule, the cycles, the layout    |
 | 8-parking-a-turn              | 117   | 4-the-turn                    | Nearly all of it, condensed                    |
 | 9-an-utterance-and-its-answer | 79    | 4-the-turn                    | Why the engine returns rather than publishes   |
@@ -208,17 +208,17 @@ resolve. Seventeen name 7-package-design, which no longer exists.
 
 Inbound links are repointed at the file that took the content:
 
-| Old target                       | New target                             |
-| -------------------------------- | -------------------------------------- |
-| 7-package-design.md              | 1-overview.md                          |
-| 12-the-panel-vocabulary.md       | 2-vocabulary.md                        |
-| 0-index.md                       | 1-overview.md                          |
-| 2026-08-28a-desktop-mvp.md       | 1-overview.md                          |
-| 8, 9                             | 4-the-turn.md                          |
-| 10, 2026-09-02-agents-md-loading | 5-asking-the-model.md                  |
-| 4-obsidian-agent-harness         | 6-reaching-a-note.md                   |
-| 11-the-two-records.md            | 7-the-panel.md                         |
-| 2026-08-28b-mobile-mvp.md        | 3-capture.md                           |
+| Old target                       | New target                          |
+| -------------------------------- | ----------------------------------- |
+| 7-package-design.md              | 1-overview.md                       |
+| 12-the-panel-vocabulary.md       | 2-vocabulary.md                     |
+| 0-index.md                       | 1-overview.md                       |
+| 2026-08-28a-desktop-mvp.md       | 1-overview.md                       |
+| 8, 9                             | 4-the-turn.md                       |
+| 10, 2026-09-02-agents-md-loading | 5-asking-the-model.md               |
+| 4-obsidian-agent-harness         | 6-reaching-a-note.md                |
+| 11-the-two-records.md            | 7-the-panel.md                      |
+| 2026-08-28b-mobile-mvp.md        | 3-capture.md                        |
 | 5, 6                             | the matching spec folder in 1-ideas |
 
 An archived spec keeps its prose. Only the link target changes, because a
