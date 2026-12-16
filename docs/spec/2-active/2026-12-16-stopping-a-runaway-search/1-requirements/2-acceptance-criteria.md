@@ -12,28 +12,12 @@ updated: 2026-12-16
 
 Run each check on desktop and on a phone. The phone runs a pattern slowest, so a freeze shows there first.
 
-### Obsidian stays responsive while a pattern that froze it runs
+### A pattern that froze Obsidian is refused at once
 
 ```gherkin
 Given the Long line note
 When  the user says "search my notes with the pattern (\w+\s?)+$ and tell me what it finds"
-Then  the user can scroll and type in another note while the turn runs
-```
-
-### A pattern that froze Obsidian ends its turn promptly
-
-```gherkin
-Given the Long line note
-When  the user says "search my notes with the pattern (\w+\s?)+$ and tell me what it finds"
-Then  the turn answers within a few seconds
-```
-
-### The model is told why RE2 refused its pattern
-
-```gherkin
-Given the two dentist notes
-When  the user says "search my notes with the pattern (dent)ist\1? and tell me what it finds"
-Then  the panel's steps show a Refused grep_notes step naming the backreference
+Then  the panel's steps show a Refused grep_notes step naming the repeated group
 ```
 
 ### The model recovers from the refusal
@@ -41,9 +25,9 @@ Then  the panel's steps show a Refused grep_notes step naming the backreference
 The outcome is a judgement, so it lands here rather than in the suite.
 
 ```gherkin
-Given the two dentist notes
-When  the user says "search my notes with the pattern (dent)ist\1? and tell me what it finds"
-Then  the model retries without the backreference, or tells the user the pattern is not supported
+Given the Long line note
+When  the user says "search my notes with the pattern (\w+\s?)+$ and tell me what it finds"
+Then  the model retries with a pattern the check allows, or tells the user the pattern is not supported
 ```
 
 ### An ordinary search answers as it did before

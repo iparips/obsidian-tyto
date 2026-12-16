@@ -5,11 +5,13 @@ updated: 2026-12-16
 
 # Decisions: Design
 
-D1 to D3, in [../1-requirements/3-decisions.md](../1-requirements/3-decisions.md), settled the approach. The design raised D4 for the worker it no longer has, and raises none for re2js. The build review raised D5, on what a large counted repeat costs.
+D1 to D3, in [../1-requirements/3-decisions.md](../1-requirements/3-decisions.md), settled the approach, and D5 replaced re2js with a shape check. The design raised D4 for the worker it no longer has, and the re2js build's review raised D5. No decision is open.
 
 ## Decisions
 
-### D5: Should search refuse, or steer the model away from, a pattern with a large counted repeat such as .{0,100}? [open, blocking]
+### D5: Should search refuse, or steer the model away from, a pattern with a large counted repeat such as .{0,100}? [resolved 2026-12-16]
+
+None of the three options. Go back to RegExp (JavaScript), remove re2js, and refuse before compiling a pattern with a quantified group or with more than one wide repeat, as [ADR 2](../../../../developer/architecture/ADRs/2026-12-16b-guarding-search-patterns.md) records. grep_notes's description names the refused shapes in one sentence, and the design records ADR 2's two known limits. Ilya.
 
 Raised by the build review. re2js matches in time linear in the note's length, but also in the pattern's size, and a counted repeat such as `{0,100}` copies its body a hundred times. Timed in Node on this branch, over a vault of 1,000 notes of 2 KB each:
 
@@ -44,7 +46,6 @@ Falls away. The answer to D1 replaced the worker with re2js, so no test starts a
 
 ## Assumptions
 
-- RE2JS.matchAll (re2js) reports index in UTF-16 code units on a string input, as String.matchAll (JavaScript) does. Checked in the build: an emoji before the match moves the index by two. The emoji test in NoteGrep.find (Search) holds it.
-- RE2JS.translateRegExp (re2js) given a RegExp keeps every ordinary pattern's matches: its README lists `.`, `\s`, named groups and `\u` escapes as translated to their JavaScript meaning. Today's grep and tag tests run unchanged as the check. A test that fails names a construct to add to the refused list in the description.
-- re2js's case folding, which follows Unicode as a RegExp with the u flag does, changes no result a user would notice. The difference is letters such as ſ matching s.
-- bun build bundles re2js's CommonJS or ES module entry into main.js without a dependency the plugin cannot ship. Checked in the build: the minified main.js holds re2js inline and requires nothing but obsidian.
+- PatternShapeChecker (Search, new) reads a pattern as JavaScript does without the u flag, the flags NoteGrep and TagReader (Search) compile with. A construct it misreads either refuses a safe pattern, which the model retries, or misses a repeat, which leaves that pattern as slow as today. The cases in 4-unit-tests.md cover classes, escapes, group openings and braces that open no count.
+- Two repeats bounded at 20 or under stay fast on any line a note holds: ADR 2 puts their cost at 400 choices per position. If a pattern of many such repeats, such as `.{0,20}.{0,20}.{0,20}.{0,20}z`, proves slow, counting bounded repeats into a product is the follow-up.
+- A quantified lookaround, such as `(?=a)*`, which JavaScript allows without the u flag, is refused as a repeated group. No model is likely to send one.

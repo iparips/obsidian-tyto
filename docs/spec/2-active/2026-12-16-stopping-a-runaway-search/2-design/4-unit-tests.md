@@ -5,44 +5,52 @@ updated: 2026-12-16
 
 # Unit Tests: Stopping A Search Pattern That Would Freeze Obsidian
 
-Every existing grep and tag test runs unchanged: they are the check that ordinary patterns behave as today. No test double is new.
+Every existing grep and tag test runs unchanged: they are the check that ordinary patterns behave as today. No test double is new. The re2js build's tests come out with it: src/search/tests/search-pattern.test.ts, and the cases it added to the three files below.
 
 ## How A Timing Test Fails
 
-A timing test measures with performance.now (DOM) around the call and asserts under 1,000 ms. A RegExp (JavaScript) match is synchronous, so vitest's 10-second testTimeout cannot interrupt it: a regression fails on the assertion once the match returns. Each input is sized so RegExp takes seconds, not hours. The builder writes each timing test first and runs it red against today's RegExp code, adjusting the size until it fails within about 30 seconds.
+A timing test measures with performance.now (DOM) around the call and asserts under 1,000 ms. A RegExp (JavaScript) match is synchronous, so vitest's 10-second testTimeout cannot interrupt it: a regression fails on the assertion once the match returns. Each input is sized so RegExp takes seconds, not hours: the re2js build measured 6 to 10 seconds on Node for a 1,200-character line under `.*\s.*\s.*dentist`, eight words and a "!" under `(\w+\s?)+$`, and a tag of 26 a's under `(a+)+b`. The builder runs each timing test red against origin/main's code first.
 
-## SearchPattern (Search, new)
+## PatternShapeChecker (Search, new)
 
-### compile
+### findRefusalReason
 
-Tests in src/search/tests/search-pattern.test.ts.
+Tests in src/search/tests/pattern-shape-checker.test.ts. PatternShapeChecker.findRepeats and PatternShapeChecker.getUpperBound are private, so these cases reach every branch of both. PatternRepeat (Search, new) is reached through them too, and takes no test file of its own.
 
 ```text
-native = new RegExp(pattern, 'i'); SyntaxError -> failure: "<pattern> is not a valid regular expression"
-compiled = RE2JS.compile(RE2JS.translateRegExp(native)); RE2JSSyntaxException -> failure: the unsupported text
-success(compiled)
+repeats = findRepeats(pattern): one PatternRepeat per quantifier token, following a group when the token before is )
+any repeat follows a group -> the repeated-group text
+more than one repeat isWide -> the wide-repeat text
+otherwise null
 ```
 
 ```text
-a plain word
-  matches it whatever its case
-a pattern with \s
-  matches a no-break space, as JavaScript's \s does
-a pattern with .
-  does not match across \r, as JavaScript's . does not
-roofing(, not JavaScript syntax
-  fails with today's text naming the pattern
-(dent)ist\1, a backreference
-  fails with the unsupported text, naming the pattern and \1
-dent(?=ist), a lookahead
-  fails with the unsupported text, naming the pattern
-(?<w>dent)\k<w>, a named backreference
-  fails with the unsupported text, naming the pattern
-a{1001}, a repeat count over RE2's limit
-  fails with the unsupported text, naming the pattern
+allowed, returning null
+  a plain word
+  meeting.*john
+  .{0,100}dentist
+  \d{4}-\d{2}-\d{2}
+  (?=.*a)b
+  .{0,20}.{0,20}, two repeats bounded at exactly 20
+  a[.*+]b, quantifier characters inside a class
+  \.\*, escaped quantifier characters
+  (?:Jon|John) smith, a group with no repeat after it
+  x{,5}*, a brace that opens no count, then one star
+refused as a repeated group
+  (\w+\s?)+$, naming it with the whole repeated-group text
+  (\w+\s?){1000}$
+  (?:ab){2}
+  (Jon)?
+refused as more than one wide repeat
+  .*\s.*dentist, naming it with the whole wide-repeat text
+  .*.*.*z
+  .*\s.*\s.*dentist
+  .{0,100}.{0,100}z
+  a{21}b{21}, two counts above 20
+  x{2,}y+, an open count and a plus
+  .*?a.*?, lazy repeats
+  (?=.*a).*b, a repeat inside a lookahead counting with one outside
 ```
-
-No case for an error other than RE2JSSyntaxException: nothing a pattern can hold makes either call throw one, and it propagates uncaught.
 
 ## NoteGrep (Search)
 
@@ -51,60 +59,49 @@ No case for an error other than RE2JSSyntaxException: nothing a pattern can hold
 Tests in src/search/grep/tests/note-grep.test.ts, beside today's cases.
 
 ```text
-compiled = SearchPattern.compile(pattern); failed -> Outcomes.failure(its step, its message)
-admitted none -> empty hits as today
-each admitted note: matches = compiled.matchAll(content); none -> no hit
-hit, excerpt and tally built from matches as today
+expression = NoteGrep.compiled(pattern); null -> NoteGrep.invalid, as today
+refusal = PatternShapeChecker.findRefusalReason(pattern); not null -> Outcomes.failure('apply', refusal)
+otherwise as today
 ```
 
 ```text
 a note holding one 1,200-character line, "one two " repeated, with no "dentist"
-  .*\s.*\s.*dentist finishes in under a second, with no hits
+  refuses .*\s.*\s.*dentist with its reason, in under a second
 a note holding "word " eight times, then "!"
-  (\w+\s?)+$ finishes in under a second
-a note where an emoji comes before the match
-  cuts the excerpt around the match, so offsets still count UTF-16 units
-(dent)ist\1
-  refuses with the unsupported text rather than failing the turn
+  refuses (\w+\s?)+$ with its reason, in under a second
+a note mentioning "dentist"
+  finds it with .{0,100}dentist, a single wide repeat
 ```
-
-### searched and scan
-
-No tests of their own. Each only changes its expression parameter's type, and every NoteGrep.find case runs through both.
 
 ## TagReader (Search)
 
 ### findTagsMatching
 
-Tests in src/search/tests/tag-reader.test.ts, beside today's cases.
+Tests in src/search/tests/tag-reader.test.ts, beside today's cases. TagReader.compiled is private, and these reach its new line.
 
 ```text
-compiled = SearchPattern.compile(pattern); failed -> empty listing, as today
-matching = sorted rows whose bare name or #name compiled.test accepts
+refused shape or invalid pattern -> empty listing
+otherwise as today
 ```
 
 ```text
-a tag of a's, sized red-first, and the pattern (a+)+b
-  finishes in under a second, matching no tag
-a tag named dentist, and the pattern (dent)ist\1
-  lists no tags, as for an invalid pattern
+a tag of 26 a's, and the pattern (a+)+b
+  finishes in under a second, listing no tag
+a tag named ab, and the pattern (a)+b, which RegExp would match
+  lists no tags
 ```
-
-### isTagMatchedBy
-
-No tests of its own. It only changes its expression parameter's type, and every TagReader.findTagsMatching case runs through it.
 
 ## SearchToolsService (Engine)
 
 ### grep
 
-Unchanged. One test in src/engine/tools/tests/harness-tools-grep.test.ts confirms the new refusal reaches the model:
+Unchanged. One test in src/engine/tools/tests/harness-tools-grep.test.ts confirms the refusal reaches the model:
 
 ```text
-grep_notes called with (dent)ist\1
-  returns a refusal carrying the unsupported text
+grep_notes called with .*.*.*z
+  returns a refusal carrying the wide-repeat text
 ```
 
 ## The Pattern's Description
 
-No test: the schema is a constant, and no test pins today's text. The acceptance check on the model's recovery judges it.
+No test: the schema is a constant, and no test pins its text. The eval run judges it.
