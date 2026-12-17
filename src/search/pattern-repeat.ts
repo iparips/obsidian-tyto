@@ -4,15 +4,13 @@ export const CHOICE_LIMIT = 50
 
 const COUNTED = /^\{(\d+)(,(\d*))?\}/
 
-// One quantifier in a search pattern, and how many lengths it lets its atom take:
-// a fixed count gives the engine no choice, a range gives it max - min + 1.
 export class PatternRepeat {
   constructor(
     readonly followsGroup: boolean,
     readonly choices: number,
   ) {}
 
-  static read(quantifier: string, followsGroup: boolean): PatternRepeat {
+  static buildFromQuantifier(quantifier: string, followsGroup: boolean): PatternRepeat {
     return new PatternRepeat(followsGroup, PatternRepeat.countChoices(quantifier))
   }
 
@@ -25,6 +23,7 @@ export class PatternRepeat {
 
   private static countRangeChoices(counted: RegExpExecArray): number {
     const [, min, comma, max] = counted
+    // A fixed count gives the engine no length to choose between, so it adds nothing to backtrack over.
     if (comma === undefined) return 1
     if (max === '') return CHOICE_LIMIT
     return Number(max) - Number(min) + 1

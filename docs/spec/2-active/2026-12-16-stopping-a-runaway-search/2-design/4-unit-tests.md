@@ -13,9 +13,9 @@ A timing test measures with performance.now (DOM) around the call and asserts un
 
 ## PatternRepeat (Search, new)
 
-### read
+### buildFromQuantifier
 
-Tests in src/search/tests/pattern-repeat.test.ts. PatternRepeat.read is the one place a quantifier becomes a count, so it takes its own file rather than reaching every count through a refusal.
+Tests in src/search/tests/pattern-repeat.test.ts. PatternRepeat.buildFromQuantifier is the one place a quantifier becomes a count, so it takes its own file rather than reaching every count through a refusal.
 
 ```text
 * or + or {n,} -> CHOICE_LIMIT

@@ -21,10 +21,11 @@ export class PatternShapeChecker {
 
   private static findRepeats(pattern: string): PatternRepeat[] {
     const tokens = [...pattern.matchAll(TOKEN)].map((match) => match[0])
-    return tokens
-      .map((token, index) => ({ token, previous: tokens[index - 1] }))
-      .filter(({ token }) => QUANTIFIER.test(token))
-      .map(({ token, previous }) => PatternRepeat.read(token, previous === ')'))
+    return tokens.flatMap((token, index) =>
+      QUANTIFIER.test(token)
+        ? [PatternRepeat.buildFromQuantifier(token, tokens[index - 1] === ')')]
+        : [],
+    )
   }
 
   private static buildGroupRefusal(pattern: string): string {

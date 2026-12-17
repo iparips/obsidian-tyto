@@ -24,7 +24,7 @@ export class PatternRepeat {
   ) {}
 
   // * and + and {n,} give CHOICE_LIMIT, ? gives 2, {n} gives 1, {n,m} gives m - n + 1
-  static read(quantifier: string, followsGroup: boolean): PatternRepeat {}
+  static buildFromQuantifier(quantifier: string, followsGroup: boolean): PatternRepeat {}
 }
 
 // src/search/pattern-shape-checker.ts
@@ -35,7 +35,7 @@ export class PatternShapeChecker {
 }
 ```
 
-PatternShapeChecker.findRefusalReason (Search, new) takes RequiredArgumentsChecker.findRefusalReason's (Engine) name and nullable return. It is static, since it holds no state. CHOICE_LIMIT (Search, new) lives in pattern-repeat.ts, since PatternRepeat.read (Search, new) counts an unbounded repeat as it, and the checker imports it from there.
+PatternShapeChecker.findRefusalReason (Search, new) takes RequiredArgumentsChecker.findRefusalReason's (Engine) name and nullable return. It is static, since it holds no state. CHOICE_LIMIT (Search, new) lives in pattern-repeat.ts, since PatternRepeat.buildFromQuantifier (Search, new) counts an unbounded repeat as it, and the checker imports it from there.
 
 ### How PatternShapeChecker Reads A Pattern
 

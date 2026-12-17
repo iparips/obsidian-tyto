@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PatternShapeChecker } from '../pattern-shape-checker'
 
-const refusalOf = (pattern: string) => PatternShapeChecker.findRefusalReason(pattern) ?? ''
+const getRefusalReason = (pattern: string) => PatternShapeChecker.findRefusalReason(pattern) ?? ''
 
 describe('PatternShapeChecker', () => {
   describe('findRefusalReason', () => {
@@ -29,7 +29,7 @@ describe('PatternShapeChecker', () => {
 
     describe('when a repeat follows a group', () => {
       it('names the pattern, the rule and what to send instead', () => {
-        expect(refusalOf('(\\w+\\s?)+$')).toBe(
+        expect(getRefusalReason('(\\w+\\s?)+$')).toBe(
           '(\\w+\\s?)+$ repeats a group (a group followed by *, +, ? or {...}), which can freeze the search. Drop the repeat after the group, or search for the plain words.',
         )
       })
@@ -41,13 +41,13 @@ describe('PatternShapeChecker', () => {
         ['a quantified lookahead', '(?=a)*'],
         ['a quantified named group', '(?<name>a)+'],
       ])('refuses %s', (_shape, pattern) => {
-        expect(refusalOf(pattern)).toContain('repeats a group')
+        expect(getRefusalReason(pattern)).toContain('repeats a group')
       })
     })
 
     describe('when the choices multiply past the limit', () => {
       it('names the pattern, the rule and what to send instead', () => {
-        expect(refusalOf('.*\\s.*dentist')).toBe(
+        expect(getRefusalReason('.*\\s.*dentist')).toBe(
           '.*\\s.*dentist has repeats whose choices multiply to 2500, past 50, which can freeze the search: *, + and {n,} count 50, {n,m} counts m-n+1, ? counts 2 and {n} counts 1. Keep one *, + or range and no other repeat with a choice, use fixed counts such as \\d{4}, which count 1, or search for the plain words.',
         )
       })
@@ -64,7 +64,7 @@ describe('PatternShapeChecker', () => {
         ['a repeat in a lookahead beside one outside it', '(?=.*a).*b'],
         ['repeats in separate alternation branches', 'a.*|b.*'],
       ])('refuses %s', (_shape, pattern) => {
-        expect(refusalOf(pattern)).toContain(', past 50,')
+        expect(getRefusalReason(pattern)).toContain(', past 50,')
       })
     })
   })

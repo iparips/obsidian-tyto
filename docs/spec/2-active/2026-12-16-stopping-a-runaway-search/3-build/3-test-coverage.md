@@ -17,7 +17,7 @@ flowchart LR
     Grep["NoteGrep [Search]<br/>find: refuses a refused shape after compiling"]
     Tags["TagReader [Search]<br/>compiled: null for a refused shape"]
     Checker["PatternShapeChecker [Search, new]<br/>findRefusalReason, findRepeats"]
-    Repeat["PatternRepeat [Search, new]<br/>read, and CHOICE_LIMIT"]
+    Repeat["PatternRepeat [Search, new]<br/>buildFromQuantifier, and CHOICE_LIMIT"]
 
     Service --> Grep
     Service --> Tags
@@ -30,10 +30,10 @@ Arrows: uses-relationship (client to supplier).
 
 ## PatternRepeat (Search, new)
 
-### read
+### buildFromQuantifier
 
 ```text
-read(quantifier, followsGroup)
+buildFromQuantifier(quantifier, followsGroup)
   [y] starts with ? -> 2
   [y] * or + -> CHOICE_LIMIT
   [y] {n} -> 1

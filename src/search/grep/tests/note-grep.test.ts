@@ -210,7 +210,7 @@ describe('NoteGrep', () => {
 
   // Each input is sized so today's RegExp takes several seconds, not hours, should the check regress.
   describe('when the expression would backtrack catastrophically', () => {
-    const millisecondsToFind = async (pattern: string): Promise<number> => {
+    const measureMillisecondsToFind = async (pattern: string): Promise<number> => {
       const started = performance.now()
       await find(aRequest(pattern, 'Slow/*.md'))
       return performance.now() - started
@@ -219,13 +219,13 @@ describe('NoteGrep', () => {
     it('refuses repeats whose choices multiply past the limit, in under a second', async () => {
       vault.withNote('Slow/transcript.md', 'one two '.repeat(150))
 
-      expect(await millisecondsToFind('.*\\s.*\\s.*dentist')).toBeLessThan(1000)
+      expect(await measureMillisecondsToFind('.*\\s.*\\s.*dentist')).toBeLessThan(1000)
     })
 
     it('refuses a repeated group, in under a second', async () => {
       vault.withNote('Slow/words.md', `${'word '.repeat(8)}!`)
 
-      expect(await millisecondsToFind('(\\w+\\s?)+$')).toBeLessThan(1000)
+      expect(await measureMillisecondsToFind('(\\w+\\s?)+$')).toBeLessThan(1000)
     })
 
     it('gives the refusal as the reason', async () => {
