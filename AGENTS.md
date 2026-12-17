@@ -73,7 +73,7 @@ Before writing or reviewing code, read [CONTRIBUTING.md](CONTRIBUTING.md) § Cod
 
 - Gate: `bun run verify`, which a build passes before it is handed to its review
 - Health report: `bun run report`, into reports/
-- Branch report: `bun run report:branch`, the same narrowed to the branch's changes against origin/main, with the judge
+- Branch report: `bun run report:branch`, the same narrowed to the branch's changes against origin/main
 
 ## Evals
 

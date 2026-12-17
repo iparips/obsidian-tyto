@@ -18,8 +18,8 @@ export class StepOutcomes {
     return code === 0 || (code === 1 && FINDINGS_TOOLS.has(step.tool))
   }
 
-  static switchedOff(reason = 'switched off in report.config.mjs') {
-    return { outcome: 'off', ran: false, fatal: false, note: reason }
+  static switchedOff() {
+    return { outcome: 'off', ran: false, fatal: false, note: 'switched off in report.config.mjs' }
   }
 
   static toolNotFound(step, root) {

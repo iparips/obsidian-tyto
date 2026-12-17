@@ -55,18 +55,9 @@ export class DetailsPane {
     if (cell.state === 'notRun')
       return [heading, Dom.createNotRun(DetailsPane.getInput(category, view))]
     if (cell.state === 'notInScope')
-      return [heading, Dom.createNote(DetailsPane.getNotInScopeNote(category, node, files, view))]
+      return [heading, Dom.createNote(`${category.label} does not cover test files: not in scope.`)]
     const sections = ranked.flatMap((entry) => DetailsPane.createFileEntry(entry, category, view))
     return [heading, ...(sections.length ? sections : [Dom.createNote('Nothing found.')])]
-  }
-
-  // A folder's cell carries no note, so it takes its files' when every one has one.
-  static getNotInScopeNote(category, node, files, view) {
-    const cells = FolderTree.isFolder(node)
-      ? files.map((file) => FolderTree.getFileCell(file, category, view.state.window))
-      : [FolderTree.getCell(node, category, view.state.window)]
-    if (cells.every((cell) => cell.note)) return cells[0].note
-    return `${category.label} does not cover test files: not in scope.`
   }
 
   static getInput(category, view) {

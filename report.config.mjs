@@ -5,15 +5,4 @@ export default {
   testFiles: TEST_FILES,
   // A rename or a one-statement rewrite, so lighter than a shape warning at 10.
   eslintRuleWeights: { '@typescript-eslint/naming-convention': 3, 'no-restricted-syntax': 3 },
-  // eslint.config.mjs checks these, so the judge leaves them out.
-  judgeSkipRules: [
-    'File length: 120 lines a file, 240 a test file',
-    'Function length: 20 lines',
-    'Branching: one level per function',
-    'Loops: map or forEach over for and while',
-    'One class per file',
-    'No reassigning or mutating a parameter',
-    'Type names ending in Result or Verdict',
-    'The Fn suffix on function-valued parameters and properties',
-  ],
 }

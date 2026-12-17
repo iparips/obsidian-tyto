@@ -77,7 +77,7 @@ Three rules from it are worth stating here, because all three are checkable by r
 The rules a review of a change here applies, on top of code-generation and code-unit-tests. A change meets them before it is handed to review.
 
 - Run `bun run report:branch` once, when the task is complete and before handing it to review. Fix the files reports/priorities.md lists in ranked order, top first.
-- `bun run report:branch` on the final tree leaves reports/priorities.md listing no file. Its judge findings are a model's: one rejected against the code, with evidence, counts as cleared.
+- `bun run report:branch` on the final tree leaves reports/priorities.md listing no file.
 - No suppression lands without Ilya's decision, per No Suppression Without Ilya's Decision below.
 - A fix meets the rule's intent, not only its count. A function split into parts always called together, or a body moved to a helper with one caller, works around a limit rather than fixing it.
 
