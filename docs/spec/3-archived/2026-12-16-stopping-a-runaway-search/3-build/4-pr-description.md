@@ -9,7 +9,7 @@ Issue: [#12](https://github.com/iparips/obsidian-tyto/issues/12)
 
 Closes #12
 
-Spec: [docs/spec/2-active/2026-12-16-stopping-a-runaway-search](https://github.com/iparips/obsidian-tyto/tree/claude/issue-12-20261216-0100/docs/spec/2-active/2026-12-16-stopping-a-runaway-search/index.md). Decision record: [ADR 2](https://github.com/iparips/obsidian-tyto/blob/claude/issue-12-20261216-0100/docs/developer/architecture/ADRs/2026-12-16b-guarding-search-patterns.md).
+Spec: [docs/spec/3-archived/2026-12-16-stopping-a-runaway-search](https://github.com/iparips/obsidian-tyto/tree/main/docs/spec/3-archived/2026-12-16-stopping-a-runaway-search/index.md). Decision record: [ADR 2](https://github.com/iparips/obsidian-tyto/blob/main/docs/developer/architecture/ADRs/2026-12-16b-guarding-search-patterns.md).
 
 ## Motivation
 

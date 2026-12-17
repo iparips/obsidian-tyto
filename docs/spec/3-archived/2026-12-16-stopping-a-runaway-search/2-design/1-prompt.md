@@ -8,7 +8,7 @@ updated: 2026-12-16
 Spent: the design was written in a CI run, since CI starts no new session at a handover.
 
 ```text
-Design the spec in docs/spec/2-active/2026-12-16-stopping-a-runaway-search. Design only: write no production code and change nothing under src.
+Design the spec in docs/spec/3-archived/2026-12-16-stopping-a-runaway-search. Design only: write no production code and change nothing under src.
 
 Read 1-requirements/1-requirements.md, then 3-decisions.md, then 2-acceptance-criteria.md. D1 to D3 are settled: the design implements them and does not reopen them.
 

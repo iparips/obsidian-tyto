@@ -1,13 +1,13 @@
 ---
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Stopping A Search Pattern That Would Freeze Obsidian
 
 ## Status
 
-Active.
+Shipped 2026-12-17, in pull request #16, merged at 73321bd.
 
 | Stage        | Reviewed   | Findings                                                                                                                                            |
 | ------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |

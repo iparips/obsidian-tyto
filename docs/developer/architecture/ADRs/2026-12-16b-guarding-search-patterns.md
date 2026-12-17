@@ -125,7 +125,7 @@ Option 4, JavaScript RegExp with a shape check. It is the only option that meets
 ## References
 
 - Issue #12, Model-written search patterns can freeze Obsidian
-- Pull request #16 and its decision D5, in docs/spec/2-active/2026-12-16-stopping-a-runaway-search on the PR's branch
+- Pull request #16 and its decision D5, in docs/spec/3-archived/2026-12-16-stopping-a-runaway-search
 - re2js, https://www.npmjs.com/package/re2js
 - RE2 syntax and design, https://github.com/google/re2/wiki
 - Rust regex crate, https://docs.rs/regex
