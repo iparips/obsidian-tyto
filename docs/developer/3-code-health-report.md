@@ -1,6 +1,6 @@
 # Code Health Report
 
-bun run report runs the code health report, scripts/code-health-report, over Tyto. Its [README](../../scripts/code-health-report/README.md) says what the report runs, what it writes and how to read the page. This page holds what is Tyto's: how it runs here, and the settings it runs with.
+bun run report runs the code health report, the tyto-code-health package, over Tyto. Its [README](https://github.com/iparips/tyto-code-health-js#readme) says what the report runs, what it writes and how to read the page. This page holds what is Tyto's: how it runs here, and the settings it runs with.
 
 ## Table of Contents
 
@@ -18,12 +18,13 @@ bun run report runs the code health report, scripts/code-health-report, over Tyt
 bun run report
 ```
 
-- It builds the page's script, then runs the report under Bun, writing reports/, which git ignores.
+- It runs the installed package's bin under Bun, writing reports/, which git ignores. The page's script comes built in the package.
 - Before pushing a branch, run `bun run report:branch`, which is `bun run report --base origin/main`.
 - It takes 30 to 40 seconds, half of it the unit suite under coverage.
 - verify and lint do not run it, but fail on every finding it would list: lint on the ESLint rules, verify on coverage and fallow too. The Build workflow runs it beside the build, never failing it.
-- The report's own tests run in bun run test.
-- `bun scripts/code-health-report/bin/code-health-report.mjs --doctor` checks Tyto's setup without running anything.
+- The report's own tests run in its own repo, tyto-code-health-js.
+- `bun run report --doctor` checks Tyto's setup without running anything.
+- package.json pins a release tag, github:iparips/tyto-code-health-js#0.1.0. To take a later release, change the tag and run bun install.
 
 ## Tyto's Settings
 
@@ -38,7 +39,7 @@ vite.config.mts measures src less the globs in test-files.mjs and declaration fi
 
 ## fallow
 
-The package brings its own fallow. Tyto keeps its own too, at its own pin, for bun run lint:fallow, which verify and the Build workflow run: dead code and health with coverage, then dupes and security, each failing on any finding. Both read .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, leaves function length to ESLint, and turns on type-aware analysis. It still analyses tests, and ignores scripts/, which holds the package.
+The package brings its own fallow. Tyto keeps its own too, at its own pin, for bun run lint:fallow, which verify and the Build workflow run: dead code and health with coverage, then dupes and security, each failing on any finding. Both read .fallowrc.jsonc at the repo root: it reports findings in src only, declares the eval harness's entry files, leaves function length to ESLint, and turns on type-aware analysis. It still analyses tests, and ignores scripts/.
 
 ## The ESLint Rules
 

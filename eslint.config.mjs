@@ -57,13 +57,7 @@ const RULES = {
 
 export default [
   {
-    ignores: [
-      'node_modules/',
-      'main.js',
-      'reports/',
-      'coverage/',
-      'scripts/code-health-report/dist/',
-    ],
+    ignores: ['node_modules/', 'main.js', 'reports/', 'coverage/'],
   },
   ...obsidianmd.configs.recommended,
   {
