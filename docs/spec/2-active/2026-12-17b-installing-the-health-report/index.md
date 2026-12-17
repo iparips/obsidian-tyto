@@ -13,7 +13,7 @@ Active.
 | ------------ | ---------- | ------------------------------------------------- |
 | Requirements | 2026-12-17 | 5: 5 fixed                                        |
 | Design       | skipped    | small: the requirements give every line to change |
-| Build        | no         |                                                   |
+| Build        | 2026-12-17 | none                                              |
 
 Replaces scripts/code-health-report, Tyto's built-in copy of the report, with the released tyto-code-health package, installed from its 0.1.0 tag on GitHub.
 
@@ -28,3 +28,5 @@ Replaces scripts/code-health-report, Tyto's built-in copy of the report, with th
 
 - [3-build/1-review-prompt.md](3-build/1-review-prompt.md) - the prompt that starts the build's review session
 - [3-build/2-handoff-to-review.md](3-build/2-handoff-to-review.md) - the builder's handover
+- [3-build/3-review.md](3-build/3-review.md) - what the build review found, and its checks
+- [3-build/4-review-test-coverage.md](3-build/4-review-test-coverage.md) - what the tests reach, and the acceptance checks left to run
