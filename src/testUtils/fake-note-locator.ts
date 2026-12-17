@@ -51,15 +51,20 @@ export class FakeNoteLocator extends WorkspaceNoteLocator {
     return this
   }
 
-  async saveOpenNote(path: string): Promise<void> {
+  saveOpenNote(path: string): Promise<void> {
     const editor = this.editors.get(path)
     if (editor) this.saveFn?.(path, editor.getValue())
+    return Promise.resolve()
   }
 
   // A markdown note with no editor resolves carrying a null editor, as the real
   // locator does: the write goes through the vault rather than the turn being
   // refused. Only a path no editor could ever show fails.
-  async locate(path: string): Promise<Attempt<OpenNote>> {
+  locate(path: string): Promise<Attempt<OpenNote>> {
+    return Promise.resolve(this.attemptLocate(path))
+  }
+
+  private attemptLocate(path: string): Attempt<OpenNote> {
     if (!path.endsWith('.md'))
       return Outcomes.failure(
         'apply',

@@ -144,9 +144,11 @@ describe('EditEngine call timing', () => {
     it('times only the call that was made', async () => {
       const clock = vi.fn(aClock(0, 1000))
       const engine = anEngineReading(clock)
-      complete.mockImplementationOnce(async () => {
+      complete.mockImplementationOnce(() => {
         engine.cancelTurn()
-        return Outcomes.success(aToolTurn(aToolCall('replace_text', { anchor_text: '# Budget' })))
+        return Promise.resolve(
+          Outcomes.success(aToolTurn(aToolCall('replace_text', { anchor_text: '# Budget' }))),
+        )
       })
 
       await engine.processUtterance('rename it')

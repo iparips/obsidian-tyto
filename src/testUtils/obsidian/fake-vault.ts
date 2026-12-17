@@ -163,11 +163,11 @@ export class FakeVault {
     return [...this.notes.entries()].map(([path, note]) => FakeVault.fileOf(path, note))
   }
 
-  async cachedRead(file: TFile): Promise<string> {
+  cachedRead(file: TFile): Promise<string> {
     this.reads.push(file.path)
     const content = this.notes.get(file.path)?.content ?? ''
     if (this.vanishing.has(file.path)) this.notes.delete(file.path)
-    return content
+    return Promise.resolve(content)
   }
 
   getFileByPath(path: string): TFile | null {
@@ -211,13 +211,13 @@ export class FakeVault {
 
   // The real one reads, modifies and saves atomically, which a test observes
   // only as the callback seeing what the note holds now.
-  async process(file: TFile, modifyFn: (data: string) => string): Promise<string> {
+  process(file: TFile, modifyFn: (data: string) => string): Promise<string> {
     const note = this.notes.get(file.path)
-    if (!note) return ''
+    if (!note) return Promise.resolve('')
     const content = modifyFn(note.content)
     this.notes.set(file.path, { ...note, content, mtime: this.nowFn() })
     this.backingWorkspace?.reloadIfClean(file.path, content)
-    return content
+    return Promise.resolve(content)
   }
 
   contentOf(path: string): string {

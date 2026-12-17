@@ -44,26 +44,26 @@ describe('SessionPanel', () => {
       harness.render({ onChoiceRequested })
     })
 
-    it('says what the pick is for when a shortlist is offered', async () => {
+    it('says what the pick is for when a shortlist is offered', () => {
       requestChoice()
 
       expect(screen.getByText('add toilet paper')).toBeTruthy()
     })
 
-    it('names every candidate with its full path when a shortlist is offered', async () => {
+    it('names every candidate with its full path when a shortlist is offered', () => {
       requestChoice()
 
       expect(screen.getByRole('button', { name: 'Choose Lists/todo.md' })).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Choose Lists/shopping.md' })).toBeTruthy()
     })
 
-    it('offers a decline beside the candidates when a shortlist is offered', async () => {
+    it('offers a decline beside the candidates when a shortlist is offered', () => {
       requestChoice()
 
       expect(screen.getByRole('button', { name: 'Decline every note' })).toBeTruthy()
     })
 
-    it('offers the one candidate as a row when the shortlist holds one note', async () => {
+    it('offers the one candidate as a row when the shortlist holds one note', () => {
       requestChoice(['Lists/todo.md'])
 
       expect(screen.getByRole('button', { name: 'Choose Lists/todo.md' })).toBeTruthy()
@@ -109,7 +109,7 @@ describe('SessionPanel', () => {
       expect(screen.getByText('Declined every note offered')).toBeTruthy()
     })
 
-    it('disables the input row while choosing, so no utterance queues behind it', async () => {
+    it('disables the input row while choosing, so no utterance queues behind it', () => {
       requestChoice()
 
       expect(screen.getByLabelText('Instruction').hasAttribute('disabled')).toBe(true)

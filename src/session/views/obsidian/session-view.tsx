@@ -85,11 +85,12 @@ export class SessionView extends ItemView {
     if (restored && !this.panelProps) this.bindSession(restored)
   }
 
-  async onClose(): Promise<void> {
+  onClose(): Promise<void> {
     if (this.container) render(null, this.container)
     this.container = null
     this.panelProps = null
     this.opening = null
+    return Promise.resolve()
   }
 
   private renderMarkdownFn(): MarkdownRenderFn {

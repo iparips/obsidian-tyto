@@ -46,9 +46,9 @@ describe('EditEngine model call reports', () => {
     })
 
   const completesWith = (answer: Outcome<ChatTurn>) =>
-    complete.mockImplementation(async () => {
+    complete.mockImplementation(() => {
       events.push('complete')
-      return answer
+      return Promise.resolve(answer)
     })
 
   describe('when the call returns', () => {

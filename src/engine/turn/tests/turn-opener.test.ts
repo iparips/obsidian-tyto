@@ -34,7 +34,7 @@ describe('TurnOpener', () => {
   const anOpener = (searchEnabled = true): TurnOpener =>
     new TurnOpener(
       { resolve } as unknown as TargetNoteResolver,
-      { listSkills: async () => [] } as unknown as SkillRepository,
+      { listSkills: () => Promise.resolve([]) } as unknown as SkillRepository,
       { read } as unknown as DailyNoteFormatReader,
       searchEnabled,
     )

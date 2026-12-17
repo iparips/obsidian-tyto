@@ -157,7 +157,7 @@ describe('EditEngine cancellation', () => {
     // Cancelled as the model's answer arrives, so both calls reach a dispatcher
     // that has already been told to stop.
     beforeEach(() => {
-      complete.mockImplementationOnce(async () => {
+      complete.mockImplementationOnce(() => {
         const answer = Outcomes.success(
           aToolTurn(
             anEdit(),
@@ -165,7 +165,7 @@ describe('EditEngine cancellation', () => {
           ),
         )
         engine.cancelTurn()
-        return answer
+        return Promise.resolve(answer)
       })
     })
 

@@ -249,7 +249,7 @@ describe('EditEngine', () => {
   })
 
   describe('when the user opens a note mid-session', () => {
-    it('binds the session to the note the user opened', async () => {
+    it('binds the session to the note the user opened', () => {
       const engine = engineOf()
 
       engine.followActiveNote(DAILY)
@@ -257,7 +257,7 @@ describe('EditEngine', () => {
       expect(sessions.targetNote()).toBe(DAILY)
     })
 
-    it('names the opened note to the panel when the user opens one', async () => {
+    it('names the opened note to the panel when the user opens one', () => {
       const engine = engineOf()
 
       engine.followActiveNote(DAILY)

@@ -231,7 +231,7 @@ describe('SessionPanel', () => {
       const panel = harness.render()
       await userEvent.click(screen.getByRole('button', { name: 'Record' }))
 
-      await act(async () => panel.unmount())
+      await act(() => panel.unmount())
 
       expect(harness.recorder.stop).toHaveBeenCalled()
       expect(harness.recorder.cancel).not.toHaveBeenCalled()
@@ -241,7 +241,7 @@ describe('SessionPanel', () => {
       const panel = harness.render()
       await userEvent.click(screen.getByRole('button', { name: 'Record' }))
 
-      await act(async () => panel.unmount())
+      await act(() => panel.unmount())
 
       await waitFor(() => expect(harness.processUtteranceFn).toHaveBeenCalledWith('spoken words'))
     })
@@ -249,7 +249,7 @@ describe('SessionPanel', () => {
     it('leaves the recorder alone when unmounted while idle', async () => {
       const panel = harness.render()
 
-      await act(async () => panel.unmount())
+      await act(() => panel.unmount())
 
       expect(harness.recorder.stop).not.toHaveBeenCalled()
       expect(harness.recorder.cancel).not.toHaveBeenCalled()

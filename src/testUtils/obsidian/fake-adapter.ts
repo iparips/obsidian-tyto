@@ -30,20 +30,22 @@ export class FakeAdapter {
     return this.files[path]
   }
 
-  async read(path: string): Promise<string> {
+  read(path: string): Promise<string> {
     this.reads.push(path)
     const source = this.files[path]
-    if (source === undefined) throw new Error(`ENOENT: ${path}`)
-    return source
+    if (source === undefined) return Promise.reject(new Error(`ENOENT: ${path}`))
+    return Promise.resolve(source)
   }
 
-  async write(path: string, source: string): Promise<void> {
-    if (this.unwritable) throw new Error(`EACCES: ${path}`)
+  write(path: string, source: string): Promise<void> {
+    if (this.unwritable) return Promise.reject(new Error(`EACCES: ${path}`))
     this.files[path] = source
+    return Promise.resolve()
   }
 
-  async remove(path: string): Promise<void> {
-    if (this.files[path] === undefined) throw new Error(`ENOENT: ${path}`)
+  remove(path: string): Promise<void> {
+    if (this.files[path] === undefined) return Promise.reject(new Error(`ENOENT: ${path}`))
     delete this.files[path]
+    return Promise.resolve()
   }
 }

@@ -210,10 +210,10 @@ describe('EditEngine', () => {
   describe('when utterances overlap', () => {
     it('queues a second utterance when a turn is in flight', async () => {
       const order: string[] = []
-      complete.mockImplementation(async (messages: ChatMessage[]) => {
+      complete.mockImplementation((messages: ChatMessage[]) => {
         const lastUser = [...messages].reverse().find((message) => message.isUser())
         order.push(lastUser ? lastUser.content : '')
-        return Outcomes.success(aTextTurn('ok'))
+        return Promise.resolve(Outcomes.success(aTextTurn('ok')))
       })
 
       await Promise.all([engine.processUtterance('first'), engine.processUtterance('second')])

@@ -142,7 +142,7 @@ describe('ConversationTurnRunner endings', () => {
     // The one stub that reads the tool choice, so ChatProvider.complete's
     // parameters are spelt out once.
     const answeringByToolChoice = (answerFn: (toolChoice?: ToolChoice) => Outcome<ChatTurn>) =>
-      complete.mockImplementation(async (_messages, offered) => answerFn(offered.choice))
+      complete.mockImplementation((_messages, offered) => Promise.resolve(answerFn(offered.choice)))
 
     const spendsTheBudgetThenAnswers = (summaryAnswer: Outcome<ChatTurn>) =>
       answeringByToolChoice((toolChoice) =>
@@ -282,9 +282,9 @@ describe('ConversationTurnRunner endings', () => {
 
     describe('when the user cancelled before the summary request', () => {
       beforeEach(async () => {
-        complete.mockImplementation(async () => {
+        complete.mockImplementation(() => {
           if (complete.mock.calls.length === SUMMARY_REQUEST) engine.cancelTurn()
-          return Outcomes.success(aToolTurn(anAppend()))
+          return Promise.resolve(Outcomes.success(aToolTurn(anAppend())))
         })
         await engine.processUtterance('rename it')
       })

@@ -90,7 +90,6 @@ export default [
     },
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { args: 'none' }],
-      '@typescript-eslint/ban-ts-comment': 'off',
       '@typescript-eslint/no-empty-function': 'off',
       'no-prototype-builtins': 'off',
       // The static methods here are `this`-free helpers, written to be
@@ -127,6 +126,23 @@ export default [
           ],
         },
       ],
+    },
+  },
+  {
+    // typescript-eslint's recommended settings, which obsidianmd's preset turns off or
+    // down to warn. Its no-misused-promises stays off: obsidianmd/no-misused-promises
+    // replaces it, and report.config.mjs records that in gates.
+    files: ['**/*.{ts,cts,mts,tsx}'],
+    rules: {
+      '@typescript-eslint/ban-ts-comment': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-require-imports': 'error',
+      '@typescript-eslint/no-unused-expressions': [
+        'error',
+        { allowShortCircuit: false, allowTaggedTemplates: false, allowTernary: false },
+      ],
+      '@typescript-eslint/require-await': 'error',
+      'prefer-const': ['error', { destructuring: 'any', ignoreReadBeforeAssign: false }],
     },
   },
   // A later no-restricted-syntax replaces an earlier one's options rather than

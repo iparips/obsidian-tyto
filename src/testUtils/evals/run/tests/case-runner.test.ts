@@ -41,9 +41,9 @@ describe('CaseRunner', () => {
         order.push(`run ${runNumber}`),
       )
       vi.mocked(reporter.reportCase).mockImplementation(() => order.push('case'))
-      const drive = vi.fn(async (): Promise<RunRecord> => {
+      const drive = vi.fn((): Promise<RunRecord> => {
         order.push('drive')
-        return aRunRecord()
+        return Promise.resolve(aRunRecord())
       })
 
       await new CaseRunner({ drive } as unknown as TurnDriver, reporter).runCase(

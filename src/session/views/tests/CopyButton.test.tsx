@@ -17,7 +17,7 @@ describe('CopyButton', () => {
 
   const clickCopy = async () => {
     render(<CopyButton className="tyto-copy" label="Copy entry" textFn={() => 'the reply'} />)
-    await act(async () => {
+    await act(() => {
       fireEvent.click(screen.getByRole('button'))
     })
   }

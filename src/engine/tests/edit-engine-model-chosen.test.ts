@@ -95,9 +95,9 @@ describe('EditEngine', () => {
     it('publishes a turn move to it when the model opens it', async () => {
       const engine = f.engineOf(f.picking(TODO))
       f.respondsWith(findsTodo(), offersTodo())
-      f.completeFn.mockImplementationOnce(async () => {
+      f.completeFn.mockImplementationOnce(() => {
         engine.followActiveNote(TODO)
-        return Outcomes.success(opensTodo())
+        return Promise.resolve(Outcomes.success(opensTodo()))
       })
       f.completeFn.mockResolvedValue(Outcomes.success(aTextTurn('done')))
 

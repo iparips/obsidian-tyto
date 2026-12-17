@@ -87,7 +87,7 @@ describe('SessionPanel', () => {
       expect(lastRecorded()).toEqual([
         { kind: 'turn', target: null, entries: [{ kind: 'user', text: 'add a heading' }] },
       ])
-      await act(async () => settle(aTurnEnding(Outcomes.success('made the edit'))))
+      await act(() => settle(aTurnEnding(Outcomes.success('made the edit'))))
     })
   })
 

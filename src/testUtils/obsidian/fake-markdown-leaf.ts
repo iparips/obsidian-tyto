@@ -30,11 +30,12 @@ export class FakeMarkdownLeaf {
     return this.deferred
   }
 
-  async loadIfDeferred(): Promise<void> {
+  loadIfDeferred(): Promise<void> {
     this.listener.recordLoad(this.path)
-    if (!this.deferred) return
+    if (!this.deferred) return Promise.resolve()
     this.deferred = false
     this.view = this.loadedView()
+    return Promise.resolve()
   }
 
   // A real MarkdownView, since the locator checks instanceof rather than
@@ -43,9 +44,10 @@ export class FakeMarkdownLeaf {
     const view = new MarkdownView(null as never)
     view.file = { path: this.path } as TFile
     view.editor = this.editor
-    view.save = async () => {
+    view.save = () => {
       this.saves += 1
       this.listener.recordSave(this.path)
+      return Promise.resolve()
     }
     return view
   }
