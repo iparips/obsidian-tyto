@@ -1,5 +1,6 @@
 import { Listeners } from './listeners'
 import { TurnSpendReport } from './models/panel-state'
+import { ProgressLine } from '../engine'
 
 export interface AnswerReport {
   text: string
@@ -35,13 +36,10 @@ export interface ModelCallReport {
   durationMs: number | null
 }
 
-export interface ProgressLineReport {
-  label: string
-  detail: string
-  refused: boolean
-  // The note the line acted on, null where it acted on none. The panel names it
-  // only where it differs from the turn's target, or wherever the write went
-  // straight to the file.
-  note: string | null
-  wroteDirect: boolean
-}
+// What the panel shows of a step: the engine's line, field for field. The panel
+// names the note only where it differs from the turn's target, or wherever the
+// write went straight to the file.
+export type ProgressLineReport = Pick<
+  ProgressLine,
+  'label' | 'detail' | 'refused' | 'note' | 'wroteDirect'
+>
