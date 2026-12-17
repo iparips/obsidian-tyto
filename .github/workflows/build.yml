@@ -106,12 +106,11 @@ jobs:
   # The code health report beside the build, never blocking it: findings do not
   # fail a run, and a tool that fails still leaves the rest of the report.
   report:
-    # Not on a draft: the agent pushes a spec there stage by stage, and the judge
-    # waits for the pull request it is asked to review.
+    # Not on a draft: the agent pushes a spec there stage by stage, so there is
+    # no finished code to report on yet.
     if: github.event_name != 'release' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
-    # Up from 15: a branch run makes up to 30 model calls, four at a time.
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: read
 
@@ -130,20 +129,7 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Pinned to the version whose flags the judge was checked against.
-      - name: Install Claude Code
-        if: github.event_name == 'pull_request'
-        run: npm install -g @anthropic-ai/claude-code@2.1.347
-
-      # Outside the workspace, so the repo's untracked files stay the branch's own.
-      - name: Fetch the code-generation skill
-        if: github.event_name == 'pull_request'
-        run: git clone --depth 1 https://github.com/iparips/agent-config "$RUNNER_TEMP/agent-config"
-
       - name: Code health report
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          CODE_HEALTH_RUBRIC_DIR: ${{ runner.temp }}/agent-config/skills/code-generation
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             bun run report --base origin/main

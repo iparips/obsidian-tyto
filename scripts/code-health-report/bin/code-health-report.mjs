@@ -3,7 +3,6 @@
 // tool could not run, never on findings. The package's README.md has more.
 import { spawn, spawnSync } from 'node:child_process'
 import {
-  appendFileSync,
   closeSync,
   existsSync,
   mkdirSync,
@@ -13,9 +12,6 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { BranchJudge } from '../judge/branch-judge.mjs'
-import { ClaudeCaller } from '../judge/claude-caller.mjs'
-import { JudgeLogin } from '../judge/judge-login.mjs'
 import { ReportPageWriter } from '../report-page/report-page-writer.mjs'
 import { ScopeFiles } from '../report-page/scope-files.mjs'
 import { ChangeSet } from '../runner/change-set.mjs'
@@ -53,9 +49,7 @@ process.on('SIGINT', () => {
   process.exit(130)
 })
 rmSync(OUT, { recursive: true, force: true })
-;['logs', 'fallow', 'eslint', 'judge'].forEach((dir) =>
-  mkdirSync(`${OUT}/${dir}`, { recursive: true }),
-)
+;['logs', 'fallow', 'eslint'].forEach((dir) => mkdirSync(`${OUT}/${dir}`, { recursive: true }))
 await buildSteps().reduce((previous, step) => previous.then(() => runStep(step)), Promise.resolve())
 printSummary()
 process.exit([...results.values()].some((result) => result.fatal) ? 1 : 0)
@@ -113,9 +107,7 @@ function exitWithConfigProblems(problems) {
 function diagnose(raw, problems) {
   const settings = problems.length > 0 ? null : ReportConfig.applyDefaults(raw ?? {})
   const checks = examineSetup(settings)
-  process.stdout.write(
-    ReportDoctor.renderDiagnosis({ checks, raw, settings, problems, baseRevision }),
-  )
+  process.stdout.write(ReportDoctor.renderDiagnosis({ checks, raw, settings, problems }))
   process.exit(ReportDoctor.hasFailures(checks) || problems.length > 0 ? 1 : 0)
 }
 
@@ -126,8 +118,8 @@ function printSetup(settings) {
 }
 
 function examineSetup(settings) {
-  const facts = SetupFacts.read(ROOT, PACKAGE_DIR, tools, process.env)
-  return ReportDoctor.examine({ settings, tools, facts, root: ROOT, baseRevision })
+  const facts = SetupFacts.read(ROOT, PACKAGE_DIR, tools)
+  return ReportDoctor.examine({ settings, tools, facts, root: ROOT })
 }
 
 function getWindowDates() {
@@ -155,7 +147,6 @@ function dateAgo(months, days) {
 function buildSteps() {
   return [
     ...ReportSteps.build({ settings, dates, windows: WINDOWS, tools }),
-    buildJudgeStep(),
     // No needs: it runs when an input failed, and reads each one's outcome from results.
     {
       name: 'report-page',
@@ -173,30 +164,8 @@ function buildSteps() {
   ]
 }
 
-// After the tool steps, so a slow judge never holds them up; before report-page, which reads it.
-function buildJudgeStep() {
-  const judge = new BranchJudge(
-    (options) =>
-      new ClaudeCaller({
-        ...options,
-        model: settings.judgeModel,
-        command: tools.claude,
-        env: JudgeLogin.buildEnv(process.env),
-      }),
-  )
-  return {
-    name: 'judge',
-    tool: 'claude',
-    disabledCondition: baseRevision === null || !settings.steps.judge,
-    disabledReason: baseRevision === null ? 'runs only with --base' : undefined,
-    missing: tools.claude ? null : 'claude',
-    inProcess: (logFile) =>
-      judge.judge({ changeSet, settings, root: ROOT, out: OUT, env: process.env, logFile }),
-  }
-}
-
 async function runStep(step) {
-  if (step.disabledCondition) return record(step, StepOutcomes.switchedOff(step.disabledReason))
+  if (step.disabledCondition) return record(step, StepOutcomes.switchedOff())
   if (step.missing) return record(step, StepOutcomes.toolNotFound(step, ROOT))
   const blocker = (step.needs ?? []).find((need) => !results.get(need).ran)
   if (blocker)
@@ -218,15 +187,14 @@ function record(step, result) {
   process.stdout.write(`${step.name}: ${results.get(step.name).outcome}\n`)
 }
 
-// The step writes its own log, if it keeps one, and a failure appends the error's stack to it.
+// The log holds only the error's stack, so it is empty when the step ran.
 async function runInProcess(step) {
-  const logFile = `${OUT}/logs/${step.name}.log`
-  writeFileSync(logFile, '')
   try {
-    await step.inProcess(logFile)
+    await step.inProcess()
+    writeFileSync(`${OUT}/logs/${step.name}.log`, '')
     return { code: 0 }
   } catch (error) {
-    appendFileSync(logFile, `${error.stack ?? error}\n`)
+    writeFileSync(`${OUT}/logs/${step.name}.log`, `${error.stack ?? error}\n`)
     return { code: 1, note: error.message }
   }
 }

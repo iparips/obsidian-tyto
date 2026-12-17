@@ -2,7 +2,6 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, statSync } from 'node:fs'
 import { isAbsolute, join, posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { JUDGE_CHECKS, JUDGE_DEFAULTS } from '../judge/judge-settings.mjs'
 
 const CONFIG_FILE = 'report.config.mjs'
 
@@ -16,7 +15,6 @@ export const STEP_SWITCHES = [
   'fallow-security',
   'fallow-viz',
   'eslint',
-  'judge',
 ]
 
 // Today's Tyto values, so a repo that sets nothing gets what Tyto got.
@@ -28,7 +26,6 @@ export const DEFAULT_SETTINGS = Object.freeze({
   outDir: 'reports',
   eslintConfig: null,
   eslintRuleWeights: {},
-  ...JUDGE_DEFAULTS,
   steps: Object.fromEntries(STEP_SWITCHES.map((name) => [name, true])),
 })
 
@@ -40,7 +37,6 @@ const CHECKS = {
   outDir: (value, root) => ReportConfig.checkOutDir(value, root),
   eslintConfig: (value, root) => ReportConfig.checkEslintConfig(value, root),
   eslintRuleWeights: (value) => ReportConfig.checkWeights(value),
-  ...JUDGE_CHECKS,
   steps: (value) => ReportConfig.checkSteps(value),
 }
 

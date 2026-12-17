@@ -8,7 +8,6 @@ const TOOLS = {
   eslint: '/repo/eslint/bin/eslint.js',
   vitest: '/repo/vitest/vitest.mjs',
   coverageProvider: '/repo/@vitest/coverage-v8',
-  claude: '/usr/local/bin/claude',
 }
 const FACTS = {
   versions: {
@@ -17,15 +16,12 @@ const FACTS = {
     eslint: '9.39.5',
     vitest: '4.1.12',
     coverageProvider: '4.1.12',
-    claude: '2.1.347 (Claude Code)',
   },
-  claudeHasSafeMode: true,
   fallowConfig: '.fallowrc.jsonc',
   gitRoot: '/repo',
   nodeVersion: 'v22.20.0',
   nodeIsBun: false,
   pageBundle: '/pkg/dist/page.js',
-  rubric: { dir: '/skills/code-generation', hasSkill: true },
 }
 
 const examine = ({
@@ -33,14 +29,12 @@ const examine = ({
   settings = ReportConfig.applyDefaults(raw),
   tools = {},
   facts = {},
-  baseRevision = null,
 } = {}) =>
   ReportDoctor.examine({
     settings,
     tools: { ...TOOLS, ...tools },
     facts: { ...FACTS, ...facts },
     root: '/repo',
-    baseRevision,
   })
 const findCheck = (checks, subject) => checks.find((check) => check.subject === subject)
 const check = (section, subject, level, detail, fix = '') => ({
@@ -54,11 +48,10 @@ const check = (section, subject, level, detail, fix = '') => ({
 describe('ReportDoctor', () => {
   describe('examine', () => {
     it('returns every check ok when every tool and fact is present', () => {
-      expect(examine({ baseRevision: 'origin/main' })).toEqual([
+      expect(examine()).toEqual([
         check('Tools', 'fallow', 'ok', '3.57.0 at /pkg/fallow/bin/fallow'),
         check('Tools', 'eslint', 'ok', '9.39.5 at /repo/eslint/bin/eslint.js'),
         check('Tools', 'vitest', 'ok', '4.1.12 at /repo/vitest/vitest.mjs'),
-        check('Tools', 'claude', 'ok', '2.1.347 (Claude Code) at /usr/local/bin/claude'),
         check(
           'Tools',
           'fallow-type-aware',
@@ -70,96 +63,7 @@ describe('ReportDoctor', () => {
         check('Environment', 'git', 'ok', '/repo'),
         check('Environment', 'node', 'ok', 'v22.20.0'),
         check('Environment', 'page bundle', 'ok', '/pkg/dist/page.js'),
-        check('Environment', 'rubric', 'ok', '/skills/code-generation'),
       ])
-    })
-
-    describe('the judge', () => {
-      const judgeChecks = (options) => {
-        const checks = examine(options)
-        return [findCheck(checks, 'claude'), findCheck(checks, 'rubric')].map(({ level }) => level)
-      }
-
-      it('is off, claude and rubric both, without a base revision', () => {
-        expect(judgeChecks({ tools: { claude: null }, facts: { rubric: null } })).toEqual([
-          'off',
-          'off',
-        ])
-      })
-
-      it('fails claude with the install fix when it is missing with a base revision', () => {
-        const checks = examine({ baseRevision: 'origin/main', tools: { claude: null } })
-
-        expect(findCheck(checks, 'claude')).toEqual(
-          check(
-            'Tools',
-            'claude',
-            'fail',
-            'not installed on the PATH',
-            'install Claude Code with npm install -g @anthropic-ai/claude-code, or switch judge off in report.config.mjs',
-          ),
-        )
-      })
-
-      it('fails claude with the upgrade fix when it has no --safe-mode with a base revision', () => {
-        const facts = {
-          versions: { ...FACTS.versions, claude: '2.1.114 (Claude Code)' },
-          claudeHasSafeMode: false,
-        }
-
-        const checks = examine({ baseRevision: 'origin/main', facts })
-
-        expect(findCheck(checks, 'claude')).toEqual(
-          check(
-            'Tools',
-            'claude',
-            'fail',
-            '2.1.114 (Claude Code) at /usr/local/bin/claude has no --safe-mode, which the judge passes',
-            'upgrade Claude Code to 2.1.347 or later',
-          ),
-        )
-      })
-
-      it('is off for a claude with no --safe-mode without a base revision', () => {
-        const checks = examine({ facts: { claudeHasSafeMode: false } })
-
-        expect(findCheck(checks, 'claude').level).toBe('off')
-      })
-
-      it('fails the rubric naming CODE_HEALTH_RUBRIC_DIR when it is not set', () => {
-        const checks = examine({ baseRevision: 'origin/main', facts: { rubric: null } })
-
-        expect(findCheck(checks, 'rubric')).toEqual(
-          check(
-            'Environment',
-            'rubric',
-            'fail',
-            'CODE_HEALTH_RUBRIC_DIR is not set',
-            "set CODE_HEALTH_RUBRIC_DIR to the code-generation skill's folder",
-          ),
-        )
-      })
-
-      it('fails the rubric naming its folder when it holds no SKILL.md', () => {
-        const rubric = { dir: '/skills/empty', hasSkill: false }
-
-        const checks = examine({ baseRevision: 'origin/main', facts: { rubric } })
-
-        expect(findCheck(checks, 'rubric').detail).toBe(
-          'CODE_HEALTH_RUBRIC_DIR /skills/empty holds no SKILL.md',
-        )
-      })
-
-      it('is off, claude and rubric both, with a base revision and judge switched off', () => {
-        expect(
-          judgeChecks({
-            baseRevision: 'origin/main',
-            raw: { steps: { judge: false } },
-            tools: { claude: null },
-            facts: { rubric: null },
-          }),
-        ).toEqual(['off', 'off'])
-      })
     })
 
     it('returns off for a tool whose only switch is off, and no fail even though it is missing', () => {
@@ -308,35 +212,6 @@ describe('ReportDoctor', () => {
   })
 
   describe('renderDiagnosis', () => {
-    it('lists claude with its version and path under Tools, and the rubric under Environment', () => {
-      const text = ReportDoctor.renderDiagnosis({
-        checks: examine({ baseRevision: 'origin/main' }),
-        raw: null,
-        settings: ReportConfig.applyDefaults({}),
-        problems: [],
-        baseRevision: 'origin/main',
-      })
-
-      expect(text.split('\n').filter((line) => /claude:|judge:|rubric:/.test(line))).toEqual([
-        '  ok    claude: 2.1.347 (Claude Code) at /usr/local/bin/claude',
-        '  on   judge: runs claude, found',
-        '  ok    rubric: /skills/code-generation',
-      ])
-    })
-
-    it('lists judge off as running only with --base when there is no base revision', () => {
-      const text = ReportDoctor.renderDiagnosis({
-        checks: examine(),
-        raw: null,
-        settings: ReportConfig.applyDefaults({}),
-        problems: [],
-      })
-
-      expect(text.split('\n').filter((line) => line.includes('judge:'))).toEqual([
-        '  off  judge: runs only with --base',
-      ])
-    })
-
     it('says report.config.mjs was not found when there is no file and no problem', () => {
       const text = ReportDoctor.renderDiagnosis({
         checks: examine(),

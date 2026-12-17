@@ -71,17 +71,6 @@ export const CATEGORIES = [
     high: 5,
     legend: 'Ochre: 2 warnings. Red: 5 or more.',
   },
-  {
-    id: 'compliance',
-    label: 'Coding Guidelines Compliance',
-    input: 'judge',
-    windowed: false,
-    folder: 'sum',
-    moderate: 1,
-    high: 3,
-    legend:
-      'Judged by a model against the code-generation skill, on changed lines only. Ochre: 1 finding. Red: 3 or more.',
-  },
 ]
 
 // fallow viz's rule for a file's highest CRAP, checked in order.

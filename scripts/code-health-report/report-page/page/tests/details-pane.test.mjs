@@ -66,56 +66,6 @@ describe('DetailsPane', () => {
         { tag: 'p', class: 'note', text: 'Nothing found.' },
       ])
     })
-
-    describe('a file whose cell is not in scope', () => {
-      const COMPLIANCE = category('compliance')
-      const drawFile = (cell) => {
-        const file = aFileEntry({ path: 'src/a.ts', cells: { compliance: cell } })
-        return DetailsPane.createCategory(COMPLIANCE, file, [file], view).map(describeElement)
-      }
-
-      it("shows the cell's note when it has one", () => {
-        const cell = { state: 'notInScope', note: 'Not judged: past the 30-file cap.' }
-
-        expect(drawFile(cell)[1]).toEqual({
-          tag: 'p',
-          class: 'note',
-          text: 'Not judged: past the 30-file cap.',
-        })
-      })
-
-      it('shows the test-files sentence when it has none', () => {
-        expect(drawFile({ state: 'notInScope' })[1]).toEqual({
-          tag: 'p',
-          class: 'note',
-          text: 'Coding Guidelines Compliance does not cover test files: not in scope.',
-        })
-      })
-    })
-  })
-
-  describe('a folder whose files are all not in scope', () => {
-    const COMPLIANCE = category('compliance')
-    const drawFolder = (...cells) => {
-      const files = cells.map((cell, index) =>
-        aFileEntry({ path: `src/${index}.ts`, cells: { compliance: cell } }),
-      )
-      return drawCategory(files, COMPLIANCE).map(describeElement)[1].text
-    }
-
-    it("shows the first file's note when every file has one", () => {
-      const unchanged = { state: 'notInScope', note: 'Not judged: unchanged on this branch.' }
-
-      expect(drawFolder(unchanged, unchanged)).toBe('Not judged: unchanged on this branch.')
-    })
-
-    it('shows the test-files sentence when a file has none', () => {
-      const unchanged = { state: 'notInScope', note: 'Not judged: unchanged on this branch.' }
-
-      expect(drawFolder(unchanged, { state: 'notInScope' })).toBe(
-        'Coding Guidelines Compliance does not cover test files: not in scope.',
-      )
-    })
   })
 
   describe('createFileEntry', () => {

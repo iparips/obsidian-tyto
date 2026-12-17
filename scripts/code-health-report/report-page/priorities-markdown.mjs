@@ -1,4 +1,3 @@
-import { ComplianceMarkdown } from './compliance/compliance-markdown.mjs'
 import { PriorityFileMarkdown } from './priority-file-markdown.mjs'
 import { FindingWeights, WEIGHTS } from './finding-weights.mjs'
 import { PRIORITIES, PriorityRanking } from './priority-ranking.mjs'
@@ -27,7 +26,6 @@ export class PrioritiesMarkdown {
       ...PrioritiesMarkdown.describeUsage(weights),
       ...PrioritiesMarkdown.describeTotals(parts),
       ...parts.flatMap((part) => PrioritiesMarkdown.describePart(part)),
-      ...ComplianceMarkdown.describe(data),
     ].join('\n')
   }
 

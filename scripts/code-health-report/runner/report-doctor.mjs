@@ -7,10 +7,8 @@ import { ToolChecks } from './tool-checks.mjs'
 // ok, off, warn or fail, and fix is empty when ok.
 export class ReportDoctor {
   // Settings are null when the config has problems; the tools are then judged as if every step is on.
-  // The judge runs only with a base revision, so without one its switch is judged off.
-  static examine({ settings, tools, facts, root, baseRevision = null }) {
-    const configured = (settings ?? DEFAULT_SETTINGS).steps
-    const steps = { ...configured, judge: configured.judge && baseRevision !== null }
+  static examine({ settings, tools, facts, root }) {
+    const steps = (settings ?? DEFAULT_SETTINGS).steps
     return [
       ...ToolChecks.examine(steps, tools, facts, root),
       ...EnvironmentChecks.examine(steps, facts, root),
@@ -28,11 +26,11 @@ export class ReportDoctor {
     return lines.length > 0 ? ['Setup:', ...lines] : []
   }
 
-  static renderDiagnosis({ checks, raw, settings, problems, baseRevision = null }) {
+  static renderDiagnosis({ checks, raw, settings, problems }) {
     const sections = [
       ReportDoctor.renderConfig(raw, settings, problems),
       ReportDoctor.renderChecks('Tools', checks),
-      settings === null ? [] : ReportDoctor.renderSteps(settings, checks, baseRevision),
+      settings === null ? [] : ReportDoctor.renderSteps(settings, checks),
       ReportDoctor.renderChecks('Environment', checks),
     ]
     return sections.flat().join('\n')
@@ -67,10 +65,8 @@ export class ReportDoctor {
     return [section, ...lines, '']
   }
 
-  // The judge runs only with a base revision, whatever its switch says.
-  static renderSteps(settings, checks, baseRevision) {
+  static renderSteps(settings, checks) {
     const lines = STEP_SWITCHES.map((name) => {
-      if (name === 'judge' && baseRevision === null) return '  off  judge: runs only with --base'
       const tool = ToolChecks.getSwitchTool(name)
       const found = checks.some((check) => check.subject === tool && check.level === 'ok')
       return `  ${settings.steps[name] ? 'on ' : 'off'}  ${name}: runs ${tool}, ${found ? 'found' : 'missing'}`

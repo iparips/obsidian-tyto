@@ -1,8 +1,8 @@
-import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { delimiter, join } from 'node:path'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ToolPaths } from '../tool-paths.mjs'
 
 describe('ToolPaths', () => {
@@ -22,32 +22,6 @@ describe('ToolPaths', () => {
 
   afterEach(() => {
     rmSync(root, { recursive: true, force: true })
-  })
-
-  describe('findOnPath', () => {
-    const writeTool = (folder, mode) => {
-      mkdirSync(join(root, folder), { recursive: true })
-      writeFileSync(join(root, folder, 'claude'), '#!/bin/sh\n')
-      chmodSync(join(root, folder, 'claude'), mode)
-    }
-
-    it('returns the second folder holding an executable claude', () => {
-      mkdirSync(join(root, 'one'))
-      writeTool('two', 0o755)
-      const path = [join(root, 'one'), join(root, 'two')].join(delimiter)
-
-      expect(ToolPaths.findOnPath('claude', path)).toBe(join(root, 'two', 'claude'))
-    })
-
-    it('returns null for a claude file without the executable bit', () => {
-      writeTool('one', 0o644)
-
-      expect(ToolPaths.findOnPath('claude', join(root, 'one'))).toBeNull()
-    })
-
-    it('returns null for an empty path', () => {
-      expect(ToolPaths.findOnPath('claude', '')).toBeNull()
-    })
   })
 
   describe('findBin', () => {
@@ -87,12 +61,7 @@ describe('ToolPaths', () => {
   describe('resolve', () => {
     const packageUrl = () => pathToFileURL(join(root, 'package/runner/tool-paths.mjs')).href
 
-    afterEach(() => {
-      vi.unstubAllEnvs()
-    })
-
     it('returns eslint and vitest under root, and null for both fallow paths when the package has neither', () => {
-      vi.stubEnv('PATH', root)
       install('eslint', { bin: { eslint: 'bin/eslint.js' } })
       install('vitest', { bin: { vitest: 'vitest.mjs' } })
       const coverage = install('@vitest/coverage-v8')
@@ -103,16 +72,7 @@ describe('ToolPaths', () => {
         eslint: join(root, 'node_modules/eslint/bin/eslint.js'),
         vitest: join(root, 'node_modules/vitest/vitest.mjs'),
         coverageProvider: coverage,
-        claude: null,
       })
-    })
-
-    it('returns claude from the PATH', () => {
-      mkdirSync(join(root, 'bin'))
-      writeFileSync(join(root, 'bin/claude'), '', { mode: 0o755 })
-      vi.stubEnv('PATH', join(root, 'bin'))
-
-      expect(ToolPaths.resolve(root, packageUrl()).claude).toBe(join(root, 'bin/claude'))
     })
 
     it('returns the folder of @vitest/coverage-istanbul as coverageProvider when it is the only one', () => {

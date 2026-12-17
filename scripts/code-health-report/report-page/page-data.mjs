@@ -1,14 +1,13 @@
 import { join } from 'node:path'
 import { Band } from './band.mjs'
 import { CATEGORIES, CRAP_LABELS } from './categories.mjs'
-import { ComplianceCells } from './compliance/compliance-cells.mjs'
 import { CoverageSummary } from './coverage-summary.mjs'
 import { FileFindings } from './file-findings.mjs'
 import { PageDataTables } from './page-data-tables.mjs'
 
 const NOT_RUN = { state: 'notRun' }
 const NOT_IN_SCOPE = { state: 'notInScope' }
-const FIXED = ['complexity', 'duplication', 'unused', 'security', 'eslint', 'compliance']
+const FIXED = ['complexity', 'duplication', 'unused', 'security', 'eslint']
 const CATEGORY = Object.fromEntries(CATEGORIES.map((category) => [category.id, category]))
 
 // Joins every input per file in scope: a cell per category, the findings, coverage and CRAP.
@@ -23,12 +22,7 @@ export class PageData {
       categories: CATEGORIES,
       files: inputs.scope.map((file) => PageData.buildFile(file, sources, root)),
       changeSet: inputs.changeSet,
-      judge: PageData.readIfRan(inputs.compliance, PageData.buildJudge),
     }
-  }
-
-  static buildJudge({ model, rubricHash, skipped }) {
-    return { model, rubricHash, skipped }
   }
 
   // Each source is null when its input did not run.
@@ -45,7 +39,6 @@ export class PageData {
       unused: read(inputs.deadCode, FileFindings.fromDeadCode),
       security: read(inputs.security, FileFindings.fromSecurity),
       eslint: read(inputs.eslint, (report) => FileFindings.fromEslint(report, root)),
-      ...ComplianceCells.collectSources(inputs.compliance),
       hotspots: perWindow(FileFindings.fromHotspots),
       scores: perWindow((json) => PageDataTables.mapByPath(json.hotspots, 'score')),
       changes,
@@ -86,7 +79,6 @@ export class PageData {
           PageData.buildCell(id, PageData.findFindings(sources[id], file), file, crapMax),
         ]),
       ),
-      ...ComplianceCells.buildUnjudgedCell(file, sources.unjudged),
       hotspots: countCell('hotspots', sources.scores),
       changes: countCell('changes', sources.changes),
     }
