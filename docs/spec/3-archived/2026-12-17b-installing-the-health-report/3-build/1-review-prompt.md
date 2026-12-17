@@ -8,7 +8,7 @@ updated: 2026-12-17
 Starts the build's review session.
 
 ```text
-Review the build of the spec in docs/spec/2-active/2026-12-17b-installing-the-health-report. You did not write this code: read it cold, against the spec.
+Review the build of the spec in docs/spec/3-archived/2026-12-17b-installing-the-health-report. You did not write this code: read it cold, against the spec.
 
 Load the sdd skill and run its Review Build workflow. The build reviewer the skill resolves owns the checks; Review Build owns verifying, fixing and recording what they find.
 

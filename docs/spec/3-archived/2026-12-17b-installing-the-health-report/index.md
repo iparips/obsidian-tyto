@@ -7,7 +7,7 @@ updated: 2026-12-17
 
 ## Status
 
-Active.
+Shipped 2026-12-17, built in dbf1bf7.
 
 | Stage        | Reviewed   | Findings                                          |
 | ------------ | ---------- | ------------------------------------------------- |
