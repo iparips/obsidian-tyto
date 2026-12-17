@@ -200,6 +200,51 @@ describe('NoteGrep', () => {
     })
   })
 
+  describe('when the expression is invalid and its shape is refused too', () => {
+    it('refuses an invalid expression that also repeats a group as invalid', async () => {
+      const outcome = await find(aRequest('(a)+('))
+
+      expect(outcome.hasFailed() && outcome.message).toBe('(a)+( is not a valid regular expression')
+    })
+  })
+
+  // Each input is sized so today's RegExp takes several seconds, not hours, should the check regress.
+  describe('when the expression would backtrack catastrophically', () => {
+    const measureMillisecondsToFind = async (pattern: string): Promise<number> => {
+      const started = performance.now()
+      await find(aRequest(pattern, 'Slow/*.md'))
+      return performance.now() - started
+    }
+
+    it('refuses repeats whose choices multiply past the limit, in under a second', async () => {
+      vault.withNote('Slow/transcript.md', 'one two '.repeat(150))
+
+      expect(await measureMillisecondsToFind('.*\\s.*\\s.*dentist')).toBeLessThan(1000)
+    })
+
+    it('refuses a repeated group, in under a second', async () => {
+      vault.withNote('Slow/words.md', `${'word '.repeat(8)}!`)
+
+      expect(await measureMillisecondsToFind('(\\w+\\s?)+$')).toBeLessThan(1000)
+    })
+
+    it('gives the refusal as the reason', async () => {
+      const outcome = await find(aRequest('(\\w+\\s?)+$'))
+
+      expect(outcome.hasFailed() && outcome.message).toContain('(\\w+\\s?)+$ repeats a group')
+    })
+  })
+
+  describe('when the expression holds one range under the limit', () => {
+    it('finds the notes it matches', async () => {
+      vault.withNote('Health/visit.md', 'booked the dentist for Tuesday')
+
+      const result = valueOf(await find(aRequest('.{0,20}dentist', 'Health/*.md')))
+
+      expect(result.hits.map((hit) => hit.path)).toEqual(['Health/visit.md'])
+    })
+  })
+
   describe('when more notes match than the cap', () => {
     beforeEach(() => {
       Array.from({ length: 15 }).forEach((_, index) =>

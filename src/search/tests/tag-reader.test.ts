@@ -235,6 +235,22 @@ describe('TagReader', () => {
       expect(findTagsMatching('walk')).toEqual(new TagListing([], 0))
     })
 
+    it('returns an empty result, in under a second, for a shape the check refuses', () => {
+      vault.withTags(JOURNAL, [`#${'a'.repeat(26)}`])
+      const started = performance.now()
+
+      const listing = findTagsMatching('(a+)+b')
+
+      expect(performance.now() - started).toBeLessThan(1000)
+      expect(listing).toEqual(new TagListing([], 0))
+    })
+
+    it('lists no tag for a refused shape that RegExp would match', () => {
+      vault.withTags(JOURNAL, ['#ab'])
+
+      expect(findTagsMatching('(a)+b')).toEqual(new TagListing([], 0))
+    })
+
     it('returns an empty result when the expression will not compile', () => {
       vault.withTags(JOURNAL, ['#roofing'])
 

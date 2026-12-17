@@ -186,6 +186,16 @@ describe('HarnessToolsService', () => {
     })
   })
 
+  describe('when the expression is valid but its shape could freeze the search', () => {
+    it('refuses a pattern whose shape could freeze the search, giving the reason', async () => {
+      const harnessToolOutcome = await grep('.*.*.*z')
+
+      expect(harnessToolOutcome.result).toContain(
+        '.*.*.*z has repeats whose choices multiply to 125000, past 50',
+      )
+    })
+  })
+
   describe('when the skills path is set', () => {
     const REFERENCE = 'Meta/Skills/journal/references/roofing.md'
 
