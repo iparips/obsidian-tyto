@@ -19,7 +19,7 @@ import { FakeVault } from '../obsidian/fake-vault'
 
 // What a test may vary about the tools a turn offers. Each defaults to what
 // most tests pass, so a test states only the one its assertion reads.
-export interface HarnessOptions {
+interface HarnessOptions {
   vault?: FakeVault
   app?: App
   searchEnabled?: boolean

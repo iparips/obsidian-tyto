@@ -1,5 +1,5 @@
 // given holds the one assertion no case writes: every question the model asked had a scripted answer.
-export type AssertionSection = 'given' | 'vault' | TurnSection | `turn ${number} ${TurnSection}`
+type AssertionSection = 'given' | 'vault' | TurnSection | `turn ${number} ${TurnSection}`
 
 type TurnSection = 'tool_calls' | 'conversation'
 

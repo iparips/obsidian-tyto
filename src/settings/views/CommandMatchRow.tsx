@@ -1,6 +1,6 @@
 import { ObsidianCommandMatch } from '../../commands/models/obsidian-command-match'
 
-export interface CommandMatchRowProps {
+interface CommandMatchRowProps {
   match: ObsidianCommandMatch
   onAdd: (commandId: string) => void
 }

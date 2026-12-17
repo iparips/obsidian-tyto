@@ -7,7 +7,7 @@ import { UnresolvedDate } from './unresolved-date'
 
 // A union of classes rather than a nullable: a switch on kind narrows, so a refusal
 // has no date to read by mistake and a resolve has no reason. A span is an answer (D10).
-export type DateResolution = ResolvedDate | CalendarSpan | UnresolvedDate
+type DateResolution = ResolvedDate | CalendarSpan | UnresolvedDate
 
 // A phrase in the user's own words, read as a date. chrono does the
 // interpretation, so a phrase it does not know refuses rather than resolving to

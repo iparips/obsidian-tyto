@@ -1,6 +1,6 @@
 import { useEntriesDraft } from './hooks/useEntriesDraft'
 
-export interface AllowedEntriesProps {
+interface AllowedEntriesProps {
   entries: readonly string[]
   onChange: (entries: string[]) => void
 }

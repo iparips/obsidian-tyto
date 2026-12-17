@@ -16,7 +16,7 @@ export interface ApiContentChunk {
   text?: string
 }
 
-export interface ApiMessage {
+interface ApiMessage {
   content?: string | ApiContentChunk[] | null
   tool_calls?: ApiToolCall[] | null
 }

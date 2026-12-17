@@ -19,7 +19,7 @@ export interface LeafPresence {
 
 // The props that come off the engine rather than off the plugin. Named so the
 // spread that assembles them stays type-checked.
-export type EnginePanelProps = Pick<
+type EnginePanelProps = Pick<
   SessionPanelProps,
   | 'processUtterance'
   | 'cancelTurn'

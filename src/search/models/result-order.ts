@@ -9,7 +9,7 @@ export interface SortKeys<T> {
   noteNameDate?: (item: T) => string | null
 }
 
-export type SortField = 'path' | 'modified' | 'matches' | 'note_name_date'
+type SortField = 'path' | 'modified' | 'matches' | 'note_name_date'
 
 const ASCENDING_BY_DEFAULT: SortField[] = ['path']
 

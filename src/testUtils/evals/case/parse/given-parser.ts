@@ -9,7 +9,7 @@ const PINNED_HOUR = 9
 const DECLINE = 'decline'
 const DAILY_NOTES = 'daily-notes'
 
-export interface ParsedGiven {
+interface ParsedGiven {
   today: Date
   target: string | null
   overlayNotes: ReadonlyMap<string, string>

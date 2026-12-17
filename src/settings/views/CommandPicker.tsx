@@ -3,7 +3,7 @@ import { ObsidianCommandSearch } from '../../commands'
 import { CommandMatches } from './CommandMatches'
 import { CommandQuery } from './CommandQuery'
 
-export interface CommandPickerProps {
+interface CommandPickerProps {
   entries: readonly string[]
   search: ObsidianCommandSearch
   onChange: (entries: string[]) => void

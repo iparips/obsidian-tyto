@@ -12,7 +12,7 @@ export interface SettingsHost {
 
 // Called per render rather than once, so the inputs are rebuilt from the
 // settings as they now stand.
-export type BuildSettingsPanelFn = () => AllowListEditorInputs
+type BuildSettingsPanelFn = () => AllowListEditorInputs
 
 export class TytoSettingsTab extends PluginSettingTab {
   private container: HTMLElement | null = null

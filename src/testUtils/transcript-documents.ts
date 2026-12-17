@@ -45,7 +45,7 @@ export const turnOf = (entries: PanelEntry[] = []): PanelItem[] =>
   entries.length === 0 ? [] : [{ kind: 'turn', target: 'Journal/09-09-Wed.md', entries }]
 
 // What a case can state about its transcript, every field optional.
-export interface TranscriptCase {
+interface TranscriptCase {
   entries?: PanelEntry[]
   items?: PanelItem[]
   history?: ChatMessage[]

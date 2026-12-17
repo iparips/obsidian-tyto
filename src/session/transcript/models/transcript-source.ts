@@ -5,7 +5,7 @@ import { TranscriptRecord } from './record/transcript-record'
 
 // Where the transcript is copied from and when, so the document is a pure
 // function of its inputs and the clock is the caller's problem.
-export interface TranscriptSession {
+interface TranscriptSession {
   copiedAt: Date
   pluginVersion: string
   notePath: string | null

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { AllowList } from '../../../commands'
 
-export interface EntriesDraft {
+interface EntriesDraft {
   draft: string
   errors: readonly string[]
   publishFn: (text: string) => void

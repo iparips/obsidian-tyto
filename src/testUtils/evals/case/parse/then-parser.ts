@@ -13,7 +13,7 @@ import { ConversationParser } from './conversation-parser'
 
 const SECTIONS = ['vault', 'tool_calls', 'conversation']
 
-export interface ParsedThen {
+interface ParsedThen {
   expectations: CaseExpectations
   runs: number
   passRate: number

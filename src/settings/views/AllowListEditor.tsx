@@ -4,7 +4,7 @@ import { AllowedEntries } from './AllowedEntries'
 import { CommandPicker } from './CommandPicker'
 import { ResolvedCommands } from './ResolvedCommands'
 
-export interface AllowListEditorProps {
+interface AllowListEditorProps {
   entries: string[]
   search: ObsidianCommandSearch
   resolved: readonly AllowedObsidianCommand[]

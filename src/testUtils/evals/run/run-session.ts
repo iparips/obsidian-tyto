@@ -15,7 +15,7 @@ import { TrajectoryReader } from './trajectory-reader'
 import { RunTimeLimit } from './run-time-limit'
 
 // What one turn appended, and whether it ran past its limit.
-export interface DrivenTurn {
+interface DrivenTurn {
   turn: TurnRecord
   timedOut: boolean
 }
