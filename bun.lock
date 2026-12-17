@@ -22,7 +22,6 @@
         "eslint-plugin-obsidianmd": "^0.6.0",
         "fallow": "3.57.0",
         "fallow-type-aware": "3.57.0",
-        "tyto-code-health": "github:iparips/tyto-code-health-js#0.1.0",
         "happy-dom": "^21.0.4",
         "moment": "2.31.0",
         "obsidian": ">=1.14.4",
@@ -30,6 +29,7 @@
         "tslib": "2.4.0",
         "typescript": "^5.0.0",
         "typescript-eslint": "^8.70.0",
+        "tyto-code-health": "github:iparips/tyto-code-health-js#0.2.0",
         "vitest": "^4.1.12",
         "yaml": "^2.9.1",
       },
@@ -825,7 +825,7 @@
 
     "typescript-eslint": ["typescript-eslint@8.74.0", "", { "dependencies": { "@typescript-eslint/eslint-plugin": "8.74.0", "@typescript-eslint/parser": "8.74.0", "@typescript-eslint/typescript-estree": "8.74.0", "@typescript-eslint/utils": "8.74.0" }, "peerDependencies": { "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0", "typescript": ">=4.8.4 <6.1.0" } }, "sha512-OsWQlsedt1ZpZXfZZMNK3m4SoQONFFcy4h/uRznsCeRfVuEic3gh4KGUs2pJJ5o0Jj0Jr7keUHQGN1Ns9aDw7Q=="],
 
-    "tyto-code-health": ["tyto-code-health@github:iparips/tyto-code-health-js#01800d1", { "dependencies": { "fallow": "3.57.0", "fallow-type-aware": "3.57.0", "minimatch": "^11.0.1" }, "peerDependencies": { "eslint": ">=9", "vitest": ">=4" }, "optionalPeers": ["eslint", "vitest"], "bin": { "tyto-code-health": "bin/tyto-code-health.mjs" } }, "iparips-tyto-code-health-js-01800d1", "sha512-+TEfWbFqttqJ2+OVT5bbEPdYMHGcVzkVCYXhk2vaYYqLz4DRtlISmf8aNDBIA0gSddFtGLFkDuobp7FyMQx4Sg=="],
+    "tyto-code-health": ["tyto-code-health@github:iparips/tyto-code-health-js#b55111e", { "dependencies": { "fallow": "3.57.0", "fallow-type-aware": "3.57.0", "minimatch": "^11.0.1", "yaml": "^2.9.1" }, "peerDependencies": { "eslint": ">=9", "vitest": ">=4" }, "optionalPeers": ["eslint", "vitest"], "bin": { "tyto-code-health": "bin/tyto-code-health.mjs" } }, "iparips-tyto-code-health-js-b55111e", "sha512-MEfcGy0HMMS/OP6PmxqdM8nYnTDgZpf72tmxbDFajiIVnub8CGQyYtROwD+yn0F0Vghb53VDhUYaZcs6hZgLFA=="],
 
     "unbox-primitive": ["unbox-primitive@1.1.0", "", { "dependencies": { "call-bound": "^1.0.3", "has-bigints": "^1.0.2", "has-symbols": "^1.1.0", "which-boxed-primitive": "^1.1.1" } }, "sha512-nWJ91DjeOkej/TA8pXQ3myruKpKEYgqvpw9lz4OPHj/NWFNluYrjbz9j01CJ8yKQd2g4jFoOkINCTW2I5LEEyw=="],
 
