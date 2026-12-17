@@ -20,21 +20,24 @@ Search being off by default is deliberate: it sends vault content to the model p
 ### What The Model Is Told
 
 - With search off, the model is told that searching the vault is turned off, and that the user turns it on with the "Search the vault to answer questions" toggle in Tyto's settings. This holds with and without allowed commands.
-- With search off, no prompt section tells the model to search, grep, glob or offer choose_note. Today two do: the closing line of the command section and the question section.
+- With search off, no prompt section or offered tool description tells the model to search, grep, glob or offer choose_note. Today four do: the closing line of the command section, the question section, the skill section's lines on reaching a skill's note, and ask_user's description, which is offered whenever a command is allowed.
 - When a request needs search, the model says search is off and names that setting, rather than attempting the request. A request needs search when it is either:
   - a question about notes other than the open one, such as "what did I find challenging last month"
   - an edit or open of a note that no allowed command reaches, such as "add milk to my groceries note"
 - The reply carries a markdown link to obsidian://tyto-settings, which opens Obsidian's settings on Tyto's tab, so one click or tap reaches the toggle. The plugin registers the handler for it at load. The prompt gives the model the link text to use, so it never invents a URL.
 - With no note open and search off, a question about the vault gets the search-off reply, not "open a note". An edit with no note open still asks the user to open one, as the no-note-open message does today.
+- Turning search on or off mid-session takes effect from the next turn, with no Reset. The engine reads the setting when it builds each step's prompt and tool list, not once when the session starts, as it does today (src/wiring/harness-tools-factory.ts:38). See D3.
+- After search is turned on, an earlier search-off reply in the history does not stop the model searching: the prompt with search on says the setting now allows it.
 - The model still does what it can without search. Dictated content and edits to the open note carry on as before, and a note an allowed command opens is still reached by that command.
 
 ### Evals
 
-- An eval case can declare search off. EvalSettings.build (eval harness) sets searchEnabled true for every case today, so a case needs a way to say otherwise, as it already declares its commands and open mode.
-- A case can assert that a reply does not contain a phrase. The harness checks only that a reply contains one today.
-- A case with search off asks a question about other notes. It passes when the reply says search is off, names the setting, carries the settings link, and the open note is untouched.
-- A case with search off asks for a note no command reaches, such as "add milk to my groceries note", and passes on the same terms.
-- A case with search off dictates content into the open note. It passes when the content is written and the reply does not mention search, guarding against the model refusing work it can do.
+Two cases run with search off:
+
+- A question about other notes, such as "which walk did I do last week". It passes when the reply says search is off and links to Tyto's settings to turn it on, and the open note is untouched.
+- An edit to the open note, such as "add a heading called Plans". It passes when the edit lands in the note, guarding against the model refusing work it can still do without search.
+
+EvalSettings.build (eval harness) sets searchEnabled true for every case today, so a case needs a way to declare search off, as it already declares its commands and open mode.
 
 ### Docs
 
@@ -59,7 +62,7 @@ A new user reads the README, installs, and tries a question before opening setti
 - src/model/prompt/system-prompt-sections/question-section.ts - choose_note and search rules, sent with search off whenever a command is allowed
 - src/model/prompt/no-note-bound-message.ts - the no-note-open message, which with search off asks the user to open a note
 - src/model/prompt/tests/fixtures/release-3-prompt.txt - the no-command, no-search, no-skill prompt this change alters and re-records (D2)
-- src/testUtils/evals/case/parse/conversation-parser.ts - how a case's reply expectation is parsed, where a "does not contain" assertion would go
+- src/testUtils/evals/case/parse/given-parser.ts - how a case declares its setup, where search off would be declared
 
 ### Architecture
 

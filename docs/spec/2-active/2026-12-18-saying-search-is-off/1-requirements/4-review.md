@@ -19,7 +19,7 @@ Fixed: Motivation describes both prompts; In Scope requires no section to mentio
 
 ConversationParser.parseReply (eval harness) reads only `contains` (src/testUtils/evals/case/parse/conversation-parser.ts:37-40), so "no search-off reply" cannot be checked.
 
-Fixed: Evals adds a "does not contain" reply assertion, and References names the parser.
+Fixed: Evals adds a "does not contain" reply assertion. Later superseded: the user asked for two search-off cases, and the edit case is judged by the note, so no negative assertion is needed.
 
 ### Req-3: The no-note-open message was referenced but not scoped [fixed]
 

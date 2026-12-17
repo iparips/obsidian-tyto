@@ -12,14 +12,13 @@ Design the spec in docs/spec/2-active/2026-12-18-saying-search-is-off. This is d
 
 Read in order: index.md, 1-requirements/1-requirements.md, 1-requirements/2-decisions.md, 1-requirements/3-acceptance-criteria.md, 1-requirements/4-review.md. D1 and D2 are settled: design them, do not reopen them.
 
-The change: with vault search off, the prompt stops telling the model to search, says search is off, and gives it a reply carrying an obsidian://tyto-settings link that a new protocol handler opens on Tyto's settings tab. The eval harness gains search-off cases and a "does not contain" reply check, and the README and user guide warn a new user before their first question.
+The change: with vault search off, the prompt stops telling the model to search, says search is off, and gives it a reply carrying an obsidian://tyto-settings link that a new protocol handler opens on Tyto's settings tab. The eval harness gains two search-off cases, and the README and user guide warn a new user before their first question.
 
 Load the sdd skill and run its Write Design workflow, which ends with the design review and the build handover. Repo conventions: CONTRIBUTING.md § Code Conventions, Package Layout, Tests, and CLAUDE.md § Prompt Changes Are Behaviour Changes. Drop design-format.md's Logging section: production code here logs nothing.
 
 Verify before trusting, read 2026-12-18:
 - With daily-notes allowed and search off, command-section.ts:30 and question-section.ts:17-20 still mention search and choose_note.
 - EvalSettings.build sets searchEnabled true for every case (src/testUtils/evals/run/eval-settings.ts:18).
-- ConversationParser.parseReply reads only `contains` (src/testUtils/evals/case/parse/conversation-parser.ts:37-40).
 - The panel renders replies through MarkdownRenderer (src/session/views/obsidian/entry-markdown-render.ts:17).
 - app.setting.openTabById is absent from Obsidian's typings; registerObsidianProtocolHandler is present.
 

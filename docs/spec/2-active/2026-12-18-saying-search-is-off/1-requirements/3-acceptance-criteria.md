@@ -35,7 +35,8 @@ Runs on desktop and a phone, tapping on the phone. If the link does nothing on t
 ### Turning search on makes the same question work
 
 ```gherkin
-Given the user turned search on through the link
+Given the user turned search on through the link, in the same session
+And   did not press Reset
 When  the user asks the same question again
 Then  Tyto searches and answers in the panel, naming the note it read
 ```
@@ -47,6 +48,16 @@ Given search is off
 And   the allowed commands list is emptied
 When  the user asks "which walk did I do last week"
 Then  the panel reply says searching the vault is turned off, and links to the setting
+```
+
+### A question with no note open gets the same reply
+
+```gherkin
+Given search is off
+And   no note is open, the panel beside an empty tab
+When  the user asks "which walk did I do last week"
+Then  the panel reply says searching the vault is turned off, and links to the setting
+And   it does not ask the user to open a note
 ```
 
 ### Dictation still works with search off

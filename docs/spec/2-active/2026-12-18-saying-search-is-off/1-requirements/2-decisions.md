@@ -5,6 +5,43 @@ updated: 2026-12-18
 
 # Decisions: Saying Search Is Off
 
+## D3: Does turning search on mid-session take effect at once, or only after Reset? [resolved 2026-12-18]
+
+### Decision
+
+Option 1. The user: read the setting live.
+
+### Problem
+
+The search setting is read once, when a session's engine is built (src/wiring/harness-tools-factory.ts:38), at panel open or Reset. Toggling it mid-session changes neither the prompt nor the tools.
+
+Scenario: the user asks "which walk did I do last week", gets the search-off reply with its link, turns search on, and asks again in the same session.
+
+### Option 1: Read The Setting Live
+
+The engine reads the setting for each step's prompt and tool list. The second ask searches and answers. The earlier search-off reply stays in the history, so the search-on prompt says the setting now allows search.
+
+Pros
+- The reply's "turn it on, then ask again" works as written.
+- The conversation survives the toggle.
+
+Cons
+- A wiring change outside the prompt, and the model may still lean on its earlier reply.
+
+### Option 2: Tell The User To Press Reset
+
+The reply and the docs say "turn on search, then press Reset". The second ask, without Reset, gets the search-off reply again.
+
+Pros
+- No code change beyond the prompt.
+
+Cons
+- Reset wipes the conversation, and a user who misses the step thinks the toggle is broken.
+
+### Recommendation
+
+Option 1: the fix should work the way the reply tells the user it does.
+
 ## D2: Re-record the base prompt fixture, or keep it and say search-off elsewhere? [resolved 2026-12-18]
 
 ### Decision
