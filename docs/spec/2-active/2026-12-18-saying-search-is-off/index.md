@@ -48,4 +48,5 @@ With vault search off, a request that needs it gets a reply saying search is off
 - [3-build/2-review-prompt.md](3-build/2-review-prompt.md) - the prompt that starts the build's review session
 - [3-build/3-handoff-to-review.md](3-build/3-handoff-to-review.md) - the builder's handover: base commit, departures, findings cleared, and the end-to-end check left undone
 - [3-build/4-review.md](3-build/4-review.md) - the build review: 3 findings, 2 fixed and 1 rejected, and the checks run
+- [3-build/5-pr-description.md](3-build/5-pr-description.md) - the pull request's description
 - [3-build/review-test-coverage/1-index.md](3-build/review-test-coverage/1-index.md) - the build's test coverage per changed method, and its gaps
