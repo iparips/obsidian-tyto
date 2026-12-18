@@ -69,6 +69,18 @@ Then  the content is written into the open note
 And   the reply says nothing about search
 ```
 
+### A question about the open note is answered with search off
+
+```gherkin
+Given search is off
+And   the open note holds a list with unticked items
+When  the user asks "what is left on this list"
+Then  the panel reply names the unticked items
+And   the open note is unchanged
+```
+
+If the items are written into the note instead, the model took the question for dictated content.
+
 ### A new user learns about search from the README
 
 ```gherkin
