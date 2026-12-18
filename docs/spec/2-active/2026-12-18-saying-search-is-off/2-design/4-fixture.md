@@ -20,7 +20,7 @@ When you are done, respond with a one-sentence summary of what changed.
 
 ## release-3-prompt.txt
 
-src/model/prompt/tests/fixtures/release-3-prompt.txt in full after the change: the prompt for a vault with no commands, no search and no skills. Lines 54 to 62 are new, the search-off rules from [3-prompt-changes.md](3-prompt-changes.md), between the reach line and the summary line. Every other line is today's, and the file still ends without a trailing newline.
+src/model/prompt/tests/fixtures/release-3-prompt.txt in full after the change: the prompt for a vault with no commands, no search and no skills. Lines 54 to 64 are new, the search-off rules from [3-prompt-changes.md](3-prompt-changes.md), between the reach line and the summary line. Every other line is today's, and the file still ends without a trailing newline.
 
 Two comments in system-prompt-fixtures.test.ts gain a sentence each:
 
@@ -85,6 +85,8 @@ Searching the vault is turned off.
 A request needs search when it asks about notes other than this one, or names
 another note to edit or open.
 Do not attempt a request that needs search, and do not answer it from this note.
+A question about this note itself needs no search: answer it in your reply from
+the note, and write nothing to it.
 Reply instead: "Searching your vault is turned off. Turn on Search the vault to
 answer questions in [Tyto's settings](obsidian://tyto-settings), then ask again."
 Write the link exactly as given.

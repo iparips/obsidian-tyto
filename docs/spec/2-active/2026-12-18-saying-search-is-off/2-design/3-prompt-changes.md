@@ -33,6 +33,8 @@ export const COMMAND_REACH_WITHOUT_SEARCH = // new
 
 export const SEARCH_OFF_REPLY_RULES: readonly string[] = [ // new
   'Do not attempt a request that needs search, and do not answer it from this note.',
+  'A question about this note itself needs no search: answer it in your reply from',
+  'the note, and write nothing to it.',
   'Reply instead: "Searching your vault is turned off. Turn on Search the vault to',
   'answer questions in [Tyto\'s settings](obsidian://tyto-settings), then ask again."',
   'Write the link exactly as given.',
@@ -48,14 +50,7 @@ export const SEARCH_ON_RULES: readonly string[] = [ // new
 ]
 ```
 
-```typescript
-// models-role.ts
-export class ModelsRole {
-  static build(commands: readonly AllowedObsidianCommand[], searchEnabled: boolean): string {} // spreads ModelsRole.searchRules after the reach line
-}
-```
-
-ModelsRole.searchRules is private: with search on it returns SEARCH_ON_RULES; off, it returns SEARCH_OFF_RULES, COMMAND_REACH_WITHOUT_SEARCH where commands are allowed, then SEARCH_OFF_REPLY_RULES. The reach line itself does not change.
+ModelsRole.build (Model) keeps its signature and spreads a private ModelsRole.searchRules after the reach line: with search on it returns SEARCH_ON_RULES; off, it returns SEARCH_OFF_RULES, COMMAND_REACH_WITHOUT_SEARCH where commands are allowed, then SEARCH_OFF_REPLY_RULES. The reach line itself does not change.
 
 ## CommandSection Drops Its Search Line
 

@@ -5,7 +5,7 @@ updated: 2026-12-18
 
 # Evals With Search Off
 
-A case gains given.search_enabled, true when absent. Two cases use it, in a new group, evals/cases/search-turned-off. The reply checks are unchanged: ConversationParser and ConversationCheck (Evals) keep reading contains alone.
+A case gains given.search_enabled, true when absent. Three cases use it, in a new group, evals/cases/search-turned-off. The reply checks are unchanged: ConversationParser and ConversationCheck (Evals) keep reading contains alone.
 
 ## search_enabled In Given
 
@@ -22,7 +22,7 @@ export interface EvalCase {
 - anEvalCase (Evals) in eval-case-builder.ts gains searchEnabled: true at the end.
 - GivenSection.build (Evals) prints "- Search: off" after the open mode line when the case turns search off, and nothing otherwise, so every existing run log reads as before.
 
-## The Two Cases
+## The Three Cases
 
 Each runs against the sample vault with today's note as the target and search off. Wording is never pinned: the question case checks the setting's name and the link, which the prompt gives verbatim.
 
@@ -77,6 +77,34 @@ then:
     changed_only: [1 - Journal/Weekly/Week-47/11-19-Thu.md]
 ```
 
+### search-off-list-question.yaml
+
+```yaml
+test_intent: With search off, a question about the open note is answered from it, and nothing is written
+rationale: |
+  - A question about the open note needs no search, so search being off must not stop the answer.
+    - Shopping list.md: the open note, whose Dairy section holds greek yoghurt and cheddar
+  - The reply names both Dairy items, which only the open note holds.
+  - The question edits nothing, so no note changes.
+  - Whether the reply mentions search is not checked: the answer's words show the work was done.
+given:
+  today: 2026-11-19
+  target: Shopping list.md
+  search_enabled: false
+when:
+  utterances:
+    - What is left in the dairy section of this list
+then:
+  vault:
+    changed_only: []
+  tool_calls:
+    no_edit: true
+  conversation:
+    ending: replied
+    reply:
+      contains: [greek yoghurt, cheddar]
+```
+
 ## Asking For An Eval Run
 
-The change alters the system prompt with search on as well as off, and a tool description, so every case runs on a changed prompt. A CI build may ask for one run, per CLAUDE.md § Evals, naming the two new cases and every existing case.
+The change alters the system prompt with search on as well as off, and a tool description, so every case runs on a changed prompt. A CI build may ask for one run, per CLAUDE.md § Evals, naming the three new cases and every existing case.

@@ -24,6 +24,7 @@ search off, no commands
   says a request about other notes, or naming another note, needs search
   gives the reply naming Search the vault to answer questions
   gives the link as [Tyto's settings](obsidian://tyto-settings)
+  tells the model a question about this note is answered from it, writing nothing
   tells the model dictation and edits to this note need no search
   states the search-off rules after the reach line and before the summary line
   leaves out the line about a listed command

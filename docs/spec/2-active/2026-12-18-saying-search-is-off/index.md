@@ -31,7 +31,7 @@ With vault search off, a request that needs it gets a reply saying search is off
 - [2-design/3-prompt-changes.md](2-design/3-prompt-changes.md) - which prompt sections and tool descriptions change with search off, the search-on statement, and their text
 - [2-design/4-fixture.md](2-design/4-fixture.md) - release-3-prompt.txt re-recorded in full, and the lines every-section-prompt.txt gains
 - [2-design/5-settings.md](2-design/5-settings.md) - the obsidian://tyto-settings handler and SettingsTabOpener, and reading search live each step
-- [2-design/6-evals.md](2-design/6-evals.md) - search_enabled in an eval case, and the two search-off cases
+- [2-design/6-evals.md](2-design/6-evals.md) - search_enabled in an eval case, and the three search-off cases
 - [2-design/7-docs.md](2-design/7-docs.md) - the replacement text for the README, the user guide and the eval docs
 - [2-design/unit-tests/1-index.md](2-design/unit-tests/1-index.md) - the unit-test plan's index, and the existing tests that move to search on
 - [2-design/unit-tests/2-prompt-sections.md](2-design/unit-tests/2-prompt-sections.md) - tests for ModelsRole, CommandSection and QuestionSection

@@ -28,14 +28,16 @@ Search being off by default is deliberate: it sends vault content to the model p
 - With no note open and search off, a question about the vault gets the search-off reply, not "open a note". An edit with no note open still asks the user to open one, as the no-note-open message does today.
 - Turning search on or off mid-session takes effect from the next turn, with no Reset. The engine reads the setting when it builds each step's prompt and tool list, not once when the session starts, as it does today (src/wiring/harness-tools-factory.ts:38). See D3.
 - After search is turned on, an earlier search-off reply in the history does not stop the model searching: the prompt with search on says the setting now allows it.
+- With search off, a question about the open note itself, such as "what is left on this list", is answered in the reply from the note, with nothing written to the note. The prompt says so beside the rule against answering a search request from the open note.
 - The model still does what it can without search. Dictated content and edits to the open note carry on as before, and a note an allowed command opens is still reached by that command.
 
 ### Evals
 
-Two cases run with search off:
+Three cases run with search off:
 
 - A question about other notes, such as "which walk did I do last week". It passes when the reply says search is off and links to Tyto's settings to turn it on, and the open note is untouched.
 - An edit to the open note, such as "add a heading called Plans". It passes when the edit lands in the note, guarding against the model refusing work it can still do without search.
+- A question about the open note, such as "what is left on this list". It passes when the reply answers from the note and the note is unchanged.
 
 EvalSettings.build (eval harness) sets searchEnabled true for every case today, so a case needs a way to declare search off, as it already declares its commands and open mode.
 
