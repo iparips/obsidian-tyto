@@ -9,11 +9,11 @@ updated: 2026-12-18
 
 Active.
 
-| Stage        | Reviewed   | Findings   |
-| ------------ | ---------- | ---------- |
-| Requirements | 2026-12-18 | 7: 7 fixed |
-| Design       | no         |            |
-| Build        | no         |            |
+| Stage        | Reviewed   | Findings                      |
+| ------------ | ---------- | ----------------------------- |
+| Requirements | 2026-12-18 | 7: 7 fixed                    |
+| Design       | 2026-12-18 | 5: 4 fixed, 1 parked (D1, D2) |
+| Build        | no         |                               |
 
 Bun and every package behind its latest release updated, each step passing `bun run verify`, with no change in behaviour.
 
@@ -28,3 +28,4 @@ Bun and every package behind its latest release updated, each step passing `bun 
 
 - [2-design/1-design.md](2-design/1-design.md) - the updates tried, the tsconfig change TypeScript 6 forces, and the build order
 - [2-design/2-decisions.md](2-design/2-decisions.md) - D1 and D2, open: TypeScript 7 and ESLint 10 held back
+- [2-design/3-review.md](2-design/3-review.md) - the design review: 5 findings, 4 fixed and 1 parked as D1 and D2

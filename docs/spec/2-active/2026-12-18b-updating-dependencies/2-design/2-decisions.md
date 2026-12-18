@@ -11,7 +11,7 @@ Both are open and non-blocking. The build takes each recommendation, holding the
 
 ### Problem
 
-typescript-eslint 8.76.0, the latest, declares `typescript: >=4.8.4 <6.1.0`. With TypeScript 7.1.2 installed, `bun run typecheck` passes but `bun run lint` fails while loading eslint.config.mjs, before it lints a file.
+typescript-eslint 8.76.0, the latest, declares a typescript peer range of >=4.8.4 <6.1.0. With TypeScript 7.1.2 installed, `bun run typecheck` passes but `bun run lint` fails while loading eslint.config.mjs, before it lints a file.
 
 Scenario: a contributor runs `bun run verify` on TypeScript 7; the lint step dies with a stack trace from ESLint's config loader.
 
@@ -47,14 +47,14 @@ Option 1: the issue forbids loosening a rule, and typescript-eslint has no relea
 
 ### Problem
 
-ESLint 10 reports a long arrow function at its arrow, not at the `const` it is assigned to. Four panel hooks carry an existing directive on the line above the `const`, in src/session/views/hooks/:
+ESLint 10 reports a long arrow function at its arrow, not at the `const` it is assigned to. Four panel hooks in src/session/views/hooks/ carry an existing directive on the line above the const:
 
 ```typescript
 // eslint-disable-next-line max-lines-per-function -- One subscription per engine channel
 export const useEngineEvents = (
 ```
 
-ESLint 10 reports "Arrow function has too many lines (52)" at line 34, the `): void => {` line, and calls the directive at line 29 unused. useParkedAnswers, useRecording and useRecordingLevel fail the same way. Separately, @microsoft/eslint-plugin-sdl 1.1.0, pulled in by eslint-plugin-obsidianmd 0.6.0, declares `eslint: ^9`, and eslint-plugin-react and eslint-plugin-import under it declare 9 at most.
+For useEngineEvents (Session), ESLint 10 reports "Arrow function has too many lines (52)" at line 34, the `): void => {` line, and calls the directive at line 29 unused. useParkedAnswers, useRecording and useRecordingLevel (Session) fail the same way. Separately, @microsoft/eslint-plugin-sdl 1.1.0, pulled in by eslint-plugin-obsidianmd 0.6.0, declares `eslint: ^9`, and eslint-plugin-react and eslint-plugin-import under it declare 9 at most.
 
 Scenario: the four hooks are the only lint failures under ESLint 10.17.0; every other rule passes.
 

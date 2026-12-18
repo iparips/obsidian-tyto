@@ -40,7 +40,7 @@ Tried in a scratch checkout under Bun 1.4.5 before this design was written, each
 | typescript                  | 6.0.3   | 7.1.2   | major | -     | held back, D1            |
 | eslint                      | 9.39.5  | 10.17.0 | major | -     | held back, D2            |
 
-A caret range's floor rises to the version installed, as `bun add` writes it. Vitest keeps its caret and @vitest/coverage-v8 its exact pin, on one version.
+A caret range's floor rises to the version installed. Bun's add command, given a bare version, writes an exact pin, so a caret package is added as `<pkg>@^<version>` and an exact one with `--exact`. Vitest keeps its caret and @vitest/coverage-v8 its exact pin, on one version.
 
 ## TypeScript 6's tsconfig Change
 
@@ -53,7 +53,7 @@ tsconfig.json takes the two options tsconfig.type-aware.json already sets for fa
 "types": ["node"],
 ```
 
-`ignoreDeprecations` would silence TS5107 rather than fix it, and is not used. tsconfig.type-aware.json keeps its override, now matching its parent: removing it is a tidy-up.
+The ignoreDeprecations option would silence TS5107 rather than fix it, and is not used. tsconfig.type-aware.json keeps its override, now matching its parent: removing it is a tidy-up.
 
 ## Unit Tests
 
@@ -61,10 +61,10 @@ None added or changed: no production method changes. The existing suite is the c
 
 ## Build Order
 
-Each commit passes `bun run verify`, with any reformatting it produces committed on its own after it.
+Each commit passes `bun run verify`, with any reformatting it produces committed on its own after it. Every step runs under Bun 1.4.5, first on PATH, so the scripts' inner bun calls use it too. A CI run starts on the old pin: download bun-linux-x64.zip from the bun-v1.4.5 GitHub release and put its folder ahead of the rest.
 
-1. Bun 1.4.5: `packageManager` in package.json, then `bun install` under 1.4.5. bun.lock does not change.
-2. Every minor and patch update in the table, through `bun add` with each version, `--exact` for exact pins.
+1. Bun 1.4.5: the packageManager field in package.json, then `bun install` under 1.4.5. bun.lock does not change.
+2. Every minor and patch update in the table, added as the Pin column says.
 3. TypeScript 6.0.3, with the tsconfig.json change.
 4. Vitest and @vitest/coverage-v8 5.1.2.
 5. @testing-library/jest-dom 8.0.0, which needs Vitest 5.
