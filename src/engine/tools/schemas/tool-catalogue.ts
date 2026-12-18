@@ -29,9 +29,9 @@ import { ASK_USER_WITHOUT_SEARCH_SCHEMA } from './ask-user-tool-schema'
 // a vault allowing no commands and disabling search is offered the release 3
 // tools exactly (NFR8).
 export class ToolCatalogue {
-  // The offered set is fixed for a turn, except where the user turns search on or
-  // off part way through: one budget bounds the cost, so no tool drops out part
-  // way through and a model never sees the list change under it.
+  // The offered set is fixed for a turn: one budget bounds the cost, so no tool
+  // drops out part way through and a model never sees the list change under it.
+  // The one exception is the user turning search on or off part way through.
   static offer(capabilities: ModelCapabilities, choice: ToolChoice = 'auto'): OfferedTools {
     return OfferedTools.of(ToolCatalogue.buildSchemas(capabilities), choice)
   }

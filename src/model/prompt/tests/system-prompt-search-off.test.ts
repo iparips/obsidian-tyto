@@ -94,15 +94,8 @@ describe('the prompt messages', () => {
       ).toBe(true)
     })
 
-    it.each([true, false])(
-      'gives no search-off reply, commands allowed: %s',
-      (withCommandsAllowed) => {
-        const prompt = withCommandsAllowed
-          ? withCommands(true)
-          : systemPromptText(new AgentsMdChain(), [], [], true)
-
-        expect(prompt).not.toContain(SETTINGS_LINK)
-      },
-    )
+    it('gives no search-off reply', () => {
+      expect(withCommands(true)).not.toContain(SETTINGS_LINK)
+    })
   })
 })

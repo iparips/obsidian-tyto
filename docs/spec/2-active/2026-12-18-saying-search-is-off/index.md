@@ -13,7 +13,7 @@ Active.
 | ------------ | ---------- | ---------------------- |
 | Requirements | 2026-12-18 | 8: 8 fixed             |
 | Design       | 2026-12-18 | 9: 8 fixed, 1 rejected |
-| Build        | no         |                        |
+| Build        | 2026-12-18 | 3: 2 fixed, 1 rejected |
 
 With vault search off, a request that needs it gets a reply saying search is off, with a link to the setting that turns it on, instead of a vague failure.
 
@@ -47,3 +47,5 @@ With vault search off, a request that needs it gets a reply saying search is off
 - [3-build/1-prompt.md](3-build/1-prompt.md) - the prompt that starts the build session
 - [3-build/2-review-prompt.md](3-build/2-review-prompt.md) - the prompt that starts the build's review session
 - [3-build/3-handoff-to-review.md](3-build/3-handoff-to-review.md) - the builder's handover: base commit, departures, findings cleared, and the end-to-end check left undone
+- [3-build/4-review.md](3-build/4-review.md) - the build review: 3 findings, 2 fixed and 1 rejected, and the checks run
+- [3-build/review-test-coverage/1-index.md](3-build/review-test-coverage/1-index.md) - the build's test coverage per changed method, and its gaps
