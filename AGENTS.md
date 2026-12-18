@@ -5,22 +5,9 @@ model the tools to read the vault, run Obsidian commands and write to a note,
 and runs a turn per spoken utterance: one instruction, a loop of model calls,
 and the edits that loop applies to the note the turn is targeting.
 
-## Branching
+## Branching In CI
 
-Work on `main`. Do not create a feature branch or a git worktree by default.
-
-Both are fine when Ilya asks for one. A request for a worktree, a branch or a PR
-is the answer, not something to confirm: take it and go.
-
-Commit directly to `main` as you go. Ilya chooses the grouping and the message,
-so leave finished work in the tree and say what is ready to commit rather than
-committing unasked.
-
-Never push, force-push, or merge without being asked.
-
-### In CI
-
-The Build issue workflow (.github/workflows/build-issue.yml) runs an agent on an issue when Ilya labels it Build. There the local rules above flip: work on the branch the run created, commit as you go, push it, and open a pull request against `main`. Never push to `main` and never merge.
+The Build issue workflow (.github/workflows/build-issue.yml) runs an agent on an issue when Ilya labels it Build. There every change is a feature: work on the branch the run created, commit as you go, push it, and open a pull request against `main`. Never push to `main` and never merge.
 
 The agent takes the issue through the sdd skill, and its stops and handovers change shape in CI:
 
