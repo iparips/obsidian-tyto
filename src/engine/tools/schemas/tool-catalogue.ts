@@ -23,6 +23,7 @@ import {
   WRITE_NOTE,
 } from '../../../model/providers/models/tool-call'
 import { TOOL_SCHEMAS } from './tool-schemas'
+import { ASK_USER_WITHOUT_SEARCH_SCHEMA } from './ask-user-tool-schema'
 
 // The two flows are independent, so each set is offered only where it can act:
 // a vault allowing no commands and disabling search is offered the release 3
@@ -43,9 +44,16 @@ export class ToolCatalogue {
     const commandsAllowed = capabilities.hasCommands()
     return TOOL_SCHEMAS.filter((schema) =>
       ToolCatalogue.isOffered(schema.name, commandsAllowed, searchEnabled),
-    ).map((schema) =>
-      capabilities.definesSkills() ? ToolCatalogue.buildSchemaDeclaringSkills(schema) : schema,
     )
+      .map((schema) => ToolCatalogue.describeForSearch(schema, searchEnabled))
+      .map((schema) =>
+        capabilities.definesSkills() ? ToolCatalogue.buildSchemaDeclaringSkills(schema) : schema,
+      )
+  }
+
+  private static describeForSearch(schema: ToolSchema, searchEnabled: boolean): ToolSchema {
+    if (schema.name === ASK_USER && !searchEnabled) return ASK_USER_WITHOUT_SEARCH_SCHEMA
+    return schema
   }
 
   // Added only where the vault defines skills, so a vault defining none is

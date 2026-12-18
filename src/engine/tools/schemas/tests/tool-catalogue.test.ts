@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TOOL_SCHEMAS } from '../tool-schemas'
+import { ASK_USER_SCHEMA } from '../ask-user-tool-schema'
 import { ToolCatalogue } from '../tool-catalogue'
 import { ModelCapabilities, ToolSchema } from '../../../../model'
 import { AllowedObsidianCommand } from '../../../../commands/models/allowed-obsidian-command'
@@ -27,10 +28,19 @@ const sortFieldsOf = (name: string): unknown =>
 const namesOffered = (searchEnabled: boolean) =>
   ToolCatalogue.offer(capabilitiesOf(searchEnabled, false)).schemas.map((schema) => schema.name)
 
+const askUserOffered = (capabilities: ModelCapabilities): ToolSchema | undefined =>
+  ToolCatalogue.offer(capabilities).schemas.find((schema) => schema.name === 'ask_user')
+
 describe('ToolCatalogue', () => {
   describe('when searching is on', () => {
     it('offers list_tags', () => {
       expect(namesOffered(true)).toContain('list_tags')
+    })
+
+    it("offers ask_user with today's description", () => {
+      expect(askUserOffered(capabilitiesOf(true, false))?.description).toBe(
+        ASK_USER_SCHEMA.description,
+      )
     })
 
     it('offers note_name_date among the grep_notes sort fields', () => {
@@ -78,6 +88,29 @@ describe('ToolCatalogue', () => {
   describe('when searching is off', () => {
     it('omits list_tags, as it omits the other search tools', () => {
       expect(namesOffered(false)).not.toContain('list_tags')
+    })
+
+    describe('with commands allowed', () => {
+      it('offers ask_user with a description naming neither search nor choose_note', () => {
+        const description = askUserOffered(capabilitiesOf(false, false))?.description
+
+        expect([
+          /\bsearch\b/.test(description ?? ''),
+          description?.includes('choose_note'),
+        ]).toEqual([false, false])
+      })
+
+      it("keeps ask_user's parameters", () => {
+        expect(askUserOffered(capabilitiesOf(false, false))?.parameters).toEqual(
+          ASK_USER_SCHEMA.parameters,
+        )
+      })
+    })
+
+    describe('with no commands', () => {
+      it('offers no ask_user', () => {
+        expect(askUserOffered(new ModelCapabilities([], false, []))).toBeUndefined()
+      })
     })
   })
 
