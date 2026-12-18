@@ -3,7 +3,7 @@
 # Tyto
 
 > [!WARNING]
-> Tyto is in alpha. A model decides each edit, so check what it changed. See [It Can Get It Wrong](#it-can-get-it-wrong).
+> A model decides each edit, so check what it changed. Ctrl+Z undoes it. See [It Can Get It Wrong](#it-can-get-it-wrong).
 
 Talk to your notes and they change. Say "add apples, bananas and pears under Shopping", and the edit lands in the note you are looking at.
 
