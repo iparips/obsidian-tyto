@@ -103,10 +103,13 @@ describe('the prompt messages', () => {
       )
     })
 
-    const withCommands = () =>
-      systemPromptText(new AgentsMdChain(), [
-        new AllowedObsidianCommand('daily-notes:goto-today', 'Open todays daily note'),
-      ])
+    const withCommands = (searchEnabled = false) =>
+      systemPromptText(
+        new AgentsMdChain(),
+        [new AllowedObsidianCommand('daily-notes:goto-today', 'Open todays daily note')],
+        [],
+        searchEnabled,
+      )
 
     it('tells the model never to ask permission for what the user already asked for', () => {
       expect(withCommands()).toContain(
@@ -115,7 +118,7 @@ describe('the prompt messages', () => {
     })
 
     it('tells the model choose_note is the check, not a question written in prose', () => {
-      expect(withCommands()).toContain('it is not a question you write in prose')
+      expect(withCommands(true)).toContain('it is not a question you write in prose')
     })
 
     it('mentions the retired confirmation nowhere, since that mechanism is gone', () => {

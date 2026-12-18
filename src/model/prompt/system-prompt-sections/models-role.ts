@@ -1,8 +1,12 @@
 import { AllowedObsidianCommand } from '../../../commands/models/allowed-obsidian-command'
 import {
   CLARIFYING_RULES,
+  COMMAND_REACH_WITHOUT_SEARCH,
   EDIT_SCOPE_RULES,
   REPORTING_RULES,
+  SEARCH_OFF_REPLY_RULES,
+  SEARCH_OFF_RULES,
+  SEARCH_ON_RULES,
   TOOL_CALL_RULES,
   WRITING_RULES,
 } from './role-rules'
@@ -19,6 +23,7 @@ export class ModelsRole {
       ...REPORTING_RULES,
       ...TOOL_CALL_RULES,
       ModelsRole.reach(commands, searchEnabled),
+      ...ModelsRole.searchRules(commands.length > 0, searchEnabled),
       SUMMARY_LINE,
     ].join('\n')
   }
@@ -32,6 +37,15 @@ export class ModelsRole {
   ): string {
     if (commands.length === 0 && !searchEnabled) return ModelsRole.SINGLE_NOTE_REACH
     return ModelsRole.widenedReach(commands.length > 0, searchEnabled)
+  }
+
+  private static searchRules(canRunCommands: boolean, searchEnabled: boolean): string[] {
+    if (searchEnabled) return [...SEARCH_ON_RULES]
+    return [
+      ...SEARCH_OFF_RULES,
+      ...(canRunCommands ? [COMMAND_REACH_WITHOUT_SEARCH] : []),
+      ...SEARCH_OFF_REPLY_RULES,
+    ]
   }
 
   static readonly SINGLE_NOTE_REACH =

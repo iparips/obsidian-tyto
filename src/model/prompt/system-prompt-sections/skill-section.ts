@@ -5,13 +5,13 @@ import { Skill } from '../../../skills'
 export class SkillSection {
   // Omitted entirely when the vault defines none, so a vault without skills
   // produces the three-section prompt byte for byte (FR38).
-  static build(skills: readonly Skill[]): string[] {
+  static build(skills: readonly Skill[], searchEnabled: boolean): string[] {
     if (skills.length === 0) return []
-    return [[SkillSection.rules(), ...SkillSection.catalogue(skills)].join('\n')]
+    return [[SkillSection.rules(searchEnabled), ...SkillSection.catalogue(skills)].join('\n')]
   }
 
   // eslint-disable-next-line max-lines-per-function -- One subject, each paragraph building on the last
-  static rules(): string {
+  static rules(searchEnabled: boolean): string {
     return [
       'This vault defines the skills listed below. When an utterance',
       'matches one, follow its workflow rather than improvising.',
@@ -26,13 +26,7 @@ export class SkillSection {
       'Loading the skill is half of it. The refused call has not run, so make it again',
       'before anything else: a refused run_command opened no note, and the edit you make',
       'instead lands in whatever note the session was already on.',
-      'A skill knows where its notes live and how they are named, so a',
-      'search you run before loading it is a search built on a guess.',
-      'The skill names the note it wants. Reach it with a listed command where one',
-      'opens it, and search only where none does. A command opens the note on its',
-      'own, where a path you found by searching is refused until the user picks it:',
-      'searching for a note a command reaches asks them to confirm what they asked',
-      'for.',
+      ...(searchEnabled ? SkillSection.searchNoteRules() : SkillSection.searchOffNoteRules()),
       'You decide which applies; the tools refuse until you have said. The summary',
       'says when a skill applies, never how to carry it out, so editing without loading',
       'it skips steps silently.',
@@ -44,6 +38,26 @@ export class SkillSection {
       'match, whatever words the user used.',
       ...SkillSection.reachRules(),
     ].join('\n')
+  }
+
+  private static searchNoteRules(): string[] {
+    return [
+      'A skill knows where its notes live and how they are named, so a',
+      'search you run before loading it is a search built on a guess.',
+      'The skill names the note it wants. Reach it with a listed command where one',
+      'opens it, and search only where none does. A command opens the note on its',
+      'own, where a path you found by searching is refused until the user picks it:',
+      'searching for a note a command reaches asks them to confirm what they asked',
+      'for.',
+    ]
+  }
+
+  private static searchOffNoteRules(): string[] {
+    return [
+      'The skill names the note it wants. Reach it with a listed command where one',
+      'opens it. Where none does, reaching it needs search, which is turned off: give',
+      'the search-off reply above.',
+    ]
   }
 
   // What reaches another note is the tool list, not this text: the schemas omit

@@ -9,6 +9,7 @@ import { Plugin as RecordingPlugin, Setting } from '../testUtils/__mocks__/obsid
 import { FakeVault } from '../testUtils/obsidian/fake-vault'
 import { FakeSessionWorkspace } from '../testUtils/obsidian/fake-session-workspace'
 import { FakeCommandRegistry } from '../testUtils/fake-command-registry'
+import { systemPromptText } from '../testUtils/model/system-prompt-texts'
 
 const MANIFEST = { id: 'tyto', dir: 'plugins/tyto', version: '1.0.0' } as PluginManifest
 
@@ -120,6 +121,10 @@ describe('TytoPlugin', () => {
         recorded.protocolHandlers.get(SETTINGS_TAB_ACTION)?.({})
 
         expect(open).toHaveBeenCalledExactlyOnceWith(plugin.app, 'tyto')
+      })
+
+      it('registers the action the search-off prompt links to', () => {
+        expect(systemPromptText()).toContain(`(obsidian://${SETTINGS_TAB_ACTION})`)
       })
     })
   })

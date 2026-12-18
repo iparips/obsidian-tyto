@@ -9,7 +9,7 @@ updated: 2026-12-18
 
 ### build
 
-Tests in src/model/prompt/tests/system-prompt-skills.test.ts.
+Tests in src/model/prompt/tests/system-prompt-search-off-sections.test.ts (new), since system-prompt-skills.test.ts sits at the 120-line lint limit. The search-on cases are the existing ones in system-prompt-skills.test.ts.
 
 ```text
 no skills: nothing; else rules(searchEnabled) and the catalogue, as today
@@ -24,7 +24,7 @@ no skills
 
 ### rules
 
-Tests in src/model/prompt/tests/system-prompt-skills.test.ts.
+Tests in src/model/prompt/tests/system-prompt-search-off-sections.test.ts (new), since system-prompt-skills.test.ts sits at the 120-line lint limit. The search-on cases are the existing ones in system-prompt-skills.test.ts.
 
 ```text
 rules lines up to the note rules

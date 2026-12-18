@@ -34,10 +34,10 @@ export class SystemPrompt {
         DictationSection.build(),
         EarlierTurnsSection.build(),
         ...VaultInstructions.build(agentsMdChain),
-        ...SkillSection.build(skills),
+        ...SkillSection.build(skills, searchEnabled),
         // Stated after whatever the vault says, so the rules the model reads
         // last about its own reach are the harness's rather than a note's.
-        ...CommandSection.build(commands),
+        ...CommandSection.build(commands, searchEnabled),
         ...SearchSection.build(searchEnabled),
         ...QuestionSection.build(commands.length > 0, searchEnabled),
       ].join('\n\n'),

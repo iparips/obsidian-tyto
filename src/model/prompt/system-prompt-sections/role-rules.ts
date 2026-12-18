@@ -64,3 +64,31 @@ export const TOOL_CALL_RULES: readonly string[] = [
   'question again: a tool that resolved a date from one phrase has told you that date,',
   'and a second phrase for the same day cannot tell you more.',
 ]
+
+export const SEARCH_OFF_RULES: readonly string[] = [
+  'Searching the vault is turned off.',
+  'A request needs search when it asks about notes other than this one, or names',
+  'another note to edit or open.',
+]
+
+// Stated only where commands are allowed, after SEARCH_OFF_RULES.
+export const COMMAND_REACH_WITHOUT_SEARCH =
+  'A note a listed command opens needs no search: run the command as usual.'
+
+export const SEARCH_OFF_REPLY_RULES: readonly string[] = [
+  'Do not attempt a request that needs search, and do not answer it from this note.',
+  'A question about this note itself needs no search: answer it in your reply from',
+  'the note, and write nothing to it.',
+  'Reply instead: "Searching your vault is turned off. Turn on Search the vault to',
+  'answer questions in [Tyto\'s settings](obsidian://tyto-settings), then ask again."',
+  'Write the link exactly as given.',
+  'Dictated content and edits to this note need no search: carry them out as usual,',
+  'and say nothing about search.',
+]
+
+// Search is read live each step, so a conversation can hold a
+// search-off reply from before the user turned it on.
+export const SEARCH_ON_RULES: readonly string[] = [
+  'Searching the vault is turned on. Where an earlier reply in this conversation said',
+  'it was off, the user has since turned it on: search as usual.',
+]

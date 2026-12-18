@@ -9,7 +9,7 @@ updated: 2026-12-18
 
 ### build
 
-Tests in src/model/prompt/tests/system-prompt-no-commands.test.ts, under a new "when search is off" describe, and src/model/prompt/tests/system-prompt-commands.test.ts, under "when the vault allows commands".
+Tests in src/model/prompt/tests/system-prompt-search-off.test.ts (new). The build moved them out of system-prompt-no-commands.test.ts and system-prompt-commands.test.ts, which sit at the 120-line lint limit.
 
 ```text
 lines = role rules, reach line
@@ -40,7 +40,7 @@ search on
 
 ### build
 
-Tests in system-prompt-commands.test.ts, under "when the vault allows commands".
+Tests in src/model/prompt/tests/system-prompt-search-off-sections.test.ts (new), for the same reason. The search-on cases are the existing ones in system-prompt-commands.test.ts.
 
 ```text
 if no commands: nothing
@@ -60,7 +60,7 @@ commands allowed
 
 ### build
 
-Tests in system-prompt-commands.test.ts, under "when the vault allows commands".
+Tests in src/model/prompt/tests/system-prompt-search-off-sections.test.ts (new), for the same reason. The search-on cases are the existing ones in system-prompt-commands.test.ts.
 
 ```text
 if no commands and search off: nothing

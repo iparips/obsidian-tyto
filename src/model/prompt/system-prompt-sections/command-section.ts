@@ -1,12 +1,21 @@
 import { AllowedObsidianCommand } from '../../../commands/models/allowed-obsidian-command'
 
+const SEARCH_FOR_UNREACHED_NOTE =
+  'Search for the note only when no listed command reaches it, then open what you found.'
+
 // The Obsidian commands this vault allows, and how to run one.
 export class CommandSection {
   // Omitted entirely when the catalogue is empty, so a vault allowing no
   // commands produces the release 3 prompt byte for byte (NFR8).
-  static build(commands: readonly AllowedObsidianCommand[]): string[] {
+  static build(commands: readonly AllowedObsidianCommand[], searchEnabled: boolean): string[] {
     if (commands.length === 0) return []
-    return [[CommandSection.rules(), ...CommandSection.lines(commands)].join('\n')]
+    return [
+      [
+        CommandSection.rules(),
+        ...(searchEnabled ? [SEARCH_FOR_UNREACHED_NOTE] : []),
+        ...CommandSection.lines(commands),
+      ].join('\n'),
+    ]
   }
 
   // Advisory, never the enforcement: the allow-list is what makes a command
@@ -27,7 +36,6 @@ export class CommandSection {
       'run no command. A command that opens a different day is not the way to reach today.',
       'A command only opens the note. When a skill above matches the utterance, load it',
       'first and let its steps say what to do once the note is open.',
-      'Search for the note only when no listed command reaches it, then open what you found.',
     ].join('\n')
   }
 
