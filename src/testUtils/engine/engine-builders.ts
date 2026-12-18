@@ -133,11 +133,8 @@ const aTurnRunnerFactory = (parts: EngineParts): TurnRunnerFactory =>
   )
 
 const aTurnOpener = (parts: EngineParts): TurnOpener =>
-  new TurnOpener(
-    parts.targetNoteResolver,
-    parts.skillRepository,
-    parts.dailyNoteFormatReader,
-    () => parts.harnessToolsService.hasSearchEnabled(),
+  new TurnOpener(parts.targetNoteResolver, parts.skillRepository, parts.dailyNoteFormatReader, () =>
+    parts.harnessToolsService.hasSearchEnabled(),
   )
 
 const aToolDispatcherFactory = (parts: EngineParts): ToolDispatcherFactory =>
