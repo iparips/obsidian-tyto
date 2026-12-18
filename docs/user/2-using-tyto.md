@@ -24,6 +24,8 @@ These are the examples the eval suite tests, against a sample journal vault.
 
 ### Questions about my notes
 
+A question needs Search the vault to answer questions turned on in [Settings](4-settings.md). While it is off, Tyto replies that search is off, with a link that opens the setting. Where several notes match, Tyto asks you which one.
+
 | You say                                                                        | Tyto does                                                                                         |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | "Which walk did I do in Mornington last week"                                  | Names the walk and the note it came from                                                          |
@@ -38,8 +40,6 @@ These are the examples the eval suite tests, against a sample journal vault.
 - "suggest tags for this note" offers tags your vault already uses.
 
 Tyto follows how your notes are already laid out: which heading a list item goes under, which tag ends a reflection. A [skill](3-skills-and-instructions.md) that spells out your conventions makes that more reliable.
-
-A question needs vault search turned on: see [Settings](4-settings.md). Where several notes match, Tyto asks you which one.
 
 ## Reading the panel
 

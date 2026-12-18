@@ -21,15 +21,15 @@ Voice editing and dictation for Obsidian, on desktop and mobile. Tyto sorts out 
 
 ## What It Does
 
-| You say                                       | Tyto does                                             |
-| --------------------------------------------- | ----------------------------------------------------- |
-| "Add oat milk to my shopping list"            | Finds the list, checks it with you, adds under Dairy  |
-| "Add call grandma to my plan for this week"   | Adds an unchecked item under the plan's To do section |
-| "Which walk did I do in Mornington last week" | Answers in the panel, naming the note it read         |
-| "Summarise my reflections from last week"     | Reads each day's note and names every one             |
-| "actually make that heading level two"        | Follows on from the last turn                         |
+| You say                                       | Tyto does                                             | Needs search |
+| --------------------------------------------- | ----------------------------------------------------- | ------------ |
+| "Add oat milk to my shopping list"            | Finds the list, checks it with you, adds under Dairy  | Yes          |
+| "Add call grandma to my plan for this week"   | Adds an unchecked item under the plan's To do section | Yes          |
+| "Which walk did I do in Mornington last week" | Answers in the panel, naming the note it read         | Yes          |
+| "Summarise my reflections from last week"     | Reads each day's note and names every one             | Yes          |
+| "actually make that heading level two"        | Follows on from the last turn                         | No           |
 
-- It edits the open note, and can find, open and edit others once you turn search on.
+- It edits the open note, and can find, open and edit others once you turn on Search the vault to answer questions, which starts off.
 - It follows how your vault is written: a [skill](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/3-skills-and-instructions.md) tells it where things go.
 - It asks before opening a note it found, and asks which note where several match.
 - An answer names the notes it came from, and is never written into a note.
@@ -41,6 +41,7 @@ More examples in [Using Tyto](https://github.com/iparips/obsidian-tyto/blob/main
 
 1. Install Tyto from Settings, Community plugins, Browse, and enable it.
 2. Create a Mistral API key at console.mistral.ai, and paste it into Settings, Tyto, Mistral API key.
+3. Optional: turn on Settings, Tyto, Search the vault to answer questions. It lets Tyto answer questions about your notes and find notes other than the open one. It starts off because a search sends the text of the notes it matched to Mistral. While it is off, Tyto replies that search is off, with a link to the setting.
 
 Each turn sends what you say and the open note to Mistral. See [What Leaves Your Vault](#what-leaves-your-vault).
 
@@ -55,7 +56,7 @@ Use a scratch note, so you can see what an edit looks like before trusting Tyto 
 5. Say "actually make that heading level two".
 6. Press Ctrl+Z, or Cmd+Z on a Mac, to undo the last edit.
 
-If something fails, the panel says what. To have Tyto find other notes or answer questions from your vault, see [Settings](https://github.com/iparips/obsidian-tyto/blob/main/docs/user/4-settings.md).
+If something fails, the panel says what.
 
 ### On a phone
 
