@@ -65,7 +65,7 @@ Effort: M. A prompt change, so it needs an eval run.
 
 ## 3. Plan within the budget, and say when it is too small
 
-Status: built in 2026-12-10c-sizing-a-task-to-the-budget, its build review outstanding.
+Status: done, in 2026-12-10c-sizing-a-task-to-the-budget.
 
 What and where
 

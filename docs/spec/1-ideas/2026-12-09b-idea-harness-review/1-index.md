@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09
-updated: 2026-12-10
+updated: 2026-12-18
 ---
 
 # Harness Review
@@ -9,18 +9,18 @@ updated: 2026-12-10
 
 Each idea's own section carries the same status line.
 
-| Idea                                 | Status                                                                   |
-| ------------------------------------ | ------------------------------------------------------------------------ |
-| 1. Stop resending earlier turns      | Done: 2026-12-09f-forgetting-earlier-turns                               |
-| 2. resolve_date names the daily note | Done: 2026-12-09e-searching-by-date                                      |
-| 3. Plan within the budget            | Built: 2026-12-10c-sizing-a-task-to-the-budget, build review outstanding |
-| 4. Eval cost, refusals, reliability  | Done, except paired runs, deferred                                       |
-| 5. Retry a failed request            | Outstanding, waiting on evidence                                         |
-| 6. Undo a turn's vault writes        | Deferred: complex, and no user has asked                                 |
-| 7. Re-resolve AGENTS.md mid-turn     | Not needed: Tyto already does it                                         |
-| 8. Say more when an anchor fails     | Outstanding, waiting on evidence                                         |
-| 9. Tolerate typographic drift        | Outstanding, waiting on evidence                                         |
-| 10. Malformed tool arguments         | Explaining done; repair outstanding, waiting on evidence                 |
+| Idea                                 | Status                                                   |
+| ------------------------------------ | -------------------------------------------------------- |
+| 1. Stop resending earlier turns      | Done: 2026-12-09f-forgetting-earlier-turns               |
+| 2. resolve_date names the daily note | Done: 2026-12-09e-searching-by-date                      |
+| 3. Plan within the budget            | Done: 2026-12-10c-sizing-a-task-to-the-budget            |
+| 4. Eval cost, refusals, reliability  | Done, except paired runs, deferred                       |
+| 5. Retry a failed request            | Outstanding, waiting on evidence                         |
+| 6. Undo a turn's vault writes        | Deferred: complex, and no user has asked                 |
+| 7. Re-resolve AGENTS.md mid-turn     | Not needed: Tyto already does it                         |
+| 8. Say more when an anchor fails     | Outstanding, waiting on evidence                         |
+| 9. Tolerate typographic drift        | Outstanding, waiting on evidence                         |
+| 10. Malformed tool arguments         | Explaining done; repair outstanding, waiting on evidence |
 
 Tyto compared with five open source agent harnesses: Pi, OpenCode, Aider, Cline and Vault Operator. It ranks ten ideas worth taking and records the ones rejected. Nothing here is decided: each idea that goes ahead gets its own spec.
 
