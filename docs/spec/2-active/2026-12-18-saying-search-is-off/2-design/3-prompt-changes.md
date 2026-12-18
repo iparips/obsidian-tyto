@@ -21,7 +21,8 @@ New constants in src/model/prompt/system-prompt-sections/role-rules.ts. ModelsRo
 
 ```typescript
 // role-rules.ts
-export const SEARCH_OFF_RULES: readonly string[] = [ // new
+export const SEARCH_OFF_RULES: readonly string[] = [
+  // new
   'Searching the vault is turned off.',
   'A request needs search when it asks about notes other than this one, or names',
   'another note to edit or open.',
@@ -31,7 +32,8 @@ export const SEARCH_OFF_RULES: readonly string[] = [ // new
 export const COMMAND_REACH_WITHOUT_SEARCH = // new
   'A note a listed command opens needs no search: run the command as usual.'
 
-export const SEARCH_OFF_REPLY_RULES: readonly string[] = [ // new
+export const SEARCH_OFF_REPLY_RULES: readonly string[] = [
+  // new
   'Do not attempt a request that needs search, and do not answer it from this note.',
   'A question about this note itself needs no search: answer it in your reply from',
   'the note, and write nothing to it.',
@@ -44,7 +46,8 @@ export const SEARCH_OFF_REPLY_RULES: readonly string[] = [ // new
 
 // Search is read live each step, so a conversation can hold a
 // search-off reply from before the user turned it on.
-export const SEARCH_ON_RULES: readonly string[] = [ // new
+export const SEARCH_ON_RULES: readonly string[] = [
+  // new
   'Searching the vault is turned on. Where an earlier reply in this conversation said',
   'it was off, the user has since turned it on: search as usual.',
 ]
@@ -105,7 +108,8 @@ ask_user is offered with commands and search off, and its description says "a se
 
 ```typescript
 // ask-user-tool-schema.ts
-export const ASK_USER_WITHOUT_SEARCH_SCHEMA: ToolSchema = { // new
+export const ASK_USER_WITHOUT_SEARCH_SCHEMA: ToolSchema = {
+  // new
   ...ASK_USER_SCHEMA,
   description:
     'Ask the user one question and act on their answer in this same turn. Use it only when the instruction itself is unclear. A note no listed command opens is not unclear: searching the vault is turned off, so say that rather than asking.',

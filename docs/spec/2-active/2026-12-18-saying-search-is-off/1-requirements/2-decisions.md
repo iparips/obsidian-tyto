@@ -22,10 +22,12 @@ Scenario: the user asks "which walk did I do last week", gets the search-off rep
 The engine reads the setting for each step's prompt and tool list. The second ask searches and answers. The earlier search-off reply stays in the history, so the search-on prompt says the setting now allows search.
 
 Pros
+
 - The reply's "turn it on, then ask again" works as written.
 - The conversation survives the toggle.
 
 Cons
+
 - A wiring change outside the prompt, and the model may still lean on its earlier reply.
 
 ### Option 2: Tell The User To Press Reset
@@ -33,9 +35,11 @@ Cons
 The reply and the docs say "turn on search, then press Reset". The second ask, without Reset, gets the search-off reply again.
 
 Pros
+
 - No code change beyond the prompt.
 
 Cons
+
 - Reset wipes the conversation, and a user who misses the step thinks the toggle is broken.
 
 ### Recommendation
@@ -59,10 +63,12 @@ Scenario: the builder adds the search-off line to the reach line in ModelsRole (
 The search-off statement joins the system prompt beside "You cannot read or write any file other than this note". The fixture is re-recorded on purpose, as it was for the earlier-turns statement.
 
 Pros
+
 - The model reads its reach and the reason for its limit in one place.
 - The repo's own rule: a change to what the model is told re-records the fixture rather than working around it.
 
 Cons
+
 - Every eval case with search off runs on a changed base prompt.
 
 ### Option 2: A Separate System Message
@@ -70,9 +76,11 @@ Cons
 The base prompt stays byte for byte. A second system message, sent only with search off, carries the statement, as the no-note-open message does.
 
 Pros
+
 - The fixture test stays green untouched.
 
 Cons
+
 - A workaround of the rule the fixture exists for, and one more message kind to place in the turn.
 
 ### Recommendation
@@ -96,10 +104,12 @@ Scenario: a new user, search never turned on, asks that question by voice and re
 The prompt tells the model search is off and names the setting. The panel shows the model's reply: "Searching your vault is turned off. Turn on Search the vault to answer questions in Tyto's settings, then ask again."
 
 Pros
+
 - A prompt change in one package; no new UI.
 - The model already classifies each utterance, so it judges which requests need search.
 
 Cons
+
 - It rests on the model's judgement, which can miss a request or flag one that needed no search.
 
 ### Option 2: The Model Says It, And The Panel Adds A Settings Link
@@ -107,9 +117,11 @@ Cons
 As option 1, plus a model tool or result flag that makes the panel show a "Turn on search" link to Tyto's settings.
 
 Pros
+
 - One tap to the setting, which matters on a phone.
 
 Cons
+
 - A new tool or outcome, panel UI and its tests: several packages instead of one.
 
 ### Option 3: The Model Says It, With A Settings Link In The Reply
@@ -117,9 +129,11 @@ Cons
 As option 1, and the reply carries a markdown link to obsidian://tyto-settings. The plugin registers a handler for that URL, which opens Obsidian's settings on Tyto's tab. The panel already renders replies as markdown, so the link is clickable.
 
 Pros
+
 - One click or tap to the setting, with no new tool and no panel UI.
 
 Cons
+
 - Opening a plugin's settings tab rests on calls outside Obsidian's public typings.
 
 ### Recommendation

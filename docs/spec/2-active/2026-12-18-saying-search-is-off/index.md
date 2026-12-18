@@ -46,3 +46,4 @@ With vault search off, a request that needs it gets a reply saying search is off
 
 - [3-build/1-prompt.md](3-build/1-prompt.md) - the prompt that starts the build session
 - [3-build/2-review-prompt.md](3-build/2-review-prompt.md) - the prompt that starts the build's review session
+- [3-build/3-handoff-to-review.md](3-build/3-handoff-to-review.md) - the builder's handover: base commit, departures, findings cleared, and the end-to-end check left undone

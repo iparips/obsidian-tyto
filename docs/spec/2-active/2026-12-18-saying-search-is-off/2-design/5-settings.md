@@ -47,7 +47,7 @@ The handler ignores its ObsidianProtocolData (Obsidian): the link carries no par
 
 ### The Plugin Mock
 
-src/testUtils/__mocks__/obsidian/plugin.ts records the registration, as it records views and commands:
+`src/testUtils/__mocks__/obsidian/plugin.ts` records the registration, as it records views and commands:
 
 ```typescript
 export interface PluginManifest {
@@ -58,7 +58,10 @@ export interface PluginManifest {
 
 export class Plugin {
   readonly protocolHandlers = new Map<string, (params: Record<string, string>) => unknown>() // new
-  registerObsidianProtocolHandler(action: string, handlerFn: (params: Record<string, string>) => unknown): void {} // new
+  registerObsidianProtocolHandler(
+    action: string,
+    handlerFn: (params: Record<string, string>) => unknown,
+  ): void {} // new
 }
 ```
 
@@ -72,9 +75,13 @@ Today HarnessToolsFactory.buildHarnessTools (Wiring) passes `this.scope.settings
 // src/engine/tools/harness-tools-service.ts
 export class HarnessToolsService {
   constructor(
-    commandRunner, noteReader, commandCatalogue,
+    commandRunner,
+    noteReader,
+    commandCatalogue,
     private searchEnabledFn: () => boolean, // was searchEnabled: boolean, same position
-    searchToolsService, dateToolService, targetNoteWriter,
+    searchToolsService,
+    dateToolService,
+    targetNoteWriter,
   ) {}
   hasSearchEnabled(): boolean {} // now returns searchEnabledFn()
   buildCapabilities(skills: readonly Skill[]): ModelCapabilities {} // reads hasSearchEnabled()
@@ -83,7 +90,10 @@ export class HarnessToolsService {
 
 // src/engine/turn/turn-opener.ts
 export class TurnOpener {
-  constructor(targetNoteResolver, skillRepository, dailyNoteFormatReader,
+  constructor(
+    targetNoteResolver,
+    skillRepository,
+    dailyNoteFormatReader,
     private searchEnabledFn: () => boolean, // was searchEnabled: boolean, same position
   ) {}
 }
@@ -95,7 +105,7 @@ Construction sites:
 - src/wiring/engine-factory.ts:88 passes `() => harnessToolsService.hasSearchEnabled()`.
 - src/testUtils/engine/harness-builder.ts:57 keeps its searchEnabled boolean option and passes `() => parts.searchEnabled`, so no tool test changes.
 - src/engine/turn/tests/turn-opener.test.ts:39 passes `() => searchEnabled`.
-- src/testUtils/engine/engine-builders.ts:143, in aTurnOpener, passes `() => parts.harnessToolsService.hasSearchEnabled()`.
+- src/testUtils/engine/engine-builders.ts:140, in aTurnOpener, passes `() => parts.harnessToolsService.hasSearchEnabled()`.
 
 ModelCapabilities (Model) keeps its boolean: it is built per step by HarnessToolsService.buildCapabilities, so it already holds that step's value. AnswerFromSearchTool.answer (Engine) calls HarnessToolsService.hasSearchEnabled, so it reads live with no change.
 
