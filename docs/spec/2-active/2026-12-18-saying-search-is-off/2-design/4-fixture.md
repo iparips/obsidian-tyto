@@ -3,11 +3,29 @@ created: 2026-12-18
 updated: 2026-12-18
 ---
 
-# The Re-Recorded Release 3 Prompt
+# The Re-Recorded Prompt Fixtures
+
+Both fixtures in src/model/prompt/tests/fixtures are re-recorded: release-3-prompt.txt for the search-off rules, and every-section-prompt.txt for the search-on statement.
+
+## every-section-prompt.txt
+
+Two lines join after line 53, the widened reach line, and before the summary line. Every other line is unchanged:
+
+```text
+You write to one note at a time, and you have no undo tool. You can open another note by running one of the commands listed below, and read other notes by searching the vault.
+Searching the vault is turned on. Where an earlier reply in this conversation said
+it was off, the user has since turned it on: search as usual.
+When you are done, respond with a one-sentence summary of what changed.
+```
+
+## release-3-prompt.txt
 
 src/model/prompt/tests/fixtures/release-3-prompt.txt in full after the change: the prompt for a vault with no commands, no search and no skills. Lines 54 to 62 are new, the search-off rules from [3-prompt-changes.md](3-prompt-changes.md), between the reach line and the summary line. Every other line is today's, and the file still ends without a trailing newline.
 
-The fixture test's history comment in system-prompt-fixtures.test.ts gains one sentence: "Saying search is off re-records it again: a vault with search off now tells the model so, and gives it the reply that links to the setting."
+Two comments in system-prompt-fixtures.test.ts gain a sentence each:
+
+- the history comment above the release 3 import: "Saying search is off re-records it again: a vault with search off now tells the model so, and gives it the reply that links to the setting."
+- the comment above the every-section import: "Re-recorded when search began stating it is on, so a search-off reply earlier in the session does not hold the model back."
 
 ```text
 You edit one markdown note through the provided tools.

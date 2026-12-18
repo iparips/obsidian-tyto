@@ -16,10 +16,10 @@ export interface EvalCase {
 }
 ```
 
-- GIVEN_KEYS in case-groups.ts gains 'search_enabled' at the end.
-- ParsedGiven in given-parser.ts gains searchEnabled at the end, and GivenParser.parse (Evals) sets it from a new private GivenParser.parseSearchEnabled. That returns true when the key is absent, and CaseFields.readBoolean (Evals) otherwise, which rejects a non-boolean. readBoolean alone would default an absent key to false and turn search off for every existing case.
+- GIVEN_KEYS (Evals) in case-groups.ts gains 'search_enabled' at the end.
+- ParsedGiven (Evals) in given-parser.ts gains searchEnabled at the end, and GivenParser.parse (Evals) sets it from a new private GivenParser.parseSearchEnabled. That returns true when the key is absent, and CaseFields.readBoolean (Evals) otherwise, which rejects a non-boolean. CaseFields.readBoolean alone would default an absent key to false and turn search off for every existing case.
 - EvalSettings.build (Evals) sets searchEnabled from evalCase.searchEnabled instead of true.
-- anEvalCase in eval-case-builder.ts gains searchEnabled: true at the end.
+- anEvalCase (Evals) in eval-case-builder.ts gains searchEnabled: true at the end.
 - GivenSection.build (Evals) prints "- Search: off" after the open mode line when the case turns search off, and nothing otherwise, so every existing run log reads as before.
 
 ## The Two Cases
@@ -79,4 +79,4 @@ then:
 
 ## Asking For An Eval Run
 
-The change alters the system prompt and a tool description, so a CI build may ask for one run naming these two cases, per CLAUDE.md § Evals. Cases with search on run on an unchanged prompt and need no rerun.
+The change alters the system prompt with search on as well as off, and a tool description, so every case runs on a changed prompt. A CI build may ask for one run, per CLAUDE.md § Evals, naming the two new cases and every existing case.

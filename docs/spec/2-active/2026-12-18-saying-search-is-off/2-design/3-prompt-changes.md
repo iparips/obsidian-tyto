@@ -3,21 +3,21 @@ created: 2026-12-18
 updated: 2026-12-18
 ---
 
-# Prompt Changes With Search Off
+# Prompt Changes With Search Off, And On
 
-Search on, every section and tool description below keeps today's text byte for byte, so every-section-prompt.txt stays green. Search off, four sections and one tool description change.
+Search off, four sections and one tool description change. Search on, ModelsRole gains one statement that search is now on, so an earlier search-off reply in the history does not hold the model back. Every other section and tool description keeps today's text byte for byte.
 
-| Section or tool               | Search off, no commands             | Search off, commands allowed                                  |
-| ----------------------------- | ----------------------------------- | ------------------------------------------------------------- |
-| ModelsRole                    | Reach line, then the search-off rules | Widened reach line, then the search-off rules and the command line |
-| CommandSection                | Absent, as today                    | Today's rules without the search line                         |
-| QuestionSection               | Absent, as today                    | The commands-only rules                                       |
-| SkillSection, with skills     | The search-off note rules           | The search-off note rules                                     |
-| ask_user description          | Not offered, as today               | The without-search description                                |
+| Section or tool                   | Search off, no commands               | Search off, commands allowed                                       |
+| --------------------------------- | ------------------------------------- | ------------------------------------------------------------------ |
+| ModelsRole (Model)                | Reach line, then the search-off rules | Widened reach line, then the search-off rules and the command line |
+| CommandSection (Model)            | Absent, as today                      | Today's rules without the search line                              |
+| QuestionSection (Model)           | Absent, as today                      | The commands-only rules                                            |
+| SkillSection (Model), with skills | The search-off note rules             | The search-off note rules                                          |
+| ask_user description (Engine)     | Not offered, as today                 | The without-search description                                     |
 
-## The Search-Off Rules In ModelsRole
+## The Search Rules In ModelsRole
 
-New constants in src/model/prompt/system-prompt-sections/role-rules.ts. ModelsRole.build (Model) spreads them straight after the reach line, before SUMMARY_LINE, only when search is off.
+New constants in src/model/prompt/system-prompt-sections/role-rules.ts. ModelsRole.build (Model) spreads them straight after the reach line, before SUMMARY_LINE: the search-off rules when search is off, SEARCH_ON_RULES when it is on.
 
 ```typescript
 // role-rules.ts
@@ -39,16 +39,23 @@ export const SEARCH_OFF_REPLY_RULES: readonly string[] = [ // new
   'Dictated content and edits to this note need no search: carry them out as usual,',
   'and say nothing about search.',
 ]
+
+// Search is read live each step, so a conversation can hold a
+// search-off reply from before the user turned it on.
+export const SEARCH_ON_RULES: readonly string[] = [ // new
+  'Searching the vault is turned on. Where an earlier reply in this conversation said',
+  'it was off, the user has since turned it on: search as usual.',
+]
 ```
 
 ```typescript
 // models-role.ts
 export class ModelsRole {
-  static build(commands: readonly AllowedObsidianCommand[], searchEnabled: boolean): string {} // spreads ModelsRole.searchOff after the reach line
+  static build(commands: readonly AllowedObsidianCommand[], searchEnabled: boolean): string {} // spreads ModelsRole.searchRules after the reach line
 }
 ```
 
-ModelsRole.searchOff is private: with search on it returns no lines; off, it returns SEARCH_OFF_RULES, COMMAND_REACH_WITHOUT_SEARCH where commands are allowed, then SEARCH_OFF_REPLY_RULES. The reach line itself does not change.
+ModelsRole.searchRules is private: with search on it returns SEARCH_ON_RULES; off, it returns SEARCH_OFF_RULES, COMMAND_REACH_WITHOUT_SEARCH where commands are allowed, then SEARCH_OFF_REPLY_RULES. The reach line itself does not change.
 
 ## CommandSection Drops Its Search Line
 
@@ -66,7 +73,7 @@ export class CommandSection {
 
 ## QuestionSection With Commands Only
 
-QuestionSection.build (Model) already returns nothing when neither route exists, so search off here always means commands are allowed. It returns QuestionSection.rules as today with search on, and a new private QuestionSection.commandsOnlyRules with search off:
+QuestionSection.build (Model) already returns nothing when neither route exists, so search off here always means commands are allowed. It returns QuestionSection.rules, body unchanged, with search on, and a new private QuestionSection.commandsOnlyRules with search off:
 
 ```text
 You can ask the user one question and act on their answer in the same turn.
@@ -76,8 +83,6 @@ Never ask permission to do what the user already asked for. They said what they
 wanted; carry it out.
 Offer suggestions when the answer is not a note, so the user picks rather than types.
 ```
-
-QuestionSection.rules keeps its body byte for byte.
 
 ## SkillSection's Note Rules
 
@@ -96,8 +101,6 @@ export class SkillSection {
   static rules(searchEnabled: boolean): string {} // gains searchEnabled; the eslint-disable line above it stays
 }
 ```
-
-## SystemPrompt Passes searchEnabled On
 
 SystemPrompt.build (Model) keeps its signature. It passes searchEnabled to ModelsRole.build as today, and newly to SkillSection.build and CommandSection.build. The section order does not change.
 

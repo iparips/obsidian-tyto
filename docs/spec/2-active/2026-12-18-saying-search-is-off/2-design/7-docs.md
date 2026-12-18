@@ -5,7 +5,7 @@ updated: 2026-12-18
 
 # Docs Edits
 
-The replacement text for each doc the requirements name, plus the eval docs, which gain the new case field. Prettier pads the tables when `bun run verify` runs.
+The replacement text for each doc the requirements name, plus the eval docs, which gain the new case field, and AGENTS.md, whose fixture history goes stale. Prettier pads the tables when `bun run verify` runs.
 
 ## README, What It Does
 
@@ -73,4 +73,14 @@ A section after Assert The Result, Not The Route:
 ## Search Off
 
 A case runs with vault search on. given.search_enabled: false turns it off, for a case about what the model does without search: the reply it gives a question, or the work it still does on the open note.
+```
+
+## AGENTS.md
+
+CLAUDE.md is a symlink to AGENTS.md. In § Prompt Changes Are Behaviour Changes, the sentence on the fixture's history, at AGENTS.md:106-107, becomes:
+
+```markdown
+The fixture began as release 3's prompt, gained the earlier-turns statement
+in 2026-12-09f-forgetting-earlier-turns, and gained the search-off rules in
+2026-12-18-saying-search-is-off.
 ```
