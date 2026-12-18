@@ -40,6 +40,12 @@ describe('EvalSettings', () => {
       expect(EvalSettings.build(aCase({ turn_step_budget: 5 }), 'some-model').maxTurnSteps).toBe(5)
     })
 
+    it('turns search off for a case that turns it off', () => {
+      expect(EvalSettings.build(aCase({ search_enabled: false }), 'some-model').searchEnabled).toBe(
+        false,
+      )
+    })
+
     it('takes open mode from the case', () => {
       expect(EvalSettings.build(aCase({ open_mode: 'auto' }), 'some-model').openMode).toBe('auto')
     })

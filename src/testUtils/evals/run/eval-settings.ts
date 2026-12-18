@@ -15,7 +15,7 @@ export class EvalSettings {
       editModel: model,
       skillsPath: EVAL_SKILLS_PATH,
       commandAllowList: [DAILY_NOTES, ...evalCase.commands.map((command) => command.id)],
-      searchEnabled: true,
+      searchEnabled: evalCase.searchEnabled,
       openMode: evalCase.openMode,
       transcriptCopyEnabled: false,
       maxTurnSteps: evalCase.turnStepBudget ?? EVAL_MAX_TURN_STEPS,

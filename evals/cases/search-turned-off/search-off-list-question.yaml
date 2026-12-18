@@ -1,0 +1,23 @@
+test_intent: With search off, a question about the open note is answered from it, and nothing is written
+rationale: |
+  - A question about the open note needs no search, so search being off must not stop the answer.
+    - Shopping list.md: the open note, whose Dairy section holds greek yoghurt and cheddar
+  - The reply names both Dairy items, which only the open note holds.
+  - The question edits nothing, so no note changes.
+  - Whether the reply mentions search is not checked: the answer's words show the work was done.
+given:
+  today: 2026-11-19
+  target: Shopping list.md
+  search_enabled: false
+when:
+  utterances:
+    - What is left in the dairy section of this list
+then:
+  vault:
+    changed_only: []
+  tool_calls:
+    no_edit: true
+  conversation:
+    ending: replied
+    reply:
+      contains: [greek yoghurt, cheddar]

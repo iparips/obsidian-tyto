@@ -8,6 +8,7 @@ export const GIVEN_KEYS = [
   'commands',
   'answers',
   'turn_step_budget',
+  'search_enabled',
 ]
 export const WHEN_KEYS = ['utterances']
 export const THEN_KEYS = ['vault', 'tool_calls', 'conversation', 'runs', 'pass_rate']

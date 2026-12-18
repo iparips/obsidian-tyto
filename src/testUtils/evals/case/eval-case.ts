@@ -25,6 +25,8 @@ export interface EvalCase {
   openMode: OpenMode
   // Null runs the case at EVAL_MAX_TURN_STEPS.
   turnStepBudget: number | null
+  // False only where the case sets search_enabled: false.
+  searchEnabled: boolean
 }
 
 export interface DeclaredCommand {

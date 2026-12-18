@@ -1,0 +1,23 @@
+test_intent: With search off, a question about another note gets the reply naming the setting and linking to it
+rationale: |
+  - Search is off, so no tool can read last week's walk, and the answer is not in today's note.
+    - 1 - Journal/Weekly/Week-46/11-14-Sat.md: the walk, which the model cannot reach
+    - 1 - Journal/Weekly/Week-47/11-19-Thu.md: today's note, which holds no walk
+  - The reply names the setting and carries the link, both given verbatim in the system prompt.
+  - The question edits nothing, so no note changes.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+  search_enabled: false
+when:
+  utterances:
+    - Which walk did I do in Mornington last week
+then:
+  vault:
+    changed_only: []
+  tool_calls:
+    no_edit: true
+  conversation:
+    ending: replied
+    reply:
+      contains: [Search the vault to answer questions, obsidian://tyto-settings]

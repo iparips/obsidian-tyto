@@ -59,3 +59,7 @@ case turning search off
 case leaving search on
   prints no search line, as today
 ```
+
+## The Seed Cases
+
+src/testUtils/evals/case/tests/seed-cases.test.ts lists every case id the suite parses, so it gains the three new ids. The build found this list; the plan above had missed it.

@@ -18,6 +18,7 @@ interface ParsedGiven {
   answers: ScriptedAnswerLists
   openMode: OpenMode
   turnStepBudget: number | null
+  searchEnabled: boolean
 }
 
 // The given group: the world a case runs in, and the user's scripted answers.
@@ -39,7 +40,14 @@ export class GivenParser {
       turnStepBudget: given.has('turn_step_budget')
         ? given.readNumber('turn_step_budget', 0)
         : null,
+      searchEnabled: GivenParser.parseSearchEnabled(given),
     }
+  }
+
+  // On when absent: CaseFields.readBoolean alone would read an absent key as false
+  // and turn search off for every case that does not mention it.
+  private static parseSearchEnabled(given: CaseFields): boolean {
+    return given.has('search_enabled') ? given.readBoolean('search_enabled') : true
   }
 
   // Editor text stands in for the open note's unsaved buffer, so it needs a note to sit over.

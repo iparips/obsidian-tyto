@@ -20,6 +20,7 @@ describe('EvalCaseParser', () => {
           commands: [{ id: 'app:open-inbox', name: 'Open inbox', opens: 'Inbox.md', creates: 'x' }],
           answers: { choose_note: ['Shopping list.md', 'decline'], ask_user: ['yes'] },
           turn_step_budget: 5,
+          search_enabled: false,
         },
         when: { utterances: ['add oat milk'] },
         then: {
@@ -87,6 +88,7 @@ describe('EvalCaseParser', () => {
         passRate: 0.9,
         openMode: 'auto',
         turnStepBudget: 5,
+        searchEnabled: false,
       })
     })
 
@@ -99,7 +101,8 @@ describe('EvalCaseParser', () => {
         evalCase.openMode,
         evalCase.target,
         evalCase.turnStepBudget,
-      ]).toEqual([5, 0.8, 'confirm', null, null])
+        evalCase.searchEnabled,
+      ]).toEqual([5, 0.8, 'confirm', null, null, true])
       expect(evalCase.expectations).toEqual({
         vault: null,
         toolCalls: null,

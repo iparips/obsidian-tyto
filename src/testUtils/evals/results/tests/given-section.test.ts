@@ -12,6 +12,15 @@ describe('GivenSection', () => {
       ])
     })
 
+    it('prints that search is off after the open mode for a case turning it off', () => {
+      expect(GivenSection.build(anEvalCase({ searchEnabled: false }))).toEqual([
+        '- Today: Thursday 2026-11-19',
+        '- Target: no note',
+        '- Open mode: confirm',
+        '- Search: off',
+      ])
+    })
+
     // eslint-disable-next-line tests/max-lines-per-function -- The function's length is the literal it asserts or arranges, kept beside the act it belongs to
     it('adds every command, scripted answer, editor text and overlay note the case sets', () => {
       const evalCase = anEvalCase({

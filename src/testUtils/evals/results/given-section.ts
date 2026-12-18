@@ -8,6 +8,7 @@ export class GivenSection {
       `- Today: ${format(evalCase.today, 'EEEE yyyy-MM-dd')}`,
       `- Target: ${evalCase.target ?? 'no note'}`,
       `- Open mode: ${evalCase.openMode}`,
+      ...(evalCase.searchEnabled ? [] : ['- Search: off']),
       ...evalCase.commands.map((command) => GivenSection.describeCommand(command)),
       ...GivenSection.describeAnswers(evalCase.answers),
       ...GivenSection.fence('Editor text, unsaved', evalCase.editorText),

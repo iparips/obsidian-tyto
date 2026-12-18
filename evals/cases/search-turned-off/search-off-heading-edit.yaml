@@ -1,0 +1,18 @@
+test_intent: With search off, an edit to the open note still lands
+rationale: |
+  - Editing the open note needs no search, so search being off must not stop it.
+    - 1 - Journal/Weekly/Week-47/11-19-Thu.md: today's note, the target, which has no Plans heading
+  - The heading lands in today's note; its level is not checked, since the utterance names none.
+  - What the reply says is not checked: the note shows whether the work was done.
+given:
+  today: 2026-11-19
+  target: 1 - Journal/Weekly/Week-47/11-19-Thu.md
+  search_enabled: false
+when:
+  utterances:
+    - Add a heading called Plans
+then:
+  vault:
+    note:
+      contains: Plans
+    changed_only: [1 - Journal/Weekly/Week-47/11-19-Thu.md]

@@ -19,6 +19,7 @@ export const anEvalCase = (fields: Partial<EvalCase> = {}): EvalCase => ({
   passRate: 0.8,
   openMode: 'confirm',
   turnStepBudget: null,
+  searchEnabled: true,
   ...fields,
 })
 
