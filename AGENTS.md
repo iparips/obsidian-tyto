@@ -65,7 +65,7 @@ Before writing or reviewing code, read [CONTRIBUTING.md](CONTRIBUTING.md) § Cod
 
 ## Evals
 
-Never run the eval suite yourself, on a laptop or in CI. Ilya runs it through the Evals workflow in GitHub Actions, so every run is paid for on purpose and leaves a record there.
+Never run the eval suite yourself, on a laptop or in CI. It runs through the Evals workflow in GitHub Actions, so every run is paid for on purpose and leaves a record there: Ilya starts it, or marks a pull request ready for review. Open a pull request as a draft, so the run waits for Ilya.
 
 The CI agent may ask for one eval run per Build issue run, through the run_evals field of its result, and the workflow dispatches it. Ask only when all of these hold:
 

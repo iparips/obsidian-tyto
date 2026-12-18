@@ -1,9 +1,11 @@
-# The eval suite on demand. Every run is paid for, so nothing starts it but a
-# dispatch: a person's, or one the Build issue workflow makes once for its agent.
-# No push, pull request or schedule, and a fork's pull request never sees the key.
+# The eval suite. Every run is paid for, so only three things start one: a
+# person's dispatch, one the Build issue workflow makes for its agent, and a
+# pull request marked ready for review, or pushed to while ready, that touches
+# what the model sees. A draft never runs, and a fork's pull request is skipped,
+# since it never sees the key.
 name: Evals
 # The list of runs shows this rather than the bare workflow name, so each says what it tested.
-run-name: Evals on ${{ inputs.model || 'the pinned model' }}${{ inputs.reasoning && format(' at {0} reasoning', inputs.reasoning) || '' }}${{ inputs.case && format(' - {0}', inputs.case) || '' }}${{ inputs.runs && format(' x{0}', inputs.runs) || '' }}
+run-name: Evals on ${{ github.event.pull_request && format('pull request #{0}', github.event.pull_request.number) || inputs.model || 'the pinned model' }}${{ inputs.reasoning && format(' at {0} reasoning', inputs.reasoning) || '' }}${{ inputs.case && format(' - {0}', inputs.case) || '' }}${{ inputs.runs && format(' x{0}', inputs.runs) || '' }}
 
 on:
   workflow_dispatch:
@@ -23,12 +25,32 @@ on:
         description: Runs per case; empty uses each case's own count
         required: false
         default: '5'
+  # The paths are what the model sees and how it is judged: the prompt, the
+  # tool schemas and results, the turn loop and the eval cases. A change to
+  # docs, tests elsewhere, build tooling or UI alone runs nothing.
+  pull_request:
+    types: [ready_for_review, synchronize]
+    paths:
+      - src/model/**
+      - src/engine/**
+      - src/testUtils/evals/**
 
 permissions:
   contents: read
+  pull-requests: write
+
+# A push to a ready pull request replaces the run still going for its last push.
+concurrency:
+  group: evals-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   evals:
+    # A synchronize event fires for drafts too, and a fork's run has no key.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # The key is a secret of the CI environment, so no other workflow can read it.
@@ -65,6 +87,31 @@ jobs:
       - name: Write the job summary
         if: always()
         run: cat evals/results/*/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # One comment per pull request, found by its marker and rewritten on each
+      # run, so the thread holds the latest verdicts rather than every run's.
+      - name: Comment the summary on the pull request
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marker='<!-- tyto-evals -->'
+          {
+            echo "$marker"
+            echo "Evals on ${HEAD_SHA:0:7}: [run]($RUN_URL)"
+            echo
+            cat evals/results/*/summary.md 2>/dev/null || echo 'No summary: the run stopped before any case finished.'
+          } > comment.md
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@comment.md > /dev/null
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md
+          fi
 
       # Always, since a failed case is the run worth reading.
       - name: Upload the results folder
