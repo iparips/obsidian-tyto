@@ -23,9 +23,13 @@ import { aChain, catalogue, systemPromptText } from '../../../testUtils/model/sy
 // twice, and the second, past its one correction, reached the user as the answer.
 // The statement of how earlier turns are abridged re-records it again, so a
 // model missing a detail looks it up rather than concluding it never looked.
+// Saying search is off re-records it again: a vault with search off now tells
+// the model so, and gives it the reply that links to the setting.
 import RELEASE_3_PROMPT from './fixtures/release-3-prompt.txt?raw'
 // Recorded with every section on, so the search, skill and command text, which
-// the release 3 prompt never holds, is guarded byte for byte too.
+// the release 3 prompt never holds, is guarded byte for byte too. Re-recorded
+// when search began stating it is on, so a search-off reply earlier in the
+// session does not hold the model back.
 import EVERY_SECTION_PROMPT from './fixtures/every-section-prompt.txt?raw'
 
 describe('the prompt messages', () => {

@@ -1,2 +1,2 @@
 export { AllowListEditorInputs } from './allow-list-editor-inputs'
-export { TytoSettingsTab } from './obsidian'
+export { TytoSettingsTab, SettingsTabOpener, SETTINGS_TAB_ACTION } from './obsidian'

@@ -90,8 +90,9 @@ fixture, so the suite does catch it:
 src/model/prompt/tests/fixtures/release-3-prompt.txt
 ```
 
-The fixture began as release 3's prompt and gained the earlier-turns statement
-in 2026-12-09f-forgetting-earlier-turns.
+The fixture began as release 3's prompt, gained the earlier-turns statement
+in 2026-12-09f-forgetting-earlier-turns, and gained the search-off rules in
+2026-12-18-saying-search-is-off.
 
 A change that moves prompt text between files should leave that test green. A
 change that alters what the model is told will not, and the fixture is then the

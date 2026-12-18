@@ -23,7 +23,7 @@ export class TurnOpener {
     private skillRepository: SkillRepository,
     // Read once per turn, and only with search on. Null dates no note.
     private dailyNoteFormatReader: DailyNoteFormatReader | null,
-    private searchEnabled: boolean,
+    private searchEnabledFn: () => boolean,
   ) {}
 
   async open(turnNumber: number): Promise<Attempt<CurrentTurnRepository>> {
@@ -49,7 +49,7 @@ export class TurnOpener {
 
   // A vault with search off is offered neither tool that dates a note, so it reads no file.
   private async readDailyNoteFormat(): Promise<DailyNoteFormat | null> {
-    if (this.dailyNoteFormatReader === null || !this.searchEnabled) return null
+    if (this.dailyNoteFormatReader === null || !this.searchEnabledFn()) return null
     return this.dailyNoteFormatReader.read()
   }
 }

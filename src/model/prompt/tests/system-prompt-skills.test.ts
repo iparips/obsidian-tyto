@@ -46,7 +46,7 @@ describe('the prompt messages', () => {
     // searched path is refused until the user picks it, so searching for a note
     // a command reaches spends the user's consent on a note they named.
     it('says a command opens the note where a searched path needs the user', () => {
-      const prompt = systemPromptText(aChain(), [], catalogue)
+      const prompt = systemPromptText(aChain(), [], catalogue, true)
 
       expect(prompt).toContain('refused until the user picks it')
     })
@@ -79,7 +79,7 @@ describe('the prompt messages', () => {
     // A turn globbed a guessed date order five times, then loaded the journal
     // skill that held the vault's filename format and got it right first try.
     it('says a search run before the skill is loaded is built on a guess', () => {
-      const prompt = systemPromptText(new AgentsMdChain(), [], catalogue)
+      const prompt = systemPromptText(new AgentsMdChain(), [], catalogue, true)
 
       expect(prompt).toContain('search you run before loading it is a search built on a guess')
     })

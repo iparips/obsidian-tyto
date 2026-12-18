@@ -35,6 +35,10 @@ A case runs at a Turn step budget of 20. given.turn_step_budget sets another, fo
 - Where the model has another route to the right result, check the result in vault or conversation and leave the route free. Loading a skill is a route: the note's own sections can show the same thing.
 - An answer's sources list only the notes the answer cannot be right without. Where two notes hold the same fact, either is a fair source, so check the answer's words instead.
 
+## Search Off
+
+A case runs with vault search on. given.search_enabled: false turns it off, for a case about what the model does without search: the reply it gives a question, or the work it still does on the open note.
+
 ## Several Turns
 
 A follow-up only means something after the turn before it, so when.utterances can list several, run in order in one session. It is a list even for one utterance. With several, checks on a turn go under turn N; vault checks stay at the top and hold after the last turn.

@@ -20,7 +20,7 @@ export class HarnessToolsService {
     private commandRunner: ObsidianCommandRunner,
     private noteReader: NoteReader,
     private commandCatalogue: ObsidianCommandCatalogue,
-    private searchEnabled: boolean,
+    private searchEnabledFn: () => boolean,
     private searchToolsService: SearchToolsService,
     private dateToolService: DateToolService,
     // A read of the turn's own note comes from where its writes go, so an
@@ -34,7 +34,7 @@ export class HarnessToolsService {
   }
 
   hasSearchEnabled(): boolean {
-    return this.searchEnabled
+    return this.searchEnabledFn()
   }
 
   today(): Today {
@@ -44,14 +44,14 @@ export class HarnessToolsService {
   // The command catalogue is resolved once per call, so the prompt and the tool
   // list a step is sent are built from the same commands.
   buildCapabilities(skills: readonly Skill[]): ModelCapabilities {
-    return new ModelCapabilities(this.commandCatalogue.resolve(), this.searchEnabled, skills)
+    return new ModelCapabilities(this.commandCatalogue.resolve(), this.hasSearchEnabled(), skills)
   }
 
   // A disabled flow refuses here as well as being absent from the schemas, so
   // the offered tool list is never the only thing keeping it out of reach.
   async execute(call: ToolCall, turn: TurnState): Promise<HarnessToolOutcome> {
     if (call.isRunObsidianCommand()) return this.runObsidianCommand(call)
-    if (!this.searchEnabled) return Refusal.of('searching the vault is turned off in settings')
+    if (!this.hasSearchEnabled()) return Refusal.of('searching the vault is turned off in settings')
     if (call.isGlobNotes()) return this.searchToolsService.glob(call, turn)
     if (call.isGrepNotes()) return this.searchToolsService.grep(call, turn)
     if (call.isResolveDate()) return this.dateToolService.resolve(call, turn)

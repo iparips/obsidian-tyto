@@ -81,10 +81,7 @@ export class EngineFactory {
     const skills = this.scope.skillRepository()
     return new TurnRunnerFactory(
       sessions,
-      new TurnOpener(
-        targetNote,
-        skills,
-        new DailyNoteFormatReader(this.scope.app.vault),
+      new TurnOpener(targetNote, skills, new DailyNoteFormatReader(this.scope.app.vault), () =>
         harnessToolsService.hasSearchEnabled(),
       ),
       new ToolDispatcherFactory(

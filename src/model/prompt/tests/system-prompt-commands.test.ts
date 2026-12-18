@@ -44,7 +44,7 @@ describe('the prompt messages', () => {
     it('states the single-note rule when the catalogue has entries', () => {
       const prompt = systemPromptText(new AgentsMdChain(), [], catalogue)
 
-      expect(prompt).toContain(SkillSection.rules())
+      expect(prompt).toContain(SkillSection.rules(false))
     })
 
     it('omits the note content when the prompt is built', () => {
@@ -127,7 +127,7 @@ describe('the prompt messages', () => {
     })
 
     it('tells the model to search only when no command reaches the destination', () => {
-      const prompt = systemPromptText(new AgentsMdChain(), catalogue)
+      const prompt = systemPromptText(new AgentsMdChain(), catalogue, [], true)
 
       expect(prompt).toContain(
         'Search for the note only when no listed command reaches it, then open what you found.',
@@ -141,7 +141,7 @@ describe('the prompt messages', () => {
     })
 
     it('tells the model to ask only when no command and no search resolves the destination', () => {
-      const prompt = systemPromptText(new AgentsMdChain(), catalogue)
+      const prompt = systemPromptText(new AgentsMdChain(), catalogue, [], true)
 
       expect(prompt).toContain(
         'Ask only when no listed command and no search resolves what the instruction named:',
@@ -158,7 +158,7 @@ describe('the prompt messages', () => {
     // Left in the question rules, it routes the model to ask in prose, which is
     // the second question the choosing-the-note spec exists to remove.
     it('tells the model never to ask which of several notes the user meant', () => {
-      const prompt = systemPromptText(new AgentsMdChain(), catalogue)
+      const prompt = systemPromptText(new AgentsMdChain(), catalogue, [], true)
 
       expect(prompt).toContain('Never ask which of several notes the user meant.')
     })

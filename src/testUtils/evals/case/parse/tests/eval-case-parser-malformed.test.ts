@@ -36,6 +36,12 @@ describe('EvalCaseParser', () => {
         )
       })
 
+      it('fails naming a search_enabled that is not true or false', () => {
+        expect(failureOf(withGiven({ search_enabled: 'off' }))).toBe(
+          `${PATH}: given.search_enabled: must be true or false`,
+        )
+      })
+
       it('fails naming a today that is not a date', () => {
         expect(failureOf(withGiven({ today: '2026-02-30' }))).toBe(
           `${PATH}: given.today: must be a date written YYYY-MM-DD`,

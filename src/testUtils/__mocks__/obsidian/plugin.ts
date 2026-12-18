@@ -1,6 +1,7 @@
 import { App, Command, WorkspaceLeaf } from './app'
 
 export interface PluginManifest {
+  id?: string
   dir?: string
   version: string
 }
@@ -16,6 +17,7 @@ export class Plugin {
   readonly settingTabs: unknown[] = []
   readonly registeredEvents: EventRef[] = []
   storedData: unknown = null
+  readonly protocolHandlers = new Map<string, (params: Record<string, string>) => unknown>()
 
   constructor(
     readonly app: App,
@@ -55,5 +57,12 @@ export class Plugin {
   saveData(data: unknown): Promise<void> {
     this.storedData = data
     return Promise.resolve()
+  }
+
+  registerObsidianProtocolHandler(
+    action: string,
+    handlerFn: (params: Record<string, string>) => unknown,
+  ): void {
+    this.protocolHandlers.set(action, handlerFn)
   }
 }

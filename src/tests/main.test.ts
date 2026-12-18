@@ -3,14 +3,15 @@ import { within } from '@testing-library/preact'
 import { App, PluginManifest, SettingDefinitionGroup, SettingDefinitionRender } from 'obsidian'
 import TytoPlugin from '../main'
 import { DEFAULT_SETTINGS } from '../settings'
-import { TytoSettingsTab } from '../settings/views'
+import { SETTINGS_TAB_ACTION, SettingsTabOpener, TytoSettingsTab } from '../settings/views'
 import { SessionView, VIEW_TYPE_SESSION } from '../session/views'
 import { Plugin as RecordingPlugin, Setting } from '../testUtils/__mocks__/obsidian'
 import { FakeVault } from '../testUtils/obsidian/fake-vault'
 import { FakeSessionWorkspace } from '../testUtils/obsidian/fake-session-workspace'
 import { FakeCommandRegistry } from '../testUtils/fake-command-registry'
+import { systemPromptText } from '../testUtils/model/system-prompt-texts'
 
-const MANIFEST = { dir: 'plugins/tyto', version: '1.0.0' } as PluginManifest
+const MANIFEST = { id: 'tyto', dir: 'plugins/tyto', version: '1.0.0' } as PluginManifest
 
 describe('TytoPlugin', () => {
   let vault: FakeVault
@@ -103,6 +104,27 @@ describe('TytoPlugin', () => {
         expect(
           within(setting.settingEl).getByLabelText<HTMLTextAreaElement>('Allowed commands').value,
         ).toBe('daily-notes')
+      })
+    })
+
+    describe('when Obsidian follows obsidian://tyto-settings', () => {
+      it('registers a handler for tyto-settings', async () => {
+        const { recorded } = await loadPlugin()
+
+        expect([...recorded.protocolHandlers.keys()]).toEqual([SETTINGS_TAB_ACTION])
+      })
+
+      it('opens the settings on the tab named by the manifest id', async () => {
+        const open = vi.spyOn(SettingsTabOpener, 'open').mockReturnValue()
+        const { plugin, recorded } = await loadPlugin()
+
+        recorded.protocolHandlers.get(SETTINGS_TAB_ACTION)?.({})
+
+        expect(open).toHaveBeenCalledExactlyOnceWith(plugin.app, 'tyto')
+      })
+
+      it('registers the action the search-off prompt links to', () => {
+        expect(systemPromptText()).toContain(`(obsidian://${SETTINGS_TAB_ACTION})`)
       })
     })
   })
