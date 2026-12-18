@@ -54,7 +54,7 @@ export const aHarness = (options: HarnessOptions = {}): HarnessToolsService => {
     aCommandRunner(parts, catalogue),
     new NoteReader(parts.vault.asVault()),
     catalogue,
-    parts.searchEnabled,
+    () => parts.searchEnabled,
     aSearchToolsService(parts),
     new DateToolService(parts.nowFn, parts.dailyNoteFinder),
     parts.targetNoteWriter,

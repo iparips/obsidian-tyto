@@ -31,12 +31,12 @@ describe('TurnOpener', () => {
     read = vi.fn().mockResolvedValue(null)
   })
 
-  const anOpener = (searchEnabled = true): TurnOpener =>
+  const anOpener = (searchEnabledFn = () => true): TurnOpener =>
     new TurnOpener(
       { resolve } as unknown as TargetNoteResolver,
       { listSkills: () => Promise.resolve([]) } as unknown as SkillRepository,
       { read } as unknown as DailyNoteFormatReader,
-      searchEnabled,
+      searchEnabledFn,
     )
 
   const openedTurn = async (opener = anOpener()) => {
@@ -79,7 +79,7 @@ describe('TurnOpener', () => {
 
   describe('when search is off', () => {
     it('reads no daily-note format', async () => {
-      const turn = await openedTurn(anOpener(false))
+      const turn = await openedTurn(anOpener(() => false))
 
       expect(read).not.toHaveBeenCalled()
       expect(turn.dailyNoteFormat).toBeNull()
@@ -94,6 +94,31 @@ describe('TurnOpener', () => {
       const turn = await openedTurn()
 
       expect(turn.dailyNoteFormat).toBe(format)
+    })
+  })
+
+  describe('when search is turned on between two turns of one opener', () => {
+    const openTwoTurns = async () => {
+      const format = new DailyNoteFormat('YYYY-MM-DD')
+      read.mockResolvedValue(format)
+      let searchEnabled = false
+      const opener = anOpener(() => searchEnabled)
+      const first = await openedTurn(opener)
+      searchEnabled = true
+      const second = await openedTurn(opener)
+      return { format, first, second }
+    }
+
+    it('reads no daily-note format for the first turn', async () => {
+      const { first } = await openTwoTurns()
+
+      expect(first.dailyNoteFormat).toBeNull()
+    })
+
+    it('opens the second turn with the format the reader returned', async () => {
+      const { format, second } = await openTwoTurns()
+
+      expect(second.dailyNoteFormat).toBe(format)
     })
   })
 

@@ -35,7 +35,7 @@ export class HarnessToolsFactory {
       new ObsidianCommandRunner(app, catalogue, new OpenedNoteWait(app), registry),
       new NoteReader(app.vault),
       catalogue,
-      this.scope.settings.searchEnabled,
+      () => this.scope.settings.searchEnabled,
       this.buildSearchTools(),
       new DateToolService(this.nowFn, new DailyNoteFinder(app.vault)),
       this.buildTargetNoteWriter(),

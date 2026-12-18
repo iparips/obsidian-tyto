@@ -137,7 +137,7 @@ const aTurnOpener = (parts: EngineParts): TurnOpener =>
     parts.targetNoteResolver,
     parts.skillRepository,
     parts.dailyNoteFormatReader,
-    parts.harnessToolsService.hasSearchEnabled(),
+    () => parts.harnessToolsService.hasSearchEnabled(),
   )
 
 const aToolDispatcherFactory = (parts: EngineParts): ToolDispatcherFactory =>

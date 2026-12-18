@@ -46,15 +46,9 @@ const aYesterdayResolvingModel = () => {
   return complete
 }
 
-const runTurn = async (
-  buildFactoryFn: (scope: PluginScope) => EngineFactory,
-  withDailyNotes = false,
-) => {
-  const app = aPinnedApp(withDailyNotes)
-  const complete = aYesterdayResolvingModel()
-  const settings = EvalSettings.build(anEvalCase({ target: NOTE }), 'some-model')
-  const engine = buildFactoryFn(new PluginScope(app.asApp(), () => settings)).build(
-    { complete },
+const buildEngine = (factory: EngineFactory, app: FakeApp, completeFn: ChatProvider['complete']) =>
+  factory.build(
+    { complete: completeFn },
     new SilentTurnProgressPublisher(),
     {},
     {
@@ -62,6 +56,22 @@ const runTurn = async (
       transcript: new TranscriptRepository(),
     },
   )
+
+const runTurn = async (
+  buildFactoryFn: (scope: PluginScope) => EngineFactory,
+  withDailyNotes = false,
+  searchOnAfterBuild = false,
+) => {
+  const app = aPinnedApp(withDailyNotes)
+  const complete = aYesterdayResolvingModel()
+  let settings = EvalSettings.build(anEvalCase({ target: NOTE }), 'some-model')
+  if (searchOnAfterBuild) settings = { ...settings, searchEnabled: false }
+  const engine = buildEngine(
+    buildFactoryFn(new PluginScope(app.asApp(), () => settings)),
+    app,
+    complete,
+  )
+  if (searchOnAfterBuild) settings = { ...settings, searchEnabled: true }
   await engine.processUtterance('what was yesterday')
   return complete.mock.calls[1][0]
 }
@@ -92,6 +102,18 @@ describe('EngineFactory', () => {
           .filter((message) => message.isToolResult())
           .map((message) => message.content.endsWith(`Its daily note is ${YESTERDAY_NOTE}.`)),
       ).toEqual([true])
+    })
+
+    describe('when search is turned on after the engine is built', () => {
+      it('names the day note in the resolve_date result, so TurnOpener read the format live', async () => {
+        const sent = await runTurn((scope) => new EngineFactory(scope, () => PINNED), true, true)
+
+        expect(
+          sent
+            .filter((message) => message.isToolResult())
+            .map((message) => message.content.endsWith(`Its daily note is ${YESTERDAY_NOTE}.`)),
+        ).toEqual([true])
+      })
     })
 
     it('uses the system clock when given none', async () => {

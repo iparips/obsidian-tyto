@@ -28,8 +28,9 @@ import { TOOL_SCHEMAS } from './tool-schemas'
 // a vault allowing no commands and disabling search is offered the release 3
 // tools exactly (NFR8).
 export class ToolCatalogue {
-  // The offered set is fixed for a turn: one budget bounds the cost, so no tool
-  // drops out part way through and a model never sees the list change under it.
+  // The offered set is fixed for a turn, except where the user turns search on or
+  // off part way through: one budget bounds the cost, so no tool drops out part
+  // way through and a model never sees the list change under it.
   static offer(capabilities: ModelCapabilities, choice: ToolChoice = 'auto'): OfferedTools {
     return OfferedTools.of(ToolCatalogue.buildSchemas(capabilities), choice)
   }
