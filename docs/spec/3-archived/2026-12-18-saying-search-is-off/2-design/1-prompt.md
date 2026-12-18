@@ -8,7 +8,7 @@ updated: 2026-12-18
 Starts the design session for this spec. Pass this file to new-agent-tab.
 
 ```text
-Design the spec in docs/spec/2-active/2026-12-18-saying-search-is-off. This is design only: write no production code and change nothing under src/.
+Design the spec in docs/spec/3-archived/2026-12-18-saying-search-is-off. This is design only: write no production code and change nothing under src/.
 
 Read in order: index.md, 1-requirements/1-requirements.md, 1-requirements/2-decisions.md, 1-requirements/3-acceptance-criteria.md, 1-requirements/4-review.md. D1 and D2 are settled: design them, do not reopen them.
 

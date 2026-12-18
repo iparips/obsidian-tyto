@@ -5,7 +5,7 @@ updated: 2026-12-18
 
 # Say when vault search is off, with a link to turn it on
 
-Spec: [docs/spec/2-active/2026-12-18-saying-search-is-off](../index.md)
+Spec: [docs/spec/3-archived/2026-12-18-saying-search-is-off](../index.md)
 
 ## Motivation
 

@@ -7,7 +7,7 @@ updated: 2026-12-18
 
 ## Status
 
-Active.
+Shipped 2026-12-18, in pull request #17, merged at d843fea.
 
 | Stage        | Reviewed   | Findings               |
 | ------------ | ---------- | ---------------------- |

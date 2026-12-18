@@ -8,7 +8,7 @@ updated: 2026-12-18
 Starts the build session for this spec. Pass this file to new-agent-tab.
 
 ```text
-Build the spec in docs/spec/2-active/2026-12-18-saying-search-is-off: with search off the prompt says so and links to Tyto's settings through a new obsidian://tyto-settings handler, the engine reads the search setting live, and the evals and docs follow.
+Build the spec in docs/spec/3-archived/2026-12-18-saying-search-is-off: with search off the prompt says so and links to Tyto's settings through a new obsidian://tyto-settings handler, the engine reads the search setting live, and the evals and docs follow.
 
 Read up front: index.md, 2-design/2-design.md, 2-design/8-decisions.md, 1-requirements/2-decisions.md. Then, before the commit that needs it:
 - step 1: 2-design/5-settings.md § The obsidian://tyto-settings Link, unit-tests/4-link-and-tools.md
