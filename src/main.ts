@@ -1,7 +1,7 @@
 import { Plugin, TFile } from 'obsidian'
 import { SessionView, VIEW_TYPE_SESSION, registerTytoIcon, TYTO_ICON } from './session/views'
 import { DEFAULT_SETTINGS, TytoSettings, LegacySettingsMigration } from './settings'
-import { TytoSettingsTab } from './settings/views'
+import { SETTINGS_TAB_ACTION, SettingsTabOpener, TytoSettingsTab } from './settings/views'
 import { PluginScope, SessionController, SettingsPanelBuilder } from './wiring'
 
 export default class TytoPlugin extends Plugin {
@@ -27,6 +27,9 @@ export default class TytoPlugin extends Plugin {
     this.addStartSessionEntryPoints()
     this.addSettingTab(
       new TytoSettingsTab(this.app, this, () => this.settingsPanelBuilder().build()),
+    )
+    this.registerObsidianProtocolHandler(SETTINGS_TAB_ACTION, () =>
+      SettingsTabOpener.open(this.app, this.manifest.id),
     )
   }
 
