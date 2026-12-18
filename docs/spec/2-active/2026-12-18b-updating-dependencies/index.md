@@ -29,3 +29,8 @@ Bun and every package behind its latest release updated, each step passing `bun 
 - [2-design/1-design.md](2-design/1-design.md) - the updates tried, the tsconfig change TypeScript 6 forces, and the build order
 - [2-design/2-decisions.md](2-design/2-decisions.md) - D1 and D2, open: TypeScript 7 and ESLint 10 held back
 - [2-design/3-review.md](2-design/3-review.md) - the design review: 5 findings, 4 fixed and 1 parked as D1 and D2
+
+## Build
+
+- [3-build/1-review-prompt.md](3-build/1-review-prompt.md) - the prompt that starts the build's review session
+- [3-build/2-handoff-to-review.md](3-build/2-handoff-to-review.md) - the builder's handover: base commit, the held-back majors, a flake, and the finding cleared
